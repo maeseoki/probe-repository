@@ -1,11 +1,14 @@
 import fs from "node:fs";
+import fsp from "node:fs/promises";
 import path from "node:path";
 import {
   DocumentTreeSchema,
+  PageRecordSchema,
   SCHEMA_VERSION,
   slugify,
   type DocumentNodeInput,
   type DocumentTree,
+  type PageRecord,
   type SourceRecord,
 } from "@probe/core";
 import {
@@ -37,10 +40,9 @@ interface BlueprintNode {
   printedConfidence: "verified" | "inferred" | "unknown";
   pilotSliceStart?: number;
   pilotSliceEnd?: number;
-  children?: BlueprintNode[];
 }
 
-const SOURCE_STRUCTURE_BLUEPRINTS: Record<string, BlueprintNode[]> = {
+const PILOT_BLUEPRINTS: Record<string, BlueprintNode[]> = {
   "ford-training-es": [
     {
       id: "00-portada-y-generalidades",
@@ -226,7 +228,7 @@ const SOURCE_STRUCTURE_BLUEPRINTS: Record<string, BlueprintNode[]> = {
     },
     {
       id: "ch03-cooling-heating-ac",
-      title: "Chapter 3 General engine overhaul / cooling & heating",
+      title: "Chapter 3 Cooling, heating and air conditioning systems",
       start: 115,
       end: 132,
       printedStart: "3-1",
@@ -271,7 +273,249 @@ const SOURCE_STRUCTURE_BLUEPRINTS: Record<string, BlueprintNode[]> = {
   ],
 };
 
-function buildFallbackNodes(source: SourceRecord): BlueprintNode[] {
+const WORKSHOP_GROUP_TITLES: Record<string, string> = {
+  "00": "Grupo 00 Información general de servicio",
+  "01": "Grupo 01 Carrocería",
+  "02": "Grupo 02 Bastidor y montaje",
+  "03": "Grupo 03 Motor",
+  "04": "Grupo 04 Suspensión",
+  "05": "Grupo 05 Transmisión",
+  "06": "Grupo 06 Sistema de frenos",
+  "07": "Grupo 07 Caja de cambios y diferencial",
+  "08": "Grupo 08 Sistema de embrague",
+  "09": "Grupo 09 Sistema de escape",
+  "10": "Grupo 10 Sistema de alimentación de combustible",
+  "11": "Grupo 11 Sistema de dirección",
+  "12": "Grupo 12 Sistema de climatización",
+  "13": "Grupo 13 Sistemas de instrumentación y aviso",
+  "14": "Grupo 14 Batería y sistema de carga",
+  "15": "Grupo 15 Equipo de sonido",
+  "17": "Grupo 17 Alumbrado",
+  "18": "Grupo 18 Distribución eléctrica",
+};
+
+const HAYNES_CHAPTER_TITLES: Record<string, string> = {
+  "0": "Chapter 0 Introductory pages & reference tables",
+  "1": "Chapter 1 Tune-up and routine maintenance",
+  "2A": "Chapter 2 Part A 2.0L Four-cylinder engine",
+  "2B": "Chapter 2 Part B 2.5L V6 engine",
+  "2C": "Chapter 2 Part C General engine overhaul procedures",
+  "3": "Chapter 3 Cooling, heating and air conditioning systems",
+  "4": "Chapter 4 Fuel and exhaust systems",
+  "5": "Chapter 5 Engine electrical systems",
+  "6": "Chapter 6 Emissions and engine control systems",
+  "7A": "Chapter 7 Part A Manual transaxle",
+  "7B": "Chapter 7 Part B Automatic transaxle",
+  "8": "Chapter 8 Clutch and driveaxles",
+  "9": "Chapter 9 Brakes",
+  "10": "Chapter 10 Suspension and steering systems",
+  "11": "Chapter 11 Body",
+  "12": "Chapter 12 Chassis electrical system",
+};
+
+async function loadExistingPagesByNum(pagesDir: string): Promise<Map<number, PageRecord>> {
+  const map = new Map<number, PageRecord>();
+  if (!fs.existsSync(pagesDir)) return map;
+  const files = (await fsp.readdir(pagesDir))
+    .filter((f) => /^p\d{4,}\.json$/.test(f))
+    .sort();
+  for (const file of files) {
+    const rec = PageRecordSchema.parse(
+      JSON.parse(await fsp.readFile(path.join(pagesDir, file), "utf8")),
+    );
+    map.set(rec.physicalPage, rec);
+  }
+  return map;
+}
+
+/**
+ * Derive a complete, disjoint partition of 1..pageCount from verified printed codes
+ * extracted into PageRecords (or fall back cleanly to contiguous structural blocks).
+ */
+async function buildFullBlueprintsForSource(
+  source: SourceRecord,
+  pagesDir: string,
+): Promise<BlueprintNode[]> {
+  if (source.sourceId === "ford-training-es") {
+    return [
+      { id: "00-portada-mapa-y-prologo", title: "00 Portada, mapa documental y generalidades", start: 1, end: 11, printedStart: "cover", printedEnd: "9", printedConfidence: "verified" },
+      { id: "01-chasis-frenos-y-direccion", title: "01 Chasis, suspensión, frenos y servodirección", start: 12, end: 21, printedStart: "10", printedEnd: "19", printedConfidence: "verified" },
+      { id: "02-motor-25l-v6-mecanica", title: "02 Motor 2.5L DOHC 24V V6 (KL-DE) — mecánica y distribución", start: 22, end: 36, printedStart: "20", printedEnd: "34", printedConfidence: "verified" },
+      { id: "03-encendido-admision-y-escape", title: "03 Encendido, admisión VRIS y sistema de escape V6", start: 37, end: 50, printedStart: "35", printedEnd: "48", printedConfidence: "verified" },
+      { id: "04-gestion-electronica-pcm-y-fig60", title: "04 Control electrónico PCM, sensores y diagrama completo (Fig. 60)", start: 51, end: 64, printedStart: "49", printedEnd: "61", printedConfidence: "verified" },
+      { id: "05-diagnostico-obd1-y-transmision", title: "05 Diagnóstico OBD-I STAR, DLC y transmisión", start: 65, end: 80, printedStart: "62", printedEnd: "77", printedConfidence: "verified" },
+      { id: "06-carroceria-electricidad-y-mantenimiento", title: "06 Carrocería, electricidad, lubricantes y colofón", start: 81, end: 99, printedStart: "78", printedEnd: "legal_colophon", printedConfidence: "verified" },
+    ];
+  }
+
+  const pageMap = await loadExistingPagesByNum(pagesDir);
+
+  if (source.sourceId === "ford-workshop-es") {
+    // Assign every physical page 1..1493 to its group/section bucket without gaps
+    const pageGroupKey = new Array<string>(source.pageCount + 1);
+    let lastSection = "00-01";
+    for (let p = 1; p <= source.pageCount; p++) {
+      if (p <= 10) {
+        pageGroupKey[p] = "00-preliminares";
+      } else if (p >= 1472 && p <= 1477) {
+        pageGroupKey[p] = "19-glosario";
+      } else if (p >= 1478) {
+        pageGroupKey[p] = "20-indice-alfabetico";
+      } else {
+        const rec = pageMap.get(p);
+        const match = rec?.printedPage.match(/^(\d{2}-\d{2}[A-Za-z]?)-/);
+        if (match) {
+          lastSection = match[1]!.toUpperCase();
+        } else if (rec?.rawOcrTextPath) {
+          // Inspect OCR edge text directly when conversion hasn't updated printedPage yet
+          const rawTxt = fs.existsSync(rec.rawOcrTextPath)
+            ? fs.readFileSync(rec.rawOcrTextPath, "utf8")
+            : "";
+          const edgeMatch = rawTxt.match(/\b(\d{2}-\d{2}[A-Za-z]?)-\d{1,3}\b/);
+          if (edgeMatch) lastSection = edgeMatch[1]!.toUpperCase();
+        }
+        pageGroupKey[p] = lastSection;
+      }
+    }
+
+    // Group contiguous pages sharing the same section prefix (merging tiny 1-2 page islands only if needed)
+    const nodes: BlueprintNode[] = [];
+    let runStart = 1;
+    let curKey = pageGroupKey[1]!;
+
+    const pushRun = (key: string, start: number, end: number) => {
+      let id: string;
+      let title: string;
+      if (key === "00-preliminares") {
+        id = "00-preliminares-e-indices";
+        title = "00 Portada de grupos, índice general, legal e instrucciones";
+      } else if (key === "19-glosario") {
+        id = "19-glosario";
+        title = "Glosario técnico oficial";
+      } else if (key === "20-indice-alfabetico") {
+        id = "20-indice-alfabetico";
+        title = "Índice alfabético";
+      } else {
+        const grp = key.slice(0, 2);
+        const grpLabel = WORKSHOP_GROUP_TITLES[grp] ?? `Grupo ${grp}`;
+        id = `sec-${slugify(key)}`;
+        title = `${grpLabel} · Sección ${key}`;
+      }
+      const pStartRec = pageMap.get(start);
+      const pEndRec = pageMap.get(end);
+      nodes.push({
+        id,
+        title,
+        start,
+        end,
+        printedStart: pStartRec?.printedPage ?? "unknown",
+        printedEnd: pEndRec?.printedPage ?? "unknown",
+        printedConfidence:
+          pStartRec?.printedPage && pStartRec.printedPage !== "unknown" ? "inferred" : "unknown",
+      });
+    };
+
+    for (let p = 2; p <= source.pageCount; p++) {
+      const k = pageGroupKey[p]!;
+      if (k !== curKey) {
+        pushRun(curKey, runStart, p - 1);
+        runStart = p;
+        curKey = k;
+      }
+    }
+    pushRun(curKey, runStart, source.pageCount);
+
+    // Ensure unique node IDs even if a manual returns temporarily to an earlier section tag
+    const seenIds = new Map<string, number>();
+    for (const node of nodes) {
+      const count = (seenIds.get(node.id) ?? 0) + 1;
+      seenIds.set(node.id, count);
+      if (count > 1) {
+        node.id = `${node.id}-part-${count}`;
+      }
+    }
+    return nodes;
+  }
+
+  if (source.sourceId === "haynes") {
+    const pageChapterKey = new Array<string>(source.pageCount + 1);
+    let lastChap = "0";
+    for (let p = 1; p <= source.pageCount; p++) {
+      if (p <= 27) {
+        pageChapterKey[p] = "0";
+      } else if (p >= 336 && p <= 342) {
+        pageChapterKey[p] = "IND";
+      } else if (p === 343) {
+        pageChapterKey[p] = "BACK";
+      } else {
+        const rec = pageMap.get(p);
+        const match = rec?.printedPage.match(/^(\d{1,2}[A-C]?)-\d+/);
+        if (match) {
+          lastChap = match[1]!.toUpperCase();
+        } else if (p >= 279 && p <= 335) {
+          lastChap = "12-WIRING";
+        }
+        if (lastChap === "12" && p >= 279) {
+          pageChapterKey[p] = "12-WIRING";
+        } else {
+          pageChapterKey[p] = lastChap;
+        }
+      }
+    }
+
+    const nodes: BlueprintNode[] = [];
+    let runStart = 1;
+    let curKey = pageChapterKey[1]!;
+    const pushHaynes = (key: string, start: number, end: number) => {
+      let id: string;
+      let title: string;
+      if (key === "IND") {
+        id = "ch13-alphabetical-index";
+        title = "Alphabetical Index (IND-1..IND-7)";
+      } else if (key === "BACK") {
+        id = "ch14-spark-plug-visual-guide";
+        title = "Spark plug condition visual guide (back cover)";
+      } else if (key === "12-WIRING") {
+        id = "ch12b-wiring-diagrams";
+        title = "Chapter 12 Wiring diagrams (12-23..12-79)";
+      } else {
+        id = `ch${key.toLowerCase().padStart(2, "0")}-${slugify(HAYNES_CHAPTER_TITLES[key] ?? key)}`;
+        title = HAYNES_CHAPTER_TITLES[key] ?? `Chapter ${key}`;
+      }
+      const pStartRec = pageMap.get(start);
+      const pEndRec = pageMap.get(end);
+      nodes.push({
+        id,
+        title,
+        start,
+        end,
+        printedStart: pStartRec?.printedPage ?? "unknown",
+        printedEnd: pEndRec?.printedPage ?? "unknown",
+        printedConfidence: "inferred",
+      });
+    };
+
+    for (let p = 2; p <= source.pageCount; p++) {
+      const k = pageChapterKey[p]!;
+      if (k !== curKey) {
+        pushHaynes(curKey, runStart, p - 1);
+        runStart = p;
+        curKey = k;
+      }
+    }
+    pushHaynes(curKey, runStart, source.pageCount);
+
+    const seenIds = new Map<string, number>();
+    for (const node of nodes) {
+      const count = (seenIds.get(node.id) ?? 0) + 1;
+      seenIds.set(node.id, count);
+      if (count > 1) {
+        node.id = `${node.id}-part-${count}`;
+      }
+    }
+    return nodes;
+  }
+
   return [
     {
       id: "01-full-document",
@@ -292,7 +536,7 @@ export async function runSegmentation(
   const registry = await loadSourceRegistry(repoRoot);
   const inventory = await loadInventoryManifest(repoRoot);
   const sources = selectSources(registry, options.sourceIds);
-  const toolFingerprint = await computeToolFingerprint(repoRoot);
+  const toolFingerprint = await computeToolFingerprint(repoRoot, "segment");
   const summaries: StageRunSummary[] = [];
 
   for (const source of sources) {
@@ -307,8 +551,15 @@ export async function runSegmentation(
       toolVersionFingerprint: toolFingerprint,
     });
 
-    const blueprints =
-      SOURCE_STRUCTURE_BLUEPRINTS[source.sourceId] ?? buildFallbackNodes(source);
+    const isFull =
+      Boolean(options.fullMode) ||
+      (options.pages !== undefined && options.pages.length >= source.pageCount);
+
+    const blueprints = isFull
+      ? await buildFullBlueprintsForSource(source, paths.pagesDir)
+      : PILOT_BLUEPRINTS[source.sourceId] ??
+        (await buildFullBlueprintsForSource(source, paths.pagesDir));
+
     const filteredBlueprints = options.chapter
       ? blueprints.filter(
           (b) =>
@@ -318,15 +569,17 @@ export async function runSegmentation(
       : blueprints;
 
     const invEntry = inventory?.sources.find((s) => s.sourceId === source.sourceId);
-    const pilotPages = new Set(
-      (options.pages && options.pages.length > 0
-        ? options.pages
-        : invEntry?.pilotSamplePages.map((p) => p.page) ?? []),
+    const targetPages = new Set(
+      isFull
+        ? Array.from({ length: source.pageCount }, (_, i) => i + 1)
+        : options.pages && options.pages.length > 0
+          ? options.pages
+          : invEntry?.pilotSamplePages.map((p) => p.page) ?? [],
     );
 
     const previousTree: DocumentTree | null = fs.existsSync(paths.structureJson)
       ? DocumentTreeSchema.parse(
-          JSON.parse(await (await import("node:fs/promises")).default.readFile(paths.structureJson, "utf8")),
+          JSON.parse(await fsp.readFile(paths.structureJson, "utf8")),
         )
       : null;
 
@@ -337,14 +590,15 @@ export async function runSegmentation(
     const treeNodes: DocumentNodeInput[] = [];
 
     for (const node of blueprints) {
+      if (options.signal?.aborted) break;
+
       const clampedStart = Math.max(1, Math.min(source.pageCount, node.start));
       const clampedEnd = Math.max(clampedStart, Math.min(source.pageCount, node.end));
 
-      // Extract bounded segment PDFs for chapters intersecting target pilot pages or selected chapter
       const intersectsTarget =
         filteredBlueprints.some((b) => b.id === node.id) &&
-        (pilotPages.size === 0 ||
-          [...pilotPages].some((p) => p >= clampedStart && p <= clampedEnd));
+        (targetPages.size === 0 ||
+          [...targetPages].some((p) => p >= clampedStart && p <= clampedEnd));
 
       const prevNode = previousTree?.nodes.find((n) => n.id === node.id);
       let segmentRelPath: string | undefined =
@@ -352,13 +606,16 @@ export async function runSegmentation(
         fs.existsSync(path.join(repoRoot, prevNode.segmentPdfPath))
           ? prevNode.segmentPdfPath
           : undefined;
+
       if (intersectsTarget) {
-        const segStart =
-          options.pages && options.pages.length > 0
+        const segStart = isFull
+          ? clampedStart
+          : options.pages && options.pages.length > 0
             ? clampedStart
             : node.pilotSliceStart ?? clampedStart;
-        const segEnd =
-          options.pages && options.pages.length > 0
+        const segEnd = isFull
+          ? clampedEnd
+          : options.pages && options.pages.length > 0
             ? clampedEnd
             : node.pilotSliceEnd ?? clampedEnd;
         const boundedStart = Math.max(1, Math.min(source.pageCount, segStart));
@@ -369,7 +626,7 @@ export async function runSegmentation(
         segmentRelPath = path.relative(repoRoot, segAbs).replace(/\\/g, "/");
 
         const itemHash = sha256Buffer(
-          `${source.sha256}:${node.id}:${boundedStart}-${boundedEnd}`,
+          `${source.sha256}:segment:${node.id}:${boundedStart}-${boundedEnd}:${toolFingerprint}`,
         );
 
         if (

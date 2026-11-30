@@ -1,0 +1,105 @@
+{
+  "$ref": "definitions/ExportProfilesConfig",
+  "definitions": {
+    "ExportProfilesConfig": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "defaultProfile": {
+          "type": "string",
+          "minLength": 1,
+          "default": "public"
+        },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "allowedPublicationStatuses": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "public",
+                    "private_only",
+                    "restricted_unknown"
+                  ]
+                },
+                "minItems": 1
+              },
+              "includeCorpusManuals": {
+                "type": "boolean",
+                "default": false
+              },
+              "includeKnowledge": {
+                "type": "boolean",
+                "default": true
+              },
+              "includeProjects": {
+                "type": "boolean",
+                "default": true
+              },
+              "includeSourceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                }
+              },
+              "excludeSourceIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "2/includeSourceIds/items"
+                },
+                "default": []
+              },
+              "excludeTags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": [
+                  "personal_note",
+                  "do_not_publish"
+                ]
+              },
+              "excludeDomains": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "mediaBaseUrl": {
+                "type": "string",
+                "default": ""
+              },
+              "allowBibliographicCitationsToExcludedSources": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "description",
+              "allowedPublicationStatuses"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "profiles"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

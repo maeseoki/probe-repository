@@ -163,6 +163,9 @@
             "unreviewed",
             "pending_review",
             "auto_extracted",
+            "partially_recovered",
+            "illegible_or_damaged",
+            "reviewed",
             "human_verified",
             "disputed"
           ],

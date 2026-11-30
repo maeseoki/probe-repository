@@ -1,0 +1,50 @@
+schemaVersion: "1.0.0"
+defaultProfile: "public"
+profiles:
+  public:
+    description: "Publicacion segura por defecto: solo conocimiento curado y proyectos publicos; excluye corpus privado y notas personales."
+    allowedPublicationStatuses:
+      - "public"
+    includeCorpusManuals: false
+    includeKnowledge: true
+    includeProjects: true
+    excludeSourceIds: []
+    excludeTags:
+      - "personal_note"
+      - "do_not_publish"
+    excludeDomains: []
+    mediaBaseUrl: ""
+    allowBibliographicCitationsToExcludedSources: true
+
+  private:
+    description: "Exportacion local completa: incluye corpus extraido de los manuales, paginas maestras/web, figuras, tablas, conocimiento y proyectos."
+    allowedPublicationStatuses:
+      - "public"
+      - "private_only"
+      - "restricted_unknown"
+    includeCorpusManuals: true
+    includeKnowledge: true
+    includeProjects: true
+    excludeSourceIds: []
+    excludeTags:
+      - "do_not_publish"
+    excludeDomains: []
+    mediaBaseUrl: ""
+    allowBibliographicCitationsToExcludedSources: true
+
+  full_public_corpus:
+    description: "Perfil futuro configurable cuando se autorice publicar el corpus documental completo junto a conocimiento y proyectos (conservando exclusion de notas personales)."
+    allowedPublicationStatuses:
+      - "public"
+      - "private_only"
+      - "restricted_unknown"
+    includeCorpusManuals: true
+    includeKnowledge: true
+    includeProjects: true
+    excludeSourceIds: []
+    excludeTags:
+      - "personal_note"
+      - "do_not_publish"
+    excludeDomains: []
+    mediaBaseUrl: ""
+    allowBibliographicCitationsToExcludedSources: true

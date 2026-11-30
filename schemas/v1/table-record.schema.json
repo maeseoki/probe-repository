@@ -77,6 +77,9 @@
             "unreviewed",
             "pending_review",
             "auto_extracted",
+            "partially_recovered",
+            "illegible_or_damaged",
+            "reviewed",
             "human_verified",
             "disputed"
           ],
@@ -90,6 +93,9 @@
             "restricted_unknown"
           ],
           "default": "private_only"
+        },
+        "overrideApplied": {
+          "type": "string"
         },
         "warnings": {
           "type": "array",

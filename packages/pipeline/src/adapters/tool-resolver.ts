@@ -82,6 +82,7 @@ export function buildToolEnv(repoRoot: string = DEFAULT_REPO_ROOT): NodeJS.Proce
     ...process.env,
     PATH: fs.existsSync(binDir) ? `${existingPath}:${binDir}` : existingPath,
     LD_LIBRARY_PATH: [...libDirs, existingLd].filter(Boolean).join(":"),
+    OMP_THREAD_LIMIT: process.env.OMP_THREAD_LIMIT ?? "1",
   };
   if (tessdataPrefix && !process.env.TESSDATA_PREFIX) {
     env.TESSDATA_PREFIX = tessdataPrefix;

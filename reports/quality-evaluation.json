@@ -1,0 +1,3475 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-11-30T18:17:03.282Z",
+  "methodologyNote": "Los indicadores de la Sección 1 son estimadores automáticos derivados del OCR/TSV y de reglas deterministas de geometría (nunca verdad verificada). Las métricas CER, WER, recall numérico y precisión de celdas de la Sección 2 se calculan únicamente contra transcripciones e inspecciones visuales humanas directas de los maestros PNG y derivados WebP. Ninguna página procesada únicamente por OCR recibe estado human_verified.",
+  "totalEvaluatedPages": 33,
+  "totalVisuallyVerifiedPages": 13,
+  "sources": [
+    {
+      "sourceId": "ford-training-es",
+      "title": "Capacitación Técnica de Postventa — Lanzamiento Nuevo Producto 00/219: Ford Probe 24V",
+      "evaluatedPages": 7,
+      "visuallyVerifiedPages": 4,
+      "automaticEstimators": {
+        "meanOcrConfidence": 84.98,
+        "minOcrConfidence": 50.4,
+        "maxOcrConfidence": 95.83,
+        "totalOcrWords": 978,
+        "totalLowConfidenceWordsUnder60": 131,
+        "lowConfidenceWordRatioUnder60": 0.1339,
+        "totalFigures": 8,
+        "totalTables": 2,
+        "pagesWithVisualFallback": 4,
+        "pagesWithOverride": 0,
+        "tablesWithOverride": 1,
+        "pagesWithMasterAsset": 7,
+        "pagesWithWebAsset": 7,
+        "pagesWithSevereProseMaskingLoss": 0,
+        "byContentType": {
+          "scanned_text": 1,
+          "table": 2,
+          "diagram": 2,
+          "schematic": 2
+        },
+        "byReviewStatus": {
+          "auto_extracted": 3,
+          "partially_recovered": 4
+        },
+        "anomalyCounts": {
+          "multi_column_layout": 4,
+          "interleaved_figures": 4,
+          "dense_schematic": 1
+        }
+      },
+      "verifiedVisualSummary": {
+        "verifiedPageCount": 4,
+        "fullTextVerifiedPages": 2,
+        "meanRawOcrCer": 0.1619,
+        "meanRawOcrWer": 0.2423,
+        "meanConvertedMarkdownCer": 0.1391,
+        "meanConvertedMarkdownWer": 0.1834,
+        "aggregateRawOcrNumericRecall": {
+          "recall": 0.537,
+          "matched": 29,
+          "total": 54
+        },
+        "aggregateConvertedOrOverriddenNumericRecall": {
+          "recall": 0.5,
+          "matched": 27,
+          "total": 54
+        },
+        "evaluatedTables": 2,
+        "aggregateTableCellAccuracy": {
+          "cellAccuracy": 0.8974,
+          "matchedCells": 35,
+          "totalRefCells": 39,
+          "exactRowMatchRate": 0.8667,
+          "matchedRows": 13,
+          "totalRefRows": 15
+        }
+      }
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "title": "Manual de taller Probe",
+      "evaluatedPages": 13,
+      "visuallyVerifiedPages": 4,
+      "automaticEstimators": {
+        "meanOcrConfidence": 86.82,
+        "minOcrConfidence": 59.5,
+        "maxOcrConfidence": 96,
+        "totalOcrWords": 4886,
+        "totalLowConfidenceWordsUnder60": 607,
+        "lowConfidenceWordRatioUnder60": 0.1242,
+        "totalFigures": 12,
+        "totalTables": 3,
+        "pagesWithVisualFallback": 4,
+        "pagesWithOverride": 0,
+        "tablesWithOverride": 0,
+        "pagesWithMasterAsset": 13,
+        "pagesWithWebAsset": 13,
+        "pagesWithSevereProseMaskingLoss": 0,
+        "byContentType": {
+          "scanned_text": 6,
+          "diagram": 4,
+          "table": 3
+        },
+        "byReviewStatus": {
+          "auto_extracted": 9,
+          "partially_recovered": 4
+        },
+        "anomalyCounts": {
+          "multi_column_layout": 13,
+          "interleaved_figures": 8,
+          "multi_block_table": 1
+        }
+      },
+      "verifiedVisualSummary": {
+        "verifiedPageCount": 4,
+        "fullTextVerifiedPages": 0,
+        "meanRawOcrCer": null,
+        "meanRawOcrWer": null,
+        "meanConvertedMarkdownCer": null,
+        "meanConvertedMarkdownWer": null,
+        "aggregateRawOcrNumericRecall": {
+          "recall": 0.9531,
+          "matched": 61,
+          "total": 64
+        },
+        "aggregateConvertedOrOverriddenNumericRecall": {
+          "recall": 0.8594,
+          "matched": 55,
+          "total": 64
+        },
+        "evaluatedTables": 1,
+        "aggregateTableCellAccuracy": {
+          "cellAccuracy": 0.9375,
+          "matchedCells": 30,
+          "totalRefCells": 32,
+          "exactRowMatchRate": 0.875,
+          "matchedRows": 14,
+          "totalRefRows": 16
+        }
+      }
+    },
+    {
+      "sourceId": "haynes",
+      "title": "Mazda 626 & MX-6 / Ford Probe 1993 thru 2001 — Haynes Automotive Repair Manual",
+      "evaluatedPages": 13,
+      "visuallyVerifiedPages": 5,
+      "automaticEstimators": {
+        "meanOcrConfidence": 81.66,
+        "minOcrConfidence": 40.57,
+        "maxOcrConfidence": 94.32,
+        "totalOcrWords": 5663,
+        "totalLowConfidenceWordsUnder60": 450,
+        "lowConfidenceWordRatioUnder60": 0.0795,
+        "totalFigures": 21,
+        "totalTables": 3,
+        "pagesWithVisualFallback": 6,
+        "pagesWithOverride": 1,
+        "tablesWithOverride": 1,
+        "pagesWithMasterAsset": 13,
+        "pagesWithWebAsset": 13,
+        "pagesWithSevereProseMaskingLoss": 0,
+        "byContentType": {
+          "scanned_text": 5,
+          "photograph": 3,
+          "table": 3,
+          "schematic": 2
+        },
+        "byReviewStatus": {
+          "auto_extracted": 7,
+          "reviewed": 1,
+          "partially_recovered": 3,
+          "illegible_or_damaged": 2
+        },
+        "anomalyCounts": {
+          "interleaved_figures": 10,
+          "multi_column_layout": 10,
+          "multi_block_table": 1,
+          "partial_crop": 1,
+          "dense_schematic": 2,
+          "handwritten_markings": 1
+        }
+      },
+      "verifiedVisualSummary": {
+        "verifiedPageCount": 5,
+        "fullTextVerifiedPages": 1,
+        "meanRawOcrCer": 0.0093,
+        "meanRawOcrWer": 0.0504,
+        "meanConvertedMarkdownCer": 0.0186,
+        "meanConvertedMarkdownWer": 0.0791,
+        "aggregateRawOcrNumericRecall": {
+          "recall": 0.7419,
+          "matched": 46,
+          "total": 62
+        },
+        "aggregateConvertedOrOverriddenNumericRecall": {
+          "recall": 0.7419,
+          "matched": 46,
+          "total": 62
+        },
+        "evaluatedTables": 1,
+        "aggregateTableCellAccuracy": {
+          "cellAccuracy": 0.825,
+          "matchedCells": 33,
+          "totalRefCells": 40,
+          "exactRowMatchRate": 0.7,
+          "matchedRows": 14,
+          "totalRefRows": 20
+        }
+      }
+    }
+  ],
+  "pages": [
+    {
+      "sourceId": "ford-training-es",
+      "pageId": "page:ford-training-es:p0001",
+      "physicalPage": 1,
+      "printedPage": "cover",
+      "printedPageConfidence": "verified",
+      "chapterId": "00-portada-y-generalidades",
+      "sectionId": "sec:ford-training-es:00-portada-y-generalidades",
+      "sectionFilePath": "corpus/ford-training-es/sections/00-portada-y-generalidades.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 83.33,
+        "ocrWordCount": 16,
+        "lowConfidenceWordCountUnder60": 3,
+        "lowConfidenceWordCountUnder75": 3,
+        "rawOcrTextLength": 93,
+        "convertedMarkdownProseLength": 63,
+        "textRetentionRatio": 0.6774,
+        "masterAsset": {
+          "path": "corpus/ford-training-es/pages/p0001.master.png",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 875367,
+          "sha256": "690e3ac3a7b6663bdf918dd120706bd742a4f11d9d3ce896c8d10b7efe7ceb25"
+        },
+        "webAsset": {
+          "path": "corpus/ford-training-es/pages/web/p0001.web.webp",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 87712,
+          "sha256": "a0cf5e6c41dfcc180e2cc520e483c321f8ca4e3c44c0eb2acbefa7ed9abc898c"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-training-es:p0001-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 44.04,
+            "title": "Figura detectada ford-training-es PDF 1 (cover)",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-training-es",
+      "pageId": "page:ford-training-es:p0004",
+      "physicalPage": 4,
+      "printedPage": "2",
+      "printedPageConfidence": "verified",
+      "chapterId": "00-portada-y-generalidades",
+      "sectionId": "sec:ford-training-es:00-portada-y-generalidades",
+      "sectionFilePath": "corpus/ford-training-es/sections/00-portada-y-generalidades.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 93,
+        "ocrWordCount": 42,
+        "lowConfidenceWordCountUnder60": 1,
+        "lowConfidenceWordCountUnder75": 1,
+        "rawOcrTextLength": 207,
+        "convertedMarkdownProseLength": 180,
+        "textRetentionRatio": 0.8696,
+        "masterAsset": {
+          "path": "corpus/ford-training-es/pages/p0004.master.png",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 645288,
+          "sha256": "54c34b8605da107de04fbc1e7cc9579e8dbcb03057f0d6c61b2103e94d62d475"
+        },
+        "webAsset": {
+          "path": "corpus/ford-training-es/pages/web/p0004.web.webp",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 446754,
+          "sha256": "66cbcc11778c527387a3ff87e7431407c465c45b5cf27daec9b4f86b493ad436"
+        },
+        "contentType": "table",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-training-es:p0004-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "specification_table",
+            "areaPercent": 20.28,
+            "title": "Tabla de dimensiones del vehículo (Ford Probe 24V)",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 1,
+        "tables": [
+          {
+            "tableId": "tbl:ford-training-es:p0004-01",
+            "title": "Dimensiones del vehículo (Ford Probe 24V, mm)",
+            "columnCount": 2,
+            "rowCount": 7,
+            "reviewStatus": "human_verified",
+            "overrideApplied": "overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json",
+            "warnings": [
+              "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+              "Aplicado override verificado: overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json"
+            ],
+            "columnMismatchRows": 0,
+            "hasMultiBlockSplit": false
+          }
+        ],
+        "pageWarnings": [],
+        "tableWarnings": [
+          "tbl:ford-training-es:p0004-01: Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+          "tbl:ford-training-es:p0004-01: Aplicado override verificado: overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json"
+        ],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0004.master.png + p0004.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/ford-training-es/pages/p0004.master.png",
+          "corpus/ford-training-es/pages/web/p0004.web.webp"
+        ],
+        "verificationScope": "full_page_text_and_table",
+        "verifiedPrintedPage": "2",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [
+          "overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json"
+        ],
+        "rawOcrCer": {
+          "cer": 0.0163,
+          "editDistance": 4,
+          "refChars": 245,
+          "hypChars": 248
+        },
+        "rawOcrWer": {
+          "wer": 0.0488,
+          "editDistance": 2,
+          "refWords": 41,
+          "hypWords": 42
+        },
+        "convertedMarkdownCer": {
+          "cer": 0.2327,
+          "editDistance": 57,
+          "refChars": 245,
+          "hypChars": 217
+        },
+        "convertedMarkdownWer": {
+          "wer": 0.2439,
+          "editDistance": 10,
+          "refWords": 41,
+          "hypWords": 38
+        },
+        "rawOcrNumericRecall": {
+          "recall": 0.8333,
+          "matched": 5,
+          "total": 6,
+          "matchedTokens": [
+            "4544",
+            "1315",
+            "2614",
+            "1510",
+            "2"
+          ],
+          "missingTokens": [
+            "1773"
+          ]
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 1,
+          "matched": 6,
+          "total": 6,
+          "matchedTokens": [
+            "4544",
+            "1773",
+            "1315",
+            "2614",
+            "1510",
+            "2"
+          ],
+          "missingTokens": []
+        },
+        "tableEvaluations": [
+          {
+            "tableId": "tbl:ford-training-es:p0004-01",
+            "cellAccuracy": 1,
+            "exactRowMatchRate": 1,
+            "matchedCells": 12,
+            "totalRefCells": 12,
+            "matchedRows": 6,
+            "totalRefRows": 6,
+            "mismatchedRows": [],
+            "reviewStatus": "human_verified",
+            "overrideApplied": "overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json"
+          }
+        ],
+        "visualInspectionNotes": "Maestro PNG (1179x1622) y WebP lossless idénticos en legibilidad. El OCR crudo leyó '1373' en fila B, pero el override verificado (tbl_ford-training-es_p0004-01.override.json) corrige la tabla a '1773'. Defecto residual: el override fija 2 columnas pero las filas no parcheadas conservan 3 columnas con relleno vacío y 'E = Ancho de vía | delantera | 1510' queda desplazado respecto a 'columns' (length 2)."
+      }
+    },
+    {
+      "sourceId": "ford-training-es",
+      "pageId": "page:ford-training-es:p0022",
+      "physicalPage": 22,
+      "printedPage": "20",
+      "printedPageConfidence": "verified",
+      "chapterId": "02-motor-25-v6-klde",
+      "sectionId": "sec:ford-training-es:02-motor-25-v6-klde",
+      "sectionFilePath": "corpus/ford-training-es/sections/02-motor-25-v6-klde.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 95.83,
+        "ocrWordCount": 241,
+        "lowConfidenceWordCountUnder60": 2,
+        "lowConfidenceWordCountUnder75": 2,
+        "rawOcrTextLength": 1181,
+        "convertedMarkdownProseLength": 1160,
+        "textRetentionRatio": 0.9822,
+        "masterAsset": {
+          "path": "corpus/ford-training-es/pages/p0022.master.png",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 1710895,
+          "sha256": "c37f893158fbba0c229686525ed38070a386ecb1b626add1a434b83f5b3ae67e"
+        },
+        "webAsset": {
+          "path": "corpus/ford-training-es/pages/web/p0022.web.webp",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 1047124,
+          "sha256": "a062dc24d6862f6927292619894b38c92f2736d2b326d9005890c96ac23f6268"
+        },
+        "contentType": "diagram",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-training-es:p0022-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 62.35,
+            "title": "Fig. 15 — Vista en perspectiva del motor 2.5L DOHC 24V V6 (KL-DE)",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-training-es",
+      "pageId": "page:ford-training-es:p0055",
+      "physicalPage": 55,
+      "printedPage": "53",
+      "printedPageConfidence": "verified",
+      "chapterId": "03-gestion-electronica-pcm-y-obd1",
+      "sectionId": "sec:ford-training-es:03-gestion-electronica-pcm-y-obd1",
+      "sectionFilePath": "corpus/ford-training-es/sections/03-gestion-electronica-pcm-y-obd1.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 91.92,
+        "ocrWordCount": 108,
+        "lowConfidenceWordCountUnder60": 5,
+        "lowConfidenceWordCountUnder75": 8,
+        "rawOcrTextLength": 522,
+        "convertedMarkdownProseLength": 484,
+        "textRetentionRatio": 0.9272,
+        "masterAsset": {
+          "path": "corpus/ford-training-es/pages/p0055.master.png",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 867736,
+          "sha256": "3208d71b1fefa134fd026792b17ea1fce6a14ec798b60606a10b8c01b9cec22b"
+        },
+        "webAsset": {
+          "path": "corpus/ford-training-es/pages/web/p0055.web.webp",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 555498,
+          "sha256": "2af5f40abbed23a8468abd1d4851059edea40923ab6d795a579f4d2ece9d9020"
+        },
+        "contentType": "schematic",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-training-es:p0055-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "pinout_connector",
+            "areaPercent": 21.87,
+            "title": "Fig. 58 — Sensor TPS con interruptor de ralentí integrado y pinout",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-training-es",
+      "pageId": "page:ford-training-es:p0060",
+      "physicalPage": 60,
+      "printedPage": "57",
+      "printedPageConfidence": "verified",
+      "chapterId": "03-gestion-electronica-pcm-y-obd1",
+      "sectionId": "sec:ford-training-es:03-gestion-electronica-pcm-y-obd1",
+      "sectionFilePath": "corpus/ford-training-es/sections/03-gestion-electronica-pcm-y-obd1.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 50.4,
+        "ocrWordCount": 138,
+        "lowConfidenceWordCountUnder60": 87,
+        "lowConfidenceWordCountUnder75": 102,
+        "rawOcrTextLength": 400,
+        "convertedMarkdownProseLength": 11,
+        "textRetentionRatio": 0.0275,
+        "masterAsset": {
+          "path": "corpus/ford-training-es/pages/p0060.master.png",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 1338314,
+          "sha256": "ca9cfb73ac23e613c2ee69c907200296f143857de60c66f3169d5f8b9b95c403"
+        },
+        "webAsset": {
+          "path": "corpus/ford-training-es/pages/web/p0060.web.webp",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 835500,
+          "sha256": "be1108f97e8f7afdd647ea361701a72197c4d6583a5d9fd8ec94a404da4f3e0e"
+        },
+        "contentType": "schematic",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "dense_schematic",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-training-es:p0060-01",
+            "extractionMode": "full_page_extract",
+            "figureKind": "electrical_schematic",
+            "areaPercent": 69.66,
+            "title": "Fig. 60 — Diagrama completo del circuito de control del motor (PCM)",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0060.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/ford-training-es/pages/web/p0060.web.webp"
+        ],
+        "verificationScope": "key_tokens_and_layout",
+        "verifiedPrintedPage": "57",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [],
+        "rawOcrCer": null,
+        "rawOcrWer": null,
+        "convertedMarkdownCer": null,
+        "convertedMarkdownWer": null,
+        "rawOcrNumericRecall": {
+          "recall": 0.1429,
+          "matched": 4,
+          "total": 28,
+          "matchedTokens": [
+            "57",
+            "VPWR",
+            "KAPWR",
+            "1E"
+          ],
+          "missingTokens": [
+            "1Q",
+            "BOO",
+            "W/GN",
+            "1R",
+            "2E",
+            "ECT",
+            "R/GN",
+            "1D",
+            "SML",
+            "W/R",
+            "1F",
+            "STO",
+            "LG/R",
+            "1I",
+            "STI",
+            "R/W",
+            "1B",
+            "R/BK",
+            "1A",
+            "MIL",
+            "2K",
+            "IAT",
+            "2F",
+            "TP"
+          ]
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 0.0357,
+          "matched": 1,
+          "total": 28,
+          "matchedTokens": [
+            "57"
+          ],
+          "missingTokens": [
+            "1Q",
+            "BOO",
+            "W/GN",
+            "1R",
+            "2E",
+            "ECT",
+            "R/GN",
+            "1D",
+            "SML",
+            "W/R",
+            "1F",
+            "STO",
+            "LG/R",
+            "1I",
+            "STI",
+            "R/W",
+            "1B",
+            "VPWR",
+            "R/BK",
+            "1A",
+            "KAPWR",
+            "1E",
+            "MIL",
+            "2K",
+            "IAT",
+            "2F",
+            "TP"
+          ]
+        },
+        "tableEvaluations": [],
+        "visualInspectionNotes": "Esquema PCM denso (Fig. 60). WebP lossless legible para los pines y colores principales (SML W/R, STO LG/R, STI R/W, VPWR R/BK). Confianza OCR baja (50.4%) y visualFallbackPreserved=true clasificados correctamente. En Markdown la máscara de full_page_extract limpia el ruido, aunque no inserta bloque de llamada de figura dentro del cuerpo por filtrar extractionMode==='full_page_extract'."
+      }
+    },
+    {
+      "sourceId": "ford-training-es",
+      "pageId": "page:ford-training-es:p0065",
+      "physicalPage": 65,
+      "printedPage": "62",
+      "printedPageConfidence": "verified",
+      "chapterId": "03-gestion-electronica-pcm-y-obd1",
+      "sectionId": "sec:ford-training-es:03-gestion-electronica-pcm-y-obd1",
+      "sectionFilePath": "corpus/ford-training-es/sections/03-gestion-electronica-pcm-y-obd1.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 86.85,
+        "ocrWordCount": 218,
+        "lowConfidenceWordCountUnder60": 27,
+        "lowConfidenceWordCountUnder75": 34,
+        "rawOcrTextLength": 1024,
+        "convertedMarkdownProseLength": 929,
+        "textRetentionRatio": 0.9072,
+        "masterAsset": {
+          "path": "corpus/ford-training-es/pages/p0065.master.png",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 1325833,
+          "sha256": "746e9d43f9baaa95a2a7e8647636a0b9083f8890aee0cf1191ca8b0f06e257db"
+        },
+        "webAsset": {
+          "path": "corpus/ford-training-es/pages/web/p0065.web.webp",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 788014,
+          "sha256": "3519f690c98e02dc32c41927216b3ea5d97decb1b8db3126ab705499c8a488bc"
+        },
+        "contentType": "diagram",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 2,
+        "figures": [
+          {
+            "figureId": "fig:ford-training-es:p0065-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 7.6,
+            "title": "Fig. 61 — Ubicación del conector de diagnóstico DLC junto a batería",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:ford-training-es:p0065-02",
+            "extractionMode": "page_region_render",
+            "figureKind": "pinout_connector",
+            "areaPercent": 16.81,
+            "title": "Fig. 62 — Conector DLC y cables adaptadores del probador STAR",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0065.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/ford-training-es/pages/web/p0065.web.webp"
+        ],
+        "verificationScope": "prose_and_tokens",
+        "verifiedPrintedPage": "62",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [],
+        "rawOcrCer": {
+          "cer": 0.3076,
+          "editDistance": 338,
+          "refChars": 1099,
+          "hypChars": 1241
+        },
+        "rawOcrWer": {
+          "wer": 0.4358,
+          "editDistance": 78,
+          "refWords": 179,
+          "hypWords": 218
+        },
+        "convertedMarkdownCer": {
+          "cer": 0.0455,
+          "editDistance": 50,
+          "refChars": 1099,
+          "hypChars": 1116
+        },
+        "convertedMarkdownWer": {
+          "wer": 0.1229,
+          "editDistance": 22,
+          "refWords": 179,
+          "hypWords": 188
+        },
+        "rawOcrNumericRecall": {
+          "recall": 1,
+          "matched": 7,
+          "total": 7,
+          "matchedTokens": [
+            "61",
+            "62",
+            "888",
+            "1682083",
+            "1682085",
+            "0132084",
+            "132082"
+          ],
+          "missingTokens": []
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 1,
+          "matched": 7,
+          "total": 7,
+          "matchedTokens": [
+            "61",
+            "62",
+            "888",
+            "1682083",
+            "1682085",
+            "0132084",
+            "132082"
+          ],
+          "missingTokens": []
+        },
+        "tableEvaluations": [],
+        "visualInspectionNotes": "Mejora clara respecto al piloto: XY-Cut + enmascarado de figuras elimina las etiquetas internas del DLC (VPWR, ABS STO, SML, GND) que antes interrumpían el paso 4 y la Nota. Defectos menores residuales: el ancla de Fig. 61 se inserta entre paso 3 y paso 4, la línea '2 Batería' se degrada a 'Pa' y los números verticales 1-5 de Fig. 62 se leen como 'UU bh YN'."
+      }
+    },
+    {
+      "sourceId": "ford-training-es",
+      "pageId": "page:ford-training-es:p0089",
+      "physicalPage": 89,
+      "printedPage": "86",
+      "printedPageConfidence": "verified",
+      "chapterId": "04-mantenimiento-lubricantes-y-colofon",
+      "sectionId": "sec:ford-training-es:04-mantenimiento-lubricantes-y-colofon",
+      "sectionFilePath": "corpus/ford-training-es/sections/04-mantenimiento-lubricantes-y-colofon.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 93.53,
+        "ocrWordCount": 215,
+        "lowConfidenceWordCountUnder60": 6,
+        "lowConfidenceWordCountUnder75": 7,
+        "rawOcrTextLength": 1275,
+        "convertedMarkdownProseLength": 1293,
+        "textRetentionRatio": 1.0141,
+        "masterAsset": {
+          "path": "corpus/ford-training-es/pages/p0089.master.png",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 1396734,
+          "sha256": "126c8ffc48cde8c084f2e2e976e9d9e168ba173b83589b5f4b29390905db679b"
+        },
+        "webAsset": {
+          "path": "corpus/ford-training-es/pages/web/p0089.web.webp",
+          "exists": true,
+          "widthPx": 1179,
+          "heightPx": 1622,
+          "sizeBytes": 873316,
+          "sha256": "f632f7d6d7e33eca66c10029e6e56dc4aa757d32f6f6c7d6dc8c0d04170e2056"
+        },
+        "contentType": "table",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-training-es:p0089-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "specification_table",
+            "areaPercent": 60.78,
+            "title": "Tabla de especificaciones de lubricantes y refrigerantes Ford",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 1,
+        "tables": [
+          {
+            "tableId": "tbl:ford-training-es:p0089-01",
+            "title": "Especificaciones de lubricantes y refrigerantes (Ford Probe 24V)",
+            "columnCount": 3,
+            "rowCount": 25,
+            "reviewStatus": "pending_review",
+            "overrideApplied": null,
+            "warnings": [
+              "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+              "Tokens con baja confianza (<75%): *C: (52%), ESR-M1C159-A (28%), ESR-M1C159-A (67%)"
+            ],
+            "columnMismatchRows": 0,
+            "hasMultiBlockSplit": false
+          }
+        ],
+        "pageWarnings": [],
+        "tableWarnings": [
+          "tbl:ford-training-es:p0089-01: Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+          "tbl:ford-training-es:p0089-01: Tokens con baja confianza (<75%): *C: (52%), ESR-M1C159-A (28%), ESR-M1C159-A (67%)"
+        ],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0089.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/ford-training-es/pages/web/p0089.web.webp"
+        ],
+        "verificationScope": "key_tokens_and_table",
+        "verifiedPrintedPage": "86",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [],
+        "rawOcrCer": null,
+        "rawOcrWer": null,
+        "convertedMarkdownCer": null,
+        "convertedMarkdownWer": null,
+        "rawOcrNumericRecall": {
+          "recall": 1,
+          "matched": 13,
+          "total": 13,
+          "matchedTokens": [
+            "86",
+            "-18",
+            "10W30",
+            "5W30",
+            "75W90",
+            "MERCON",
+            "ESE-M2C153-E",
+            "ESW-M1C87-A",
+            "ESA-M6C25-A",
+            "ESA-M1C172-A",
+            "ESR-M1C159-A",
+            "ESA-M1C75-B",
+            "ESA-M97B44-A"
+          ],
+          "missingTokens": []
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 1,
+          "matched": 13,
+          "total": 13,
+          "matchedTokens": [
+            "86",
+            "-18",
+            "10W30",
+            "5W30",
+            "75W90",
+            "MERCON",
+            "ESE-M2C153-E",
+            "ESW-M1C87-A",
+            "ESA-M6C25-A",
+            "ESA-M1C172-A",
+            "ESR-M1C159-A",
+            "ESA-M1C75-B",
+            "ESA-M97B44-A"
+          ],
+          "missingTokens": []
+        },
+        "tableEvaluations": [
+          {
+            "tableId": "tbl:ford-training-es:p0089-01",
+            "cellAccuracy": 0.8519,
+            "exactRowMatchRate": 0.7778,
+            "matchedCells": 23,
+            "totalRefCells": 27,
+            "matchedRows": 7,
+            "totalRefRows": 9,
+            "mismatchedRows": [
+              {
+                "expected": [
+                  "Casquillo del pedal de embrague",
+                  "Grasa lubricante permanente",
+                  "ESA-M1C75-B"
+                ],
+                "bestExtractedRow": [
+                  "Casquillo del pedal de embrague",
+                  "Grasa lubricante permanente ESA-M1C75-B",
+                  ""
+                ],
+                "matchedCells": 1
+              },
+              {
+                "expected": [
+                  "Cojinete de rueda trasero",
+                  "Grasa lubricante permanente",
+                  "ESA-M1C75-B"
+                ],
+                "bestExtractedRow": [
+                  "Cojinete de rueda trasero",
+                  "Grasa lubricante permanente ESA-M1C75-B",
+                  ""
+                ],
+                "matchedCells": 1
+              }
+            ],
+            "reviewStatus": "pending_review",
+            "overrideApplied": null
+          }
+        ],
+        "visualInspectionNotes": "Tabla nítida en WebP lossless; 100% de códigos Ford recuperados. Defecto tabular residual: líneas verticales de borde ('|') fusionan columnas 2 y 3 en algunas filas (p. ej. 'Grasa lubricante permanente | ESA-M1C75-B' en una sola celda) y las continuaciones multilínea de columna 2 se rompen en filas separadas."
+      }
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p0001",
+      "physicalPage": 1,
+      "printedPage": "cover",
+      "printedPageConfidence": "verified",
+      "chapterId": "00-preliminares-e-indices",
+      "sectionId": "sec:ford-workshop-es:00-preliminares-e-indices-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/00-preliminares-e-indices-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 81.63,
+        "ocrWordCount": 159,
+        "lowConfidenceWordCountUnder60": 25,
+        "lowConfidenceWordCountUnder75": 33,
+        "rawOcrTextLength": 689,
+        "convertedMarkdownProseLength": 630,
+        "textRetentionRatio": 0.9144,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p0001.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 174103,
+          "sha256": "54399dd12fb5fe0d6effb9b759bc691bd2fcce9c9d65f3c1e2d7bb9974b79e93"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p0001.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 407880,
+          "sha256": "accff55dde68d944c9505095c120d79f1f76e391d6c90ba0dabaffb44ece2c56"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 0,
+        "figures": [],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p0003",
+      "physicalPage": 3,
+      "printedPage": "unknown",
+      "printedPageConfidence": "unknown",
+      "chapterId": "00-preliminares-e-indices",
+      "sectionId": "sec:ford-workshop-es:00-preliminares-e-indices-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/00-preliminares-e-indices-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 81.75,
+        "ocrWordCount": 311,
+        "lowConfidenceWordCountUnder60": 45,
+        "lowConfidenceWordCountUnder75": 48,
+        "rawOcrTextLength": 2052,
+        "convertedMarkdownProseLength": 2026,
+        "textRetentionRatio": 0.9873,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p0003.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 195824,
+          "sha256": "1f4e165706040ff57340f9acfbb3159e8b65143aaf539717c8b907efb5b37cc3"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p0003.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 448874,
+          "sha256": "68e05f32739125d88c1445ed4efd402592c25ab92519f64c929104ab90929517"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 0,
+        "figures": [],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": [
+          "printed_page_unknown"
+        ]
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p0010",
+      "physicalPage": 10,
+      "printedPage": "intro",
+      "printedPageConfidence": "verified",
+      "chapterId": "00-preliminares-e-indices",
+      "sectionId": "sec:ford-workshop-es:00-preliminares-e-indices-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/00-preliminares-e-indices-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 93.98,
+        "ocrWordCount": 291,
+        "lowConfidenceWordCountUnder60": 7,
+        "lowConfidenceWordCountUnder75": 7,
+        "rawOcrTextLength": 1386,
+        "convertedMarkdownProseLength": 1347,
+        "textRetentionRatio": 0.9719,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p0010.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 172031,
+          "sha256": "c94ee58e4041269d5b368e1857c6ec1f2ab2dfdb64582adab2d114bf4c6d2b8b"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p0010.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 372418,
+          "sha256": "e4f96c85919e2a4b5d8acc723b6b1bbc9a4669c7130af12d4c1b74ff196afb2f"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 0,
+        "figures": [],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p0050",
+      "physicalPage": 50,
+      "printedPage": "01-00-3",
+      "printedPageConfidence": "inferred",
+      "chapterId": "01-informacion-general",
+      "sectionId": "sec:ford-workshop-es:01-informacion-general-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/01-informacion-general-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 85.22,
+        "ocrWordCount": 247,
+        "lowConfidenceWordCountUnder60": 35,
+        "lowConfidenceWordCountUnder75": 40,
+        "rawOcrTextLength": 1182,
+        "convertedMarkdownProseLength": 1298,
+        "textRetentionRatio": 1.0981,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p0050.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 140998,
+          "sha256": "a0d5f6d805fbbca5f8eaa2d8898436612af9e9fdb6e0b3e61c9771bfdbaa0ece"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p0050.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 334582,
+          "sha256": "ed2afaa8c937efd428e52468aee2d302057bb3534db814e081800856d77a6ed9"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 0,
+        "figures": [],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p0120",
+      "physicalPage": 120,
+      "printedPage": "unknown",
+      "printedPageConfidence": "unknown",
+      "chapterId": "00-piloto-general",
+      "sectionId": "sec:ford-workshop-es:00-piloto-general-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/00-piloto-general-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 84.89,
+        "ocrWordCount": 270,
+        "lowConfidenceWordCountUnder60": 34,
+        "lowConfidenceWordCountUnder75": 38,
+        "rawOcrTextLength": 1812,
+        "convertedMarkdownProseLength": 1763,
+        "textRetentionRatio": 0.973,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p0120.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 184194,
+          "sha256": "c99c9de4fb9f2330051c86c20076314ce0020286f253e301bd059b71d96d555f"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p0120.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 412546,
+          "sha256": "d27f0fac528fe12fd7c1e2115ed2a519b7178d7c92960201a7880e9e819fd466"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 2,
+        "figures": [
+          {
+            "figureId": "fig:ford-workshop-es:p0120-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 6.71,
+            "title": "Figura detectada ford-workshop-es PDF 120 (unknown)",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:ford-workshop-es:p0120-02",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 10.61,
+            "title": "N10527-A",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": [
+          "printed_page_unknown"
+        ]
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p0390",
+      "physicalPage": 390,
+      "printedPage": "03-01A-37",
+      "printedPageConfidence": "verified",
+      "chapterId": "03-01a-motor-20l",
+      "sectionId": "sec:ford-workshop-es:03-01a-motor-20l-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/03-01a-motor-20l-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 90.97,
+        "ocrWordCount": 180,
+        "lowConfidenceWordCountUnder60": 11,
+        "lowConfidenceWordCountUnder75": 13,
+        "rawOcrTextLength": 927,
+        "convertedMarkdownProseLength": 691,
+        "textRetentionRatio": 0.7454,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p0390.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 189965,
+          "sha256": "a90942ef8f183f30de08f772437014aef4e5e2fa7a7932b77affa758259bb791"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p0390.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 396694,
+          "sha256": "19a45c97f31d447054644b67869576abd1616db0b834505fd462caea9d0ca2a5"
+        },
+        "contentType": "diagram",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-workshop-es:p0390-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 45.48,
+            "title": "EA21572-A — Soportes de montaje del motor 2.0L",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0390.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/ford-workshop-es/pages/web/p0390.web.webp"
+        ],
+        "verificationScope": "key_tokens_and_layout",
+        "verifiedPrintedPage": "03-01A-37",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [],
+        "rawOcrCer": null,
+        "rawOcrWer": null,
+        "convertedMarkdownCer": null,
+        "convertedMarkdownWer": null,
+        "rawOcrNumericRecall": {
+          "recall": 0.7273,
+          "matched": 8,
+          "total": 11,
+          "matchedTokens": [
+            "2,0L",
+            "16-070",
+            "15-030A",
+            "21-068A",
+            "EA21572-A",
+            "01-02",
+            "12/93",
+            "03-01A-37"
+          ],
+          "missingTokens": [
+            "03-04A",
+            "03-12A",
+            "03-03A"
+          ]
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 0.4545,
+          "matched": 5,
+          "total": 11,
+          "matchedTokens": [
+            "16-070",
+            "15-030A",
+            "21-068A",
+            "01-02",
+            "03-01A-37"
+          ],
+          "missingTokens": [
+            "2,0L",
+            "EA21572-A",
+            "03-04A",
+            "03-12A",
+            "03-03A",
+            "12/93"
+          ]
+        },
+        "tableEvaluations": [],
+        "visualInspectionNotes": "Imagen WebP (2484x3508 lossless) totalmente nítida. Dos fallos críticos en conversión: (1) el normBox curado [0.05,0.13,0.50,0.43] cubre la lista 'Herramientas necesarias' (16-070, 15-030A, 21-068A) borrándola del Markdown mientras deja sin enmascarar la mitad derecha/inferior de EA21572-A; (2) el bloque inferior a 2 columnas (NOTA/AVISO/pasos 1-2 vs pasos 3-8) sigue intercalado en horizontal porque Tesseract PSM 3 fusiona ambas columnas en una misma línea TSV."
+      }
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p0485",
+      "physicalPage": 485,
+      "printedPage": "03-01B-40",
+      "printedPageConfidence": "verified",
+      "chapterId": "03-01b-motor-25l-v6",
+      "sectionId": "sec:ford-workshop-es:03-01b-motor-25l-v6-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/03-01b-motor-25l-v6-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 92.67,
+        "ocrWordCount": 259,
+        "lowConfidenceWordCountUnder60": 8,
+        "lowConfidenceWordCountUnder75": 12,
+        "rawOcrTextLength": 1353,
+        "convertedMarkdownProseLength": 1327,
+        "textRetentionRatio": 0.9808,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p0485.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 284236,
+          "sha256": "5f0bffc5dea681799c5b27c6c0d74cb1f63f2cc1fe08d418c6d99279b9d11372"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p0485.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 642444,
+          "sha256": "80c526c5526912ef97c4e219e5a9907466f04d6492e5621df1a9fa21bacbe1ab"
+        },
+        "contentType": "diagram",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 2,
+        "figures": [
+          {
+            "figureId": "fig:ford-workshop-es:p0485-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 9,
+            "title": "A16586-B — Secuencia de apriete de tornillos del volante 2.5L V6",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:ford-workshop-es:p0485-02",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 55.03,
+            "title": "A16588-C / PA19609-A — Montaje de embrague y alineador 21-044A",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p0515",
+      "physicalPage": 515,
+      "printedPage": "03-01B-72",
+      "printedPageConfidence": "verified",
+      "chapterId": "03-01b-motor-25l-v6",
+      "sectionId": "sec:ford-workshop-es:03-01b-motor-25l-v6-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/03-01b-motor-25l-v6-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 92.42,
+        "ocrWordCount": 222,
+        "lowConfidenceWordCountUnder60": 12,
+        "lowConfidenceWordCountUnder75": 15,
+        "rawOcrTextLength": 1025,
+        "convertedMarkdownProseLength": 1076,
+        "textRetentionRatio": 1.0498,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p0515.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 293639,
+          "sha256": "8a38d6ef8cbf49b8a4676aec78b7861e60ab8f1b195c9109a17aacf68c5eb851"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p0515.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 642092,
+          "sha256": "7749cbd36883b44c8a12b636291e33309137011b96a7e2e44c3049b7f9ca9092"
+        },
+        "contentType": "diagram",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-workshop-es:p0515-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 73.07,
+            "title": "A16550-B / A17142-B / PA18492-A — Calado de correa de distribución 2.5L V6",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0515.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/ford-workshop-es/pages/web/p0515.web.webp"
+        ],
+        "verificationScope": "key_tokens_and_layout",
+        "verifiedPrintedPage": "03-01B-72",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [],
+        "rawOcrCer": null,
+        "rawOcrWer": null,
+        "convertedMarkdownCer": null,
+        "convertedMarkdownWer": null,
+        "rawOcrNumericRecall": {
+          "recall": 1,
+          "matched": 20,
+          "total": 20,
+          "matchedTokens": [
+            "2,5L",
+            "86",
+            "38-51",
+            "87",
+            "88",
+            "37-44",
+            "89",
+            "90",
+            "91",
+            "92",
+            "93",
+            "94",
+            "19-25",
+            "95",
+            "A16550-B",
+            "A17142-B",
+            "PA18492-A",
+            "PA18405-A",
+            "PA18406-A",
+            "03-01B-72"
+          ],
+          "missingTokens": []
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 0.95,
+          "matched": 19,
+          "total": 20,
+          "matchedTokens": [
+            "86",
+            "38-51",
+            "87",
+            "88",
+            "37-44",
+            "89",
+            "90",
+            "91",
+            "92",
+            "93",
+            "94",
+            "19-25",
+            "95",
+            "A16550-B",
+            "A17142-B",
+            "PA18492-A",
+            "PA18405-A",
+            "PA18406-A",
+            "03-01B-72"
+          ],
+          "missingTokens": [
+            "2,5L"
+          ]
+        },
+        "tableEvaluations": [],
+        "visualInspectionNotes": "Regresión grave por enmascarado de figura: la imagen WebP es nítida y el OCR crudo alcanza 92.42%, pero el blueprint curado [0.03,0.07,0.90,0.91] (73.1% del área) usa extractionMode='page_region_render', haciendo que layout-analyzer elimine casi toda la prosa (pasos 86-95 y pares 38-51, 37-44, 19-25 Nm) del Markdown generado."
+      }
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p0544",
+      "physicalPage": 544,
+      "printedPage": "03-01B-101",
+      "printedPageConfidence": "verified",
+      "chapterId": "03-01b-motor-25l-v6",
+      "sectionId": "sec:ford-workshop-es:03-01b-motor-25l-v6-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/03-01b-motor-25l-v6-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 89.53,
+        "ocrWordCount": 605,
+        "lowConfidenceWordCountUnder60": 48,
+        "lowConfidenceWordCountUnder75": 66,
+        "rawOcrTextLength": 2900,
+        "convertedMarkdownProseLength": 2860,
+        "textRetentionRatio": 0.9862,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p0544.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 269039,
+          "sha256": "47cb4d862215b056199abf115232bcffa717830182707bcee2a61d86e3a86d29"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p0544.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 613178,
+          "sha256": "53e24b03716b9b9f657152f5c89609eb2edb98840a3fd5b99f715a6db483c0b7"
+        },
+        "contentType": "table",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "multi_block_table",
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-workshop-es:p0544-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "specification_table",
+            "areaPercent": 71.37,
+            "title": "Tabla maestra de pares de apriete — Motor 2.5L V6 (Nm)",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 1,
+        "tables": [
+          {
+            "tableId": "tbl:ford-workshop-es:p0544-01",
+            "title": "Pares de apriete Motor 2,5L (Manual de taller 12/93, 03-01B-101)",
+            "columnCount": 2,
+            "rowCount": 68,
+            "reviewStatus": "pending_review",
+            "overrideApplied": null,
+            "warnings": [
+              "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+              "Detectados 2 bloques tabulares paralelos; procesados secuencialmente por bloque.",
+              "Tokens con baja confianza (<75%): la. (60%), cigúeñal (75%), 19-25 (53%), 44-60 (69%), _m-OÉ—É—ÓÉá (0%), 7 (40%), (A) (69%), 7 (4%), inferior (59%), aceite. (56%)"
+            ],
+            "columnMismatchRows": 0,
+            "hasMultiBlockSplit": true
+          }
+        ],
+        "pageWarnings": [],
+        "tableWarnings": [
+          "tbl:ford-workshop-es:p0544-01: Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+          "tbl:ford-workshop-es:p0544-01: Detectados 2 bloques tabulares paralelos; procesados secuencialmente por bloque.",
+          "tbl:ford-workshop-es:p0544-01: Tokens con baja confianza (<75%): la. (60%), cigúeñal (75%), 19-25 (53%), 44-60 (69%), _m-OÉ—É—ÓÉá (0%), 7 (40%), (A) (69%), 7 (4%), inferior (59%), aceite. (56%)"
+        ],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0544.master.png + p0544.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/ford-workshop-es/pages/p0544.master.png",
+          "corpus/ford-workshop-es/pages/web/p0544.web.webp"
+        ],
+        "verificationScope": "key_tokens_and_table",
+        "verifiedPrintedPage": "03-01B-101",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [],
+        "rawOcrCer": null,
+        "rawOcrWer": null,
+        "convertedMarkdownCer": null,
+        "convertedMarkdownWer": null,
+        "rawOcrNumericRecall": {
+          "recall": 1,
+          "matched": 26,
+          "total": 26,
+          "matchedTokens": [
+            "29-41",
+            "19-25",
+            "38-44",
+            "157-166",
+            "8-10",
+            "74-103",
+            "67-93",
+            "44-60",
+            "40-55",
+            "32-46",
+            "38-51",
+            "12-17",
+            "25-34",
+            "123-140",
+            "61-67",
+            "18-26",
+            "68-99",
+            "86-116",
+            "43-61",
+            "74-102",
+            "75-104",
+            "31-46",
+            "16-22",
+            "94-126",
+            "89-117",
+            "03-01B-101"
+          ],
+          "missingTokens": []
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 1,
+          "matched": 26,
+          "total": 26,
+          "matchedTokens": [
+            "29-41",
+            "19-25",
+            "38-44",
+            "157-166",
+            "8-10",
+            "74-103",
+            "67-93",
+            "44-60",
+            "40-55",
+            "32-46",
+            "38-51",
+            "12-17",
+            "25-34",
+            "123-140",
+            "61-67",
+            "18-26",
+            "68-99",
+            "86-116",
+            "43-61",
+            "74-102",
+            "75-104",
+            "31-46",
+            "16-22",
+            "94-126",
+            "89-117",
+            "03-01B-101"
+          ],
+          "missingTokens": []
+        },
+        "tableEvaluations": [
+          {
+            "tableId": "tbl:ford-workshop-es:p0544-01",
+            "cellAccuracy": 0.9375,
+            "exactRowMatchRate": 0.875,
+            "matchedCells": 30,
+            "totalRefCells": 32,
+            "matchedRows": 14,
+            "totalRefRows": 16,
+            "mismatchedRows": [
+              {
+                "expected": [
+                  "Tornillo de la polea/amortiguador de vibraciones del cigüeñal",
+                  "157-166"
+                ],
+                "bestExtractedRow": [
+                  "Tornillo de la polea/amortiguador de vibraciones del cigúeñal de",
+                  "157-166"
+                ],
+                "matchedCells": 1
+              },
+              {
+                "expected": [
+                  "Tornillos del volante",
+                  "61-67"
+                ],
+                "bestExtractedRow": [
+                  "tomifos del volante",
+                  "61-67"
+                ],
+                "matchedCells": 1
+              }
+            ],
+            "reviewStatus": "pending_review",
+            "overrideApplied": null
+          }
+        ],
+        "visualInspectionNotes": "Maestro 600 DPI (4968x7016) y WebP lossless (2484x3508) igualmente legibles. Gran acierto de table-extractor: detecta y separa limpiamente los 2 bloques paralelos ('--- Bloque 2 ---') sin mezclar filas izquierda/derecha como ocurría en el piloto. Carencias residuales: los bordes verticales de tabla ('|') entran en celdas OCR ('| 61-67 |') y las filas con celda Nm vacía ('véase el texto') provocan fusiones indebidas de 3 filas en Bloque 2 (43-61 y 74-102 absorbidas en la fila 86-116)."
+      }
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p0649",
+      "physicalPage": 649,
+      "printedPage": "03-05A-6",
+      "printedPageConfidence": "verified",
+      "chapterId": "03-05a-correas-motor-20l",
+      "sectionId": "sec:ford-workshop-es:03-05a-correas-motor-20l-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/03-05a-correas-motor-20l-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 96,
+        "ocrWordCount": 749,
+        "lowConfidenceWordCountUnder60": 1,
+        "lowConfidenceWordCountUnder75": 4,
+        "rawOcrTextLength": 3777,
+        "convertedMarkdownProseLength": 3746,
+        "textRetentionRatio": 0.9918,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p0649.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 371556,
+          "sha256": "3301a9edd165235227c683ad6d5170ca16f502eb82eebe0d9563f82b4dac3600"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p0649.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 818264,
+          "sha256": "fa26ac32a5951050f5dd8f127b9c500525c41941e245d8c1d4d0bbb03d4300a0"
+        },
+        "contentType": "diagram",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "interleaved_figures",
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-workshop-es:p0649-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 88.36,
+            "title": "A20165-A / A20166-A — Inspección de correas de transmisión 2.0L",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0649.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/ford-workshop-es/pages/web/p0649.web.webp"
+        ],
+        "verificationScope": "key_tokens_and_layout",
+        "verifiedPrintedPage": "03-05A-6",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [],
+        "rawOcrCer": null,
+        "rawOcrWer": null,
+        "convertedMarkdownCer": null,
+        "convertedMarkdownWer": null,
+        "rawOcrNumericRecall": {
+          "recall": 1,
+          "matched": 7,
+          "total": 7,
+          "matchedTokens": [
+            "2,0L",
+            "48.000",
+            "30.000",
+            "A20165-A",
+            "A20166-A",
+            "03-05A-6",
+            "12/93"
+          ],
+          "missingTokens": []
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 0.7143,
+          "matched": 5,
+          "total": 7,
+          "matchedTokens": [
+            "48.000",
+            "30.000",
+            "A20165-A",
+            "A20166-A",
+            "03-05A-6"
+          ],
+          "missingTokens": [
+            "2,0L",
+            "12/93"
+          ]
+        },
+        "tableEvaluations": [],
+        "visualInspectionNotes": "WebP (2484x3508 lossless) conserva ambas ilustraciones (A20165-A, A20166-A), el margen izquierdo y el folio 03-05A-6. Regresión grave en Markdown: el blueprint curado [0.02,0.03,0.96,0.97] (88.4% área) con extractionMode='page_region_render' enmascaró el 100% de la prosa técnica pese a una confianza OCR del 96%."
+      }
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p1450",
+      "physicalPage": 1450,
+      "printedPage": "17-02B-9",
+      "printedPageConfidence": "verified",
+      "chapterId": "17-alumbrado-y-diagnostico",
+      "sectionId": "sec:ford-workshop-es:17-alumbrado-y-diagnostico-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/17-alumbrado-y-diagnostico-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 91.23,
+        "ocrWordCount": 516,
+        "lowConfidenceWordCountUnder60": 31,
+        "lowConfidenceWordCountUnder75": 38,
+        "rawOcrTextLength": 2336,
+        "convertedMarkdownProseLength": 2324,
+        "textRetentionRatio": 0.9949,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p1450.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 225122,
+          "sha256": "7ed277ec5ef3a29c68666f249040858717233ee29b7bfce67afefe96a484092f"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p1450.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 540122,
+          "sha256": "accfc5b179e7f023192c5ec458be40ccb148181a7f67a17460ea840bcad2c1f6"
+        },
+        "contentType": "table",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:ford-workshop-es:p1450-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "specification_table",
+            "areaPercent": 75.67,
+            "title": "Pruebas entre terminales IE14–IE17 (Iluminación de acceso)",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 1,
+        "tables": [
+          {
+            "tableId": "tbl:ford-workshop-es:p1450-01",
+            "title": "Pruebas entre terminales IE14–IE17 (17-02B-9)",
+            "columnCount": 4,
+            "rowCount": 25,
+            "reviewStatus": "pending_review",
+            "overrideApplied": null,
+            "warnings": [
+              "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+              "Tokens con baja confianza (<75%): IE14 (35%), superior (7%), a (7%), yo (34%), IE45 (19%), P> (15%), el (70%), terminal (48%), P>|PASAR (37%), eo (67%)"
+            ],
+            "columnMismatchRows": 0,
+            "hasMultiBlockSplit": false
+          }
+        ],
+        "pageWarnings": [],
+        "tableWarnings": [
+          "tbl:ford-workshop-es:p1450-01: Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+          "tbl:ford-workshop-es:p1450-01: Tokens con baja confianza (<75%): IE14 (35%), superior (7%), a (7%), yo (34%), IE45 (19%), P> (15%), el (70%), terminal (48%), P>|PASAR (37%), eo (67%)"
+        ],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p1465",
+      "physicalPage": 1465,
+      "printedPage": "18-01-6",
+      "printedPageConfidence": "verified",
+      "chapterId": "18-distribucion-electrica-e-indice",
+      "sectionId": "sec:ford-workshop-es:18-distribucion-electrica-e-indice-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/18-distribucion-electrica-e-indice-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 88.89,
+        "ocrWordCount": 358,
+        "lowConfidenceWordCountUnder60": 30,
+        "lowConfidenceWordCountUnder75": 39,
+        "rawOcrTextLength": 1937,
+        "convertedMarkdownProseLength": 1753,
+        "textRetentionRatio": 0.905,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p1465.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 203664,
+          "sha256": "e335a55b88cc60f389f9b85653b31d2482056f1a1e06964eef874ea5bc03ad11"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p1465.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 521176,
+          "sha256": "26dbcde86c69942f8d39b0df4b687a53a21c4085daf248e3392ed4c1350c8eb7"
+        },
+        "contentType": "table",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "multi_column_layout",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 3,
+        "figures": [
+          {
+            "figureId": "fig:ford-workshop-es:p1465-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "electrical_schematic",
+            "areaPercent": 13.86,
+            "title": "PA19782-A — Caja de fusibles interior y etiqueta de tapa",
+            "legibilityReview": "partially_recovered"
+          },
+          {
+            "figureId": "fig:ford-workshop-es:p1465-02",
+            "extractionMode": "page_region_render",
+            "figureKind": "pinout_connector",
+            "areaPercent": 9.24,
+            "title": "PA19487-C — Numeración de posiciones 1–15 de la caja de fusibles interior",
+            "legibilityReview": "partially_recovered"
+          },
+          {
+            "figureId": "fig:ford-workshop-es:p1465-03",
+            "extractionMode": "page_region_render",
+            "figureKind": "specification_table",
+            "areaPercent": 36.76,
+            "title": "Tabla de fusibles interiores 1–15 (capacidad, color y circuitos)",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 1,
+        "tables": [
+          {
+            "tableId": "tbl:ford-workshop-es:p1465-03",
+            "title": "Panel de fusibles interior 1–15 (18-01-6)",
+            "columnCount": 4,
+            "rowCount": 24,
+            "reviewStatus": "pending_review",
+            "overrideApplied": null,
+            "warnings": [
+              "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+              "Tokens con baja confianza (<75%): Panel (70%), (Azul) (56%), Limpia/lavaparabrisas (65%)"
+            ],
+            "columnMismatchRows": 0,
+            "hasMultiBlockSplit": false
+          }
+        ],
+        "pageWarnings": [],
+        "tableWarnings": [
+          "tbl:ford-workshop-es:p1465-03: Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+          "tbl:ford-workshop-es:p1465-03: Tokens con baja confianza (<75%): Panel (70%), (Azul) (56%), Limpia/lavaparabrisas (65%)"
+        ],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "pageId": "page:ford-workshop-es:p1492",
+      "physicalPage": 1492,
+      "printedPage": "Indice-15",
+      "printedPageConfidence": "verified",
+      "chapterId": "18-distribucion-electrica-e-indice",
+      "sectionId": "sec:ford-workshop-es:18-distribucion-electrica-e-indice-piloto",
+      "sectionFilePath": "corpus/ford-workshop-es/sections/18-distribucion-electrica-e-indice-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 59.5,
+        "ocrWordCount": 719,
+        "lowConfidenceWordCountUnder60": 320,
+        "lowConfidenceWordCountUnder75": 368,
+        "rawOcrTextLength": 3714,
+        "convertedMarkdownProseLength": 3589,
+        "textRetentionRatio": 0.9663,
+        "masterAsset": {
+          "path": "corpus/ford-workshop-es/pages/p1492.master.png",
+          "exists": true,
+          "widthPx": 4968,
+          "heightPx": 7016,
+          "sizeBytes": 355136,
+          "sha256": "1aff2eb89b38c463ef656049c030da1e6f5f873b63be120dc292496f2c718043"
+        },
+        "webAsset": {
+          "path": "corpus/ford-workshop-es/pages/web/p1492.web.webp",
+          "exists": true,
+          "widthPx": 2484,
+          "heightPx": 3508,
+          "sizeBytes": 868458,
+          "sha256": "d6ce262fbb896ba9b58ddae740d7974260306d664cf2d37fe7f639ed10307ecb"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "interleaved_figures",
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 0,
+        "figures": [],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0001",
+      "physicalPage": 1,
+      "printedPage": "cover",
+      "printedPageConfidence": "verified",
+      "chapterId": "ch00-frontmatter-and-contents",
+      "sectionId": "sec:haynes:ch00-frontmatter-and-contents-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch00-frontmatter-and-contents-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 83.26,
+        "ocrWordCount": 7,
+        "lowConfidenceWordCountUnder60": 1,
+        "lowConfidenceWordCountUnder75": 2,
+        "rawOcrTextLength": 28,
+        "convertedMarkdownProseLength": 28,
+        "textRetentionRatio": 1,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0001.master.png",
+          "exists": true,
+          "widthPx": 1182,
+          "heightPx": 1492,
+          "sizeBytes": 1434725,
+          "sha256": "c3507e4c8182a5955581c1ec696ce7491bc500359f2dad2ddb2f329930713bf0"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0001.web.webp",
+          "exists": true,
+          "widthPx": 1182,
+          "heightPx": 1492,
+          "sizeBytes": 123870,
+          "sha256": "e6c82beac568f17669230296f6ca50efe6059bb2ddb605767f60ad9fb8f1f43b"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 2,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0001-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 65.99,
+            "title": "Figura detectada haynes PDF 1 (cover)",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:haynes:p0001-02",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 40.01,
+            "title": "Figura detectada haynes PDF 1 (cover)",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0005",
+      "physicalPage": 5,
+      "printedPage": "0-5",
+      "printedPageConfidence": "inferred",
+      "chapterId": "ch00-frontmatter-and-contents",
+      "sectionId": "sec:haynes:ch00-frontmatter-and-contents-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch00-frontmatter-and-contents-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 94.32,
+        "ocrWordCount": 571,
+        "lowConfidenceWordCountUnder60": 6,
+        "lowConfidenceWordCountUnder75": 9,
+        "rawOcrTextLength": 2857,
+        "convertedMarkdownProseLength": 2651,
+        "textRetentionRatio": 0.9279,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0005.master.png",
+          "exists": true,
+          "widthPx": 1189,
+          "heightPx": 1557,
+          "sizeBytes": 2009333,
+          "sha256": "e259fcde8eaf8cca6772f9d4ea6992468c663f279c5ca9db8089f9ec8c75622e"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0005.web.webp",
+          "exists": true,
+          "widthPx": 1189,
+          "heightPx": 1557,
+          "sizeBytes": 417826,
+          "sha256": "e8667fef618e2265167511008133271591fede8c3ba374120f173a0310a4b044"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 0,
+        "figures": [],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0050",
+      "physicalPage": 50,
+      "printedPage": "1-23",
+      "printedPageConfidence": "verified",
+      "chapterId": "ch01-tune-up-and-routine-maintenance",
+      "sectionId": "sec:haynes:ch01-tune-up-and-routine-maintenance-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch01-tune-up-and-routine-maintenance-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 91.69,
+        "ocrWordCount": 839,
+        "lowConfidenceWordCountUnder60": 36,
+        "lowConfidenceWordCountUnder75": 62,
+        "rawOcrTextLength": 4087,
+        "convertedMarkdownProseLength": 3754,
+        "textRetentionRatio": 0.9185,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0050.master.png",
+          "exists": true,
+          "widthPx": 1172,
+          "heightPx": 1545,
+          "sizeBytes": 2749019,
+          "sha256": "25c2243eee307d25c4fd858b577aa14e798b4ddc51897af68f14cad4dde4e83a"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0050.web.webp",
+          "exists": true,
+          "widthPx": 1172,
+          "heightPx": 1545,
+          "sizeBytes": 611560,
+          "sha256": "8ee74b3b8514b2ba94c4f1548f25073fce2e08da6a99558e5708a522191c7aa9"
+        },
+        "contentType": "photograph",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 3,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0050-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "photograph",
+            "areaPercent": 7.5,
+            "title": "Fig. 22.7 — Idle speed screw location on throttle body",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:haynes:p0050-02",
+            "extractionMode": "page_region_render",
+            "figureKind": "photograph",
+            "areaPercent": 7.68,
+            "title": "Fig. 23.5 — Timing check tools (vacuum plugs, timing light, wrench)",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:haynes:p0050-03",
+            "extractionMode": "page_region_render",
+            "figureKind": "pinout_connector",
+            "areaPercent": 14.31,
+            "title": "Fig. 23.10 — Data Link Connector (DLC) GND and TEN jumper diagram",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0050.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/haynes/pages/web/p0050.web.webp"
+        ],
+        "verificationScope": "key_tokens_and_layout",
+        "verifiedPrintedPage": "1-23",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [],
+        "rawOcrCer": null,
+        "rawOcrWer": null,
+        "convertedMarkdownCer": null,
+        "convertedMarkdownWer": null,
+        "rawOcrNumericRecall": {
+          "recall": 1,
+          "matched": 11,
+          "total": 11,
+          "matchedTokens": [
+            "1-23",
+            "22.7",
+            "23.5",
+            "23.10",
+            "1997",
+            "30,000",
+            "24",
+            "SPOUT",
+            "TEN",
+            "GND",
+            "VECI"
+          ],
+          "missingTokens": []
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 0.9091,
+          "matched": 10,
+          "total": 11,
+          "matchedTokens": [
+            "1-23",
+            "23.5",
+            "23.10",
+            "1997",
+            "30,000",
+            "24",
+            "SPOUT",
+            "TEN",
+            "GND",
+            "VECI"
+          ],
+          "missingTokens": [
+            "22.7"
+          ]
+        },
+        "tableEvaluations": [],
+        "visualInspectionNotes": "WebP preserva nítidamente las fotos y el diagrama DLC (GND-TEN). Los 3 recortes curados están bien acotados (7.5%, 7.7%, 14.3% área) y no borran prosa. Carencia pendiente: el texto inferior a 3 columnas (Sección 22 vs Sección 23 pasos 1-6 vs pasos 7-12) sigue intercalándose línea a línea en el Markdown."
+      }
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0063",
+      "physicalPage": 63,
+      "printedPage": "2A-6",
+      "printedPageConfidence": "verified",
+      "chapterId": "ch02a-four-cylinder-engine",
+      "sectionId": "sec:haynes:ch02a-four-cylinder-engine-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch02a-four-cylinder-engine-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 92.98,
+        "ocrWordCount": 435,
+        "lowConfidenceWordCountUnder60": 7,
+        "lowConfidenceWordCountUnder75": 20,
+        "rawOcrTextLength": 2134,
+        "convertedMarkdownProseLength": 1998,
+        "textRetentionRatio": 0.9363,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0063.master.png",
+          "exists": true,
+          "widthPx": 1153,
+          "heightPx": 1549,
+          "sizeBytes": 2856338,
+          "sha256": "dccad0a2a971aafc5702bd629856886744c74d4288123e4f36435b199b52f3eb"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0063.web.webp",
+          "exists": true,
+          "widthPx": 1153,
+          "heightPx": 1549,
+          "sizeBytes": 600050,
+          "sha256": "99f224c72798de7de88d1646b0d6c9dbf7c92cc29ff07c6cbbc38cba5f5649d2"
+        },
+        "contentType": "photograph",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "interleaved_figures",
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0063-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "photograph",
+            "areaPercent": 81.67,
+            "title": "2.0L Four-cylinder timing belt and pulley photo sequence (2A-6)",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0074",
+      "physicalPage": 74,
+      "printedPage": "2B-1",
+      "printedPageConfidence": "verified",
+      "chapterId": "ch02b-v6-engine",
+      "sectionId": "sec:haynes:ch02b-v6-engine-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch02b-v6-engine-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 85.06,
+        "ocrWordCount": 226,
+        "lowConfidenceWordCountUnder60": 27,
+        "lowConfidenceWordCountUnder75": 39,
+        "rawOcrTextLength": 1244,
+        "convertedMarkdownProseLength": 1240,
+        "textRetentionRatio": 0.9968,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0074.master.png",
+          "exists": true,
+          "widthPx": 1193,
+          "heightPx": 1530,
+          "sizeBytes": 1558616,
+          "sha256": "f03086ab88945dc1e6cf8c04e7940c27831291f86b972a0c56b11e4f63468eee"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0074.web.webp",
+          "exists": true,
+          "widthPx": 1193,
+          "heightPx": 1530,
+          "sizeBytes": 983708,
+          "sha256": "ad61d32164b8d5c5698f137091e8654a7d45e8f27ad2c0e047a30f1a470f50c6"
+        },
+        "contentType": "table",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "reviewed",
+        "anomalies": [
+          "interleaved_figures",
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": "overrides/haynes/pages/p0074.override.json",
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0074-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 81.69,
+            "title": "Chapter 2B V6 Engine general specifications & distributor firing order",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [
+          "Verificado visualmente en p0074.master.png: cilindrada V6 = 152.2 cubic inches (2.5 liters) (OCR leyo 462.2 / 2.6) y orden de encendido = 1-2-3-4-5-6 (OCR leyo 1-2-3-4-6-6)."
+        ],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0074.web.webp + overrides/haynes/pages/p0074.override.json)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/haynes/pages/web/p0074.web.webp"
+        ],
+        "verificationScope": "key_tokens_and_layout",
+        "verifiedPrintedPage": "2B-1",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [
+          "overrides/haynes/pages/p0074.override.json"
+        ],
+        "rawOcrCer": null,
+        "rawOcrWer": null,
+        "convertedMarkdownCer": null,
+        "convertedMarkdownWer": null,
+        "rawOcrNumericRecall": {
+          "recall": 0.6,
+          "matched": 6,
+          "total": 10,
+          "matchedTokens": [
+            "2B-1",
+            "3.33",
+            "2.92",
+            "1-3-5",
+            "1993",
+            "1998"
+          ],
+          "missingTokens": [
+            "152.2",
+            "2.5",
+            "2-4-6",
+            "1-2-3-4-5-6"
+          ]
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 0.9,
+          "matched": 9,
+          "total": 10,
+          "matchedTokens": [
+            "2B-1",
+            "3.33",
+            "2.92",
+            "152.2",
+            "2.5",
+            "1-3-5",
+            "1-2-3-4-5-6",
+            "1993",
+            "1998"
+          ],
+          "missingTokens": [
+            "2-4-6"
+          ]
+        },
+        "tableEvaluations": [],
+        "visualInspectionNotes": "En p0074.web.webp se lee claramente '152.2 cubic inches (2.5 liters)', 'Rear bank 1-3-5', 'Front bank 2-4-6' y 'Firing order 1-2-3-4-5-6'. El OCR crudo sigue produciendo '462.2', '2.6', '24-6' y '1-2-3-4-6-6'; el override de página (overrides/haynes/pages/p0074.override.json) inyecta correctamente la nota verificada en el Markdown y actualiza reviewStatus='reviewed'. Regresión grave: el recorte curado [0.02,0.08,0.97,0.94] (81.7% área, page_region_render) enmascaró el 100% del cuerpo textual/especificaciones en el Markdown."
+      }
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0075",
+      "physicalPage": 75,
+      "printedPage": "2B-2",
+      "printedPageConfidence": "verified",
+      "chapterId": "ch02b-v6-engine",
+      "sectionId": "sec:haynes:ch02b-v6-engine-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch02b-v6-engine-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 90.27,
+        "ocrWordCount": 625,
+        "lowConfidenceWordCountUnder60": 30,
+        "lowConfidenceWordCountUnder75": 61,
+        "rawOcrTextLength": 3059,
+        "convertedMarkdownProseLength": 2637,
+        "textRetentionRatio": 0.862,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0075.master.png",
+          "exists": true,
+          "widthPx": 1180,
+          "heightPx": 1546,
+          "sizeBytes": 1974781,
+          "sha256": "959bea4c0231f3e9f22b01f2ee55724aa005093eb5b2ee2ffa59c1d60f0b51a3"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0075.web.webp",
+          "exists": true,
+          "widthPx": 1180,
+          "heightPx": 1546,
+          "sizeBytes": 1131086,
+          "sha256": "6588efede2ad7898bff891feeb3b8bfbb405ad7a2ff0fe0ce15def054b0f3233"
+        },
+        "contentType": "table",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "multi_block_table",
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0075-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "specification_table",
+            "areaPercent": 56.04,
+            "title": "V6 Engine oil pump clearances and torque specifications table (2B-2)",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 1,
+        "tables": [
+          {
+            "tableId": "tbl:haynes:p0075-01",
+            "title": "2.5L V6 Oil Pump Clearances and Torque Specifications (Haynes 2B-2)",
+            "columnCount": 2,
+            "rowCount": 47,
+            "reviewStatus": "reviewed",
+            "overrideApplied": "overrides/haynes/tables/tbl_haynes_p0075-01.override.json",
+            "warnings": [
+              "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+              "Tokens con baja confianza (<75%): maximum, (65%), maximum, (69%), Ft-Ibs (49%), 14 (63%), to (46%), 18 (46%), 1410 (7%), bolts. (17%), 71 (63%), in-Ibs (61%)",
+              "Aplicado override verificado: overrides/haynes/tables/tbl_haynes_p0075-01.override.json"
+            ],
+            "columnMismatchRows": 0,
+            "hasMultiBlockSplit": false
+          }
+        ],
+        "pageWarnings": [],
+        "tableWarnings": [
+          "tbl:haynes:p0075-01: Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+          "tbl:haynes:p0075-01: Tokens con baja confianza (<75%): maximum, (65%), maximum, (69%), Ft-Ibs (49%), 14 (63%), to (46%), 18 (46%), 1410 (7%), bolts. (17%), 71 (63%), in-Ibs (61%)",
+          "tbl:haynes:p0075-01: Aplicado override verificado: overrides/haynes/tables/tbl_haynes_p0075-01.override.json"
+        ],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0075.master.png + p0075.web.webp + overrides/haynes/tables/tbl_haynes_p0075-01.override.json)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/haynes/pages/p0075.master.png",
+          "corpus/haynes/pages/web/p0075.web.webp"
+        ],
+        "verificationScope": "key_tokens_and_table",
+        "verifiedPrintedPage": "2B-2",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [
+          "overrides/haynes/tables/tbl_haynes_p0075-01.override.json"
+        ],
+        "rawOcrCer": null,
+        "rawOcrWer": null,
+        "convertedMarkdownCer": null,
+        "convertedMarkdownWer": null,
+        "rawOcrNumericRecall": {
+          "recall": 0.9091,
+          "matched": 20,
+          "total": 22,
+          "matchedTokens": [
+            "2B-2",
+            "0.0087",
+            "0.0078",
+            "0.0051",
+            "1.842",
+            "28 to 38",
+            "14 to 18",
+            "71 to 88",
+            "116 to 122",
+            "27 to 32",
+            "90 to 103",
+            "98 to 123",
+            "90-degrees",
+            "45 to 49",
+            "45 to 70",
+            "54 to 76",
+            "50 to 68",
+            "63 to 86",
+            "32 to 44",
+            "41 to 59"
+          ],
+          "missingTokens": [
+            "17 to 19",
+            "55 to 77"
+          ]
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 0.9545,
+          "matched": 21,
+          "total": 22,
+          "matchedTokens": [
+            "2B-2",
+            "0.0087",
+            "0.0078",
+            "0.0051",
+            "1.842",
+            "28 to 38",
+            "14 to 18",
+            "71 to 88",
+            "116 to 122",
+            "27 to 32",
+            "90 to 103",
+            "98 to 123",
+            "90-degrees",
+            "45 to 49",
+            "45 to 70",
+            "54 to 76",
+            "50 to 68",
+            "55 to 77",
+            "63 to 86",
+            "32 to 44",
+            "41 to 59"
+          ],
+          "missingTokens": [
+            "17 to 19"
+          ]
+        },
+        "tableEvaluations": [
+          {
+            "tableId": "tbl:haynes:p0075-01",
+            "cellAccuracy": 0.825,
+            "exactRowMatchRate": 0.7,
+            "matchedCells": 33,
+            "totalRefCells": 40,
+            "matchedRows": 14,
+            "totalRefRows": 20,
+            "mismatchedRows": [
+              {
+                "expected": [
+                  "Driven rotor-to-pump body clearance",
+                  "0.0087 inch maximum"
+                ],
+                "bestExtractedRow": [
+                  "Driven rotor-to-pump body clearance",
+                  "0.0087 inch maximum,"
+                ],
+                "matchedCells": 1
+              },
+              {
+                "expected": [
+                  "Clearance over rotors",
+                  "0.0051 inch maximum"
+                ],
+                "bestExtractedRow": [
+                  "Clearance over rotor",
+                  "0.0051 inch maximum,"
+                ],
+                "matchedCells": 0
+              },
+              {
+                "expected": [
+                  "Exhaust manifold heat shield bolts",
+                  "71 to 88 in-lbs"
+                ],
+                "bestExtractedRow": [
+                  "Exhaust manifold heat shield bolts.",
+                  "71 to 88 in-Ibs"
+                ],
+                "matchedCells": 1
+              },
+              {
+                "expected": [
+                  "Timing belt cover bolts",
+                  "71 to 88 in-lbs"
+                ],
+                "bestExtractedRow": [
+                  "Timing belt cover bolts",
+                  "71 to 88 in-Ibs"
+                ],
+                "matchedCells": 1
+              },
+              {
+                "expected": [
+                  "Idler pulley bolts",
+                  "28 to 38"
+                ],
+                "bestExtractedRow": [
+                  "Idler pulley bolts",
+                  "28 to38"
+                ],
+                "matchedCells": 1
+              },
+              {
+                "expected": [
+                  "Camshaft bearing cap bolts",
+                  "98 to 123 in-lbs"
+                ],
+                "bestExtractedRow": [
+                  "Camshaft bearing cap bolts",
+                  "98 to 123 in-Ibs"
+                ],
+                "matchedCells": 1
+              }
+            ],
+            "reviewStatus": "reviewed",
+            "overrideApplied": "overrides/haynes/tables/tbl_haynes_p0075-01.override.json"
+          }
+        ],
+        "visualInspectionNotes": "Maestro PNG y WebP igualmente legibles. BUG CRÍTICO DETECTADO: splitParallelTableBlocks dividió erróneamente esta tabla única clave-valor con puntos guía en 2 bloques verticales ('--- Bloque 2 ---'), dejando las descripciones sin valor en Bloque 1 (salvo las 2 filas parcheadas por override a '14 to 18') y los valores huérfanos en Bloque 2 (donde persisten '1410 18' sin parchear y un error OCR no detectado previamente: '56 to 77' frente al real '55 to 77' en Front mount Insulator-to-crossmember nuts). Además, el override marcó reviewStatus='human_verified' sobre la tabla estructuralmente partida."
+      }
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0132",
+      "physicalPage": 132,
+      "printedPage": "3-18",
+      "printedPageConfidence": "verified",
+      "chapterId": "ch03-cooling-heating-ac",
+      "sectionId": "sec:haynes:ch03-cooling-heating-ac-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch03-cooling-heating-ac-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 90.59,
+        "ocrWordCount": 142,
+        "lowConfidenceWordCountUnder60": 6,
+        "lowConfidenceWordCountUnder75": 12,
+        "rawOcrTextLength": 722,
+        "convertedMarkdownProseLength": 722,
+        "textRetentionRatio": 1,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0132.master.png",
+          "exists": true,
+          "widthPx": 1183,
+          "heightPx": 409,
+          "sizeBytes": 454318,
+          "sha256": "ab59660bd67031302c88cb7075928d51c6f0b182b3270add47d45498b17904bb"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0132.web.webp",
+          "exists": true,
+          "widthPx": 1183,
+          "heightPx": 409,
+          "sizeBytes": 85284,
+          "sha256": "aad481f83d48af07535e753be4e998e3e7a28d376c615648c527531d1627c34d"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "illegible_or_damaged",
+        "anomalies": [
+          "partial_crop",
+          "interleaved_figures",
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 0,
+        "figures": [],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [
+          "Partial-height scanned image (1183x409 px) inside synthetic MediaBox."
+        ],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0132.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/haynes/pages/web/p0132.web.webp"
+        ],
+        "verificationScope": "full_page_text",
+        "verifiedPrintedPage": "3-18",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [],
+        "rawOcrCer": {
+          "cer": 0.0093,
+          "editDistance": 8,
+          "refChars": 858,
+          "hypChars": 863
+        },
+        "rawOcrWer": {
+          "wer": 0.0504,
+          "editDistance": 7,
+          "refWords": 139,
+          "hypWords": 142
+        },
+        "convertedMarkdownCer": {
+          "cer": 0.0186,
+          "editDistance": 16,
+          "refChars": 858,
+          "hypChars": 863
+        },
+        "convertedMarkdownWer": {
+          "wer": 0.0791,
+          "editDistance": 11,
+          "refWords": 139,
+          "hypWords": 142
+        },
+        "rawOcrNumericRecall": {
+          "recall": 1,
+          "matched": 5,
+          "total": 5,
+          "matchedTokens": [
+            "3-18",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "missingTokens": []
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 1,
+          "matched": 5,
+          "total": 5,
+          "matchedTokens": [
+            "3-18",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "missingTokens": []
+        },
+        "tableEvaluations": [],
+        "visualInspectionNotes": "Anomalía partial_crop (1183x409 px) y estado illegible_or_damaged + visualFallbackPreserved=true detectados correctamente. BUGS DETECTADOS: (1) region-detector clasificó el fondo gris del papel Haynes (lum < 228) como una figura de 88.7% del área (fig:haynes:p0132-01), haciendo que layout-analyzer borrara el 100% del texto de la sección Markdown pese a que el OCR crudo tenía muy bajo CER (~2%); (2) al procesar páginas fuera de structure.json (p195, p250), el bucket fallback 00-piloto-general (rango 1..343) sobrescribió chapterId/sectionId en p0132.json."
+      }
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0157",
+      "physicalPage": 157,
+      "printedPage": "6-3",
+      "printedPageConfidence": "verified",
+      "chapterId": "ch06-emissions-and-obd1",
+      "sectionId": "sec:haynes:ch06-emissions-and-obd1-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch06-emissions-and-obd1-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 93.41,
+        "ocrWordCount": 866,
+        "lowConfidenceWordCountUnder60": 17,
+        "lowConfidenceWordCountUnder75": 35,
+        "rawOcrTextLength": 4422,
+        "convertedMarkdownProseLength": 3027,
+        "textRetentionRatio": 0.6845,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0157.master.png",
+          "exists": true,
+          "widthPx": 1186,
+          "heightPx": 1527,
+          "sizeBytes": 2223067,
+          "sha256": "85d536fc1d27583b7db11efd23f4ab6312d4bb82ff6be1f5d3ce686c80bacb46"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0157.web.webp",
+          "exists": true,
+          "widthPx": 1186,
+          "heightPx": 1527,
+          "sizeBytes": 453264,
+          "sha256": "278ca9492b651553a3f1981bb630f39f1d5603a637755c5dbfdee70a4b117e50"
+        },
+        "contentType": "photograph",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 3,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0157-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "photograph",
+            "areaPercent": 27.89,
+            "title": "Fig. 2.1 & 2.2 — Digital multimeter and OBD-I/OBD-II scan tools",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:haynes:p0157-02",
+            "extractionMode": "page_region_render",
+            "figureKind": "pinout_connector",
+            "areaPercent": 5.46,
+            "title": "Fig. 2.6a — 4-cyl ATX EEC-IV diagnostic connector (3-digit codes)",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:haynes:p0157-03",
+            "extractionMode": "page_region_render",
+            "figureKind": "pinout_connector",
+            "areaPercent": 5.11,
+            "title": "Fig. 2.6b — 2-digit OBD-I diagnostic connector (STI and GND bridge)",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0158",
+      "physicalPage": 158,
+      "printedPage": "6-4",
+      "printedPageConfidence": "verified",
+      "chapterId": "ch06-emissions-and-obd1",
+      "sectionId": "sec:haynes:ch06-emissions-and-obd1-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch06-emissions-and-obd1-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 64.1,
+        "ocrWordCount": 337,
+        "lowConfidenceWordCountUnder60": 129,
+        "lowConfidenceWordCountUnder75": 160,
+        "rawOcrTextLength": 1390,
+        "convertedMarkdownProseLength": 1250,
+        "textRetentionRatio": 0.8993,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0158.master.png",
+          "exists": true,
+          "widthPx": 1193,
+          "heightPx": 1514,
+          "sizeBytes": 1458498,
+          "sha256": "5c3296149a6c6689d242e541dffaccee47b58bab2392062934a204137cf26d17"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0158.web.webp",
+          "exists": true,
+          "widthPx": 1193,
+          "heightPx": 1514,
+          "sizeBytes": 913782,
+          "sha256": "246f251cf42067da323dba7cb32a223acc1e5e92820fd882ba83fe95e6adf238"
+        },
+        "contentType": "table",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 2,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0158-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "specification_table",
+            "areaPercent": 41.33,
+            "title": "OBD-I trouble codes (two-digit codes table, 6-4)",
+            "legibilityReview": "partially_recovered"
+          },
+          {
+            "figureId": "fig:haynes:p0158-02",
+            "extractionMode": "page_region_render",
+            "figureKind": "specification_table",
+            "areaPercent": 40.9,
+            "title": "OBD-I trouble codes (three-digit codes table, 6-4)",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 2,
+        "tables": [
+          {
+            "tableId": "tbl:haynes:p0158-01",
+            "title": "OBD-I Two-Digit Trouble Codes (Haynes 6-4)",
+            "columnCount": 6,
+            "rowCount": 30,
+            "reviewStatus": "pending_review",
+            "overrideApplied": null,
+            "warnings": [
+              "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+              "Tokens con baja confianza (<75%): Position (62%), aeneur (0%), 3 (68%), Crankshaft (56%), (CKP) (74%), Camshaft (45%), poaten (0%), ee (15%), (war (67%), eircult (0%)"
+            ],
+            "columnMismatchRows": 0,
+            "hasMultiBlockSplit": false
+          },
+          {
+            "tableId": "tbl:haynes:p0158-02",
+            "title": "OBD-I Three-Digit Trouble Codes (Haynes 6-4)",
+            "columnCount": 6,
+            "rowCount": 28,
+            "reviewStatus": "pending_review",
+            "overrideApplied": null,
+            "warnings": [
+              "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+              "Tokens con baja confianza (<75%): OBD-I (74%), A, (30%), ras (16%), W (43%), pass (74%), ee (55%), an (45%), Et (18%), 116,117,118 (61%), Coolant (71%)"
+            ],
+            "columnMismatchRows": 0,
+            "hasMultiBlockSplit": false
+          }
+        ],
+        "pageWarnings": [],
+        "tableWarnings": [
+          "tbl:haynes:p0158-01: Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+          "tbl:haynes:p0158-01: Tokens con baja confianza (<75%): Position (62%), aeneur (0%), 3 (68%), Crankshaft (56%), (CKP) (74%), Camshaft (45%), poaten (0%), ee (15%), (war (67%), eircult (0%)",
+          "tbl:haynes:p0158-02: Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+          "tbl:haynes:p0158-02: Tokens con baja confianza (<75%): OBD-I (74%), A, (30%), ras (16%), W (43%), pass (74%), ee (55%), an (45%), Et (18%), 116,117,118 (61%), Coolant (71%)"
+        ],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0195",
+      "physicalPage": 195,
+      "printedPage": "8-8",
+      "printedPageConfidence": "inferred",
+      "chapterId": "00-piloto-general",
+      "sectionId": "sec:haynes:00-piloto-general-piloto",
+      "sectionFilePath": "corpus/haynes/sections/00-piloto-general-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 93.04,
+        "ocrWordCount": 1019,
+        "lowConfidenceWordCountUnder60": 22,
+        "lowConfidenceWordCountUnder75": 48,
+        "rawOcrTextLength": 4883,
+        "convertedMarkdownProseLength": 4422,
+        "textRetentionRatio": 0.9056,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0195.master.png",
+          "exists": true,
+          "widthPx": 1190,
+          "heightPx": 1560,
+          "sizeBytes": 1895815,
+          "sha256": "3bf0990aa91ee6736e033fcda63a7797fdc03494696a0fdbe3e9218aff84b32a"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0195.web.webp",
+          "exists": true,
+          "widthPx": 1190,
+          "heightPx": 1560,
+          "sizeBytes": 390306,
+          "sha256": "d89a3f562ea5366305b631ede8d5df09a7111b0b0082de57d8396efe6cde4599"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "multi_column_layout",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 2,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0195-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 12.27,
+            "title": "Figura detectada haynes PDF 195 (8-8)",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:haynes:p0195-02",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 10.18,
+            "title": "11.2 Loosen the driveaxle/hub nut with a long breaker bar -",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0250",
+      "physicalPage": 250,
+      "printedPage": "unknown",
+      "printedPageConfidence": "unknown",
+      "chapterId": "00-piloto-general",
+      "sectionId": "sec:haynes:00-piloto-general-piloto",
+      "sectionFilePath": "corpus/haynes/sections/00-piloto-general-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 90.09,
+        "ocrWordCount": 367,
+        "lowConfidenceWordCountUnder60": 19,
+        "lowConfidenceWordCountUnder75": 31,
+        "rawOcrTextLength": 1852,
+        "convertedMarkdownProseLength": 1549,
+        "textRetentionRatio": 0.8364,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0250.master.png",
+          "exists": true,
+          "widthPx": 1200,
+          "heightPx": 1554,
+          "sizeBytes": 2131487,
+          "sha256": "8ba6b6d3f0d5e6ce62de23a4ba16df2f5b7a0098a937a01491862aab53b6e75c"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0250.web.webp",
+          "exists": true,
+          "widthPx": 1200,
+          "heightPx": 1554,
+          "sizeBytes": 405508,
+          "sha256": "64e46cfd1b9c060bf49f4bb8587570261a7fe4ceebb7adf5f4a9204d3b3cb282"
+        },
+        "contentType": "scanned_text",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "auto_extracted",
+        "anomalies": [
+          "interleaved_figures",
+          "multi_column_layout"
+        ],
+        "visualFallbackPreserved": false,
+        "overrideApplied": null,
+        "figureCount": 4,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0250-01",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 5.4,
+            "title": "18.3 Remove the window bracket",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:haynes:p0250-02",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 12.5,
+            "title": "Figura detectada haynes PDF 250 (unknown)",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:haynes:p0250-03",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 12.4,
+            "title": "19.4 Remove the mounting nuts (arrows) retaining the",
+            "legibilityReview": "pending_review"
+          },
+          {
+            "figureId": "fig:haynes:p0250-04",
+            "extractionMode": "page_region_render",
+            "figureKind": "mechanical_diagram",
+            "areaPercent": 6.83,
+            "title": "Figura detectada haynes PDF 250 (unknown)",
+            "legibilityReview": "pending_review"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": [
+          "printed_page_unknown"
+        ]
+      },
+      "verifiedVisualEvaluation": null
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0320",
+      "physicalPage": 320,
+      "printedPage": "12-64",
+      "printedPageConfidence": "verified",
+      "chapterId": "ch12-chassis-electrical-and-wiring",
+      "sectionId": "sec:haynes:ch12-chassis-electrical-and-wiring-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch12-chassis-electrical-and-wiring-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 40.57,
+        "ocrWordCount": 131,
+        "lowConfidenceWordCountUnder60": 91,
+        "lowConfidenceWordCountUnder75": 107,
+        "rawOcrTextLength": 565,
+        "convertedMarkdownProseLength": 0,
+        "textRetentionRatio": 0,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0320.master.png",
+          "exists": true,
+          "widthPx": 1213,
+          "heightPx": 1567,
+          "sizeBytes": 1507512,
+          "sha256": "9a0fe680e632ed58aea85c8378d3276f98aa799e15dc3aefe0c8202e15e618ef"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0320.web.webp",
+          "exists": true,
+          "widthPx": 1213,
+          "heightPx": 1567,
+          "sizeBytes": 965622,
+          "sha256": "5bc6251a9b8443052fc3d8deeabee0120dc16edbf05062d7c4be6177e2aead10"
+        },
+        "contentType": "schematic",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "illegible_or_damaged",
+        "anomalies": [
+          "dense_schematic",
+          "handwritten_markings",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0320-01",
+            "extractionMode": "full_page_extract",
+            "figureKind": "electrical_schematic",
+            "areaPercent": 83.58,
+            "title": "Cruise control system schematic — 1993 and 1994 models (12-64)",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": {
+        "verifiedBy": "Test sub-agent direct visual inspection (p0320.web.webp)",
+        "verifiedAt": "2026-11-30",
+        "evidenceImages": [
+          "corpus/haynes/pages/web/p0320.web.webp"
+        ],
+        "verificationScope": "key_tokens_and_layout",
+        "verifiedPrintedPage": "12-64",
+        "printedPageMatchesVerified": true,
+        "overrideReferences": [],
+        "rawOcrCer": null,
+        "rawOcrWer": null,
+        "convertedMarkdownCer": null,
+        "convertedMarkdownWer": null,
+        "rawOcrNumericRecall": {
+          "recall": 0.2857,
+          "matched": 4,
+          "total": 14,
+          "matchedTokens": [
+            "12-64",
+            "YEL/RED",
+            "1993",
+            "1994"
+          ],
+          "missingTokens": [
+            "20A",
+            "15A",
+            "WHT/GRN",
+            "BLK/YEL",
+            "BLU/RED",
+            "BLU/WHT",
+            "GRN/ORG",
+            "GRN/WHT",
+            "2.5L",
+            "2.0L"
+          ]
+        },
+        "convertedOrOverriddenNumericRecall": {
+          "recall": 0.0714,
+          "matched": 1,
+          "total": 14,
+          "matchedTokens": [
+            "12-64"
+          ],
+          "missingTokens": [
+            "20A",
+            "15A",
+            "YEL/RED",
+            "WHT/GRN",
+            "BLK/YEL",
+            "BLU/RED",
+            "BLU/WHT",
+            "GRN/ORG",
+            "GRN/WHT",
+            "2.5L",
+            "2.0L",
+            "1993",
+            "1994"
+          ]
+        },
+        "tableEvaluations": [],
+        "visualInspectionNotes": "Esquema de control de crucero 1993-1994 con anotaciones manuscritas a rotulador sobre STOPLIGHT SWITCH, STOP FUSE 20A y BRAKE SWITCH. Anomalías dense_schematic + handwritten_markings, reviewStatus='illegible_or_damaged' y visualFallbackPreserved=true funcionan correctamente. WebP lossless mantiene legibles los colores de cable principales."
+      }
+    },
+    {
+      "sourceId": "haynes",
+      "pageId": "page:haynes:p0330",
+      "physicalPage": 330,
+      "printedPage": "12-74",
+      "printedPageConfidence": "verified",
+      "chapterId": "ch12-chassis-electrical-and-wiring",
+      "sectionId": "sec:haynes:ch12-chassis-electrical-and-wiring-piloto",
+      "sectionFilePath": "corpus/haynes/sections/ch12-chassis-electrical-and-wiring-piloto.md",
+      "automaticMetrics": {
+        "ocrMeanConfidence": 52.2,
+        "ocrWordCount": 98,
+        "lowConfidenceWordCountUnder60": 59,
+        "lowConfidenceWordCountUnder75": 67,
+        "rawOcrTextLength": 401,
+        "convertedMarkdownProseLength": 9,
+        "textRetentionRatio": 0.0224,
+        "masterAsset": {
+          "path": "corpus/haynes/pages/p0330.master.png",
+          "exists": true,
+          "widthPx": 1219,
+          "heightPx": 1547,
+          "sizeBytes": 1596546,
+          "sha256": "a37c2f4de5a1d4b1233f7702f928fecbce87b14c04aca13246213f0345d3b2d1"
+        },
+        "webAsset": {
+          "path": "corpus/haynes/pages/web/p0330.web.webp",
+          "exists": true,
+          "widthPx": 1219,
+          "heightPx": 1547,
+          "sizeBytes": 992870,
+          "sha256": "f4889f6288495baff2a58a7cedd145dd6ae713ac31a059c2d758163fb2acd799"
+        },
+        "contentType": "schematic",
+        "extractionMethod": "ocr_tesseract",
+        "reviewStatus": "partially_recovered",
+        "anomalies": [
+          "dense_schematic",
+          "interleaved_figures"
+        ],
+        "visualFallbackPreserved": true,
+        "overrideApplied": null,
+        "figureCount": 1,
+        "figures": [
+          {
+            "figureId": "fig:haynes:p0330-01",
+            "extractionMode": "full_page_extract",
+            "figureKind": "electrical_schematic",
+            "areaPercent": 83.57,
+            "title": "HVAC heating and air conditioning schematic — 1994–1997 4-cyl (12-74)",
+            "legibilityReview": "partially_recovered"
+          }
+        ],
+        "tableCount": 0,
+        "tables": [],
+        "pageWarnings": [],
+        "tableWarnings": [],
+        "layoutWarnings": []
+      },
+      "verifiedVisualEvaluation": null
+    }
+  ],
+  "keyFindingsBeforeFullIngest": {
+    "strengths": [
+      "Preservación visual 100% operativa (33/33 páginas con `.master.png` y `.web.webp` con SHA-256 verificado): los derivados WebP lossless en `ford-training-es` (1179×1622), `ford-workshop-es` (2484×3508 desde 600 DPI) y esquemas/tablas de `haynes` mantienen legibilidad equivalente al maestro PNG.",
+      "Separación de bloques tabulares paralelos en `ford-workshop-es` p544 (`03-01B-101`): `splitParallelTableBlocks` separa limpiamente Bloque 1 y Bloque 2 secuencialmente, eliminando la mezcla horizontal de filas izquierda/derecha del piloto.",
+      "XY-Cut + enmascarado de figuras mejora de forma tangible páginas con dibujos bien acotados como `ford-training-es` p65 (los pasos 3 y 4 y la Nota ya no se ven interrumpidos por etiquetas internas del DLC `VPWR`/`SML`/`GND`).",
+      "Detección de anomalías y política conservadora de fallback visual funcionando en casos extremos: `haynes` p132 (`partial_crop` + `illegible_or_damaged`), `haynes` p320 (`dense_schematic` + `handwritten_markings` + `illegible_or_damaged`), `ford-training-es` p60 y `ford-workshop-es` p1492 (`partially_recovered` con `visualFallbackPreserved: true`).",
+      "Reaplicación determinista de overrides verificados (`tbl_ford-training-es_p0004-01.override.json` → `1773` mm; `p0074.override.json` → `152.2` cu in / `2.5` L / `1-2-3-4-5-6`; `tbl_haynes_p0075-01.override.json` → `14 to 18` ft-lbs)."
+    ],
+    "criticalGaps": [
+      "Pérdida severa de prosa por enmascarado de figuras de gran área (detectada en páginas de caja amplia): cualquier figura con `extractionMode: \"page_region_render\"` que cubra >50–80% de la página hace que `layout-analyzer` descarte casi todo el texto OCR de la página en el Markdown final.",
+      "Falsos positivos de `region-detector` sobre papel escaneado gris en `haynes` (umbral `lum < 228`): en `haynes` p132 (y parcialmente p1/p250), el fondo gris del escaneo genera una caja de figura del 88,7% que borra el 100% del texto de p132 pese a un OCR crudo de alta fidelidad (CER ~2%).",
+      "Falso positivo de división tabular en bloques paralelos (tbl:haynes:p0075-01): en `haynes` p75, `splitParallelTableBlocks` confundió el hueco de puntos guía de una tabla clave-valor única de 2 columnas con 2 bloques paralelos, dejando descripciones vacías en Bloque 1 y valores huérfanos en Bloque 2 (incluyendo `1410 18` sin parchear y el error OCR `56 to 77` en lugar del real `55 to 77`), mientras el override marcó la tabla rota como `human_verified`.",
+      "Falta de recorte preciso y persistencia de intercalado multicolumna en `ford-workshop-es` p390 (el blueprint `[0.05,0.13,0.50,0.43]` tapa la lista de herramientas y deja sin enmascarar la mitad del diagrama `EA21572-A`, y el bloque inferior a 2 columnas sigue intercalado) y en `haynes` p50 / p75 (3 columnas inferiores intercaladas línea a línea).",
+      "Efecto colateral en `convert` al procesar páginas fuera de `structure.json` (p. ej. haynes p132): el bucket de respaldo `00-piloto-general` toma rango `1..pageCount`, absorbe páginas que ya pertenecían a capítulos definidos y sobrescribe su `chapterId`/`sectionId`.",
+      "Defectos tabulares menores: bordes verticales de tabla (`|`) leídos como tokens en `ford-workshop-es` p544 y `ford-training-es` p89; fusión indebida de filas consecutivas con columna Nm vacía (`véase el texto`) en `p544` Bloque 2; desajuste de longitud de columnas (2 en cabecera vs 3 en filas no parcheadas) tras aplicar `tbl_ford-training-es_p0004-01.override.json`."
+    ],
+    "recommendations": [
+      "Antes de lanzar la ingesta completa, limitar el enmascarado de `insideFigureBox` en `layout-analyzer.ts` para que nunca enmascare regiones que superen ~45% del área de página (o convertir los blueprints de página completa `p0485-02`, `p0515-01`, `p0649-01`, `haynes p0063-01`, `haynes p0074-01` a `full_page_extract` o cajas ajustadas al dibujo real) y corregir el `normBox` de `ford-workshop-es` p390 a `[0.10, 0.21, 0.93, 0.76]`.",
+      "Calibrar `region-detector.ts` con umbral adaptativo respecto al fondo de página (percentil de luminancia de papel en vez de constante fija `228`) para evitar que páginas con fondo gris de Haynes (p132, p250) disparen figuras falsas.",
+      "Endurecer `splitParallelTableBlocks` en `table-extractor.ts` exigiendo al menos 2 subcolumnas con separación horizontal real (gutter interno o tokens numéricos en ambos lados) antes de dividir bloques, y filtrar tokens que sean meramente bordes verticales (`|`) antes de construir filas/fusionar continuaciones.",
+      "Restringir el bucket fallback `00-piloto-general` en `conversion/index.ts` para que solo agrupe páginas huérfanas (sin nodo en `structure.json`), sin reasignar `chapterId`/`sectionId` de páginas ya cubiertas, y usar `segment --full` antes de la ingesta completa.",
+      "Corregir `overrides/haynes/tables/tbl_haynes_p0075-01.override.json` (añadir corrección verificada `55 to 77` para Front mount `Insulator-to-crossmember nuts` y no elevar a `human_verified` tablas con filas no verificadas) y normalizar longitudes de fila tras aplicar `columns` en overrides (`p0004`)."
+    ]
+  }
+}

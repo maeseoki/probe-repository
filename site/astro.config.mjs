@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
@@ -11,7 +12,7 @@ export default defineConfig({
       pagefind: true,
       customCss: ['./src/styles/custom.css'],
       sidebar: [
-        { label: 'Manuales y Fuentes', autogenerate: { directory: 'manuals' } },
+        ...(existsSync(new URL('./src/content/docs/manuals/', import.meta.url)) ? [{ label: 'Manuales y Fuentes', collapsed: true, autogenerate: { directory: 'manuals', collapsed: true } }] : []),
         { label: 'Base de Conocimiento', autogenerate: { directory: 'knowledge' } },
         { label: 'Proyectos', autogenerate: { directory: 'projects' } },
       ],

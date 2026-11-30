@@ -4,15 +4,20 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import {
   CheckpointSchema,
+  CorpusManifestSchema,
   DocumentIndexItemSchema,
   DocumentTreeSchema,
+  ExportProfilesConfigSchema,
   FigureIndexItemSchema,
   FigureRecordSchema,
   InventoryManifestSchema,
+  PageIndexItemSchema,
   PageRecordSchema,
+  ReviewQueueItemSchema,
   SectionIndexItemSchema,
   SectionUnitFrontmatterSchema,
   SourceRegistrySchema,
+  TableIndexItemSchema,
   TableRecordSchema,
 } from "./schemas.js";
 
@@ -29,7 +34,17 @@ export const SCHEMA_EXPORTS = [
   { filename: "figure-record.schema.json", name: "FigureRecord", schema: FigureRecordSchema },
   { filename: "table-record.schema.json", name: "TableRecord", schema: TableRecordSchema },
   { filename: "checkpoint.schema.json", name: "Checkpoint", schema: CheckpointSchema },
-  { filename: "index-items.schema.json", name: "IndexItems", schema: DocumentIndexItemSchema.or(SectionIndexItemSchema).or(FigureIndexItemSchema) },
+  {
+    filename: "index-items.schema.json",
+    name: "IndexItems",
+    schema: DocumentIndexItemSchema.or(SectionIndexItemSchema)
+      .or(FigureIndexItemSchema)
+      .or(TableIndexItemSchema)
+      .or(PageIndexItemSchema),
+  },
+  { filename: "corpus-manifest.schema.json", name: "CorpusManifest", schema: CorpusManifestSchema },
+  { filename: "review-queue-item.schema.json", name: "ReviewQueueItem", schema: ReviewQueueItemSchema },
+  { filename: "export-profiles.schema.json", name: "ExportProfilesConfig", schema: ExportProfilesConfigSchema },
 ] as const;
 
 export function buildJsonSchemaObjects() {

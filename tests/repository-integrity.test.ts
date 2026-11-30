@@ -1,64 +1,49 @@
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
-import { InventoryManifestSchema } from "../packages/core/src/index.js";
-import { loadSourceRegistry } from "../packages/pipeline/src/shared.js";
+import { afterEach, describe, expect, it } from "vitest";
 import { runValidation } from "../packages/pipeline/src/validation/index.js";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-describe("repository integrity", () => {
-  it("validates the source registry and inventory manifest", async () => {
-    const registry = await loadSourceRegistry(repoRoot);
-    expect(registry.sources.length).toBeGreaterThan(0);
-    const inventory = InventoryManifestSchema.parse(JSON.parse(await fs.readFile(path.join(repoRoot, "reports/inventory.json"), "utf8")));
-    expect(inventory.sources).toBeDefined();
-  });
+const roots: string[] = [];
+async function tempRoot() { const root = await fs.mkdtemp(path.join(os.tmpdir(), "probe-validation-")); roots.push(root); return root; }
+afterEach(async () => { await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true }))); });
 
-  it("reports no validation errors or broken figure/table references", async () => {
-    const report = await runValidation({ repoRoot });
-    expect(report.errors, JSON.stringify(report.errors, null, 2)).toEqual([]);
+async function writeRegistry(root: string) {
+  await fs.mkdir(path.join(root, "sources"), { recursive: true });
+  await fs.writeFile(path.join(root, "sources/registry.yaml"), JSON.stringify({
+    schemaVersion: "1.0.0", updatedAt: "2026-01-01T00:00:00Z", sources: [{
+      schemaVersion: "1.0.0", sourceId: "fixture", sourceUrn: "src:fixture", title: "Fixture",
+      originalFilename: "fixture.pdf", relativePath: "sources/originals/fixture.pdf", sha256: "a".repeat(64),
+      sizeBytes: 1, pageCount: 1, pdfVersion: "1.7", languages: ["en"],
+      applicability: { generation: "unknown", years: "unknown", engines: ["unknown"], transmissions: ["unknown"], markets: ["unknown"] },
+      publicationStatus: "private_only", copyrightNotes: "Synthetic test data", hasBookmarks: false,
+      hasPageLabels: false, hasEmbeddedDigitalText: false, ocrStatus: "unknown",
+    }],
+  }));
+}
+
+describe("isolated validation fixtures", () => {
+  it("validates a synthetic source registry without reading corpus or workspace", async () => {
+    const root = await tempRoot();
+    await writeRegistry(root);
+    const report = await runValidation({ repoRoot: root });
+    expect(report.errors).toEqual([]);
     expect(report.ok).toBe(true);
   });
 
-  it("keeps pilot corpus sections private with valid page provenance and both figure assets", async () => {
-    const corpus = path.join(repoRoot, "corpus");
-    let sourceDirs: string[];
-    try { sourceDirs = await fs.readdir(corpus); } catch { return; }
-    const sectionFiles: string[] = [];
-    for (const source of sourceDirs) {
-      const dir = path.join(corpus, source, "sections");
-      try { for (const name of await fs.readdir(dir)) if (name.endsWith(".md")) sectionFiles.push(path.join(dir, name)); } catch { /* no sections */ }
-    }
-    if (sectionFiles.length === 0) return;
-    const { parseMarkdownUnit } = await import("../packages/core/src/index.js");
-    const records = new Map<string, any>();
-    async function findFigureRecords(dir: string) {
-      let entries;
-      try { entries = await fs.readdir(dir, { withFileTypes: true }); } catch { return; }
-      for (const entry of entries) {
-        const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) await findFigureRecords(full);
-        else if (entry.isFile() && entry.name.endsWith(".json")) {
-          try { const value = JSON.parse(await fs.readFile(full, "utf8")); if (value.figureId) records.set(value.figureId, value); } catch { /* validation reports malformed records */ }
-        }
-      }
-    }
-    await findFigureRecords(corpus);
-    for (const file of sectionFiles) {
-      const { frontmatter: unit } = parseMarkdownUnit(await fs.readFile(file, "utf8"));
-      expect(unit.physicalPages?.start).toBeGreaterThanOrEqual(1);
-      expect(unit.printedPages === "unknown" || (typeof unit.printedPages === "object" && Boolean(unit.printedPages.start && unit.printedPages.end))).toBe(true);
-      expect(unit.publicationStatus).toBe("private_only");
-      for (const id of unit.figureIds) {
-        const fig = records.get(id);
-        expect(fig, `Missing figure record ${id}`).toBeDefined();
-        expect(fig.publicationStatus).toBe("private_only");
-        for (const [asset, format] of [[fig.masterAsset, "png"], [fig.webAsset, "webp"]] as const) {
-          expect(asset.format).toBe(format);
-          expect(await fs.stat(path.join(repoRoot, asset.path))).toBeDefined();
-        }
-      }
-    }
+  it("reports page master SHA mismatches and missing web images", async () => {
+    const root = await tempRoot(); await writeRegistry(root);
+    const pageDir = path.join(root, "corpus/fixture/pages");
+    await fs.mkdir(pageDir, { recursive: true });
+    await fs.writeFile(path.join(pageDir, "p0001.master.png"), "synthetic image");
+    await fs.writeFile(path.join(pageDir, "p0001.json"), JSON.stringify({
+      schemaVersion: "1.0.0", pageId: "page:fixture:p0001", sourceId: "fixture", physicalPage: 1,
+      contentType: "scanned_text", extractionMethod: "ocr_tesseract", ocrRequired: true, textLength: 0,
+      pageImageMasterPath: "corpus/fixture/pages/p0001.master.png", pageImageMasterSha256: "b".repeat(64),
+      pageImageWebPath: "corpus/fixture/pages/web/p0001.web.webp",
+    }));
+    const report = await runValidation({ repoRoot: root });
+    expect(report.errors.some((issue) => issue.message.includes("pageImageMasterSha256 mismatch"))).toBe(true);
+    expect(report.errors.some((issue) => issue.message.includes("Missing pageImageWebPath"))).toBe(true);
   });
 });

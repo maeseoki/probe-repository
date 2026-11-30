@@ -26,6 +26,7 @@ import {
   loadSourceRegistry,
   resolveTargetPagesForSource,
   selectSources,
+  type StageErrorItem,
   type StageRunSummary,
   type StageSelectionOptions,
 } from "../shared.js";
@@ -49,8 +50,8 @@ export async function runExtraction(
   const registry = await loadSourceRegistry(repoRoot);
   const inventory = await loadInventoryManifest(repoRoot);
   const sources = selectSources(registry, options.sourceIds);
-  const toolFingerprint = await computeToolFingerprint(repoRoot);
-  const concurrency = Math.max(1, options.concurrency ?? 2);
+  const toolFingerprint = await computeToolFingerprint(repoRoot, "extract");
+  const concurrency = Math.max(1, options.concurrency ?? 4);
   const summaries: StageRunSummary[] = [];
 
   for (const source of sources) {
@@ -58,7 +59,12 @@ export async function runExtraction(
     const paths = getCorpusPaths(repoRoot, source.sourceId);
     const pdfPath = path.join(repoRoot, source.relativePath);
     const invEntry = inventory?.sources.find((s) => s.sourceId === source.sourceId);
-    const targetPages = resolveTargetPagesForSource(source, invEntry, options.pages);
+    const targetPages = resolveTargetPagesForSource(
+      source,
+      invEntry,
+      options.pages,
+      options.fullMode,
+    );
 
     const cp = await loadOrCreateCheckpoint({
       repoRoot,
@@ -71,8 +77,11 @@ export async function runExtraction(
     let processedItems = 0;
     let skippedCachedItems = 0;
     let failedItems = 0;
+    const errors: StageErrorItem[] = [];
 
     await runWithConcurrency(targetPages, concurrency, async (page) => {
+      if (options.signal?.aborted) return;
+
       const pageKey = `p${padPageNumber(page)}`;
       const pageJsonPath = paths.pageJson(page);
       const rawExtractPath = paths.rawExtractJson(page);
@@ -111,38 +120,72 @@ export async function runExtraction(
           (sum, img) => sum + (parseImageSizeBytes(img.size) ?? 0),
           0,
         );
+        const primaryImg = images[0];
 
-        const isBlank =
+        const isBlankCandidate =
           categories.includes("blank_or_divider") ||
           (source.sourceId === "ford-workshop-es" &&
             nonWhitespaceChars === 0 &&
             imgBytes > 0 &&
             imgBytes < 58000);
 
+        const anomalies: string[] = [];
+        const warnings: string[] = [];
+
         const hasEmptyFontAnomaly =
           invEntry?.anomalies.some(
             (a) => a.page === page && a.kind === "empty_font_layer",
           ) ?? false;
+        if (hasEmptyFontAnomaly) {
+          anomalies.push("empty_font_layer");
+          warnings.push(
+            "PDF page declares /Font layer containing only whitespace tokens; OCR required.",
+          );
+        }
+
+        if (isBlankCandidate) {
+          anomalies.push("blank_duplex");
+          warnings.push("Candidate duplex blank or divider page; verified by ink check in OCR stage.");
+        }
+
+        if (source.sourceId === "haynes" && primaryImg && primaryImg.height < 1100) {
+          anomalies.push("partial_crop");
+          warnings.push(
+            `Partial-height scanned image (${primaryImg.width}x${primaryImg.height} px) inside synthetic MediaBox.`,
+          );
+        }
+
+        if (source.sourceId === "haynes" && page >= 279 && page <= 335) {
+          anomalies.push("dense_schematic");
+        }
+        if (source.sourceId === "ford-training-es" && page === 60) {
+          anomalies.push("dense_schematic");
+        }
+        if (source.sourceId === "haynes" && page === 320) {
+          anomalies.push("handwritten_markings");
+        }
 
         let contentType: PageRecord["contentType"] = "scanned_text";
-        if (isBlank) contentType = "blank_or_divider";
-        else if (categories.some((c) => c.includes("schematic"))) contentType = "schematic";
-        else if (categories.some((c) => c.includes("table"))) contentType = "table";
-        else if (categories.some((c) => c.includes("photograph"))) contentType = "photograph";
-        else if (categories.some((c) => c.includes("diagram") || c.includes("pinout")))
+        if (isBlankCandidate) contentType = "blank_or_divider";
+        else if (
+          categories.some((c) => c.includes("schematic")) ||
+          (source.sourceId === "haynes" && page >= 279 && page <= 335) ||
+          (source.sourceId === "ford-training-es" && page === 60)
+        ) {
+          contentType = "schematic";
+        } else if (categories.some((c) => c.includes("table"))) {
+          contentType = "table";
+        } else if (categories.some((c) => c.includes("photograph"))) {
+          contentType = "photograph";
+        } else if (categories.some((c) => c.includes("diagram") || c.includes("pinout"))) {
           contentType = "diagram";
-        else if (nonWhitespaceChars >= 40 && images.length > 0) contentType = "mixed";
-        else if (nonWhitespaceChars >= 40) contentType = "digital_text";
-
-        const ocrRequired = !isBlank && nonWhitespaceChars < 40;
-
-        const warnings: string[] = [];
-        if (hasEmptyFontAnomaly) {
-          warnings.push("PDF page declares /Font layer containing only whitespace tokens; OCR required.");
+        } else if (nonWhitespaceChars >= 40 && images.length > 0) {
+          contentType = "mixed";
+        } else if (nonWhitespaceChars >= 40) {
+          contentType = "digital_text";
         }
-        if (isBlank) {
-          warnings.push("Detected duplex blank or divider page; OCR skipped.");
-        }
+
+        const ocrRequired = !isBlankCandidate && nonWhitespaceChars < 40;
 
         const rawPayload = {
           page,
@@ -152,23 +195,49 @@ export async function runExtraction(
           images,
         };
 
-        const printedPage = pilotMeta?.printedPage ?? "unknown";
+        let printedPage = pilotMeta?.printedPage ?? "unknown";
+        let printedPageConfidence: "verified" | "inferred" | "unknown" =
+          printedPage === "unknown" ? "unknown" : "verified";
+
+        if (source.sourceId === "ford-training-es" && printedPage === "unknown") {
+          if (page === 1) {
+            printedPage = "cover";
+            printedPageConfidence = "verified";
+          } else if (page === 2 || page === 59) {
+            printedPage = "unnumbered";
+            printedPageConfidence = "verified";
+          } else if (page === 99) {
+            printedPage = "legal_colophon";
+            printedPageConfidence = "verified";
+          } else if (page >= 3 && page <= 58) {
+            printedPage = String(page - 2);
+            printedPageConfidence = "inferred";
+          } else if (page >= 60 && page <= 98) {
+            printedPage = String(page - 3);
+            printedPageConfidence = "inferred";
+          }
+        }
+
         const pageRecord: PageRecord = PageRecordSchema.parse({
           schemaVersion: SCHEMA_VERSION,
           pageId: makePageId(source.sourceId, page),
           sourceId: source.sourceId,
           physicalPage: page,
           printedPage,
-          printedPageConfidence: printedPage === "unknown" ? "unknown" : "verified",
+          printedPageConfidence,
           contentType,
           extractionMethod: ocrRequired ? "ocr_tesseract" : "digital_pdf",
           ocrRequired,
           ocrMeanConfidence: null,
           textLength: nonWhitespaceChars,
           rawDigitalTextPath: path.relative(repoRoot, rawExtractPath).replace(/\\/g, "/"),
+          pageWidthPx: primaryImg?.width,
+          pageHeightPx: primaryImg?.height,
           figureIds: [],
           tableIds: [],
-          reviewStatus: isBlank ? "human_verified" : "unreviewed",
+          reviewStatus: "unreviewed",
+          anomalies,
+          visualFallbackPreserved: false,
           warnings,
         });
 
@@ -176,22 +245,18 @@ export async function runExtraction(
         await writeJsonAtomic(pageJsonPath, pageRecord);
 
         markCheckpointItem(cp, pageKey, "completed", inputHash, outRel);
-        await saveCheckpoint(repoRoot, cp);
         processedItems++;
       } catch (err) {
-        markCheckpointItem(
-          cp,
-          pageKey,
-          "failed",
-          inputHash,
-          outRel,
-          err instanceof Error ? err.message : String(err),
-        );
-        await saveCheckpoint(repoRoot, cp);
+        const msg = err instanceof Error ? err.message : String(err);
+        errors.push({ item: pageKey, message: msg });
+        markCheckpointItem(cp, pageKey, "failed", inputHash, outRel, msg);
         failedItems++;
-        throw err;
       }
     });
+
+    if (!options.dryRun) {
+      await saveCheckpoint(repoRoot, cp);
+    }
 
     summaries.push({
       stage: "extract",
@@ -201,6 +266,7 @@ export async function runExtraction(
       skippedCachedItems,
       failedItems,
       durationMs: Math.round((performance.now() - startedAt) * 100) / 100,
+      ...(errors.length > 0 ? { errors } : {}),
     });
   }
 

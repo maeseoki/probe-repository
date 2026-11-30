@@ -1,0 +1,14 @@
+---
+const { pages } = Astro.props;
+---
+<section class="evidence-card" aria-label="Evidencia visual de páginas">
+  <h2>Evidencia visual de páginas</h2>
+  {pages.map((page: any) => (
+    <details>
+      <summary>PDF {page.physicalPage} · impresa {page.printedPage} ({page.printedPageConfidence}) · {page.reviewStatus}</summary>
+      <p>Confianza OCR: {page.ocrMeanConfidence ?? 'unknown'} · Avisos: {[...page.anomalies, ...page.warnings].join(' | ') || 'ninguno'}</p>
+      {page.webUrl && <a href={page.webUrl}><img src={page.webUrl} alt={`Página PDF ${page.physicalPage}`} loading="lazy" width="400" /></a>}
+      {page.masterUrl && <p><a href={page.masterUrl}>Imagen maestra</a></p>}
+    </details>
+  ))}
+</section>

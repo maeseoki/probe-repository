@@ -169,6 +169,53 @@ export async function pdfimagesExtractPng(
   return { files, durationMs: res.durationMs, maxRssKb: res.maxRssKb };
 }
 
+/**
+ * Extract embedded PNGs across a page range in a single Poppler process invocation
+ * using `-p` so every extracted file preserves its exact physical page number.
+ */
+export async function pdfimagesExtractBatchPng(
+  pdfPath: string,
+  startPage: number,
+  endPage: number,
+  outputPrefix: string,
+  options: { repoRoot?: string; signal?: AbortSignal } = {},
+): Promise<Map<number, string[]>> {
+  const bin = requirePopplerTool("pdfimages", options.repoRoot);
+  const dir = path.dirname(outputPrefix);
+  await fsp.mkdir(dir, { recursive: true });
+  const base = path.basename(outputPrefix);
+  const args = [
+    "-png",
+    "-p",
+    "-f",
+    String(startPage),
+    "-l",
+    String(endPage),
+    pdfPath,
+    outputPrefix,
+  ];
+  await runCommand(bin, args, {
+    env: buildToolEnv(options.repoRoot),
+    signal: options.signal,
+  });
+
+  const all = await fsp.readdir(dir);
+  const escapedBase = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`^${escapedBase}-(\\d+)-(\\d+)\\.png$`);
+  const byPage = new Map<number, string[]>();
+
+  for (const fname of all.sort()) {
+    const m = fname.match(pattern);
+    if (!m) continue;
+    const pageNum = Number.parseInt(m[1]!, 10);
+    const fullPath = path.join(dir, fname);
+    const existing = byPage.get(pageNum);
+    if (existing) existing.push(fullPath);
+    else byPage.set(pageNum, [fullPath]);
+  }
+  return byPage;
+}
+
 export async function pdftoppmRenderPng(
   pdfPath: string,
   startPage: number,

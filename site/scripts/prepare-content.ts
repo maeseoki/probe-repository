@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import YAML from 'yaml';
 import {
-  SourceRegistrySchema,
+  SourceRegistrySchema, ExportProfilesConfigSchema, PageRecordSchema, PageIndexItemSchema, TableIndexItemSchema,
   FigureRecordSchema,
   TableRecordSchema,
   DocumentIndexItemSchema,
@@ -23,13 +23,12 @@ import type {
 const root = path.resolve('..');
 const docs = path.resolve('src/content/docs');
 const pub = path.resolve('public');
+const config = ExportProfilesConfigSchema.parse(YAML.parse(await fs.readFile(path.join(root, 'sources/export-profiles.yaml'), 'utf8')));
 const profile = process.env.PROBE_PROFILE ?? 'public';
-
-if (profile !== 'public' && profile !== 'private') {
-  throw new Error(`Invalid PROBE_PROFILE: ${profile}`);
-}
-
-const allowed = (status: string): boolean => profile === 'private' || status === 'public';
+const spec = config.profiles[profile];
+if (!spec) throw new Error(`Invalid PROBE_PROFILE: ${profile}`);
+const mediaBase = (process.env.PUBLIC_MEDIA_BASE_URL ?? spec.mediaBaseUrl).replace(/\/+$/, '');
+const allowed = (status: string): boolean => spec.allowedPublicationStatuses.some((s) => s === status);
 
 const registry = SourceRegistrySchema.parse(
   YAML.parse(await fs.readFile(path.join(root, 'sources/registry.yaml'), 'utf8')),
@@ -110,7 +109,7 @@ function componentImport(name: string): string {
 
 const isSourceAllowed = (id: string): boolean => {
   const s = sources.get(id);
-  return Boolean(s) && allowed(s!.publicationStatus);
+  return Boolean(s) && allowed(s!.publicationStatus) && (!spec.includeSourceIds || spec.includeSourceIds.includes(id)) && !spec.excludeSourceIds.includes(id);
 };
 
 // Clean generated content before regenerating for the active profile
@@ -121,7 +120,9 @@ for (const p of ['md', 'index', 'media', 'llms.txt']) {
   await fs.rm(path.join(pub, p), { recursive: true, force: true });
 }
 
-const corpusFiles = await walk(path.join(root, 'corpus'));
+const corpusFiles = spec.includeCorpusManuals ? (await Promise.all(registry.sources.filter((s) => isSourceAllowed(s.sourceId)).map((s) => walk(path.join(root, 'corpus', s.sourceId))))).flat() : [];
+const pages = corpusFiles.filter((f) => /\/pages\/p[^/]+\.json$/.test(f)).map(async (f) => PageRecordSchema.parse(JSON.parse(await fs.readFile(f, 'utf8'))));
+const pageRecords = await Promise.all(pages);
 const figures = new Map<string, FigureRecord>();
 const tables = new Map<string, TableRecord>();
 
@@ -144,17 +145,18 @@ function assetUrl(assetPath: string): string {
   if (!/^(corpus|knowledge)\//.test(clean) || clean.split('/').includes('..')) {
     throw new Error(`Invalid asset path: ${assetPath}`);
   }
-  return `/media/${clean}`;
+  return `${mediaBase}/media/${clean}`;
 }
 
-for (const f of figures.values()) {
-  for (const asset of [f.masterAsset, f.webAsset]) {
-    const url = assetUrl(asset.path);
-    const target = path.join(pub, url.slice(1));
-    await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.copyFile(path.join(root, asset.path), target);
-  }
+async function copyAsset(asset: string): Promise<void> {
+  if (mediaBase) return;
+  const target = path.join(pub, assetUrl(asset).slice(1));
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  try { await fs.link(path.join(root, asset), target); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') throw error; await fs.copyFile(path.join(root, asset), target); }
 }
+for (const f of figures.values()) for (const asset of [f.masterAsset, f.webAsset]) await copyAsset(asset.path);
+for (const page of pageRecords) for (const asset of [page.pageImageWebPath, page.pageImageMasterPath]) if (asset) await copyAsset(asset);
 
 const documents: DocumentIndexItem[] = [];
 const sections: SectionIndexItem[] = [];
@@ -164,15 +166,16 @@ const writtenMdxRoutes = new Set<string>();
 
 const unitFiles = [
   ...corpusFiles.filter((f) => /\/sections\/[^/]+\.md$/.test(f)),
-  ...(await walk(path.join(root, 'knowledge'))).filter((f) => f.endsWith('.md')),
-  ...(await walk(path.join(root, 'projects'))).filter((f) => f.endsWith('.md')),
+  ...(spec.includeKnowledge ? await walk(path.join(root, 'knowledge')) : []).filter((f) => f.endsWith('.md')),
+  ...(spec.includeProjects ? await walk(path.join(root, 'projects')) : []).filter((f) => f.endsWith('.md')),
 ];
 
 for (const file of unitFiles) {
   const raw = await fs.readFile(file, 'utf8');
   const { frontmatter: u, body } = parseMarkdownUnit(raw);
 
-  if (!allowed(u.publicationStatus)) continue;
+  if (!allowed(u.publicationStatus) || u.tags.some((t) => spec.excludeTags.includes(t)) || (u.domain && spec.excludeDomains.includes(u.domain))) continue;
+  if (!spec.allowBibliographicCitationsToExcludedSources && u.provenance.some((p) => !isSourceAllowed(p.sourceId))) continue;
   if (u.kind === 'corpus_section') {
     if (!u.sourceId || !isSourceAllowed(u.sourceId)) continue;
     if (u.provenance.some((p) => !isSourceAllowed(p.sourceId))) continue;
@@ -243,6 +246,8 @@ for (const file of unitFiles) {
     })
     .join('\n');
 
+  const unitPages = u.kind === 'corpus_section' ? pageRecords.filter((page) => u.provenance.some((p) => p.sourceId === page.sourceId && page.physicalPage >= p.physicalPages.start && page.physicalPage <= p.physicalPages.end)) : [];
+  const pageLines = unitPages.map((p) => `- Página PDF ${p.physicalPage}, impresa ${p.printedPage} (${p.printedPageConfidence}); OCR: ${p.ocrMeanConfidence ?? 'unknown'}; revisión: ${p.reviewStatus}; avisos: ${[...p.anomalies, ...p.warnings].join(', ') || 'ninguno'}${p.pageImageWebPath ? ` — [vista](${assetUrl(p.pageImageWebPath)})` : ''}${p.pageImageMasterPath ? ` — [maestro](${assetUrl(p.pageImageMasterPath)})` : ''}`).join('\n');
   const contextBlock = [
     '## Procedencia y aplicabilidad',
     '',
@@ -250,6 +255,7 @@ for (const file of unitFiles) {
     '',
     `- **Aplicabilidad**: ${u.applicability.make} ${u.applicability.model} (${u.applicability.generation}), años: ${u.applicability.years === 'unknown' ? 'unknown' : `${u.applicability.years.from}–${u.applicability.years.to}`}, motores: ${u.applicability.engines.join(', ')}, mercados: ${u.applicability.markets.join(', ')}`,
     `- **Extracción**: \`${u.extractionMethod}\` | **Revisión**: \`${u.reviewStatus}\` | **Publicación**: \`${u.publicationStatus}\``,
+    pageLines ? `\n### Evidencia de páginas\n\n${pageLines}` : '',
     figureContextLines ? `\n### Figuras vinculadas\n\n${figureContextLines}` : '',
     tableContextLines ? `\n### Tablas vinculadas\n\n${tableContextLines}` : '',
     '',
@@ -264,6 +270,7 @@ for (const file of unitFiles) {
 
   const imports =
     componentImport('ProvenanceBanner') +
+    (unitPages.length ? componentImport('PageEvidenceStrip') : '') +
     (figs.length ? componentImport('FigureCard') : '') +
     (tabs.length ? componentImport('TableEvidence') : '');
 
@@ -271,6 +278,21 @@ for (const file of unitFiles) {
   const render = [
     `<ProvenanceBanner unit={${JSON.stringify(u)}} markdownUrl=${JSON.stringify(mdUrl)} />`,
     '',
+    unitPages.length
+      ? `<PageEvidenceStrip pages={${JSON.stringify(
+          unitPages.map((p) => ({
+            physicalPage: p.physicalPage,
+            printedPage: p.printedPage,
+            printedPageConfidence: p.printedPageConfidence,
+            reviewStatus: p.reviewStatus,
+            ocrMeanConfidence: p.ocrMeanConfidence,
+            anomalies: p.anomalies,
+            warnings: p.warnings,
+            webUrl: p.pageImageWebPath ? assetUrl(p.pageImageWebPath) : undefined,
+            masterUrl: p.pageImageMasterPath ? assetUrl(p.pageImageMasterPath) : undefined,
+          })),
+        )}} />`
+      : '',
     safeBody,
     figs.length
       ? '\n' +
@@ -335,8 +357,8 @@ for (const f of figures.values()) {
   );
 }
 
-for (const s of registry.sources) {
-  const visible = allowed(s.publicationStatus);
+for (const s of (spec.includeCorpusManuals ? registry.sources.filter((s) => isSourceAllowed(s.sourceId)) : [])) {
+  const visible = isSourceAllowed(s.sourceId);
   const own = sections.filter((x) => x.sourceId === s.sourceId);
   const mdBody = own.length
     ? own.map((x) => `- [${x.title}](${x.webUrl}) ([Markdown](${x.markdownUrl}))`).join('\n')
@@ -377,7 +399,7 @@ for (const s of registry.sources) {
   }
 }
 
-await write(
+if (spec.includeCorpusManuals) await write(
   path.join(docs, 'manuals/index.mdx'),
   yamlTitle('Catálogo de fuentes y manuales') +
     componentImport('SourceCatalogCard') +
@@ -407,14 +429,16 @@ await write(
     `Base de conocimiento técnico del **Ford Probe** (y plataformas Mazda MX-6 / 626 compatibles) con trazabilidad documental estricta.\n\n` +
     `Perfil de compilación activo: \`${profile}\`.\n\n` +
     `## Navegación principal\n\n` +
-    `- [Catálogo de fuentes y manuales](/manuals/) (${registry.sources.length} fuentes registradas)\n` +
+    (spec.includeCorpusManuals ? `- [Catálogo de fuentes y manuales](/manuals/) (${registry.sources.length} fuentes registradas)\n` : '') +
     `- [Base de conocimiento temática](/knowledge/) (${sections.filter((s) => s.kind === 'knowledge_topic').length} artículos públicos)\n` +
     `- [Proyecto de diagnóstico OBD-I](/projects/obd1-diagnostics/)\n\n` +
     `## Acceso para LLMs e integraciones\n\n` +
     `- [llms.txt](/llms.txt)\n` +
     `- [Catálogo de documentos (JSON)](/index/documents.json)\n` +
     `- [Índice de secciones (JSONL)](/index/sections.jsonl)\n` +
-    `- [Índice de figuras (JSONL)](/index/figures.jsonl)\n`,
+    `- [Índice de páginas físicas (JSONL)](/index/pages.jsonl)\n` +
+    `- [Índice de figuras (JSONL)](/index/figures.jsonl)\n` +
+    `- [Índice de tablas (JSONL)](/index/tables.jsonl)\n`,
 );
 
 await write(path.join(pub, 'index/documents.json'), JSON.stringify(documents, null, 2) + '\n');
@@ -437,11 +461,19 @@ await write(
     '',
     '- [Catálogo de documentos (JSON)](/index/documents.json)',
     '- [Secciones documentales (JSONL)](/index/sections.jsonl)',
+    '- [Páginas físicas con trazabilidad y enlaces visuales (JSONL)](/index/pages.jsonl)',
     '- [Figuras y esquemas (JSONL)](/index/figures.jsonl)',
+    '- [Tablas técnicas (JSONL)](/index/tables.jsonl)',
     '',
     '## Documentos Markdown autónomos',
     '',
-    links.length ? links.join('\n') : '_Sin secciones publicadas todavía en este perfil._',
+    mediaBase ? `Base multimedia: ${mediaBase}` : '',
+    ...Object.entries(sections.reduce<Record<string, SectionIndexItem[]>>((groups, s) => { const key = s.kind === 'corpus_section' ? `Manuales / ${s.sourceId} / ${s.hierarchy[0] ?? 'sections'}` : s.kind === 'knowledge_topic' ? `Conocimiento / ${s.domain ?? 'otros'}` : 'Proyectos'; (groups[key] ??= []).push(s); return groups; }, {})).flatMap(([group, items]) => [`### ${group}`, '', ...(items ?? []).map((s) => `- [${s.title}](${s.markdownUrl}) — \`${s.reviewStatus}\``), '']),
     '',
   ].join('\n'),
 );
+
+const tableIndex = [...tables.values()].map((t) => TableIndexItemSchema.parse({ ...t, rowCount: t.rows.length, columnCount: t.columns.length, visualFigureUrl: assetUrl(figures.get(t.visualReferenceFigureId)!.webAsset.path), markdownSectionUrl: sections.find((s) => s.id === t.sectionId)?.markdownUrl }));
+const pageIndex = pageRecords.map((p) => PageIndexItemSchema.parse({ ...p, anomalies: [...p.anomalies, ...p.warnings], pageWebUrl: p.pageImageWebPath ? assetUrl(p.pageImageWebPath) : undefined, pageMasterUrl: p.pageImageMasterPath ? assetUrl(p.pageImageMasterPath) : undefined, markdownSectionUrl: sections.find((s) => s.id === p.sectionId)?.markdownUrl }));
+for (const [name, items] of [['tables', tableIndex], ['pages', pageIndex]] as const) await write(path.join(pub, `index/${name}.jsonl`), items.map((x) => JSON.stringify(x)).join('\n') + (items.length ? '\n' : ''));
+if (!spec.includeCorpusManuals) for (const dir of [path.join(pub, 'media/corpus'), path.join(pub, 'md/manuals'), path.join(docs, 'manuals')]) { try { await fs.access(dir); throw new Error(`Private path emitted: ${dir}`); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e; } }

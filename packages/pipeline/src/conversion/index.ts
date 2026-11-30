@@ -20,182 +20,45 @@ import {
   saveCheckpoint,
   shouldSkipCheckpointItem,
 } from "../adapters/checkpoint.js";
-import { sha256Buffer, writeFileAtomic } from "../adapters/fs-atomic.js";
-import {
-  parseTesseractTsv,
-  type TesseractToken,
-} from "../adapters/tesseract.adapter.js";
+import { sha256Buffer, writeFileAtomic, writeJsonAtomic } from "../adapters/fs-atomic.js";
 import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
 import {
   computeToolFingerprint,
   getCorpusPaths,
   loadInventoryManifest,
+  loadPageOverride,
   loadSourceRegistry,
   resolveTargetPagesForSource,
   selectSources,
+  type StageErrorItem,
   type StageRunSummary,
   type StageSelectionOptions,
 } from "../shared.js";
-
-interface TextLine {
-  blockNum: number;
-  parNum: number;
-  lineNum: number;
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-  text: string;
-  meanConf: number;
-  lowConfNumbers: string[];
-}
+import { analyzeAndOrderLayoutFromTsv } from "./layout-analyzer.js";
 
 /**
- * Reconstruct reading order from Tesseract TSV tokens.
- * Splits multi-column regions vertically when clear X-column bands exist
- * instead of interleaving columns across the page horizontally.
+ * Backward-compatible re-export for unit tests while using the full
+ * XY-Cut + figure-masking layout analyzer across the pipeline.
  */
-export function reconstructReadingOrderFromTsv(tsv: string): {
-  markdown: string;
-  lowConfidenceNumericTokens: string[];
-} {
-  const { tokens } = parseTesseractTsv(tsv);
-  const lineMap = new Map<string, TesseractToken[]>();
-  const lowConfidenceNumericTokens: string[] = [];
+export function reconstructReadingOrderFromTsv(
+  tsv: string,
+  sourceId: string = "haynes",
+  physicalPage: number = 1,
+) {
+  return analyzeAndOrderLayoutFromTsv({
+    tsv,
+    sourceId,
+    physicalPage,
+  });
+}
 
-  for (const t of tokens) {
-    if (t.level !== 5 || !t.text) continue;
-    const key = `${t.blockNum}:${t.parNum}:${t.lineNum}`;
-    const list = lineMap.get(key);
-    if (list) list.push(t);
-    else lineMap.set(key, [t]);
-
-    if (t.conf >= 0 && t.conf < 75 && /\d/.test(t.text)) {
-      lowConfidenceNumericTokens.push(`${t.text} (${Math.round(t.conf)}%)`);
-    }
-  }
-
-  const lines: TextLine[] = [];
-  for (const [, wordList] of lineMap.entries()) {
-    wordList.sort((a, b) => a.left - b.left);
-    const first = wordList[0]!;
-    const left = Math.min(...wordList.map((w) => w.left));
-    const top = Math.min(...wordList.map((w) => w.top));
-    const right = Math.max(...wordList.map((w) => w.left + w.width));
-    const bottom = Math.max(...wordList.map((w) => w.top + w.height));
-    const confs = wordList.map((w) => w.conf).filter((c) => c >= 0);
-    const meanConf =
-      confs.length > 0 ? confs.reduce((a, b) => a + b, 0) / confs.length : 100;
-    const text = wordList
-      .map((w) => w.text)
-      .join(" ")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (!text) continue;
-    lines.push({
-      blockNum: first.blockNum,
-      parNum: first.parNum,
-      lineNum: first.lineNum,
-      left,
-      top,
-      right,
-      bottom,
-      text,
-      meanConf,
-      lowConfNumbers: wordList
-        .filter((w) => w.conf >= 0 && w.conf < 75 && /\d/.test(w.text))
-        .map((w) => w.text),
-    });
-  }
-
-  if (lines.length === 0) {
-    return {
-      markdown: "_[Página sin texto OCR extraíble; consultar imagen original]_",
-      lowConfidenceNumericTokens: [],
-    };
-  }
-
-  const minX = Math.min(...lines.map((l) => l.left));
-  const maxX = Math.max(...lines.map((l) => l.right));
-  const spanX = Math.max(1, maxX - minX);
-
-  // Classify lines into full-width headers/banners vs narrow column lines
-  const fullWidthLines: TextLine[] = [];
-  const columnLines: TextLine[] = [];
-  for (const line of lines) {
-    const lineW = line.right - line.left;
-    if (lineW > spanX * 0.62) {
-      fullWidthLines.push(line);
-    } else {
-      columnLines.push(line);
-    }
-  }
-
-  // Group narrow lines into 1-3 columns based on left X start
-  const colBuckets: TextLine[][] = [];
-  const colTolerance = spanX * 0.22;
-  const sortedByLeft = [...columnLines].sort((a, b) => a.left - b.left);
-  for (const line of sortedByLeft) {
-    const existing = colBuckets.find(
-      (b) => Math.abs((b[0]?.left ?? 0) - line.left) <= colTolerance,
-    );
-    if (existing) existing.push(line);
-    else colBuckets.push([line]);
-  }
-  colBuckets.sort((a, b) => (a[0]?.left ?? 0) - (b[0]?.left ?? 0));
-
-  const ordered: TextLine[] = [
-    ...fullWidthLines.filter((l) => l.top < (columnLines[0]?.top ?? Infinity)).sort((a, b) => a.top - b.top),
-  ];
-
-  // If columns exist cleanly (<= 3 narrow columns), emit column by column; else top-to-bottom
-  if (colBuckets.length >= 2 && colBuckets.length <= 3) {
-    for (const bucket of colBuckets) {
-      bucket.sort((a, b) => a.top - b.top || a.left - b.left);
-      ordered.push(...bucket);
-    }
-    const remainingFull = fullWidthLines
-      .filter((l) => l.top >= (columnLines[0]?.top ?? Infinity))
-      .sort((a, b) => a.top - b.top);
-    ordered.push(...remainingFull);
-  } else {
-    lines.sort((a, b) => a.top - b.top || a.left - b.left);
-    ordered.length = 0;
-    ordered.push(...lines);
-  }
-
-  // Format lines into paragraphs, headings, and numbered/bulleted items
-  const mdLines: string[] = [];
-  let prevBottom = -1;
-  for (const line of ordered) {
-    const text = line.text;
-    const isNumberedStep = /^\d{1,3}[.)]\s+/.test(text);
-    const isBullet = /^[•\-*]\s+/.test(text);
-    const isUpperHeading =
-      text.length >= 4 &&
-      text.length <= 72 &&
-      text === text.toUpperCase() &&
-      /[A-ZÁÉÍÓÚÑ]{3,}/.test(text);
-
-    if (prevBottom >= 0 && line.top - prevBottom > 24) {
-      mdLines.push("");
-    }
-
-    if (isUpperHeading && !isNumberedStep) {
-      mdLines.push(`#### ${text}`);
-    } else if (isBullet) {
-      mdLines.push(`- ${text.replace(/^[•\-*]\s+/, "")}`);
-    } else {
-      mdLines.push(text);
-    }
-    prevBottom = line.bottom;
-  }
-
-  return {
-    markdown: mdLines.join("\n").replace(/\n{3,}/g, "\n\n").trim(),
-    lowConfidenceNumericTokens: [...new Set(lowConfidenceNumericTokens)],
-  };
+function resolveSectionReviewStatus(pages: PageRecord[]): SectionUnitFrontmatter["reviewStatus"] {
+  if (pages.every((p) => p.reviewStatus === "human_verified")) return "human_verified";
+  if (pages.some((p) => p.reviewStatus === "illegible_or_damaged")) return "illegible_or_damaged";
+  if (pages.some((p) => p.reviewStatus === "partially_recovered")) return "partially_recovered";
+  if (pages.some((p) => p.reviewStatus === "pending_review")) return "pending_review";
+  if (pages.some((p) => p.reviewStatus === "reviewed")) return "reviewed";
+  return "pending_review";
 }
 
 export async function runConversion(
@@ -205,14 +68,19 @@ export async function runConversion(
   const registry = await loadSourceRegistry(repoRoot);
   const inventory = await loadInventoryManifest(repoRoot);
   const sources = selectSources(registry, options.sourceIds);
-  const toolFingerprint = await computeToolFingerprint(repoRoot);
+  const toolFingerprint = await computeToolFingerprint(repoRoot, "convert");
   const summaries: StageRunSummary[] = [];
 
   for (const source of sources) {
     const startedAt = performance.now();
     const paths = getCorpusPaths(repoRoot, source.sourceId);
     const invEntry = inventory?.sources.find((s) => s.sourceId === source.sourceId);
-    const targetPages = resolveTargetPagesForSource(source, invEntry, options.pages);
+    const targetPages = resolveTargetPagesForSource(
+      source,
+      invEntry,
+      options.pages,
+      options.fullMode,
+    );
 
     const cp = await loadOrCreateCheckpoint({
       repoRoot,
@@ -228,9 +96,13 @@ export async function runConversion(
         )
       : null;
 
-    // Group target pages by their DocumentTree chapter node (or one default node)
-    // and merge cumulatively with any existing PageRecords inside each touched node
-    // so partial `--pages` runs never drop sibling pages already processed.
+    const isFullCorpusTree =
+      tree !== null &&
+      tree.nodes.reduce(
+        (count, n) => count + (n.physicalPages.end - n.physicalPages.start + 1),
+        0,
+      ) >= source.pageCount;
+
     const touchedNodes = new Map<
       string,
       { nodeTitle: string; start: number; end: number }
@@ -273,14 +145,26 @@ export async function runConversion(
       );
     }
 
+    const coveredPages = new Set<number>();
+    if (tree) {
+      for (const n of tree.nodes) {
+        for (let p = n.physicalPages.start; p <= n.physicalPages.end; p++) {
+          coveredPages.add(p);
+        }
+      }
+    }
+
     const chapterBuckets = new Map<
       string,
       { nodeTitle: string; pages: PageRecord[] }
     >();
     for (const [nodeId, meta] of touchedNodes.entries()) {
-      const pagesInNode = allExistingPages.filter(
-        (p) => p.physicalPage >= meta.start && p.physicalPage <= meta.end,
-      );
+      const pagesInNode =
+        nodeId === "00-piloto-general"
+          ? allExistingPages.filter((p) => !coveredPages.has(p.physicalPage))
+          : allExistingPages.filter(
+              (p) => p.physicalPage >= meta.start && p.physicalPage <= meta.end,
+            );
       if (pagesInNode.length > 0) {
         chapterBuckets.set(nodeId, { nodeTitle: meta.nodeTitle, pages: pagesInNode });
       }
@@ -289,10 +173,13 @@ export async function runConversion(
     let processedItems = 0;
     let skippedCachedItems = 0;
     let failedItems = 0;
+    const errors: StageErrorItem[] = [];
 
     for (const [nodeId, bucket] of chapterBuckets.entries()) {
+      if (options.signal?.aborted) break;
+
       bucket.pages.sort((a, b) => a.physicalPage - b.physicalPage);
-      const sectionSlug = `${nodeId}-piloto`;
+      const sectionSlug = isFullCorpusTree ? nodeId : `${nodeId}-piloto`;
       const sectionId = makeSectionId(source.sourceId, sectionSlug);
       const sectionPath = path.join(paths.sectionsDir, `${sectionSlug}.md`);
       const sectionRel = path.relative(repoRoot, sectionPath).replace(/\\/g, "/");
@@ -308,10 +195,12 @@ export async function runConversion(
           }
         }
         pageHashParts.push(
-          `${p.pageId}:${p.printedPage}:${p.textLength}:${p.ocrMeanConfidence ?? "na"}:${ocrHash}:${p.figureIds.join(",")}:${p.tableIds.join(",")}`,
+          `${p.pageId}:${p.printedPage}:${p.textLength}:${p.ocrMeanConfidence ?? "na"}:${ocrHash}:${p.figureIds.join(",")}:${p.tableIds.join(",")}:${p.overrideApplied ?? "no-ov"}`,
         );
       }
-      const inputHash = sha256Buffer(`${source.sha256}:convert:${nodeId}:${pageHashParts.join("|")}`);
+      const inputHash = sha256Buffer(
+        `${source.sha256}:convert:${sectionSlug}:${toolFingerprint}:${pageHashParts.join("|")}`,
+      );
 
       if (
         shouldSkipCheckpointItem(cp, nodeId, inputHash, repoRoot, Boolean(options.force))
@@ -339,7 +228,7 @@ export async function runConversion(
             confValues.push(pageRec.ocrMeanConfidence);
           }
 
-          // Update sectionId on linked FigureRecords if present
+          const pageFigures: FigureRecord[] = [];
           for (const figId of pageRec.figureIds) {
             const safeSlug = figId.replace(/:/g, "_");
             const figPath = path.join(paths.figuresDir, `${safeSlug}.json`);
@@ -351,32 +240,69 @@ export async function runConversion(
                 figObj.sectionId = sectionId;
                 await writeFileAtomic(figPath, `${JSON.stringify(figObj, null, 2)}\n`);
               }
+              pageFigures.push(figObj);
             }
           }
 
+          const pageOverride = await loadPageOverride(
+            repoRoot,
+            source.sourceId,
+            pageRec.physicalPage,
+          );
+
           if (pageRec.contentType === "blank_or_divider") {
+            const updatedPage = PageRecordSchema.parse({
+              ...pageRec,
+              chapterId: nodeId,
+              sectionId,
+            });
+            await writeJsonAtomic(paths.pageJson(pageRec.physicalPage), updatedPage);
             pageBlocks.push(
               [
                 `### Página física PDF ${pageRec.physicalPage} (Impresa: \`${pageRec.printedPage}\`)`,
                 "",
-                `_[Reverso en blanco / separador de escaneo dúplex detectado automáticamente (` +
-                  `\`${pageRec.pageId}\`); OCR omitido para evitar ruido.]_`,
-              ].join("\n"),
+                `_[Reverso en blanco / separador de escaneo dúplex contabilizado (\`${pageRec.pageId}\`); OCR omitido para evitar ruido. Evidencia visual preservada.]_`,
+                pageRec.pageImageWebPath
+                  ? `- **Página visual web**: [\`${pageRec.pageImageWebPath}\`](/media/${pageRec.pageImageWebPath}) · **Máster sin pérdida**: [\`${pageRec.pageImageMasterPath}\`](/media/${pageRec.pageImageMasterPath})`
+                  : "",
+              ]
+                .filter(Boolean)
+                .join("\n"),
             );
             continue;
           }
 
-          let bodyContent = "_[Sin texto OCR disponible]_";
+          let bodyContent = "_[Sin texto OCR disponible; consultar evidencia visual de página]_";
+          let printedPage = pageRec.printedPage;
+          let printedConf = pageRec.printedPageConfidence;
+          let updatedAnomalies = new Set(pageRec.anomalies);
+
           if (pageRec.rawOcrTsvPath) {
             const tsvAbs = path.join(repoRoot, pageRec.rawOcrTsvPath);
             if (fs.existsSync(tsvAbs)) {
-              const reconstructed = reconstructReadingOrderFromTsv(
-                await fsp.readFile(tsvAbs, "utf8"),
-              );
-              bodyContent = reconstructed.markdown;
-              if (reconstructed.lowConfidenceNumericTokens.length > 0) {
+              const layout = analyzeAndOrderLayoutFromTsv({
+                tsv: await fsp.readFile(tsvAbs, "utf8"),
+                sourceId: source.sourceId,
+                physicalPage: pageRec.physicalPage,
+                pageWidthPx: pageRec.pageWidthPx,
+                pageHeightPx: pageRec.pageHeightPx,
+                ocrScale: pageRec.ocrCoordinateScale,
+                figures: pageFigures,
+              });
+              bodyContent = layout.markdown;
+              if (layout.isMultiColumn) {
+                updatedAnomalies.add("multi_column_layout");
+              }
+              if (layout.maskedFigureWords > 0) {
+                updatedAnomalies.add("interleaved_figures");
+              }
+              if (printedPage === "unknown" && layout.printedPageGuess.printedPage !== "unknown") {
+                printedPage = layout.printedPageGuess.printedPage;
+                printedConf = layout.printedPageGuess.confidence;
+              }
+              if (layout.lowConfidenceNumericTokens.length > 0) {
                 allPendingQuestions.push(
-                  `Pág. PDF ${pageRec.physicalPage} (${pageRec.printedPage}): verificar cifras con baja confianza OCR -> ${reconstructed.lowConfidenceNumericTokens.slice(0, 6).join(", ")}`,
+                  `Pág. PDF ${pageRec.physicalPage} (${printedPage}): verificar cifras con baja confianza OCR -> ${layout.lowConfidenceNumericTokens.slice(0, 6).join(", ")}`,
                 );
               }
             }
@@ -387,25 +313,46 @@ export async function runConversion(
             }
           }
 
+          if (pageOverride?.override.printedPage) {
+            printedPage = pageOverride.override.printedPage;
+            printedConf = pageOverride.override.printedPageConfidence ?? "verified";
+          }
+
+          const updatedPage = PageRecordSchema.parse({
+            ...pageRec,
+            chapterId: nodeId,
+            sectionId,
+            printedPage,
+            printedPageConfidence: printedConf,
+            anomalies: [...updatedAnomalies],
+          });
+          await writeJsonAtomic(paths.pageJson(pageRec.physicalPage), updatedPage);
+
           const pilotMeta = invEntry?.pilotSamplePages.find(
             (p) => p.page === pageRec.physicalPage,
           );
 
           pageBlocks.push(
             [
-              `### Página física PDF ${pageRec.physicalPage} — Pág. impresa: \`${pageRec.printedPage}\``,
+              `### Página física PDF ${pageRec.physicalPage} — Pág. impresa: \`${printedPage}\``,
               "",
-              `- **Tipo de página**: \`${pageRec.contentType}\` | **Confianza media OCR**: ${
+              `- **Tipo de página**: \`${pageRec.contentType}\` | **Estado revisión**: \`${pageRec.reviewStatus}\` | **Confianza media OCR**: ${
                 pageRec.ocrMeanConfidence === null
                   ? "N/A"
                   : `${pageRec.ocrMeanConfidence}%`
               }`,
-              pilotMeta ? `- **Motivo en muestra piloto**: ${pilotMeta.rationale}` : "",
+              pageRec.pageImageWebPath
+                ? `- **Evidencia de página completa**: [Imagen web](/media/${pageRec.pageImageWebPath}) · [Máster sin pérdida](/media/${pageRec.pageImageMasterPath})`
+                : "",
+              pilotMeta ? `- **Nota de muestra piloto**: ${pilotMeta.rationale}` : "",
               pageRec.figureIds.length > 0
                 ? `- **Figuras extraídas**: ${pageRec.figureIds.map((id) => `\`${id}\``).join(", ")}`
                 : "",
               pageRec.tableIds.length > 0
                 ? `- **Tablas vinculadas**: ${pageRec.tableIds.map((id) => `\`${id}\``).join(", ")}`
+                : "",
+              pageOverride?.override.verifiedNotes?.length
+                ? `- **Corrección verificada (${pageOverride.relativePath})**: ${pageOverride.override.verifiedNotes.join(" ")}`
                 : "",
               pageRec.warnings.length > 0
                 ? `- **Advertencias**: ${pageRec.warnings.join(" | ")}`
@@ -418,22 +365,29 @@ export async function runConversion(
           );
         }
 
-        const minPhys = bucket.pages[0]!.physicalPage;
-        const maxPhys = bucket.pages[bucket.pages.length - 1]!.physicalPage;
-        const firstPrinted = bucket.pages[0]!.printedPage;
-        const lastPrinted = bucket.pages[bucket.pages.length - 1]!.printedPage;
+        const refreshedPages = bucket.pages.map((p) =>
+          PageRecordSchema.parse(
+            JSON.parse(fs.readFileSync(paths.pageJson(p.physicalPage), "utf8")),
+          ),
+        );
+
+        const minPhys = refreshedPages[0]!.physicalPage;
+        const maxPhys = refreshedPages[refreshedPages.length - 1]!.physicalPage;
+        const firstPrinted = refreshedPages[0]!.printedPage;
+        const lastPrinted = refreshedPages[refreshedPages.length - 1]!.printedPage;
         const avgOcrConf =
           confValues.length > 0
             ? Math.round(
                 (confValues.reduce((a, b) => a + b, 0) / confValues.length) * 100,
               ) / 100
             : null;
+        const sectionReviewStatus = resolveSectionReviewStatus(refreshedPages);
 
         const frontmatter: SectionUnitFrontmatter = {
           schemaVersion: SCHEMA_VERSION,
           id: sectionId,
           kind: "corpus_section",
-          title: `${bucket.nodeTitle} (Muestra piloto)`,
+          title: isFullCorpusTree ? bucket.nodeTitle : `${bucket.nodeTitle} (Muestra piloto)`,
           originalTitle: bucket.nodeTitle,
           sourceId: source.sourceId,
           hierarchy: [bucket.nodeTitle],
@@ -445,11 +399,15 @@ export async function runConversion(
               : {
                   start: firstPrinted,
                   end: lastPrinted,
-                  confidence: "verified",
+                  confidence:
+                    refreshedPages[0]!.printedPageConfidence === "verified" &&
+                    refreshedPages[refreshedPages.length - 1]!.printedPageConfidence === "verified"
+                      ? "verified"
+                      : "inferred",
                 },
           applicability: source.applicability,
           extractionMethod: "ocr_tesseract",
-          reviewStatus: "pending_review",
+          reviewStatus: sectionReviewStatus,
           publicationStatus: source.publicationStatus,
           figureIds: [...new Set(allFigIds)],
           tableIds: [...new Set(allTblIds)],
@@ -465,19 +423,19 @@ export async function runConversion(
                   : {
                       start: firstPrinted,
                       end: lastPrinted,
-                      confidence: "verified",
+                      confidence: "inferred",
                     },
-              pageIds: bucket.pages.map((p) => p.pageId),
+              pageIds: refreshedPages.map((p) => p.pageId),
             },
           ],
           discrepancies: [],
           pendingQuestions: allPendingQuestions,
-          tags: ["pilot", source.sourceId],
+          tags: [isFullCorpusTree ? "full_corpus" : "pilot", source.sourceId],
           ocrMeanConfidence: avgOcrConf,
         };
 
         const body = [
-          `> **Nota de fidelidad del corpus**: Esta unidad contiene texto extraído fielmente de \`${source.sourceId}\` en su idioma original (\`${source.languages[0] ?? "es"}\`) sobre las páginas seleccionadas del piloto. Ningún valor numérico ni especificación ha sido editado ni completado manualmente; contrastar cualquier cifra dudosa con las figuras visuales enlazadas.`,
+          `> **Nota de fidelidad del corpus**: Esta unidad conserva la extracción fiel de \`${source.sourceId}\` en su idioma original (\`${source.languages[0] ?? "es"}\`). Ningún valor numérico técnico ha sido inventado; las cifras o esquemas dudosos permanecen en estado \`${sectionReviewStatus}\` con acceso directo a las páginas originales preservadas.`,
           "",
           pageBlocks.join("\n\n---\n\n"),
         ].join("\n");
@@ -486,21 +444,17 @@ export async function runConversion(
         await writeFileAtomic(sectionPath, serialized);
 
         markCheckpointItem(cp, nodeId, "completed", inputHash, [sectionRel]);
-        await saveCheckpoint(repoRoot, cp);
         processedItems++;
       } catch (err) {
-        markCheckpointItem(
-          cp,
-          nodeId,
-          "failed",
-          inputHash,
-          [sectionRel],
-          err instanceof Error ? err.message : String(err),
-        );
-        await saveCheckpoint(repoRoot, cp);
+        const msg = err instanceof Error ? err.message : String(err);
+        errors.push({ item: nodeId, message: msg });
+        markCheckpointItem(cp, nodeId, "failed", inputHash, [sectionRel], msg);
         failedItems++;
-        throw err;
       }
+    }
+
+    if (!options.dryRun) {
+      await saveCheckpoint(repoRoot, cp);
     }
 
     summaries.push({
@@ -511,6 +465,7 @@ export async function runConversion(
       skippedCachedItems,
       failedItems,
       durationMs: Math.round((performance.now() - startedAt) * 100) / 100,
+      ...(errors.length > 0 ? { errors } : {}),
     });
   }
 

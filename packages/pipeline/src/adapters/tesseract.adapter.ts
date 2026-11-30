@@ -145,3 +145,43 @@ export async function runTesseractOcr(options: {
     maxRssKb: res.maxRssKb,
   };
 }
+
+export interface OsDetectionResult {
+  rotateDegrees: 0 | 90 | 180 | 270;
+  orientationConfidence: number | null;
+}
+
+export async function detectTesseractOrientation(options: {
+  imagePath: string;
+  repoRoot?: string;
+  signal?: AbortSignal;
+}): Promise<OsDetectionResult> {
+  const resolved = resolveNativeBinary("tesseract", options.repoRoot);
+  if (!resolved.path) {
+    return { rotateDegrees: 0, orientationConfidence: null };
+  }
+  try {
+    const res = await runCommand(
+      resolved.path,
+      [options.imagePath, "stdout", "--psm", "0", "-l", "osd"],
+      {
+        env: buildToolEnv(options.repoRoot),
+        signal: options.signal,
+        timeoutMs: 15000,
+      },
+    );
+    const output = `${res.stdout}\n${res.stderr}`;
+    const rotMatch = output.match(/Rotate:\s*(\d+)/i);
+    const confMatch = output.match(/Orientation confidence:\s*([\d.]+)/i);
+    const deg = rotMatch ? Number.parseInt(rotMatch[1]!, 10) : 0;
+    const conf = confMatch ? Number.parseFloat(confMatch[1]!) : null;
+    const validDeg: 0 | 90 | 180 | 270 =
+      deg === 90 || deg === 180 || deg === 270 ? deg : 0;
+    return {
+      rotateDegrees: validDeg,
+      orientationConfidence: conf !== null && Number.isFinite(conf) ? conf : null,
+    };
+  } catch {
+    return { rotateDegrees: 0, orientationConfidence: null };
+  }
+}

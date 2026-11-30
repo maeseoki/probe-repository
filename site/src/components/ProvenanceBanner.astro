@@ -1,5 +1,10 @@
 ---
 const { unit, markdownUrl } = Astro.props;
+const reviewLabels: Record<string, string> = {
+  human_verified: 'Verificado por una persona', reviewed: 'Revisado', auto_extracted: 'Extraído automáticamente',
+  partially_recovered: 'Recuperado parcialmente', pending_review: 'Pendiente de revisión',
+  illegible_or_damaged: 'Ilegible o dañado', disputed: 'En disputa', unreviewed: 'Sin revisar',
+};
 const yearsLabel =
   unit.applicability.years === 'unknown'
     ? 'unknown'
@@ -29,7 +34,7 @@ const yearsLabel =
       Motores: {unit.applicability.engines.join(', ')} · Mercados: {unit.applicability.markets.join(', ')}
     </dd>
     <dt>Extracción y revisión</dt>
-    <dd><code>{unit.extractionMethod}</code> · <code>{unit.reviewStatus}</code> · Perfil: <code>{unit.publicationStatus}</code></dd>
+    <dd><code>{unit.extractionMethod}</code> · <strong>{reviewLabels[unit.reviewStatus] ?? unit.reviewStatus}</strong> (<code>{unit.reviewStatus}</code>) · Perfil: <code>{unit.publicationStatus}</code></dd>
   </dl>
   {unit.discrepancies.length > 0 && (
     <p class="alert-discrepancy"><strong>Discrepancias documentadas:</strong> {unit.discrepancies.join(' | ')}</p>

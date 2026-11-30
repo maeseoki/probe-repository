@@ -32,6 +32,9 @@ export const ReviewStatusSchema = z.enum([
   "unreviewed",
   "pending_review",
   "auto_extracted",
+  "partially_recovered",
+  "illegible_or_damaged",
+  "reviewed",
   "human_verified",
   "disputed",
 ]);
@@ -233,6 +236,7 @@ export const PageRecordSchema = z.object({
   physicalPage: z.number().int().min(1),
   printedPage: z.string().min(1).default("unknown"),
   printedPageConfidence: z.enum(["verified", "inferred", "unknown"]).default("unknown"),
+  chapterId: z.string().optional(),
   segmentId: z.string().optional(),
   sectionId: SectionIdSchema.optional(),
   contentType: z.enum([
@@ -255,9 +259,23 @@ export const PageRecordSchema = z.object({
   rawOcrTextPath: z.string().optional(),
   rawOcrTsvPath: z.string().optional(),
   pageImageMasterPath: z.string().optional(),
+  pageImageMasterSha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  pageWidthPx: z.number().int().min(1).optional(),
+  pageHeightPx: z.number().int().min(1).optional(),
+  pageImageWebPath: z.string().optional(),
+  pageImageWebSha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  ocrCoordinateScale: z
+    .object({
+      sx: z.number().positive(),
+      sy: z.number().positive(),
+    })
+    .optional(),
   figureIds: z.array(FigureIdSchema).default([]),
   tableIds: z.array(TableIdSchema).default([]),
   reviewStatus: ReviewStatusSchema.default("unreviewed"),
+  anomalies: z.array(z.string()).default([]),
+  visualFallbackPreserved: z.boolean().default(false),
+  overrideApplied: z.string().optional(),
   warnings: z.array(z.string()).default([]),
 });
 
@@ -328,6 +346,7 @@ export const TableRecordSchema = z.object({
   extractionMethod: ExtractionMethodSchema,
   reviewStatus: ReviewStatusSchema.default("pending_review"),
   publicationStatus: PublicationStatusSchema.default("private_only"),
+  overrideApplied: z.string().optional(),
   warnings: z.array(z.string()).default([]),
 });
 
@@ -444,6 +463,135 @@ export const FigureIndexItemSchema = z.object({
   markdownSectionUrl: z.string().optional(),
 });
 
+export const TableIndexItemSchema = z.object({
+  schemaVersion: SchemaVersionSchema,
+  tableId: TableIdSchema,
+  sourceId: SourceSlugSchema,
+  physicalPage: z.number().int().min(1),
+  printedPage: z.string().min(1),
+  title: z.string().min(1),
+  visualReferenceFigureId: FigureIdSchema,
+  rowCount: z.number().int().nonnegative(),
+  columnCount: z.number().int().min(1),
+  extractionMethod: ExtractionMethodSchema,
+  reviewStatus: ReviewStatusSchema,
+  publicationStatus: PublicationStatusSchema,
+  visualFigureUrl: z.string().optional(),
+  markdownSectionUrl: z.string().optional(),
+});
+
+export const PageIndexItemSchema = z.object({
+  schemaVersion: SchemaVersionSchema,
+  pageId: PageIdSchema,
+  sourceId: SourceSlugSchema,
+  physicalPage: z.number().int().min(1),
+  printedPage: z.string().min(1),
+  chapterId: z.string().optional(),
+  sectionId: SectionIdSchema.optional(),
+  contentType: PageRecordSchema.shape.contentType,
+  extractionMethod: ExtractionMethodSchema,
+  reviewStatus: ReviewStatusSchema,
+  ocrMeanConfidence: z.number().min(0).max(100).nullable(),
+  anomalies: z.array(z.string()),
+  pageWebUrl: z.string().optional(),
+  pageMasterUrl: z.string().optional(),
+  markdownSectionUrl: z.string().optional(),
+});
+
+export const ReviewQueuePrioritySchema = z.enum(["critical", "high", "medium", "low"]);
+
+export const ReviewQueueIssueTypeSchema = z.enum([
+  "electrical_schematic_low_ocr",
+  "torque_or_spec_verification",
+  "diagnostic_procedure_review",
+  "multi_block_table_alignment",
+  "multi_column_reading_order",
+  "cropped_or_partial_page",
+  "rotated_page",
+  "handwritten_or_damaged",
+  "empty_or_unrecognized_page",
+  "other",
+]);
+
+export const ReviewQueueItemSchema = z.object({
+  schemaVersion: SchemaVersionSchema,
+  issueId: z.string().min(1),
+  sourceId: SourceSlugSchema,
+  physicalPage: z.number().int().min(1),
+  printedPage: z.string().min(1).default("unknown"),
+  chapterId: z.string().min(1),
+  sectionId: SectionIdSchema.optional(),
+  issueType: ReviewQueueIssueTypeSchema,
+  region: z.string().min(1),
+  priority: ReviewQueuePrioritySchema,
+  evidence: z.object({
+    pageMasterPath: z.string().optional(),
+    pageWebPath: z.string().optional(),
+    figureIds: z.array(FigureIdSchema).default([]),
+    tableIds: z.array(TableIdSchema).default([]),
+    rawOcrTextPath: z.string().optional(),
+    markdownSectionPath: z.string().optional(),
+  }),
+  extractionMethod: ExtractionMethodSchema,
+  reviewStatus: ReviewStatusSchema,
+  ocrMeanConfidence: z.number().min(0).max(100).nullable().default(null),
+  description: z.string().min(1),
+});
+
+export const CorpusSourceAccountingSchema = z.object({
+  sourceId: SourceSlugSchema,
+  expectedPageCount: z.number().int().min(1),
+  recordedPageCount: z.number().int().nonnegative(),
+  missingPhysicalPages: z.array(z.number().int().min(1)),
+  blankOrDividerPages: z.number().int().nonnegative(),
+  pagesWithMasterImage: z.number().int().nonnegative(),
+  pagesWithWebImage: z.number().int().nonnegative(),
+  pagesWithOcrText: z.number().int().nonnegative(),
+  sectionCount: z.number().int().nonnegative(),
+  figureCount: z.number().int().nonnegative(),
+  tableCount: z.number().int().nonnegative(),
+  reviewQueueCount: z.number().int().nonnegative(),
+  byContentType: z.record(z.string(), z.number().int().nonnegative()),
+  byReviewStatus: z.record(z.string(), z.number().int().nonnegative()),
+  storageBytesByArtifact: z.record(z.string(), z.number().int().nonnegative()),
+});
+
+export const CorpusManifestSchema = z.object({
+  schemaVersion: SchemaVersionSchema,
+  generatedAt: z.string().min(1),
+  totalExpectedPages: z.number().int().min(1),
+  totalRecordedPages: z.number().int().nonnegative(),
+  complete: z.boolean(),
+  sources: z.array(CorpusSourceAccountingSchema).min(1),
+  totalsByReviewStatus: z.record(z.string(), z.number().int().nonnegative()),
+  totalsByContentType: z.record(z.string(), z.number().int().nonnegative()),
+  totalFigures: z.number().int().nonnegative(),
+  totalTables: z.number().int().nonnegative(),
+  totalSections: z.number().int().nonnegative(),
+  totalReviewQueueItems: z.number().int().nonnegative(),
+  storageBytes: z.record(z.string(), z.number().int().nonnegative()),
+});
+
+export const ExportProfileSpecSchema = z.object({
+  description: z.string().min(1),
+  allowedPublicationStatuses: z.array(PublicationStatusSchema).min(1),
+  includeCorpusManuals: z.boolean().default(false),
+  includeKnowledge: z.boolean().default(true),
+  includeProjects: z.boolean().default(true),
+  includeSourceIds: z.array(SourceSlugSchema).optional(),
+  excludeSourceIds: z.array(SourceSlugSchema).default([]),
+  excludeTags: z.array(z.string()).default(["personal_note", "do_not_publish"]),
+  excludeDomains: z.array(z.string()).default([]),
+  mediaBaseUrl: z.string().default(""),
+  allowBibliographicCitationsToExcludedSources: z.boolean().default(true),
+});
+
+export const ExportProfilesConfigSchema = z.object({
+  schemaVersion: SchemaVersionSchema,
+  defaultProfile: z.string().min(1).default("public"),
+  profiles: z.record(z.string(), ExportProfileSpecSchema),
+});
+
 export type SourceRecord = z.infer<typeof SourceRecordSchema>;
 export type SourceRegistry = z.infer<typeof SourceRegistrySchema>;
 export type InventoryManifest = z.infer<typeof InventoryManifestSchema>;
@@ -457,3 +605,10 @@ export type Checkpoint = z.infer<typeof CheckpointSchema>;
 export type DocumentIndexItem = z.infer<typeof DocumentIndexItemSchema>;
 export type SectionIndexItem = z.infer<typeof SectionIndexItemSchema>;
 export type FigureIndexItem = z.infer<typeof FigureIndexItemSchema>;
+export type TableIndexItem = z.infer<typeof TableIndexItemSchema>;
+export type PageIndexItem = z.infer<typeof PageIndexItemSchema>;
+export type ReviewQueueItem = z.infer<typeof ReviewQueueItemSchema>;
+export type CorpusSourceAccounting = z.infer<typeof CorpusSourceAccountingSchema>;
+export type CorpusManifest = z.infer<typeof CorpusManifestSchema>;
+export type ExportProfileSpec = z.infer<typeof ExportProfileSpecSchema>;
+export type ExportProfilesConfig = z.infer<typeof ExportProfilesConfigSchema>;

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 import {
   FigureRecordSchema,
   PageRecordSchema,
@@ -19,7 +20,11 @@ import {
   saveCheckpoint,
   shouldSkipCheckpointItem,
 } from "../adapters/checkpoint.js";
-import { sha256Buffer, writeJsonAtomic } from "../adapters/fs-atomic.js";
+import {
+  runWithConcurrency,
+  sha256Buffer,
+  writeJsonAtomic,
+} from "../adapters/fs-atomic.js";
 import {
   cropAndExportFigureAssets,
   type FigureKind,
@@ -31,17 +36,20 @@ import {
   getCorpusPaths,
   loadInventoryManifest,
   loadSourceRegistry,
+  loadTableOverride,
   resolveTargetPagesForSource,
   selectSources,
+  type StageErrorItem,
   type StageRunSummary,
   type StageSelectionOptions,
 } from "../shared.js";
+import { detectVisualRegionsOnPage } from "./region-detector.js";
+import { extractMultiBlockTableFromTsv } from "./table-extractor.js";
 
 interface FigureCropBlueprint {
   title: string;
   caption: string;
   figureKind: FigureKind;
-  /** Normalized [x0, y0, x1, y1] in 0..1 */
   normBox: [number, number, number, number];
   extractionMode: "embedded_image" | "page_region_render" | "full_page_extract";
   isTableVisual?: boolean;
@@ -121,7 +129,7 @@ const PILOT_FIGURE_BLUEPRINTS: Record<string, Record<number, FigureCropBlueprint
         caption: "Esquema eléctrico PCM pines 1A–3Z (pág. impresa 57; microtexto requiere revisión).",
         figureKind: "electrical_schematic",
         normBox: [0.15, 0.06, 0.96, 0.92],
-        extractionMode: "page_region_render",
+        extractionMode: "full_page_extract",
       },
     ],
     65: [
@@ -159,7 +167,7 @@ const PILOT_FIGURE_BLUEPRINTS: Record<string, Record<number, FigureCropBlueprint
         title: "EA21572-A — Soportes de montaje del motor 2.0L",
         caption: "Diagrama técnico de desmontaje y montaje de soportes en motor 2.0L (03-01A-37).",
         figureKind: "mechanical_diagram",
-        normBox: [0.05, 0.06, 0.94, 0.92],
+        normBox: [0.105, 0.21, 0.935, 0.758],
         extractionMode: "page_region_render",
       },
     ],
@@ -392,114 +400,6 @@ const PILOT_FIGURE_BLUEPRINTS: Record<string, Record<number, FigureCropBlueprint
   },
 };
 
-function buildTableRowsFromTsvRegion(
-  tokens: TesseractToken[],
-  crop: { x: number; y: number; width: number; height: number },
-  pageWidthPx: number,
-  pageHeightPx: number,
-): { columns: string[]; rows: string[][]; warnings: string[] } {
-  const pageToken = tokens.find((t) => t.level === 1 && t.width > 0 && t.height > 0);
-  const scaleX = pageToken ? pageWidthPx / pageToken.width : 1;
-  const scaleY = pageToken ? pageHeightPx / pageToken.height : 1;
-
-  const words = tokens
-    .filter((t) => t.level === 5 && t.text.length > 0)
-    .map((t) => ({
-      ...t,
-      sx: Math.round(t.left * scaleX),
-      sy: Math.round(t.top * scaleY),
-      sw: Math.round(t.width * scaleX),
-      sh: Math.round(t.height * scaleY),
-    }))
-    .filter(
-      (w) =>
-        w.sx >= crop.x - 10 &&
-        w.sx <= crop.x + crop.width + 10 &&
-        w.sy >= crop.y - 10 &&
-        w.sy <= crop.y + crop.height + 10,
-    );
-
-  if (words.length === 0) {
-    return {
-      columns: ["Campo OCR", "Valor / Referencia visual"],
-      rows: [["Sin texto OCR estructurable en la región", "Consultar imagen visual adjunta"]],
-      warnings: ["OCR produced zero word tokens inside table crop region."],
-    };
-  }
-
-  // Group into horizontal bands by Y center
-  words.sort((a, b) => a.sy - b.sy || a.sx - b.sx);
-  const yTolerance = Math.max(8, Math.round(crop.height * 0.012));
-  const rowBands: Array<typeof words> = [];
-  for (const w of words) {
-    const lastBand = rowBands[rowBands.length - 1];
-    if (!lastBand) {
-      rowBands.push([w]);
-      continue;
-    }
-    const bandY =
-      lastBand.reduce((acc, item) => acc + item.sy, 0) / lastBand.length;
-    if (Math.abs(w.sy - bandY) <= yTolerance) {
-      lastBand.push(w);
-    } else {
-      rowBands.push([w]);
-    }
-  }
-
-  // Split each row band into column cells whenever horizontal gap exceeds threshold
-  const gapThreshold = Math.max(18, Math.round(crop.width * 0.035));
-  const splitRows: string[][] = [];
-  const lowConfWarnings: string[] = [];
-
-  for (const band of rowBands) {
-    band.sort((a, b) => a.sx - b.sx);
-    const cells: string[] = [];
-    let currentWords: string[] = [];
-    let prevRight = -1;
-
-    for (const w of band) {
-      if (w.conf >= 0 && w.conf < 75 && /[A-Za-z0-9]/.test(w.text)) {
-        lowConfWarnings.push(`${w.text} (conf=${w.conf}%)`);
-      }
-      if (prevRight >= 0 && w.sx - prevRight > gapThreshold) {
-        cells.push(currentWords.join(" ").trim());
-        currentWords = [w.text];
-      } else {
-        currentWords.push(w.text);
-      }
-      prevRight = Math.max(prevRight, w.sx + w.sw);
-    }
-    if (currentWords.length > 0) {
-      cells.push(currentWords.join(" ").trim());
-    }
-    if (cells.some((c) => c.length > 0)) {
-      splitRows.push(cells);
-    }
-  }
-
-  const maxCols = Math.min(6, Math.max(2, ...splitRows.map((r) => r.length)));
-  const normalizedRows = splitRows.map((r) => {
-    const trimmed =
-      r.length > maxCols
-        ? [...r.slice(0, maxCols - 1), r.slice(maxCols - 1).join(" ")]
-        : [...r];
-    while (trimmed.length < maxCols) trimmed.push("");
-    return trimmed;
-  });
-
-  const columns = Array.from({ length: maxCols }, (_, idx) => `Columna ${idx + 1}`);
-  const warnings: string[] = [
-    "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
-  ];
-  if (lowConfWarnings.length > 0) {
-    warnings.push(
-      `Tokens con baja confianza (<75%): ${lowConfWarnings.slice(0, 8).join(", ")}`,
-    );
-  }
-
-  return { columns, rows: normalizedRows, warnings };
-}
-
 export async function runFigures(
   options: StageSelectionOptions = {},
 ): Promise<StageRunSummary[]> {
@@ -507,14 +407,20 @@ export async function runFigures(
   const registry = await loadSourceRegistry(repoRoot);
   const inventory = await loadInventoryManifest(repoRoot);
   const sources = selectSources(registry, options.sourceIds);
-  const toolFingerprint = await computeToolFingerprint(repoRoot);
+  const toolFingerprint = await computeToolFingerprint(repoRoot, "figures");
+  const concurrency = Math.max(1, Math.min(6, options.concurrency ?? 4));
   const summaries: StageRunSummary[] = [];
 
   for (const source of sources) {
     const startedAt = performance.now();
     const paths = getCorpusPaths(repoRoot, source.sourceId);
     const invEntry = inventory?.sources.find((s) => s.sourceId === source.sourceId);
-    const targetPages = resolveTargetPagesForSource(source, invEntry, options.pages);
+    const targetPages = resolveTargetPagesForSource(
+      source,
+      invEntry,
+      options.pages,
+      options.fullMode,
+    );
 
     const cp = await loadOrCreateCheckpoint({
       repoRoot,
@@ -527,8 +433,11 @@ export async function runFigures(
     let processedItems = 0;
     let skippedCachedItems = 0;
     let failedItems = 0;
+    const errors: StageErrorItem[] = [];
 
-    for (const page of targetPages) {
+    await runWithConcurrency(targetPages, concurrency, async (page) => {
+      if (options.signal?.aborted) return;
+
       const pageKey = `p${padPageNumber(page)}`;
       const pageJsonPath = paths.pageJson(page);
       if (!fs.existsSync(pageJsonPath)) {
@@ -540,79 +449,35 @@ export async function runFigures(
       );
 
       if (pageRecord.contentType === "blank_or_divider" || !pageRecord.pageImageMasterPath) {
-        continue;
+        return;
       }
 
       const curatedBlueprints = PILOT_FIGURE_BLUEPRINTS[source.sourceId]?.[page];
-      let blueprints: FigureCropBlueprint[] | undefined = curatedBlueprints;
-      if (!blueprints || blueprints.length === 0) {
-        const fallbackKinds: Partial<Record<PageRecord["contentType"], FigureKind>> = {
-          schematic: "electrical_schematic",
-          diagram: "mechanical_diagram",
-          photograph: "photograph",
-          table: "specification_table",
-        };
-        const fallbackKind = fallbackKinds[pageRecord.contentType];
-        if (!fallbackKind) {
-          continue;
-        }
-        blueprints = [
-          {
-            title: `Página completa ${source.sourceId} PDF ${page} (${pageRecord.printedPage})`,
-            caption: `Captura visual de página completa generada automáticamente (${pageRecord.contentType}).`,
-            figureKind: fallbackKind,
-            normBox: [0.02, 0.02, 0.98, 0.98],
-            extractionMode: "full_page_extract",
-            isTableVisual: pageRecord.contentType === "table",
-            tableTitle:
-              pageRecord.contentType === "table"
-                ? `Tabla ${source.sourceId} pág. ${page} (${pageRecord.printedPage})`
-                : undefined,
-          },
-        ];
-      }
-
       const masterSourceAbs = path.join(repoRoot, pageRecord.pageImageMasterPath);
-      const expectedOutputs: string[] = [
-        path.relative(repoRoot, pageJsonPath).replace(/\\/g, "/"),
-      ];
-
-      for (let i = 0; i < blueprints.length; i++) {
-        const bp = blueprints[i]!;
-        const figId = makeFigureId(source.sourceId, page, i + 1);
-        const safeSlug = figId.replace(/:/g, "_");
-        expectedOutputs.push(
-          path.relative(repoRoot, path.join(paths.figuresDir, `${safeSlug}.json`)).replace(/\\/g, "/"),
-          path.relative(repoRoot, path.join(paths.figureAssetsDir, `${safeSlug}.master.png`)).replace(/\\/g, "/"),
-          path.relative(repoRoot, path.join(paths.figureAssetsDir, `${safeSlug}.web.webp`)).replace(/\\/g, "/"),
-        );
-        if (bp.isTableVisual) {
-          const tblId = makeTableId(source.sourceId, page, i + 1);
-          const safeTbl = tblId.replace(/:/g, "_");
-          expectedOutputs.push(
-            path.relative(repoRoot, path.join(paths.tablesDir, `${safeTbl}.json`)).replace(/\\/g, "/"),
-          );
-        }
-      }
-
+      const overrideHint = curatedBlueprints
+        ? JSON.stringify(curatedBlueprints)
+        : `auto:${pageRecord.contentType}`;
       const inputHash = sha256Buffer(
-        `${source.sha256}:figures:${pageKey}:${JSON.stringify(blueprints)}`,
+        `${source.sha256}:figures:${pageKey}:${toolFingerprint}:${overrideHint}`,
       );
 
       if (
         shouldSkipCheckpointItem(cp, pageKey, inputHash, repoRoot, Boolean(options.force))
       ) {
         skippedCachedItems++;
-        continue;
+        return;
       }
 
       if (options.dryRun) {
         processedItems++;
-        continue;
+        return;
       }
 
+      const outputPaths: string[] = [
+        path.relative(repoRoot, pageJsonPath).replace(/\\/g, "/"),
+      ];
+
       try {
-        const sharp = (await import("sharp")).default;
         const meta = await sharp(masterSourceAbs, { limitInputPixels: false }).metadata();
         const pageW = meta.width ?? 1000;
         const pageH = meta.height ?? 1000;
@@ -625,34 +490,78 @@ export async function runFigures(
           }
         }
 
+        const regions: Array<{
+          title: string;
+          caption: string;
+          figureKind: FigureKind;
+          crop: { x: number; y: number; width: number; height: number };
+          extractionMode: "embedded_image" | "page_region_render" | "full_page_extract";
+          isTableVisual?: boolean;
+          tableTitle?: string;
+        }> = [];
+
+        if (curatedBlueprints && curatedBlueprints.length > 0) {
+          for (const bp of curatedBlueprints) {
+            const [x0, y0, x1, y1] = bp.normBox;
+            regions.push({
+              title: bp.title,
+              caption: bp.caption,
+              figureKind: bp.figureKind,
+              crop: {
+                x: Math.round(x0 * pageW),
+                y: Math.round(y0 * pageH),
+                width: Math.max(16, Math.round((x1 - x0) * pageW)),
+                height: Math.max(16, Math.round((y1 - y0) * pageH)),
+              },
+              extractionMode: bp.extractionMode,
+              isTableVisual: bp.isTableVisual,
+              tableTitle: bp.tableTitle,
+            });
+          }
+        } else {
+          const detected = await detectVisualRegionsOnPage({
+            imagePath: masterSourceAbs,
+            pageWidthPx: pageW,
+            pageHeightPx: pageH,
+            tokens: tsvTokens,
+            ocrScale: pageRecord.ocrCoordinateScale ?? { sx: 1, sy: 1 },
+            sourceId: source.sourceId,
+            physicalPage: page,
+            printedPage: pageRecord.printedPage,
+            contentTypeHint: pageRecord.contentType,
+          });
+          regions.push(...detected);
+        }
+
         const pageFigureIds: string[] = [];
         const pageTableIds: string[] = [];
+        let hasMultiBlockTable = false;
 
-        for (let i = 0; i < blueprints.length; i++) {
-          const bp = blueprints[i]!;
+        for (let i = 0; i < regions.length; i++) {
+          const reg = regions[i]!;
           const figId = makeFigureId(source.sourceId, page, i + 1);
           const safeSlug = figId.replace(/:/g, "_");
           const figJsonPath = path.join(paths.figuresDir, `${safeSlug}.json`);
           const masterOut = path.join(paths.figureAssetsDir, `${safeSlug}.master.png`);
           const webOut = path.join(paths.figureAssetsDir, `${safeSlug}.web.webp`);
 
-          const [x0, y0, x1, y1] = bp.normBox;
-          const cropReq = {
-            x: Math.round(x0 * pageW),
-            y: Math.round(y0 * pageH),
-            width: Math.max(16, Math.round((x1 - x0) * pageW)),
-            height: Math.max(16, Math.round((y1 - y0) * pageH)),
-          };
-
           const cropped = await cropAndExportFigureAssets({
             sourceImagePath: masterSourceAbs,
-            crop: cropReq,
+            crop: reg.crop,
             masterPath: masterOut,
             webPath: webOut,
-            figureKind: bp.figureKind,
+            figureKind: reg.figureKind,
             ensureWhiteBackground: source.sourceId === "ford-workshop-es",
             repoRoot,
           });
+
+          const figLegibility =
+            reg.figureKind === "electrical_schematic" ||
+            pageRecord.reviewStatus === "partially_recovered"
+              ? "partially_recovered"
+              : pageRecord.reviewStatus === "illegible_or_damaged"
+                ? "illegible_or_damaged"
+                : "pending_review";
 
           const figRecord: FigureRecord = FigureRecordSchema.parse({
             schemaVersion: SCHEMA_VERSION,
@@ -660,9 +569,9 @@ export async function runFigures(
             sourceId: source.sourceId,
             physicalPage: page,
             printedPage: pageRecord.printedPage,
-            title: bp.title,
-            caption: bp.caption,
-            figureKind: bp.figureKind,
+            title: reg.title,
+            caption: reg.caption,
+            figureKind: reg.figureKind,
             crop: {
               coordinateSystem: "pixel_top_left",
               pageWidthPx: cropped.pageWidthPx,
@@ -672,26 +581,80 @@ export async function runFigures(
               width: cropped.clampedCrop.width,
               height: cropped.clampedCrop.height,
             },
-            extractionMode: bp.extractionMode,
+            extractionMode: reg.extractionMode,
             masterAsset: cropped.masterAsset,
             webAsset: cropped.webAsset,
-            legibilityReview: "pending_review",
+            legibilityReview: figLegibility,
             publicationStatus: source.publicationStatus,
           });
 
           await writeJsonAtomic(figJsonPath, figRecord);
+          outputPaths.push(
+            path.relative(repoRoot, figJsonPath).replace(/\\/g, "/"),
+            cropped.masterAsset.path,
+            cropped.webAsset.path,
+          );
           pageFigureIds.push(figId);
 
-          if (bp.isTableVisual) {
+          if (reg.isTableVisual) {
             const tblId = makeTableId(source.sourceId, page, i + 1);
             const safeTbl = tblId.replace(/:/g, "_");
             const tblJsonPath = path.join(paths.tablesDir, `${safeTbl}.json`);
-            const parsedTable = buildTableRowsFromTsvRegion(
+            const parsedTable = extractMultiBlockTableFromTsv(
               tsvTokens,
               cropped.clampedCrop,
               cropped.pageWidthPx,
               cropped.pageHeightPx,
             );
+            if (parsedTable.blockCount > 1) hasMultiBlockTable = true;
+
+            let columns = parsedTable.columns;
+            let rows = parsedTable.rows;
+            let reviewStatus: TableRecord["reviewStatus"] = "pending_review";
+            let overrideApplied: string | undefined;
+            const warnings = [...parsedTable.warnings];
+
+            const tableOverride = await loadTableOverride(repoRoot, source.sourceId, tblId);
+            if (tableOverride) {
+              const ov = tableOverride.override;
+              if (ov.columns) columns = ov.columns;
+              if (ov.rowPatches) {
+                for (const patch of ov.rowPatches) {
+                  const rowIdx = rows.findIndex((r) =>
+                    r.some((cell) => cell.includes(patch.matchIncludes)),
+                  );
+                  if (rowIdx >= 0) {
+                    const patched = [...patch.row];
+                    while (patched.length < columns.length) patched.push("");
+                    rows[rowIdx] = patched.slice(0, columns.length);
+                  }
+                }
+              }
+              if (ov.reviewStatus) reviewStatus = ov.reviewStatus;
+              overrideApplied = tableOverride.relativePath;
+              warnings.push(`Aplicado override verificado: ${tableOverride.relativePath}`);
+            }
+
+            // Normalize every row length to columns.length (pop trailing empty padding first)
+            rows = rows.map((r) => {
+              const trimmed = [...r];
+              while (trimmed.length > columns.length && trimmed[trimmed.length - 1] === "") {
+                trimmed.pop();
+              }
+              if (trimmed.length === columns.length) return trimmed;
+              if (trimmed.length > columns.length) {
+                if (columns.length === 1) return [trimmed.join(" ").trim()];
+                const tailCount = columns.length - 1;
+                const headMerged = trimmed
+                  .slice(0, trimmed.length - tailCount)
+                  .filter(Boolean)
+                  .join(" ")
+                  .trim();
+                return [headMerged, ...trimmed.slice(trimmed.length - tailCount)];
+              }
+              while (trimmed.length < columns.length) trimmed.push("");
+              return trimmed;
+            });
 
             const tableRecord: TableRecord = TableRecordSchema.parse({
               schemaVersion: SCHEMA_VERSION,
@@ -699,44 +662,49 @@ export async function runFigures(
               sourceId: source.sourceId,
               physicalPage: page,
               printedPage: pageRecord.printedPage,
-              title: bp.tableTitle ?? bp.title,
+              title: reg.tableTitle ?? reg.title,
               visualReferenceFigureId: figId,
-              columns: parsedTable.columns,
-              rows: parsedTable.rows,
+              columns,
+              rows,
               extractionMethod: pageRecord.extractionMethod,
-              reviewStatus: "pending_review",
+              reviewStatus,
               publicationStatus: source.publicationStatus,
-              warnings: parsedTable.warnings,
+              ...(overrideApplied ? { overrideApplied } : {}),
+              warnings,
             });
 
             await writeJsonAtomic(tblJsonPath, tableRecord);
+            outputPaths.push(path.relative(repoRoot, tblJsonPath).replace(/\\/g, "/"));
             pageTableIds.push(tblId);
           }
         }
+
+        const updatedAnomalies = new Set(pageRecord.anomalies);
+        if (hasMultiBlockTable) updatedAnomalies.add("multi_block_table");
 
         const updatedPage = PageRecordSchema.parse({
           ...pageRecord,
           figureIds: pageFigureIds,
           tableIds: pageTableIds,
+          anomalies: [...updatedAnomalies],
+          visualFallbackPreserved:
+            pageRecord.visualFallbackPreserved ||
+            regions.some((r) => r.extractionMode === "full_page_extract"),
         });
         await writeJsonAtomic(pageJsonPath, updatedPage);
 
-        markCheckpointItem(cp, pageKey, "completed", inputHash, expectedOutputs);
-        await saveCheckpoint(repoRoot, cp);
+        markCheckpointItem(cp, pageKey, "completed", inputHash, outputPaths);
         processedItems++;
       } catch (err) {
-        markCheckpointItem(
-          cp,
-          pageKey,
-          "failed",
-          inputHash,
-          expectedOutputs,
-          err instanceof Error ? err.message : String(err),
-        );
-        await saveCheckpoint(repoRoot, cp);
+        const msg = err instanceof Error ? err.message : String(err);
+        errors.push({ item: pageKey, message: msg });
+        markCheckpointItem(cp, pageKey, "failed", inputHash, outputPaths, msg);
         failedItems++;
-        throw err;
       }
+    });
+
+    if (!options.dryRun) {
+      await saveCheckpoint(repoRoot, cp);
     }
 
     summaries.push({
@@ -747,6 +715,7 @@ export async function runFigures(
       skippedCachedItems,
       failedItems,
       durationMs: Math.round((performance.now() - startedAt) * 100) / 100,
+      ...(errors.length > 0 ? { errors } : {}),
     });
   }
 

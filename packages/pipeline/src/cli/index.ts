@@ -5,12 +5,15 @@ import { Command } from "commander";
 import { diagnoseEnvironment, DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
 import { runBenchmark } from "../benchmark/index.js";
 import { runConversion } from "../conversion/index.js";
+import { EXTENDED_EVALUATION_SAMPLE_PAGES, runEvaluation } from "../evaluation/index.js";
 import { runExtraction } from "../extraction/index.js";
 import { runFigures } from "../figures/index.js";
 import { runExport, runIndexing, type ExportProfile } from "../indexing/index.js";
+import { runIngest } from "../ingest.js";
 import { runInventory } from "../inventory/index.js";
 import { runOcr } from "../ocr/index.js";
 import { runPilot } from "../pilot.js";
+import { generateCorpusManifest, generateReviewQueue } from "../review/index.js";
 import { runSegmentation } from "../segmentation/index.js";
 import { parsePageListArg, type StageSelectionOptions } from "../shared.js";
 import { runValidation } from "../validation/index.js";
@@ -19,6 +22,8 @@ interface CommonCliFlags {
   source?: string;
   chapter?: string;
   pages?: string;
+  full?: boolean;
+  batchSize?: string;
   concurrency?: string;
   dryRun?: boolean;
   force?: boolean;
@@ -32,6 +37,9 @@ function buildStageOptions(
   const concurrency = flags.concurrency
     ? Number.parseInt(flags.concurrency, 10)
     : undefined;
+  const batchSize = flags.batchSize
+    ? Number.parseInt(flags.batchSize, 10)
+    : undefined;
   return {
     repoRoot: DEFAULT_REPO_ROOT,
     sourceIds: flags.source
@@ -42,6 +50,8 @@ function buildStageOptions(
       : undefined,
     chapter: flags.chapter,
     pages: parsePageListArg(flags.pages),
+    fullMode: Boolean(flags.full),
+    batchSize: batchSize && batchSize > 0 ? batchSize : undefined,
     concurrency: concurrency && concurrency > 0 ? concurrency : undefined,
     dryRun: Boolean(flags.dryRun),
     force: Boolean(flags.force),
@@ -75,7 +85,9 @@ function addCommonStageOptions(cmd: Command): Command {
     .option("--source <ids>", "Comma-separated sourceId list")
     .option("--chapter <slug>", "Filter chapter/segment slug")
     .option("--pages <range>", "Page list or range (e.g. 1,4,59-65)")
-    .option("--concurrency <n>", "Bounded worker concurrency (default 2)")
+    .option("--full", "Process all pages (1..pageCount) and partition entire book")
+    .option("--batch-size <n>", "Batch size for extraction/checkpoint flushing (default 100)")
+    .option("--concurrency <n>", "Bounded worker concurrency (default 2, recommended 4 for full)")
     .option("--dry-run", "Simulate work without writing artifacts")
     .option("--force", "Ignore checkpoints and reprocess items")
     .option("--resume", "Resume from existing stage checkpoints (default behavior)");
@@ -94,7 +106,7 @@ async function main(): Promise<void> {
   program
     .name("probe")
     .description("Ford Probe Knowledge Base archival & publishing pipeline CLI")
-    .version("0.1.0");
+    .version("0.2.0");
 
   program
     .command("bootstrap-tools")
@@ -166,6 +178,24 @@ async function main(): Promise<void> {
       );
     });
 
+  program
+    .command("evaluate")
+    .description("Evaluate OCR, table, and layout quality on problem/verified pages")
+    .option("--source <ids>", "Comma-separated sourceId list")
+    .action(async (flags: { source?: string }) => {
+      const sourceIds = flags.source
+        ? flags.source.split(",").map((s) => s.trim()).filter(Boolean)
+        : undefined;
+      const res = await runEvaluation({
+        repoRoot: DEFAULT_REPO_ROOT,
+        sourceIds,
+        pagesBySource: EXTENDED_EVALUATION_SAMPLE_PAGES,
+      });
+      console.log(
+        `Quality evaluation completed: ${res.outputJsonPath} and ${res.outputMarkdownPath} (${res.report.totalEvaluatedPages} pages, ${res.report.totalVisuallyVerifiedPages} visually verified)`,
+      );
+    });
+
   addCommonStageOptions(
     program.command("segment").description("Build DocumentTree and split PDF chapter segments"),
   ).action(async (flags: CommonCliFlags) => {
@@ -181,7 +211,7 @@ async function main(): Promise<void> {
   });
 
   addCommonStageOptions(
-    program.command("ocr").description("Run selective Tesseract OCR and extract archival PNG masters"),
+    program.command("ocr").description("Run selective Tesseract OCR and preserve page PNG + WebP"),
   ).action(async (flags: CommonCliFlags) => {
     const summaries = await runOcr(buildStageOptions(flags, abortController.signal));
     printSummaries("OCR", summaries);
@@ -202,13 +232,44 @@ async function main(): Promise<void> {
   });
 
   addCommonStageOptions(
-    program.command("pilot").description("Run full incremental pilot pipeline across sample pages"),
+    program.command("pilot").description("Run incremental pipeline across sample or selected pages"),
   ).action(async (flags: CommonCliFlags) => {
     const report = await runPilot(buildStageOptions(flags, abortController.signal));
     printSummaries("Pilot Complete", report.stages);
     console.log(`Total pilot duration: ${report.totalDurationMs} ms`);
     console.log("Storage footprint (bytes):", JSON.stringify(report.storageBytes));
   });
+
+  addCommonStageOptions(
+    program.command("ingest").description("Run full-corpus ingestion (1..pageCount), manifest, review queue, and exports"),
+  ).action(async (flags: CommonCliFlags) => {
+    const report = await runIngest(buildStageOptions(flags, abortController.signal));
+    printSummaries("Full Ingest Complete", report.stages);
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.validationOk || report.aborted) {
+      process.exitCode = 1;
+    }
+  });
+
+  program
+    .command("manifest")
+    .description("Generate reports/corpus-manifest.{json,md} accounting for all expected pages and artifacts")
+    .action(async () => {
+      const res = await generateCorpusManifest({ repoRoot: DEFAULT_REPO_ROOT });
+      console.log(
+        `Corpus manifest generated: ${res.outputJsonPath} and ${res.outputMarkdownPath} (${res.manifest.totalRecordedPages}/${res.manifest.totalExpectedPages} pages)`,
+      );
+    });
+
+  program
+    .command("review-queue")
+    .description("Generate prioritized reports/review-queue.jsonl and reports/review-queue-summary.md")
+    .action(async () => {
+      const res = await generateReviewQueue({ repoRoot: DEFAULT_REPO_ROOT });
+      console.log(
+        `Review queue generated: ${res.outputJsonlPath} and ${res.summaryMarkdownPath} (${res.items.length} items)`,
+      );
+    });
 
   program
     .command("validate")
@@ -228,24 +289,27 @@ async function main(): Promise<void> {
   program
     .command("index")
     .description("Generate JSON/JSONL indices and llms.txt exports for private and public profiles")
-    .action(async () => {
-      const res = await runIndexing({ repoRoot: DEFAULT_REPO_ROOT });
+    .option("--media-base-url <url>", "External media prefix URL (overrides PUBLIC_MEDIA_BASE_URL)")
+    .action(async (flags: { mediaBaseUrl?: string }) => {
+      const res = await runIndexing({
+        repoRoot: DEFAULT_REPO_ROOT,
+        mediaBaseUrl: flags.mediaBaseUrl,
+      });
       console.log(JSON.stringify(res, null, 2));
     });
 
   program
     .command("export")
-    .description("Build static Markdown, media, and LLM index export for a publication profile")
-    .option("--profile <profile>", "Publication profile: public | private", "public")
+    .description("Build static Markdown, media, and LLM index export for any configured profile")
+    .option("--profile <profile>", "Publication profile from sources/export-profiles.yaml", "public")
     .option("--out-dir <path>", "Custom output directory")
-    .action(async (flags: { profile: string; outDir?: string }) => {
-      if (flags.profile !== "public" && flags.profile !== "private") {
-        throw new Error(`Invalid profile '${flags.profile}'. Use 'public' or 'private'.`);
-      }
+    .option("--media-base-url <url>", "External media prefix URL (overrides PUBLIC_MEDIA_BASE_URL)")
+    .action(async (flags: { profile: string; outDir?: string; mediaBaseUrl?: string }) => {
       const res = await runExport({
         repoRoot: DEFAULT_REPO_ROOT,
         profile: flags.profile as ExportProfile,
         outDir: flags.outDir,
+        mediaBaseUrl: flags.mediaBaseUrl,
       });
       console.log(JSON.stringify(res, null, 2));
     });

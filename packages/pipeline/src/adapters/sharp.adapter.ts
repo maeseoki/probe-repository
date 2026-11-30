@@ -165,3 +165,80 @@ export async function cropAndExportFigureAssets(options: {
     },
   };
 }
+
+/**
+ * Compute central-region dark ink ratio (ignoring outer 10% margins where binder punch holes live)
+ * so duplex blank pages can be verified pixel-by-pixel rather than solely by byte size.
+ */
+export async function measureCentralInkRatio(imagePath: string): Promise<number> {
+  const sampleW = 240;
+  const sampleH = 340;
+  const { data, info } = await sharp(imagePath, { limitInputPixels: false })
+    .grayscale()
+    .resize(sampleW, sampleH, { fit: "fill" })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const x0 = Math.floor(info.width * 0.12);
+  const x1 = Math.ceil(info.width * 0.88);
+  const y0 = Math.floor(info.height * 0.08);
+  const y1 = Math.ceil(info.height * 0.92);
+
+  let total = 0;
+  let dark = 0;
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const val = data[y * info.width + x] ?? 255;
+      total++;
+      if (val < 180) dark++;
+    }
+  }
+  return total > 0 ? Math.round((dark / total) * 10000) / 10000 : 0;
+}
+
+/**
+ * Generate an optimized web derivative of a full manual page while keeping
+ * `masterPath` untouched as archival ground truth.
+ */
+export async function generatePageWebDerivative(options: {
+  masterPath: string;
+  webPath: string;
+  maxWidthPx?: number;
+  lossless?: boolean;
+}): Promise<{
+  widthPx: number;
+  heightPx: number;
+  sizeBytes: number;
+  sha256: string;
+}> {
+  await fsp.mkdir(path.dirname(options.webPath), { recursive: true });
+  const meta = await sharp(options.masterPath, { limitInputPixels: false }).metadata();
+  const srcW = meta.width ?? 1200;
+  const maxW = options.maxWidthPx ?? srcW;
+
+  let pipeline = sharp(options.masterPath, { limitInputPixels: false });
+  if (srcW > maxW) {
+    pipeline = pipeline.resize({ width: maxW, withoutEnlargement: true });
+  }
+
+  const tmpPath = `${options.webPath}.tmp-${process.pid}-${Date.now()}.webp`;
+  if (options.lossless ?? true) {
+    await pipeline.webp({ lossless: true, effort: 3 }).toFile(tmpPath);
+  } else {
+    await pipeline.webp({ quality: 84, effort: 4 }).toFile(tmpPath);
+  }
+  await fsp.rename(tmpPath, options.webPath);
+
+  const [stat, sha, outMeta] = await Promise.all([
+    fsp.stat(options.webPath),
+    sha256File(options.webPath),
+    sharp(options.webPath, { limitInputPixels: false }).metadata(),
+  ]);
+
+  return {
+    widthPx: outMeta.width ?? Math.min(srcW, maxW),
+    heightPx: outMeta.height ?? (meta.height ?? 1600),
+    sizeBytes: stat.size,
+    sha256: sha,
+  };
+}

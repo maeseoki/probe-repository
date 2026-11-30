@@ -1,0 +1,182 @@
+{
+  "$ref": "definitions/CorpusManifest",
+  "definitions": {
+    "CorpusManifest": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "generatedAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "totalExpectedPages": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "totalRecordedPages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "expectedPageCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "recordedPageCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "missingPhysicalPages": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "blankOrDividerPages": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pagesWithMasterImage": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pagesWithWebImage": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pagesWithOcrText": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sectionCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "figureCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tableCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reviewQueueCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "byContentType": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "byReviewStatus": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "storageBytesByArtifact": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "required": [
+              "sourceId",
+              "expectedPageCount",
+              "recordedPageCount",
+              "missingPhysicalPages",
+              "blankOrDividerPages",
+              "pagesWithMasterImage",
+              "pagesWithWebImage",
+              "pagesWithOcrText",
+              "sectionCount",
+              "figureCount",
+              "tableCount",
+              "reviewQueueCount",
+              "byContentType",
+              "byReviewStatus",
+              "storageBytesByArtifact"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "totalsByReviewStatus": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "totalsByContentType": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "totalFigures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalTables": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalSections": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalReviewQueueItems": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "storageBytes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "generatedAt",
+        "totalExpectedPages",
+        "totalRecordedPages",
+        "complete",
+        "sources",
+        "totalsByReviewStatus",
+        "totalsByContentType",
+        "totalFigures",
+        "totalTables",
+        "totalSections",
+        "totalReviewQueueItems",
+        "storageBytes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

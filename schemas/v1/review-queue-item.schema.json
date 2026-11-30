@@ -1,0 +1,158 @@
+{
+  "$ref": "definitions/ReviewQueueItem",
+  "definitions": {
+    "ReviewQueueItem": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "issueId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "physicalPage": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "printedPage": {
+          "type": "string",
+          "minLength": 1,
+          "default": "unknown"
+        },
+        "chapterId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sectionId": {
+          "type": "string",
+          "pattern": "^sec:[a-z0-9-]+:[a-z0-9-]+$"
+        },
+        "issueType": {
+          "type": "string",
+          "enum": [
+            "electrical_schematic_low_ocr",
+            "torque_or_spec_verification",
+            "diagnostic_procedure_review",
+            "multi_block_table_alignment",
+            "multi_column_reading_order",
+            "cropped_or_partial_page",
+            "rotated_page",
+            "handwritten_or_damaged",
+            "empty_or_unrecognized_page",
+            "other"
+          ]
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "pageMasterPath": {
+              "type": "string"
+            },
+            "pageWebPath": {
+              "type": "string"
+            },
+            "figureIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^fig:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
+              },
+              "default": []
+            },
+            "tableIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^tbl:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
+              },
+              "default": []
+            },
+            "rawOcrTextPath": {
+              "type": "string"
+            },
+            "markdownSectionPath": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "extractionMethod": {
+          "type": "string",
+          "enum": [
+            "digital_pdf",
+            "ocr_tesseract",
+            "hybrid",
+            "manual_transcription",
+            "manual_curation",
+            "unknown"
+          ]
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": [
+            "unreviewed",
+            "pending_review",
+            "auto_extracted",
+            "partially_recovered",
+            "illegible_or_damaged",
+            "reviewed",
+            "human_verified",
+            "disputed"
+          ]
+        },
+        "ocrMeanConfidence": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "issueId",
+        "sourceId",
+        "physicalPage",
+        "chapterId",
+        "issueType",
+        "region",
+        "priority",
+        "evidence",
+        "extractionMethod",
+        "reviewStatus",
+        "description"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

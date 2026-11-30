@@ -5,18 +5,21 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import {
+  CorpusManifestSchema,
   DocumentTreeSchema,
   FigureRecordSchema,
   InventoryManifestSchema,
   PageRecordSchema,
+  ReviewQueueItemSchema,
   TableRecordSchema,
   parseMarkdownUnit,
   type FigureRecord,
+  type PageRecord,
   type TableRecord,
 } from "@probe/core";
-import { sha256File } from "../adapters/fs-atomic.js";
+import { runWithConcurrency, sha256File } from "../adapters/fs-atomic.js";
 import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
-import { loadSourceRegistry } from "../shared.js";
+import { loadExportProfilesConfig, loadSourceRegistry } from "../shared.js";
 
 export interface ValidationIssue {
   severity: "error" | "warning";
@@ -70,7 +73,7 @@ export async function runValidation(options: {
     markdownUnits: 0,
   };
 
-  // 1. Validate sources/registry.yaml
+  // 1. Validate sources/registry.yaml and sources/export-profiles.yaml
   let registeredSourceIds = new Set<string>();
   try {
     const registry = await loadSourceRegistry(repoRoot);
@@ -104,7 +107,17 @@ export async function runValidation(options: {
     });
   }
 
-  // 2. Validate reports/inventory.json if present
+  try {
+    await loadExportProfilesConfig(repoRoot);
+  } catch (err) {
+    errors.push({
+      severity: "error",
+      file: "sources/export-profiles.yaml",
+      message: err instanceof Error ? err.message : String(err),
+    });
+  }
+
+  // 2. Validate reports/inventory.json, reports/corpus-manifest.json, reports/review-queue.jsonl if present
   const invPath = path.join(repoRoot, "reports", "inventory.json");
   if (fs.existsSync(invPath)) {
     try {
@@ -118,10 +131,41 @@ export async function runValidation(options: {
     }
   }
 
+  const manifestPath = path.join(repoRoot, "reports", "corpus-manifest.json");
+  if (fs.existsSync(manifestPath)) {
+    try {
+      CorpusManifestSchema.parse(JSON.parse(await fsp.readFile(manifestPath, "utf8")));
+    } catch (err) {
+      errors.push({
+        severity: "error",
+        file: "reports/corpus-manifest.json",
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  const rqPath = path.join(repoRoot, "reports", "review-queue.jsonl");
+  if (fs.existsSync(rqPath)) {
+    try {
+      const lines = (await fsp.readFile(rqPath, "utf8")).split("\n").filter(Boolean);
+      for (const line of lines) {
+        ReviewQueueItemSchema.parse(JSON.parse(line));
+      }
+    } catch (err) {
+      errors.push({
+        severity: "error",
+        file: "reports/review-queue.jsonl",
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
   // 3. Validate corpus structure, pages, figures, tables
   const corpusFiles = await walkFiles(path.join(repoRoot, "corpus"));
   const figuresById = new Map<string, FigureRecord>();
   const tablesById = new Map<string, TableRecord>();
+  const pageRecordsToVerify: Array<{ rel: string; pageRec: PageRecord }> = [];
+  const figureRecordsToVerify: Array<{ rel: string; fig: FigureRecord }> = [];
 
   for (const file of corpusFiles) {
     const rel = path.relative(repoRoot, file).replace(/\\/g, "/");
@@ -147,16 +191,7 @@ export async function runValidation(options: {
       try {
         const pageRec = PageRecordSchema.parse(JSON.parse(await fsp.readFile(file, "utf8")));
         counts.pages++;
-        if (pageRec.pageImageMasterPath) {
-          const masterAbs = path.join(repoRoot, pageRec.pageImageMasterPath);
-          if (!fs.existsSync(masterAbs)) {
-            errors.push({
-              severity: "error",
-              file: rel,
-              message: `Missing pageImageMasterPath: ${pageRec.pageImageMasterPath}`,
-            });
-          }
-        }
+        pageRecordsToVerify.push({ rel, pageRec });
       } catch (err) {
         errors.push({
           severity: "error",
@@ -169,26 +204,7 @@ export async function runValidation(options: {
         const fig = FigureRecordSchema.parse(JSON.parse(await fsp.readFile(file, "utf8")));
         counts.figures++;
         figuresById.set(fig.figureId, fig);
-
-        for (const asset of [fig.masterAsset, fig.webAsset]) {
-          const assetAbs = path.join(repoRoot, asset.path);
-          if (!fs.existsSync(assetAbs)) {
-            errors.push({
-              severity: "error",
-              file: rel,
-              message: `Missing figure asset file: ${asset.path}`,
-            });
-            continue;
-          }
-          const actualSha = await sha256File(assetAbs);
-          if (actualSha !== asset.sha256) {
-            errors.push({
-              severity: "error",
-              file: rel,
-              message: `Asset SHA-256 mismatch for ${asset.path}: expected ${asset.sha256}, got ${actualSha}`,
-            });
-          }
-        }
+        figureRecordsToVerify.push({ rel, fig });
       } catch (err) {
         errors.push({
           severity: "error",
@@ -210,6 +226,70 @@ export async function runValidation(options: {
       }
     }
   }
+
+  await runWithConcurrency(pageRecordsToVerify, 8, async ({ rel, pageRec }) => {
+    if (pageRec.pageImageMasterPath) {
+      const masterAbs = path.join(repoRoot, pageRec.pageImageMasterPath);
+      if (!fs.existsSync(masterAbs)) {
+        errors.push({
+          severity: "error",
+          file: rel,
+          message: `Missing pageImageMasterPath: ${pageRec.pageImageMasterPath}`,
+        });
+      } else if (pageRec.pageImageMasterSha256) {
+        const actualSha = await sha256File(masterAbs);
+        if (actualSha !== pageRec.pageImageMasterSha256) {
+          errors.push({
+            severity: "error",
+            file: rel,
+            message: `pageImageMasterSha256 mismatch for ${pageRec.pageImageMasterPath}`,
+          });
+        }
+      }
+    }
+
+    if (pageRec.pageImageWebPath) {
+      const webAbs = path.join(repoRoot, pageRec.pageImageWebPath);
+      if (!fs.existsSync(webAbs)) {
+        errors.push({
+          severity: "error",
+          file: rel,
+          message: `Missing pageImageWebPath: ${pageRec.pageImageWebPath}`,
+        });
+      } else if (pageRec.pageImageWebSha256) {
+        const actualSha = await sha256File(webAbs);
+        if (actualSha !== pageRec.pageImageWebSha256) {
+          errors.push({
+            severity: "error",
+            file: rel,
+            message: `pageImageWebSha256 mismatch for ${pageRec.pageImageWebPath}`,
+          });
+        }
+      }
+    }
+  });
+
+  await runWithConcurrency(figureRecordsToVerify, 8, async ({ rel, fig }) => {
+    for (const asset of [fig.masterAsset, fig.webAsset]) {
+      const assetAbs = path.join(repoRoot, asset.path);
+      if (!fs.existsSync(assetAbs)) {
+        errors.push({
+          severity: "error",
+          file: rel,
+          message: `Missing figure asset file: ${asset.path}`,
+        });
+        continue;
+      }
+      const actualSha = await sha256File(assetAbs);
+      if (actualSha !== asset.sha256) {
+        errors.push({
+          severity: "error",
+          file: rel,
+          message: `Asset SHA-256 mismatch for ${asset.path}: expected ${asset.sha256}, got ${actualSha}`,
+        });
+      }
+    }
+  });
 
   for (const [tblId, tbl] of tablesById.entries()) {
     if (!figuresById.has(tbl.visualReferenceFigureId)) {
