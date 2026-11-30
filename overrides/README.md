@@ -1,14 +1,20 @@
-# Manual Verification Overrides (`overrides/`)
+# Declarative Overrides (`overrides/`)
 
-Este directorio almacena **correcciones manuales verificadas visualmente** en archivos JSON ligeros versionados en Git, sin duplicar binarios pesados ni modificar los artefactos crudos en `corpus/*/raw/`.
+Este directorio versiona **correcciones declarativas y trazables** sobre páginas, tablas, figuras, secciones y especificaciones del corpus privado (`corpus/`), sin mutar nunca los PDFs originales ni mezclar contenido privado de copyright en Git de forma desestructurada.
 
-## Estructura
+## Contrato canónico
 
-- `overrides/<sourceId>/tables/<tableSlug>.override.json`: sustituye filas concretas o estado de revisión de una tabla tras cotejo visual con el máster/recorte.
-- `overrides/<sourceId>/pages/pXXXX.override.json`: corrige número impreso, notas verificadas o estado de revisión de una página concreta.
+Todo archivo `*.override.json` dentro de `overrides/<sourceId>/{pages,tables,figures,specs}/` debe validar contra [`schemas/v1/declarative-override.schema.json`](../schemas/v1/declarative-override.schema.json) (`DeclarativeOverrideSchema`):
 
-## Reglas
+- **`overrideId` / `targetKind` / `targetId` / `sourceId` / `physicalPage`**
+- **`reviewer`**: autor real (`reviewerType`: `"human" | "multimodal_agent" | "pipeline_heuristic"`), modelo o rol y marca temporal.
+- **`crossCheck`** *(opcional)*: segunda opinión independiente para alcanzar `multi_agent_cross_checked`.
+- **`validationStatus`**: `"unverified" | "agent_reviewed" | "multi_agent_cross_checked" | "disputed" | "human_verified" | "unresolved_illegible"`.
+  - **Regla inmutable**: el estado `"human_verified"` queda reservado **exclusivamente** para revisiones con `reviewer.reviewerType === "human"` (o `crossCheck.reviewerType === "human"`). Ningún agente o LLM puede emitir `"human_verified"`.
+- **`visualEvidence`**: rutas verificables a activos visuales (`.master.png`, `.web.webp`, figuras).
+- **`originalExtractedContent`** y **`correctedContent`**: antes y después estructurados, más `correctionReason` y `pendingUncertainties`.
+- **`suppress`**: cuando es `true` en un override de figura o tabla, suprime falsos positivos del índice y conversión sin editar el código del detector.
 
-1. Toda corrección debe indicar `verifiedBy`, `verifiedAt` y `evidencePageId` / `evidenceFigureId`.
-2. El pipeline aplica estos overrides de forma determinista durante las etapas `figures` y `convert` y registra la ruta en el campo `overrideApplied`.
-3. Al regenerar `corpus/` en cualquier máquina tras un `git clone`, las correcciones manuales se reaplican automáticamente.
+## Política de invalidación de caché
+
+`figures`, `convert` y `ocr` incorporan en su `inputHash` el digest SHA-256 de todos los archivos `*.override.json` aplicables a la página/fuente. Al editar o añadir un override, basta ejecutar `pnpm probe figures --resume && pnpm probe convert --resume` sin necesidad de `--force`.

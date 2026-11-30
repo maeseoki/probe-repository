@@ -10,318 +10,321 @@
                 {
                   "anyOf": [
                     {
-                      "type": "object",
-                      "properties": {
-                        "schemaVersion": {
-                          "type": "string",
-                          "const": "1.0.0"
-                        },
-                        "id": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "kind": {
-                          "type": "string",
-                          "enum": [
-                            "source_manual",
-                            "knowledge_topic",
-                            "project_doc"
-                          ]
-                        },
-                        "sourceId": {
-                          "type": "string",
-                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-                        },
-                        "title": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "language": {
-                          "type": "string",
-                          "minLength": 2
-                        },
-                        "publicationStatus": {
-                          "type": "string",
-                          "enum": [
-                            "public",
-                            "private_only",
-                            "restricted_unknown"
-                          ]
-                        },
-                        "applicability": {
+                      "anyOf": [
+                        {
                           "type": "object",
                           "properties": {
-                            "make": {
+                            "schemaVersion": {
+                              "type": "string",
+                              "const": "1.0.0"
+                            },
+                            "id": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "kind": {
                               "type": "string",
                               "enum": [
-                                "Ford",
-                                "Mazda",
-                                "unknown"
-                              ],
-                              "default": "Ford"
+                                "source_manual",
+                                "knowledge_topic",
+                                "project_doc"
+                              ]
                             },
-                            "model": {
+                            "sourceId": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            },
+                            "title": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "language": {
+                              "type": "string",
+                              "minLength": 2
+                            },
+                            "publicationStatus": {
                               "type": "string",
                               "enum": [
-                                "Probe",
-                                "MX-6",
-                                "626",
-                                "Probe / MX-6",
-                                "unknown"
-                              ],
-                              "default": "Probe"
+                                "public",
+                                "private_only",
+                                "restricted_unknown"
+                              ]
                             },
-                            "generation": {
-                              "type": "string",
-                              "enum": [
-                                "1G (1988-1992)",
-                                "2G (1993-1997)",
-                                "1G/2G",
-                                "unknown"
-                              ],
-                              "default": "unknown"
-                            },
-                            "years": {
-                              "anyOf": [
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "from": {
-                                      "type": "integer",
-                                      "minimum": 1985,
-                                      "maximum": 2005
-                                    },
-                                    "to": {
-                                      "type": "integer",
-                                      "minimum": 1985,
-                                      "maximum": 2005
-                                    }
-                                  },
-                                  "required": [
-                                    "from",
-                                    "to"
-                                  ],
-                                  "additionalProperties": false
-                                },
-                                {
+                            "applicability": {
+                              "type": "object",
+                              "properties": {
+                                "make": {
                                   "type": "string",
-                                  "const": "unknown"
+                                  "enum": [
+                                    "Ford",
+                                    "Mazda",
+                                    "unknown"
+                                  ],
+                                  "default": "Ford"
+                                },
+                                "model": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Probe",
+                                    "MX-6",
+                                    "626",
+                                    "Probe / MX-6",
+                                    "unknown"
+                                  ],
+                                  "default": "Probe"
+                                },
+                                "generation": {
+                                  "type": "string",
+                                  "enum": [
+                                    "1G (1988-1992)",
+                                    "2G (1993-1997)",
+                                    "1G/2G",
+                                    "unknown"
+                                  ],
+                                  "default": "unknown"
+                                },
+                                "years": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "from": {
+                                          "type": "integer",
+                                          "minimum": 1985,
+                                          "maximum": 2005
+                                        },
+                                        "to": {
+                                          "type": "integer",
+                                          "minimum": 1985,
+                                          "maximum": 2005
+                                        }
+                                      },
+                                      "required": [
+                                        "from",
+                                        "to"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "unknown"
+                                    }
+                                  ],
+                                  "default": "unknown"
+                                },
+                                "engines": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "FS-DE 2.0L I4",
+                                      "KL-DE 2.5L V6",
+                                      "KL-ZE 2.5L V6",
+                                      "F2 2.2L I4",
+                                      "F2T 2.2L Turbo I4",
+                                      "3.0L Vulcan V6",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "minItems": 1,
+                                  "default": [
+                                    "unknown"
+                                  ]
+                                },
+                                "transmissions": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "G25M-R 5MT",
+                                      "F4A-EL 4AT",
+                                      "CD4E 4AT",
+                                      "G5M-R 5MT",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "minItems": 1,
+                                  "default": [
+                                    "unknown"
+                                  ]
+                                },
+                                "markets": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "US/Canada",
+                                      "Europe",
+                                      "Spain/ES",
+                                      "Japan",
+                                      "Global",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "minItems": 1,
+                                  "default": [
+                                    "unknown"
+                                  ]
+                                },
+                                "notes": {
+                                  "type": "string"
                                 }
-                              ],
-                              "default": "unknown"
-                            },
-                            "engines": {
-                              "type": "array",
-                              "items": {
-                                "type": "string",
-                                "enum": [
-                                  "FS-DE 2.0L I4",
-                                  "KL-DE 2.5L V6",
-                                  "KL-ZE 2.5L V6",
-                                  "F2 2.2L I4",
-                                  "F2T 2.2L Turbo I4",
-                                  "3.0L Vulcan V6",
-                                  "unknown"
-                                ]
                               },
-                              "minItems": 1,
-                              "default": [
-                                "unknown"
-                              ]
+                              "additionalProperties": false
                             },
-                            "transmissions": {
-                              "type": "array",
-                              "items": {
-                                "type": "string",
-                                "enum": [
-                                  "G25M-R 5MT",
-                                  "F4A-EL 4AT",
-                                  "CD4E 4AT",
-                                  "G5M-R 5MT",
-                                  "unknown"
-                                ]
-                              },
-                              "minItems": 1,
-                              "default": [
-                                "unknown"
-                              ]
-                            },
-                            "markets": {
-                              "type": "array",
-                              "items": {
-                                "type": "string",
-                                "enum": [
-                                  "US/Canada",
-                                  "Europe",
-                                  "Spain/ES",
-                                  "Japan",
-                                  "Global",
-                                  "unknown"
-                                ]
-                              },
-                              "minItems": 1,
-                              "default": [
-                                "unknown"
-                              ]
-                            },
-                            "notes": {
-                              "type": "string"
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "webUrl": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "markdownUrl": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "sectionCount": {
-                          "type": "integer",
-                          "minimum": 0
-                        },
-                        "figureCount": {
-                          "type": "integer",
-                          "minimum": 0
-                        }
-                      },
-                      "required": [
-                        "schemaVersion",
-                        "id",
-                        "kind",
-                        "title",
-                        "language",
-                        "publicationStatus",
-                        "applicability",
-                        "webUrl",
-                        "markdownUrl",
-                        "sectionCount",
-                        "figureCount"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "schemaVersion": {
-                          "$ref": "3/0/properties/schemaVersion"
-                        },
-                        "id": {
-                          "anyOf": [
-                            {
+                            "webUrl": {
                               "type": "string",
-                              "pattern": "^sec:[a-z0-9-]+:[a-z0-9-]+$"
+                              "minLength": 1
                             },
-                            {
+                            "markdownUrl": {
                               "type": "string",
-                              "pattern": "^kb:[a-z0-9-]+:[a-z0-9-]+$"
+                              "minLength": 1
                             },
-                            {
-                              "type": "string",
-                              "pattern": "^proj:[a-z0-9-]+$"
-                            },
-                            {
-                              "type": "string",
-                              "pattern": "^doc:[a-z0-9-]+:[a-z0-9-]+$"
-                            }
-                          ]
-                        },
-                        "kind": {
-                          "type": "string",
-                          "enum": [
-                            "corpus_section",
-                            "knowledge_topic",
-                            "project_doc"
-                          ]
-                        },
-                        "sourceId": {
-                          "$ref": "3/0/properties/sourceId"
-                        },
-                        "title": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "hierarchy": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "domain": {
-                          "type": "string"
-                        },
-                        "language": {
-                          "type": "string",
-                          "minLength": 2
-                        },
-                        "publicationStatus": {
-                          "$ref": "3/0/properties/publicationStatus"
-                        },
-                        "reviewStatus": {
-                          "type": "string",
-                          "enum": [
-                            "unreviewed",
-                            "pending_review",
-                            "auto_extracted",
-                            "partially_recovered",
-                            "illegible_or_damaged",
-                            "reviewed",
-                            "human_verified",
-                            "disputed"
-                          ]
-                        },
-                        "extractionMethod": {
-                          "type": "string",
-                          "enum": [
-                            "digital_pdf",
-                            "ocr_tesseract",
-                            "hybrid",
-                            "manual_transcription",
-                            "manual_curation",
-                            "unknown"
-                          ]
-                        },
-                        "physicalPages": {
-                          "type": "object",
-                          "properties": {
-                            "start": {
+                            "sectionCount": {
                               "type": "integer",
-                              "minimum": 1
+                              "minimum": 0
                             },
-                            "end": {
+                            "figureCount": {
                               "type": "integer",
-                              "minimum": 1
+                              "minimum": 0
                             }
                           },
                           "required": [
-                            "start",
-                            "end"
+                            "schemaVersion",
+                            "id",
+                            "kind",
+                            "title",
+                            "language",
+                            "publicationStatus",
+                            "applicability",
+                            "webUrl",
+                            "markdownUrl",
+                            "sectionCount",
+                            "figureCount"
                           ],
                           "additionalProperties": false
                         },
-                        "printedPages": {
-                          "anyOf": [
-                            {
+                        {
+                          "type": "object",
+                          "properties": {
+                            "schemaVersion": {
+                              "$ref": "3/0/properties/schemaVersion"
+                            },
+                            "id": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^sec:[a-z0-9-]+:[a-z0-9-]+$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^kb:[a-z0-9-]+:[a-z0-9-]+$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^proj:[a-z0-9-]+$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^doc:[a-z0-9-]+:[a-z0-9-]+$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^chk:[a-z0-9-]+:[a-z0-9-]+:\\d{3,}$"
+                                }
+                              ]
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "corpus_section",
+                                "knowledge_topic",
+                                "project_doc"
+                              ]
+                            },
+                            "sourceId": {
+                              "$ref": "3/0/properties/sourceId"
+                            },
+                            "title": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "hierarchy": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "domain": {
+                              "type": "string"
+                            },
+                            "language": {
+                              "type": "string",
+                              "minLength": 2
+                            },
+                            "publicationStatus": {
+                              "$ref": "3/0/properties/publicationStatus"
+                            },
+                            "reviewStatus": {
+                              "type": "string",
+                              "enum": [
+                                "unreviewed",
+                                "pending_review",
+                                "auto_extracted",
+                                "partially_recovered",
+                                "illegible_or_damaged",
+                                "reviewed",
+                                "agent_reviewed",
+                                "multi_agent_cross_checked",
+                                "unresolved_illegible",
+                                "human_verified",
+                                "disputed"
+                              ]
+                            },
+                            "extractionStatus": {
+                              "type": "string",
+                              "enum": [
+                                "auto_extracted",
+                                "ocr_fallback",
+                                "layout_reconstructed",
+                                "partially_recovered",
+                                "visual_only",
+                                "illegible_or_damaged",
+                                "blank_or_divider"
+                              ]
+                            },
+                            "verificationStatus": {
+                              "type": "string",
+                              "enum": [
+                                "unverified",
+                                "agent_reviewed",
+                                "multi_agent_cross_checked",
+                                "disputed",
+                                "human_verified",
+                                "unresolved_illegible"
+                              ]
+                            },
+                            "extractionMethod": {
+                              "type": "string",
+                              "enum": [
+                                "digital_pdf",
+                                "ocr_tesseract",
+                                "hybrid",
+                                "manual_transcription",
+                                "manual_curation",
+                                "unknown"
+                              ]
+                            },
+                            "physicalPages": {
                               "type": "object",
                               "properties": {
                                 "start": {
-                                  "type": "string",
-                                  "minLength": 1
+                                  "type": "integer",
+                                  "minimum": 1
                                 },
                                 "end": {
-                                  "type": "string",
-                                  "minLength": 1
-                                },
-                                "confidence": {
-                                  "type": "string",
-                                  "enum": [
-                                    "verified",
-                                    "inferred",
-                                    "unknown"
-                                  ],
-                                  "default": "inferred"
+                                  "type": "integer",
+                                  "minimum": 1
                                 }
                               },
                               "required": [
@@ -330,61 +333,173 @@
                               ],
                               "additionalProperties": false
                             },
-                            {
+                            "printedPages": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "start": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "end": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "confidence": {
+                                      "type": "string",
+                                      "enum": [
+                                        "verified",
+                                        "inferred",
+                                        "unknown"
+                                      ],
+                                      "default": "inferred"
+                                    }
+                                  },
+                                  "required": [
+                                    "start",
+                                    "end"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "unknown"
+                                }
+                              ]
+                            },
+                            "applicability": {
+                              "$ref": "3/0/properties/applicability"
+                            },
+                            "figureIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^fig:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
+                              }
+                            },
+                            "tableIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^tbl:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
+                              }
+                            },
+                            "webUrl": {
                               "type": "string",
-                              "const": "unknown"
+                              "minLength": 1
+                            },
+                            "markdownUrl": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "summary": {
+                              "type": "string"
+                            },
+                            "contentSha256": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
                             }
-                          ]
+                          },
+                          "required": [
+                            "schemaVersion",
+                            "id",
+                            "kind",
+                            "title",
+                            "hierarchy",
+                            "language",
+                            "publicationStatus",
+                            "reviewStatus",
+                            "extractionMethod",
+                            "applicability",
+                            "figureIds",
+                            "tableIds",
+                            "webUrl",
+                            "markdownUrl",
+                            "contentSha256"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "schemaVersion": {
+                          "$ref": "3/0/anyOf/0/properties/schemaVersion"
                         },
-                        "applicability": {
-                          "$ref": "3/0/properties/applicability"
+                        "figureId": {
+                          "$ref": "3/0/anyOf/1/properties/figureIds/items"
                         },
-                        "figureIds": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "pattern": "^fig:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
-                          }
+                        "sourceId": {
+                          "$ref": "3/0/anyOf/0/properties/sourceId"
                         },
-                        "tableIds": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "pattern": "^tbl:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
-                          }
+                        "physicalPage": {
+                          "type": "integer",
+                          "minimum": 1
                         },
-                        "webUrl": {
+                        "printedPage": {
                           "type": "string",
                           "minLength": 1
                         },
-                        "markdownUrl": {
+                        "title": {
                           "type": "string",
                           "minLength": 1
                         },
-                        "summary": {
+                        "caption": {
                           "type": "string"
                         },
-                        "contentSha256": {
+                        "figureKind": {
                           "type": "string",
-                          "pattern": "^[a-f0-9]{64}$"
+                          "enum": [
+                            "electrical_schematic",
+                            "mechanical_diagram",
+                            "exploded_view",
+                            "photograph",
+                            "specification_table",
+                            "diagnostic_flowchart",
+                            "pinout_connector",
+                            "full_page_scan",
+                            "unknown"
+                          ]
+                        },
+                        "legibilityReview": {
+                          "$ref": "3/0/anyOf/1/properties/reviewStatus"
+                        },
+                        "extractionStatus": {
+                          "$ref": "3/0/anyOf/1/properties/extractionStatus"
+                        },
+                        "verificationStatus": {
+                          "$ref": "3/0/anyOf/1/properties/verificationStatus"
+                        },
+                        "publicationStatus": {
+                          "$ref": "3/0/anyOf/0/properties/publicationStatus"
+                        },
+                        "webAssetUrl": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "masterAssetUrl": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "markdownSectionUrl": {
+                          "type": "string"
                         }
                       },
                       "required": [
                         "schemaVersion",
-                        "id",
-                        "kind",
+                        "figureId",
+                        "sourceId",
+                        "physicalPage",
+                        "printedPage",
                         "title",
-                        "hierarchy",
-                        "language",
+                        "caption",
+                        "figureKind",
+                        "legibilityReview",
                         "publicationStatus",
-                        "reviewStatus",
-                        "extractionMethod",
-                        "applicability",
-                        "figureIds",
-                        "tableIds",
-                        "webUrl",
-                        "markdownUrl",
-                        "contentSha256"
+                        "webAssetUrl",
+                        "masterAssetUrl"
                       ],
                       "additionalProperties": false
                     }
@@ -394,13 +509,13 @@
                   "type": "object",
                   "properties": {
                     "schemaVersion": {
-                      "$ref": "3/0/anyOf/0/properties/schemaVersion"
+                      "$ref": "3/0/anyOf/0/anyOf/0/properties/schemaVersion"
                     },
-                    "figureId": {
-                      "$ref": "3/0/anyOf/1/properties/figureIds/items"
+                    "tableId": {
+                      "$ref": "3/0/anyOf/0/anyOf/1/properties/tableIds/items"
                     },
                     "sourceId": {
-                      "$ref": "3/0/anyOf/0/properties/sourceId"
+                      "$ref": "3/0/anyOf/0/anyOf/0/properties/sourceId"
                     },
                     "physicalPage": {
                       "type": "integer",
@@ -414,36 +529,44 @@
                       "type": "string",
                       "minLength": 1
                     },
-                    "caption": {
-                      "type": "string"
+                    "visualReferenceFigureId": {
+                      "$ref": "3/0/anyOf/0/anyOf/1/properties/figureIds/items"
                     },
-                    "figureKind": {
+                    "rowCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "columnCount": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "extractionMethod": {
+                      "$ref": "3/0/anyOf/0/anyOf/1/properties/extractionMethod"
+                    },
+                    "reviewStatus": {
+                      "$ref": "3/0/anyOf/0/anyOf/1/properties/reviewStatus"
+                    },
+                    "extractionStatus": {
+                      "$ref": "3/0/anyOf/0/anyOf/1/properties/extractionStatus"
+                    },
+                    "verificationStatus": {
+                      "$ref": "3/0/anyOf/0/anyOf/1/properties/verificationStatus"
+                    },
+                    "reconstructionQuality": {
                       "type": "string",
                       "enum": [
-                        "electrical_schematic",
-                        "mechanical_diagram",
-                        "exploded_view",
-                        "photograph",
-                        "specification_table",
-                        "diagnostic_flowchart",
-                        "pinout_connector",
-                        "full_page_scan",
-                        "unknown"
+                        "structured_verified",
+                        "structured_high",
+                        "structured_medium",
+                        "structured_low",
+                        "visual_only"
                       ]
                     },
-                    "legibilityReview": {
-                      "$ref": "3/0/anyOf/1/properties/reviewStatus"
-                    },
                     "publicationStatus": {
-                      "$ref": "3/0/anyOf/0/properties/publicationStatus"
+                      "$ref": "3/0/anyOf/0/anyOf/0/properties/publicationStatus"
                     },
-                    "webAssetUrl": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "masterAssetUrl": {
-                      "type": "string",
-                      "minLength": 1
+                    "visualFigureUrl": {
+                      "type": "string"
                     },
                     "markdownSectionUrl": {
                       "type": "string"
@@ -451,17 +574,17 @@
                   },
                   "required": [
                     "schemaVersion",
-                    "figureId",
+                    "tableId",
                     "sourceId",
                     "physicalPage",
                     "printedPage",
                     "title",
-                    "caption",
-                    "figureKind",
-                    "legibilityReview",
-                    "publicationStatus",
-                    "webAssetUrl",
-                    "masterAssetUrl"
+                    "visualReferenceFigureId",
+                    "rowCount",
+                    "columnCount",
+                    "extractionMethod",
+                    "reviewStatus",
+                    "publicationStatus"
                   ],
                   "additionalProperties": false
                 }
@@ -471,13 +594,14 @@
               "type": "object",
               "properties": {
                 "schemaVersion": {
-                  "$ref": "3/0/anyOf/0/anyOf/0/properties/schemaVersion"
+                  "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/properties/schemaVersion"
                 },
-                "tableId": {
-                  "$ref": "3/0/anyOf/0/anyOf/1/properties/tableIds/items"
+                "pageId": {
+                  "type": "string",
+                  "pattern": "^page:[a-z0-9-]+:p\\d{4,}$"
                 },
                 "sourceId": {
-                  "$ref": "3/0/anyOf/0/anyOf/0/properties/sourceId"
+                  "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/properties/sourceId"
                 },
                 "physicalPage": {
                   "type": "integer",
@@ -487,31 +611,60 @@
                   "type": "string",
                   "minLength": 1
                 },
-                "title": {
+                "chapterId": {
+                  "type": "string"
+                },
+                "sectionId": {
+                  "$ref": "3/0/anyOf/0/anyOf/0/anyOf/1/properties/id/anyOf/0"
+                },
+                "contentType": {
                   "type": "string",
-                  "minLength": 1
-                },
-                "visualReferenceFigureId": {
-                  "$ref": "3/0/anyOf/0/anyOf/1/properties/figureIds/items"
-                },
-                "rowCount": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "columnCount": {
-                  "type": "integer",
-                  "minimum": 1
+                  "enum": [
+                    "digital_text",
+                    "scanned_text",
+                    "mixed",
+                    "table",
+                    "schematic",
+                    "diagram",
+                    "photograph",
+                    "blank_or_divider",
+                    "unknown"
+                  ]
                 },
                 "extractionMethod": {
-                  "$ref": "3/0/anyOf/0/anyOf/1/properties/extractionMethod"
+                  "$ref": "3/0/anyOf/0/anyOf/0/anyOf/1/properties/extractionMethod"
                 },
                 "reviewStatus": {
-                  "$ref": "3/0/anyOf/0/anyOf/1/properties/reviewStatus"
+                  "$ref": "3/0/anyOf/0/anyOf/0/anyOf/1/properties/reviewStatus"
                 },
-                "publicationStatus": {
-                  "$ref": "3/0/anyOf/0/anyOf/0/properties/publicationStatus"
+                "extractionStatus": {
+                  "$ref": "3/0/anyOf/0/anyOf/0/anyOf/1/properties/extractionStatus"
                 },
-                "visualFigureUrl": {
+                "verificationStatus": {
+                  "$ref": "3/0/anyOf/0/anyOf/0/anyOf/1/properties/verificationStatus"
+                },
+                "ocrMeanConfidence": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "anomalies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "pageWebUrl": {
+                  "type": "string"
+                },
+                "pageMasterUrl": {
                   "type": "string"
                 },
                 "markdownSectionUrl": {
@@ -520,17 +673,15 @@
               },
               "required": [
                 "schemaVersion",
-                "tableId",
+                "pageId",
                 "sourceId",
                 "physicalPage",
                 "printedPage",
-                "title",
-                "visualReferenceFigureId",
-                "rowCount",
-                "columnCount",
+                "contentType",
                 "extractionMethod",
                 "reviewStatus",
-                "publicationStatus"
+                "ocrMeanConfidence",
+                "anomalies"
               ],
               "additionalProperties": false
             }
@@ -540,88 +691,139 @@
           "type": "object",
           "properties": {
             "schemaVersion": {
-              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/properties/schemaVersion"
+              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/anyOf/0/properties/schemaVersion",
+              "default": "1.0.0"
             },
-            "pageId": {
+            "chunkId": {
+              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/anyOf/1/properties/id/anyOf/4"
+            },
+            "parentUnitId": {
+              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/anyOf/1/properties/id"
+            },
+            "corpusLayer": {
               "type": "string",
-              "pattern": "^page:[a-z0-9-]+:p\\d{4,}$"
+              "enum": [
+                "corpus",
+                "knowledge",
+                "project"
+              ]
             },
             "sourceId": {
-              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/properties/sourceId"
+              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/anyOf/0/properties/sourceId"
             },
-            "physicalPage": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "printedPage": {
+            "title": {
               "type": "string",
               "minLength": 1
             },
-            "chapterId": {
-              "type": "string"
-            },
-            "sectionId": {
-              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/1/properties/id/anyOf/0"
-            },
-            "contentType": {
+            "sectionTitle": {
               "type": "string",
-              "enum": [
-                "digital_text",
-                "scanned_text",
-                "mixed",
-                "table",
-                "schematic",
-                "diagram",
-                "photograph",
-                "blank_or_divider",
-                "unknown"
-              ]
+              "minLength": 1
             },
-            "extractionMethod": {
-              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/1/properties/extractionMethod"
+            "headingPath": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
             },
-            "reviewStatus": {
-              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/1/properties/reviewStatus"
+            "chunkIndex": {
+              "type": "integer",
+              "minimum": 1
             },
-            "ocrMeanConfidence": {
-              "anyOf": [
-                {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                {
-                  "type": "null"
-                }
-              ]
+            "chunkCount": {
+              "type": "integer",
+              "minimum": 1
             },
-            "anomalies": {
+            "tokenEstimate": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "charCount": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "physicalPages": {
+              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/anyOf/1/properties/physicalPages"
+            },
+            "printedPages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "default": []
+            },
+            "containsTable": {
+              "type": "boolean",
+              "default": false
+            },
+            "containsProcedure": {
+              "type": "boolean",
+              "default": false
+            },
+            "figureIds": {
+              "type": "array",
+              "items": {
+                "$ref": "4/0/anyOf/0/anyOf/0/anyOf/0/anyOf/1/properties/figureIds/items"
+              },
+              "default": []
+            },
+            "tableIds": {
+              "type": "array",
+              "items": {
+                "$ref": "4/0/anyOf/0/anyOf/0/anyOf/0/anyOf/1/properties/tableIds/items"
+              },
+              "default": []
+            },
+            "applicability": {
+              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/anyOf/0/properties/applicability"
+            },
+            "extractionStatus": {
+              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/anyOf/1/properties/extractionStatus"
+            },
+            "verificationStatus": {
+              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/anyOf/1/properties/verificationStatus"
+            },
+            "publicationStatus": {
+              "$ref": "3/0/anyOf/0/anyOf/0/anyOf/0/anyOf/0/properties/publicationStatus"
+            },
+            "keywords": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "default": []
             },
-            "pageWebUrl": {
-              "type": "string"
+            "excerpt": {
+              "type": "string",
+              "minLength": 1
             },
-            "pageMasterUrl": {
-              "type": "string"
+            "markdownUrl": {
+              "type": "string",
+              "minLength": 1
             },
-            "markdownSectionUrl": {
-              "type": "string"
+            "htmlUrl": {
+              "type": "string",
+              "minLength": 1
             }
           },
           "required": [
-            "schemaVersion",
-            "pageId",
-            "sourceId",
-            "physicalPage",
-            "printedPage",
-            "contentType",
-            "extractionMethod",
-            "reviewStatus",
-            "ocrMeanConfidence",
-            "anomalies"
+            "chunkId",
+            "parentUnitId",
+            "corpusLayer",
+            "title",
+            "sectionTitle",
+            "headingPath",
+            "chunkIndex",
+            "chunkCount",
+            "tokenEstimate",
+            "charCount",
+            "applicability",
+            "publicationStatus",
+            "excerpt",
+            "markdownUrl",
+            "htmlUrl"
           ],
           "additionalProperties": false
         }

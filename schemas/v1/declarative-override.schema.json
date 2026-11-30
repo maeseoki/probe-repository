@@ -1,0 +1,187 @@
+{
+  "$ref": "definitions/DeclarativeOverride",
+  "definitions": {
+    "DeclarativeOverride": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0",
+          "default": "1.0.0"
+        },
+        "overrideId": {
+          "type": "string",
+          "pattern": "^ovr:[a-z0-9-]+:[a-z0-9:_.-]+$"
+        },
+        "targetKind": {
+          "type": "string",
+          "enum": [
+            "page",
+            "table",
+            "figure",
+            "section",
+            "spec"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "physicalPage": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "printedPage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suppress": {
+          "type": "boolean",
+          "default": false
+        },
+        "reviewer": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewerType": {
+              "type": "string",
+              "enum": [
+                "human",
+                "multimodal_agent",
+                "pipeline_heuristic"
+              ]
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1
+            },
+            "timestamp": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "reviewerType",
+            "timestamp"
+          ],
+          "additionalProperties": false
+        },
+        "crossCheck": {
+          "type": "object",
+          "properties": {
+            "checkedBy": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewerType": {
+              "type": "string",
+              "enum": [
+                "human",
+                "multimodal_agent"
+              ]
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "agreement": {
+              "type": "string",
+              "enum": [
+                "agreed",
+                "amended",
+                "disputed"
+              ]
+            },
+            "notes": {
+              "type": "string"
+            },
+            "timestamp": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "checkedBy",
+            "reviewerType",
+            "agreement",
+            "timestamp"
+          ],
+          "additionalProperties": false
+        },
+        "validationStatus": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "agent_reviewed",
+            "multi_agent_cross_checked",
+            "disputed",
+            "human_verified",
+            "unresolved_illegible"
+          ]
+        },
+        "extractionStatus": {
+          "type": "string",
+          "enum": [
+            "auto_extracted",
+            "ocr_fallback",
+            "layout_reconstructed",
+            "partially_recovered",
+            "visual_only",
+            "illegible_or_damaged",
+            "blank_or_divider"
+          ]
+        },
+        "visualEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "originalExtractedContent": {},
+        "correctedContent": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "correctionReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pendingUncertainties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "overrideId",
+        "targetKind",
+        "targetId",
+        "sourceId",
+        "physicalPage",
+        "reviewer",
+        "validationStatus",
+        "visualEvidence",
+        "correctedContent",
+        "correctionReason"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

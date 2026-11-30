@@ -33,11 +33,13 @@ import {
 } from "../adapters/tesseract.adapter.js";
 import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
 import {
+  computeOverridesDigestForPage,
   computeToolFingerprint,
   getCorpusPaths,
   loadInventoryManifest,
   loadPageOverride,
   loadSourceRegistry,
+  resolveDualStatuses,
   resolveTargetPagesForSource,
   selectSources,
   type StageErrorItem,
@@ -168,8 +170,13 @@ export async function runOcr(
         existingByPage.set(page, rec);
 
         const pageOverride = await loadPageOverride(repoRoot, source.sourceId, page);
+        const overridesDigest = await computeOverridesDigestForPage(
+          repoRoot,
+          source.sourceId,
+          page,
+        );
         const inputHash = sha256Buffer(
-          `${source.sha256}:ocr:${pageKey}:${ocrLang}:${toolFingerprint}:${pageOverride?.relativePath ?? "none"}`,
+          `${source.sha256}:ocr:${pageKey}:${ocrLang}:${toolFingerprint}:${pageOverride?.relativePath ?? "none"}:${overridesDigest}`,
         );
 
         if (
@@ -233,8 +240,13 @@ export async function runOcr(
 
         const existingRecord = existingByPage.get(page)!;
         const pageOverride = await loadPageOverride(repoRoot, source.sourceId, page);
+        const overridesDigest = await computeOverridesDigestForPage(
+          repoRoot,
+          source.sourceId,
+          page,
+        );
         const inputHash = sha256Buffer(
-          `${source.sha256}:ocr:${pageKey}:${ocrLang}:${toolFingerprint}:${pageOverride?.relativePath ?? "none"}`,
+          `${source.sha256}:ocr:${pageKey}:${ocrLang}:${toolFingerprint}:${pageOverride?.relativePath ?? "none"}:${overridesDigest}`,
         );
 
         try {
@@ -421,13 +433,26 @@ export async function runOcr(
           }
 
           const nonWsTextLen = ocrRes.text.replace(/\s+/g, "").length;
-          const anomalyList = [...anomalies];
+          const anomalySet = new Set(anomalies);
+          for (const extraAnom of pageOverride?.override.anomalies ?? []) {
+            anomalySet.add(extraAnom);
+          }
+          const anomalyList = [...anomalySet];
           const baseReviewStatus = classifyReviewStatus({
             isBlank: false,
             meanConfidence: ocrRes.meanConfidence,
             textLen: nonWsTextLen,
             contentType: effectiveContentType,
             anomalies: anomalyList,
+          });
+          const effectiveReviewStatus = pageOverride?.override.reviewStatus ?? baseReviewStatus;
+          const dual = resolveDualStatuses({
+            extractionMethod: existingRecord.extractionMethod,
+            reviewStatus: effectiveReviewStatus,
+            contentType: effectiveContentType,
+            hasOverrideMarkdownOrLayout: Boolean(pageOverride?.override.markdown),
+            explicitExtractionStatus: pageOverride?.override.extractionStatus,
+            explicitVerificationStatus: pageOverride?.override.validationStatus,
           });
 
           const updatedRecord: PageRecord = PageRecordSchema.parse({
@@ -456,7 +481,9 @@ export async function runOcr(
             warnings: pageOverride?.override.verifiedNotes
               ? [...warnings, ...pageOverride.override.verifiedNotes]
               : warnings,
-            reviewStatus: pageOverride?.override.reviewStatus ?? baseReviewStatus,
+            reviewStatus: effectiveReviewStatus,
+            extractionStatus: dual.extractionStatus,
+            verificationStatus: dual.verificationStatus,
             ...(pageOverride ? { overrideApplied: pageOverride.relativePath } : {}),
           });
 

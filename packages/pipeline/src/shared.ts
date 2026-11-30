@@ -1,26 +1,33 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import YAML from "yaml";
 import {
+  DeclarativeOverrideSchema,
   ExportProfilesConfigSchema,
   InventoryManifestSchema,
   SourceRegistrySchema,
   padPageNumber,
+  type ExtractionMethodSchema,
+  type ExtractionStatus,
   type ExportProfilesConfig,
   type InventoryManifest,
   type InventorySourceEntry,
   type ReviewStatusSchema,
   type SourceRecord,
   type SourceRegistry,
+  type VerificationStatus,
 } from "@probe/core";
 import type { z } from "zod";
+import type { FigureKind } from "./adapters/sharp.adapter.js";
 import {
   DEFAULT_REPO_ROOT,
   diagnoseEnvironment,
 } from "./adapters/tool-resolver.js";
 
 export type ReviewStatus = z.infer<typeof ReviewStatusSchema>;
+export type ExtractionMethod = z.infer<typeof ExtractionMethodSchema>;
 
 /**
  * Explicit stage algorithm versions included in checkpoint fingerprints so any
@@ -31,9 +38,9 @@ export const PIPELINE_STAGE_VERSIONS = {
   segment: "2.1.0",
   extract: "2.0.0",
   ocr: "2.1.0",
-  figures: "2.2.0",
-  convert: "2.3.0",
-  index: "2.1.0",
+  figures: "3.1.0",
+  convert: "3.1.0",
+  index: "3.0.0",
 } as const;
 
 export interface StageSelectionOptions {
@@ -73,7 +80,13 @@ export interface TableOverrideSpec {
   verifiedAt: string;
   evidenceFigureId?: string;
   reviewStatus?: ReviewStatus;
+  validationStatus?: VerificationStatus;
+  extractionStatus?: ExtractionStatus;
+  reviewerType?: "human" | "multimodal_agent" | "pipeline_heuristic";
+  suppress?: boolean;
+  title?: string;
   columns?: string[];
+  rows?: string[][];
   rowPatches?: Array<{
     matchIncludes: string;
     row: string[];
@@ -88,7 +101,30 @@ export interface PageOverrideSpec {
   printedPage?: string;
   printedPageConfidence?: "verified" | "inferred" | "unknown";
   reviewStatus?: ReviewStatus;
+  validationStatus?: VerificationStatus;
+  extractionStatus?: ExtractionStatus;
+  reviewerType?: "human" | "multimodal_agent" | "pipeline_heuristic";
   verifiedNotes?: string[];
+  anomalies?: string[];
+  markdown?: string;
+  pendingUncertainties?: string[];
+}
+
+export interface FigureOverrideSpec {
+  figureId: string;
+  verifiedBy: string;
+  verifiedAt: string;
+  suppress?: boolean;
+  title?: string;
+  caption?: string;
+  figureKind?: FigureKind;
+  isTableVisual?: boolean;
+  tableTitle?: string;
+  reviewStatus?: ReviewStatus;
+  validationStatus?: VerificationStatus;
+  extractionStatus?: ExtractionStatus;
+  reviewerType?: "human" | "multimodal_agent" | "pipeline_heuristic";
+  notes?: string;
 }
 
 export async function loadSourceRegistry(
@@ -259,6 +295,130 @@ export function getCorpusPaths(repoRoot: string, sourceId: string) {
   };
 }
 
+function normalizeTableOverride(raw: Record<string, unknown>): TableOverrideSpec {
+  const parsed = DeclarativeOverrideSchema.safeParse(raw);
+  if (parsed.success) {
+    const d = parsed.data;
+    const cc = d.correctedContent;
+    const rev = d.crossCheck
+      ? `${d.reviewer.id} + ${d.crossCheck.checkedBy}`
+      : d.reviewer.id;
+    return {
+      tableId: d.targetId,
+      verifiedBy: rev,
+      verifiedAt: d.crossCheck?.timestamp ?? d.reviewer.timestamp,
+      evidenceFigureId: typeof cc.evidenceFigureId === "string" ? cc.evidenceFigureId : undefined,
+      reviewStatus:
+        (typeof cc.reviewStatus === "string" ? (cc.reviewStatus as ReviewStatus) : undefined) ??
+        (d.validationStatus === "human_verified"
+          ? "human_verified"
+          : d.validationStatus === "unresolved_illegible"
+            ? "illegible_or_damaged"
+            : d.validationStatus === "disputed"
+              ? "disputed"
+              : d.validationStatus === "multi_agent_cross_checked"
+                ? "multi_agent_cross_checked"
+                : "agent_reviewed"),
+      validationStatus: d.validationStatus,
+      extractionStatus: d.extractionStatus,
+      reviewerType: d.reviewer.reviewerType,
+      suppress: d.suppress,
+      title: typeof cc.title === "string" ? cc.title : undefined,
+      columns: Array.isArray(cc.columns) ? (cc.columns as string[]) : undefined,
+      rows: Array.isArray(cc.rows) ? (cc.rows as string[][]) : undefined,
+      rowPatches: Array.isArray(cc.rowPatches)
+        ? (cc.rowPatches as TableOverrideSpec["rowPatches"])
+        : undefined,
+      notes: typeof cc.notes === "string" ? cc.notes : d.correctionReason,
+    };
+  }
+  return raw as unknown as TableOverrideSpec;
+}
+
+function normalizePageOverride(raw: Record<string, unknown>): PageOverrideSpec {
+  const parsed = DeclarativeOverrideSchema.safeParse(raw);
+  if (parsed.success) {
+    const d = parsed.data;
+    const cc = d.correctedContent;
+    const rev = d.crossCheck
+      ? `${d.reviewer.id} + ${d.crossCheck.checkedBy}`
+      : d.reviewer.id;
+    return {
+      pageId: d.targetId,
+      verifiedBy: rev,
+      verifiedAt: d.crossCheck?.timestamp ?? d.reviewer.timestamp,
+      printedPage:
+        typeof cc.printedPage === "string"
+          ? cc.printedPage
+          : d.printedPage,
+      printedPageConfidence:
+        (cc.printedPageConfidence as PageOverrideSpec["printedPageConfidence"]) ??
+        (d.printedPage ? "verified" : undefined),
+      reviewStatus:
+        (typeof cc.reviewStatus === "string" ? (cc.reviewStatus as ReviewStatus) : undefined) ??
+        (d.validationStatus === "human_verified"
+          ? "human_verified"
+          : d.validationStatus === "unresolved_illegible"
+            ? "illegible_or_damaged"
+            : d.validationStatus === "disputed"
+              ? "disputed"
+              : d.validationStatus === "multi_agent_cross_checked"
+                ? "multi_agent_cross_checked"
+                : "agent_reviewed"),
+      validationStatus: d.validationStatus,
+      extractionStatus: d.extractionStatus,
+      reviewerType: d.reviewer.reviewerType,
+      verifiedNotes: Array.isArray(cc.verifiedNotes)
+        ? (cc.verifiedNotes as string[])
+        : d.correctionReason
+          ? [d.correctionReason]
+          : undefined,
+      anomalies: Array.isArray(cc.anomalies) ? (cc.anomalies as string[]) : undefined,
+      markdown: typeof cc.markdown === "string" ? cc.markdown : undefined,
+      pendingUncertainties: d.pendingUncertainties,
+    };
+  }
+  return raw as unknown as PageOverrideSpec;
+}
+
+function normalizeFigureOverride(raw: Record<string, unknown>): FigureOverrideSpec {
+  const parsed = DeclarativeOverrideSchema.safeParse(raw);
+  if (parsed.success) {
+    const d = parsed.data;
+    const cc = d.correctedContent;
+    const rev = d.crossCheck
+      ? `${d.reviewer.id} + ${d.crossCheck.checkedBy}`
+      : d.reviewer.id;
+    return {
+      figureId: d.targetId,
+      verifiedBy: rev,
+      verifiedAt: d.crossCheck?.timestamp ?? d.reviewer.timestamp,
+      suppress: d.suppress,
+      title: typeof cc.title === "string" ? cc.title : undefined,
+      caption: typeof cc.caption === "string" ? cc.caption : undefined,
+      figureKind: typeof cc.figureKind === "string" ? (cc.figureKind as FigureKind) : undefined,
+      isTableVisual: typeof cc.isTableVisual === "boolean" ? cc.isTableVisual : undefined,
+      tableTitle: typeof cc.tableTitle === "string" ? cc.tableTitle : undefined,
+      reviewStatus:
+        (typeof cc.reviewStatus === "string" ? (cc.reviewStatus as ReviewStatus) : undefined) ??
+        (d.validationStatus === "human_verified"
+          ? "human_verified"
+          : d.validationStatus === "unresolved_illegible"
+            ? "illegible_or_damaged"
+            : d.validationStatus === "disputed"
+              ? "disputed"
+              : d.validationStatus === "multi_agent_cross_checked"
+                ? "multi_agent_cross_checked"
+                : "agent_reviewed"),
+      validationStatus: d.validationStatus,
+      extractionStatus: d.extractionStatus,
+      reviewerType: d.reviewer.reviewerType,
+      notes: typeof cc.notes === "string" ? cc.notes : d.correctionReason,
+    };
+  }
+  return raw as unknown as FigureOverrideSpec;
+}
+
 export async function loadTableOverride(
   repoRoot: string,
   sourceId: string,
@@ -273,9 +433,9 @@ export async function loadTableOverride(
     `${safeSlug}.override.json`,
   );
   if (!fs.existsSync(abs)) return null;
-  const parsed = JSON.parse(await fsp.readFile(abs, "utf8")) as TableOverrideSpec;
+  const parsed = JSON.parse(await fsp.readFile(abs, "utf8")) as Record<string, unknown>;
   return {
-    override: parsed,
+    override: normalizeTableOverride(parsed),
     relativePath: path.relative(repoRoot, abs).replace(/\\/g, "/"),
   };
 }
@@ -293,9 +453,123 @@ export async function loadPageOverride(
     `p${padPageNumber(physicalPage)}.override.json`,
   );
   if (!fs.existsSync(abs)) return null;
-  const parsed = JSON.parse(await fsp.readFile(abs, "utf8")) as PageOverrideSpec;
+  const parsed = JSON.parse(await fsp.readFile(abs, "utf8")) as Record<string, unknown>;
   return {
-    override: parsed,
+    override: normalizePageOverride(parsed),
     relativePath: path.relative(repoRoot, abs).replace(/\\/g, "/"),
   };
+}
+
+export async function loadFigureOverride(
+  repoRoot: string,
+  sourceId: string,
+  figureId: string,
+): Promise<{ override: FigureOverrideSpec; relativePath: string } | null> {
+  const safeSlug = figureId.replace(/:/g, "_");
+  const abs = path.join(
+    repoRoot,
+    "overrides",
+    sourceId,
+    "figures",
+    `${safeSlug}.override.json`,
+  );
+  if (!fs.existsSync(abs)) return null;
+  const parsed = JSON.parse(await fsp.readFile(abs, "utf8")) as Record<string, unknown>;
+  return {
+    override: normalizeFigureOverride(parsed),
+    relativePath: path.relative(repoRoot, abs).replace(/\\/g, "/"),
+  };
+}
+
+/**
+ * Compute a deterministic SHA-256 digest over all live override files matching a
+ * specific source and physical page so checkpoint invalidation reacts immediately
+ * when any page/table/figure override is created, edited, or deleted.
+ */
+export async function computeOverridesDigestForPage(
+  repoRoot: string,
+  sourceId: string,
+  physicalPage: number,
+): Promise<string> {
+  const pageTag = `p${padPageNumber(physicalPage)}`;
+  const subdirs = ["pages", "tables", "figures", "specs"];
+  const hash = crypto.createHash("sha256");
+  const matched: Array<{ rel: string; raw: Buffer }> = [];
+
+  for (const sub of subdirs) {
+    const dirAbs = path.join(repoRoot, "overrides", sourceId, sub);
+    if (!fs.existsSync(dirAbs)) continue;
+    const entries = (await fsp.readdir(dirAbs)).sort();
+    for (const entry of entries) {
+      if (!entry.endsWith(".override.json")) continue;
+      if (!entry.includes(pageTag)) continue;
+      const full = path.join(dirAbs, entry);
+      const raw = await fsp.readFile(full);
+      matched.push({ rel: path.relative(repoRoot, full).replace(/\\/g, "/"), raw });
+    }
+  }
+
+  if (matched.length === 0) return "no-overrides";
+  for (const m of matched) {
+    hash.update(m.rel);
+    hash.update("\0");
+    hash.update(m.raw);
+    hash.update("\0");
+  }
+  return hash.digest("hex");
+}
+
+/**
+ * Derive orthogonal extractionStatus and verificationStatus from pipeline metadata
+ * and any applied override while honoring legacy reviewStatus values cleanly.
+ */
+export function resolveDualStatuses(options: {
+  extractionMethod: ExtractionMethod;
+  reviewStatus: ReviewStatus;
+  contentType?: string;
+  hasOverrideMarkdownOrLayout?: boolean;
+  explicitExtractionStatus?: ExtractionStatus;
+  explicitVerificationStatus?: VerificationStatus;
+}): {
+  extractionStatus: ExtractionStatus;
+  verificationStatus: VerificationStatus;
+} {
+  let extractionStatus: ExtractionStatus;
+  if (options.explicitExtractionStatus) {
+    extractionStatus = options.explicitExtractionStatus;
+  } else if (options.contentType === "blank_or_divider") {
+    extractionStatus = "blank_or_divider";
+  } else if (options.reviewStatus === "illegible_or_damaged") {
+    extractionStatus = "illegible_or_damaged";
+  } else if (options.reviewStatus === "partially_recovered") {
+    extractionStatus = "partially_recovered";
+  } else if (options.hasOverrideMarkdownOrLayout) {
+    extractionStatus = "layout_reconstructed";
+  } else if (options.extractionMethod === "ocr_tesseract") {
+    extractionStatus = "ocr_fallback";
+  } else {
+    extractionStatus = "auto_extracted";
+  }
+
+  let verificationStatus: VerificationStatus;
+  if (options.explicitVerificationStatus) {
+    verificationStatus = options.explicitVerificationStatus;
+  } else if (options.reviewStatus === "human_verified") {
+    verificationStatus = "human_verified";
+  } else if (options.reviewStatus === "multi_agent_cross_checked") {
+    verificationStatus = "multi_agent_cross_checked";
+  } else if (
+    options.reviewStatus === "agent_reviewed" ||
+    options.reviewStatus === "reviewed"
+  ) {
+    verificationStatus = "agent_reviewed";
+  } else if (options.reviewStatus === "disputed") {
+    verificationStatus = "disputed";
+  } else if (options.reviewStatus === "unresolved_illegible") {
+    verificationStatus = "unresolved_illegible";
+  } else {
+    verificationStatus = "unverified";
+  }
+
+  return { extractionStatus, verificationStatus };
 }

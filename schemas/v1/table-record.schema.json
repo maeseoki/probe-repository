@@ -80,10 +80,79 @@
             "partially_recovered",
             "illegible_or_damaged",
             "reviewed",
+            "agent_reviewed",
+            "multi_agent_cross_checked",
+            "unresolved_illegible",
             "human_verified",
             "disputed"
           ],
           "default": "pending_review"
+        },
+        "extractionStatus": {
+          "type": "string",
+          "enum": [
+            "auto_extracted",
+            "ocr_fallback",
+            "layout_reconstructed",
+            "partially_recovered",
+            "visual_only",
+            "illegible_or_damaged",
+            "blank_or_divider"
+          ]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "agent_reviewed",
+            "multi_agent_cross_checked",
+            "disputed",
+            "human_verified",
+            "unresolved_illegible"
+          ]
+        },
+        "reconstructionQuality": {
+          "type": "string",
+          "enum": [
+            "structured_verified",
+            "structured_high",
+            "structured_medium",
+            "structured_low",
+            "visual_only"
+          ]
+        },
+        "tableCategory": {
+          "type": "string"
+        },
+        "qualityMetrics": {
+          "type": "object",
+          "properties": {
+            "emptyCellRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "rowConsistency": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "numericColumnAlignment": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "headerRowPresent": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "emptyCellRatio",
+            "rowConsistency",
+            "numericColumnAlignment",
+            "headerRowPresent"
+          ],
+          "additionalProperties": false
         },
         "publicationStatus": {
           "type": "string",

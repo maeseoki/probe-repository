@@ -1,0 +1,4078 @@
+{
+  "schemaVersion": "1.0.0",
+  "auditor": "Neon (empirical visual audit)",
+  "auditedAt": "2026-11-30T21:37:33.551Z",
+  "sampleSource": "workspace/tmp/wave1-neon-sample.json",
+  "methodologyNote": "Muestra estratificada de 45 páginas (18 detected_table, 9 visual_fig_no_table, 9 multicol_or_prose, 9 unqueued_auto; 15 por fuente) y 40 figuras verificadas visualmente mediante lectura directa de imágenes .web.webp (y página de contexto p0124.web.webp). Las métricas de Precisión/Recall/F1 reflejan el rendimiento sobre la muestra estratificada, no una extrapolación uniforme al corpus completo.",
+  "globalCorpusCounts": {
+    "measuredFromManifest": "reports/corpus-manifest.json",
+    "totalRecordedPages": 1935,
+    "phase2BaselineTablePages": 10,
+    "phase3TotalTables": 650,
+    "phase3TotalFigures": 3235,
+    "bySource": {
+      "ford-training-es": {
+        "pages": 99,
+        "phase2TablePages": 3,
+        "phase3Tables": 32,
+        "phase3Figures": 125
+      },
+      "ford-workshop-es": {
+        "pages": 1493,
+        "phase2TablePages": 4,
+        "phase3Tables": 512,
+        "phase3Figures": 2321
+      },
+      "haynes": {
+        "pages": 343,
+        "phase2TablePages": 3,
+        "phase3Tables": 106,
+        "phase3Figures": 789
+      }
+    }
+  },
+  "pageLevelSummary": {
+    "sampleSize": 45,
+    "groundTruthStrictTechnicalTablePages": 10,
+    "groundTruthTocOrIndexPages": 5,
+    "phase2BaselineStrict": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 9,
+      "precision": 1,
+      "recall": 0.1,
+      "f1": 0.1818,
+      "tn": 35,
+      "total": 45
+    },
+    "phase3Strict": {
+      "tp": 7,
+      "fp": 11,
+      "fn": 3,
+      "precision": 0.3889,
+      "recall": 0.7,
+      "f1": 0.5,
+      "tn": 24,
+      "total": 45
+    },
+    "phase3SensitivityTocIncluded": {
+      "tp": 10,
+      "fp": 8,
+      "fn": 4,
+      "precision": 0.5556,
+      "recall": 0.7143,
+      "f1": 0.625,
+      "tn": 23,
+      "total": 45
+    },
+    "bySource": {
+      "ford-training-es": {
+        "phase2Strict": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1,
+          "recall": 0.3333,
+          "f1": 0.5,
+          "tn": 12,
+          "total": 15
+        },
+        "phase3Strict": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 1,
+          "precision": 0.3333,
+          "recall": 0.6667,
+          "f1": 0.4444,
+          "tn": 8,
+          "total": 15
+        },
+        "phase3WithToc": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 1,
+          "precision": 0.3333,
+          "recall": 0.6667,
+          "f1": 0.4444,
+          "tn": 8,
+          "total": 15
+        }
+      },
+      "ford-workshop-es": {
+        "phase2Strict": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "tn": 14,
+          "total": 15
+        },
+        "phase3Strict": {
+          "tp": 1,
+          "fp": 5,
+          "fn": 0,
+          "precision": 0.1667,
+          "recall": 1,
+          "f1": 0.2857,
+          "tn": 9,
+          "total": 15
+        },
+        "phase3WithToc": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.5,
+          "recall": 0.75,
+          "f1": 0.6,
+          "tn": 8,
+          "total": 15
+        }
+      },
+      "haynes": {
+        "phase2Strict": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "tn": 9,
+          "total": 15
+        },
+        "phase3Strict": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "tn": 7,
+          "total": 15
+        },
+        "phase3WithToc": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.8333,
+          "recall": 0.7143,
+          "f1": 0.7692,
+          "tn": 7,
+          "total": 15
+        }
+      }
+    },
+    "byBucket": {
+      "detected_table": {
+        "tp": 7,
+        "fp": 11,
+        "fn": 0,
+        "precision": 0.3889,
+        "recall": 1,
+        "f1": 0.56,
+        "tn": 0,
+        "total": 18
+      },
+      "visual_fig_no_table": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tn": 8,
+        "total": 9
+      },
+      "multicol_or_prose": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tn": 8,
+        "total": 9
+      },
+      "unqueued_auto": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tn": 8,
+        "total": 9
+      }
+    },
+    "byTableVisualType": {
+      "bordered": {
+        "groundTruthPages": 7,
+        "phase2Detected": 1,
+        "phase2Recall": 0.1429,
+        "phase3Detected": 5,
+        "phase3Recall": 0.7143,
+        "missedPagesPhase3": [
+          "haynes:p122",
+          "haynes:p161"
+        ]
+      },
+      "borderless_aligned": {
+        "groundTruthPages": 3,
+        "phase2Detected": 0,
+        "phase2Recall": 0,
+        "phase3Detected": 2,
+        "phase3Recall": 0.6667,
+        "missedPagesPhase3": [
+          "ford-training-es:p39"
+        ]
+      }
+    },
+    "falsePositiveBreakdownStrict": {
+      "numbered_figure_legend": 4,
+      "toc_index": 3,
+      "electrical_schematic": 1,
+      "multicolumn_prose_or_steps": 2,
+      "diagnostic_flowchart": 1
+    }
+  },
+  "tableInstanceSummary": {
+    "groundTruthTechnicalTableInstances": 11,
+    "coveredGroundTruthInstancesPhase3": 8,
+    "instanceRecall": 0.7273,
+    "emittedTableRecordsInSample": 25,
+    "emittedRecordsMatchingTrueTables": 11,
+    "emittedRecordsFalsePositives": 14,
+    "recordPrecision": 0.44,
+    "overSegmentedPages": [
+      "ford-training-es:p91 (1->2)",
+      "haynes:p92 (1->3)",
+      "haynes:p221 (1->2 + 1 TOC FP)"
+    ],
+    "underSegmentedMergedPages": [
+      "haynes:p274 (2 tablas Probe/Mazda626 -> 1 registro)"
+    ],
+    "reconstructionQualityDistribution": {
+      "structured_high": {
+        "total": 1,
+        "onTrueTables": 1,
+        "onFalsePositives": 0
+      },
+      "structured_medium": {
+        "total": 20,
+        "onTrueTables": 8,
+        "onFalsePositives": 12
+      },
+      "structured_low": {
+        "total": 4,
+        "onTrueTables": 2,
+        "onFalsePositives": 2
+      }
+    }
+  },
+  "figureAuditSummary": {
+    "sampleSize": 40,
+    "framingCounts": {
+      "noise": 13,
+      "cropped": 12,
+      "clean": 9,
+      "cropped_and_noise": 4,
+      "over_merged": 2
+    },
+    "anyCroppingCount": 17,
+    "anyNoiseCount": 19,
+    "overMergedCount": 2,
+    "figureKindAccuracy": {
+      "correct": 32,
+      "incorrect": 8,
+      "accuracy": 0.8,
+      "byEmittedKind": {
+        "mechanical_diagram": {
+          "emitted": 18,
+          "correct": 17,
+          "misclassified": 1
+        },
+        "specification_table": {
+          "emitted": 10,
+          "correct": 5,
+          "misclassified": 5
+        },
+        "photograph": {
+          "emitted": 9,
+          "correct": 9,
+          "misclassified": 0
+        },
+        "pinout_connector": {
+          "emitted": 2,
+          "correct": 0,
+          "misclassified": 2
+        },
+        "electrical_schematic": {
+          "emitted": 1,
+          "correct": 1,
+          "misclassified": 0
+        }
+      }
+    },
+    "captionQualityCounts": {
+      "generic_fallback": 8,
+      "wrong_or_noise": 19,
+      "accurate": 3,
+      "truncated": 6,
+      "code_only": 4
+    },
+    "captionQualityByCaptionSource": {
+      "fallback": {
+        "total": 3,
+        "accurate": 0,
+        "code_only": 0,
+        "truncated": 0,
+        "wrong_or_noise": 0,
+        "generic_fallback": 3
+      },
+      "above": {
+        "total": 11,
+        "accurate": 0,
+        "code_only": 0,
+        "truncated": 0,
+        "wrong_or_noise": 11,
+        "generic_fallback": 0
+      },
+      "below": {
+        "total": 15,
+        "accurate": 2,
+        "code_only": 4,
+        "truncated": 6,
+        "wrong_or_noise": 3,
+        "generic_fallback": 0
+      },
+      "inline": {
+        "total": 10,
+        "accurate": 0,
+        "code_only": 0,
+        "truncated": 0,
+        "wrong_or_noise": 5,
+        "generic_fallback": 5
+      },
+      "override": {
+        "total": 1,
+        "accurate": 1,
+        "code_only": 0,
+        "truncated": 0,
+        "wrong_or_noise": 0,
+        "generic_fallback": 0
+      }
+    },
+    "bySource": {
+      "ford-training-es": {
+        "total": 13,
+        "clean": 2,
+        "cropped": 8,
+        "hasNoise": 6,
+        "overMerged": 0,
+        "figureKindCorrect": 10
+      },
+      "ford-workshop-es": {
+        "total": 14,
+        "clean": 6,
+        "cropped": 6,
+        "hasNoise": 3,
+        "overMerged": 0,
+        "figureKindCorrect": 11
+      },
+      "haynes": {
+        "total": 13,
+        "clean": 1,
+        "cropped": 3,
+        "hasNoise": 10,
+        "overMerged": 2,
+        "figureKindCorrect": 11
+      }
+    }
+  },
+  "recommendations": [
+    {
+      "priority": "P0",
+      "area": "Table FP Filtering (TOCs & 2-col figure callout legends)",
+      "finding": "7 de los 11 FP a nivel de página (63.6%) y 9 de los 14 TableRecords FP (64.3%) provienen de dos patrones deterministas: leyendas numeradas de figura en 2 columnas (4 páginas en ford-training-es) e índices/TOC con puntos guía ('Sección | Número', 'MATERIA | PAGINA', 'Contents'; 3 páginas + 1 extra en haynes p221).",
+      "action": "Añadir filtros previos al emisor de tablas: (a) descartar bloques con patrón TOC ('Indice', 'Contents', 'MATERIA'/'PAGINA', alta densidad de líderes de puntos seguidos de códigos de sección/página); (b) descartar leyendas numeradas inmediatamente debajo de una figura ('Fig. N' / 'Explicación de la Fig. N') con secuencia correlativa 1..k en dos columnas sin encabezados ni unidades."
+    },
+    {
+      "priority": "P0",
+      "area": "Table Recall on Shaded/Horizontal-Ruled & Small Bordered Tables",
+      "finding": "Los 2 FN de tablas con borde (haynes p122 '10.9 Blower motor resistor tests' y haynes p161 DTC OBD-II P0552-P0760) comparten fondo gris sombreado con líneas horizontales y <=7 filas; además haynes p159 sufrió pérdida severa de filas por el mismo motivo.",
+      "action": "Añadir detección geométrica de rejillas horizontales/cajas sombreadas (preprocesado adaptativo de contraste / binarización local en bandas grises antes del OCR TSV) y reducir el umbral mínimo de filas cuando existe cuadrícula o encabezado tabular explícito ('Trouble code | Circuit or system', 'RESISTANCE | BETWEEN TERMINALS')."
+    },
+    {
+      "priority": "P0",
+      "area": "Table Quality Calibration & Variant Separation",
+      "finding": "20 de 25 TableRecords en la muestra se etiquetan como structured_medium — incluyendo 12 FP y tablas TP con errores numéricos críticos de seguridad (haynes p92: 0.0076-0.0082 vs real 0.0016-0.0032 in; 7.1809 vs 1.1809 in; 208 vs 203 psi) y mezcla de variantes incompatibles (haynes p274 fusiona Probe y Mazda 626 en un solo TableRecord).",
+      "action": "Degradar automáticamente a structured_low cuando existan tokens numéricos con confianza OCR <75%, headerRowPresent=false con >25% de celdas vacías, o mezcla de bloques paralelos; prohibir fusionar bloques paralelos con títulos/captions independientes en un único TableRecord para respetar la separación estricta de variantes (AGENTS.md §2.2)."
+    },
+    {
+      "priority": "P1",
+      "area": "Figure Kind Classification (pinout_connector vs photograph & specification_table)",
+      "finding": "0/2 figuras emitidas como pinout_connector eran realmente pinouts (ambas eran fotos Haynes p149/p264 disparadas por la palabra 'connector' en el texto), mientras que el único pinout real de la muestra (ford-workshop-es p1373-01) fue clasificado como specification_table. Además, 5/10 specification_table eran TOCs, leyendas de figura o pinouts.",
+      "action": "Acoplar la clasificación de figureKind a señales visuales (entropía/histograma fotográfico para photograph antes de aplicar heurísticas léxicas) y restringir pinout_connector a dibujos lineales con etiquetas de terminal/color de cable; evitar que texto de prosa vecino sobrescriba una fotografía detectada."
+    },
+    {
+      "priority": "P1",
+      "area": "Figure Crop Framing & Caption Association",
+      "finding": "Solo 9/40 figuras (22.5%) presentan encuadre limpio; 17/40 (42.5%) sufren recorte de contenido técnico (incluidas tablas cortadas como haynes p124-02 y ford-training-es p37-01), 19/40 (47.5%) arrastran ruido de encabezados/pies/taladros y 2/40 (haynes p80/p200) fusionan 2 fotos en 1. En captions, 'above' falló en 11/11 casos (cabeceras de página o prosa previa) y 'below' trunca pies multilínea.",
+      "action": "En Haynes y ford-training-es, priorizar siempre captions 'below' con captura multilínea (patrón '^Fig\\.\\s*\\d+' o '^\\d+\\.\\d+[a-z]?\\s+'), excluir cabeceras/pies de página recurrentes de la búsqueda 'above', ajustar el bbox de fotos para no engullir la 1.ª línea del pie (causa raíz del error en cadena en p149/p264) y separar fotos contiguas por su calle blanca vertical."
+    },
+    {
+      "priority": "P2",
+      "area": "Lexical Table Category Classifier & Multi-column Isolation",
+      "finding": "La categoría 'capacity' se asignó erróneamente a utillaje (ft p91-02), pares de apriete (fw p441-01), TOCs (fw p1278-01, hy p3-01), leyenda de refrigeración (ft p42-02) y prosa (fw p476-01, hy p26-02). Además, los extractores cruzan columnas de página (fw p1017-02 absorbe texto de la columna izquierda; hy p26 mezcla 3 columnas).",
+      "action": "Restringir la detección tabular al interior de cada columna de página detectada salvo tablas con borde/regla a ancho completo, y basar tableCategory en encabezados de tabla y unidades dominantes (Nm/Ft-lbs -> torque, códigos herramienta T../21-.. -> tool, códigos DTC -> diagnostic) en lugar de apariciones aisladas de palabras."
+    }
+  ],
+  "pages": [
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 4,
+      "recordedPrintedPage": "2",
+      "visualPrintedPage": "2",
+      "bucket": "detected_table",
+      "contentType": "table",
+      "webPath": "corpus/ford-training-es/pages/web/p0004.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0004-01"
+      ],
+      "tableIds": [
+        "tbl:ford-training-es:p0004-01"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-training-es:p0004-01",
+          "title": "Dimensiones del vehículo (Ford Probe 24V, mm)",
+          "tableCategory": "specification",
+          "reconstructionQuality": "structured_high",
+          "reviewStatus": "agent_reviewed",
+          "rowCount": 7,
+          "colCount": 2,
+          "overrideApplied": "overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json"
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": true,
+        "hasTocOrIndex": false,
+        "visualTableCount": 1,
+        "tableVisualType": "bordered",
+        "tableDomain": "specification"
+      },
+      "phase2": {
+        "predicted": true,
+        "outcomeStrict": "TP"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "TP",
+        "outcomeWithTocAsTable": "TP",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "calibrated_high"
+      },
+      "notes": "1 tabla con borde ('Dimesiones del vehículo', A-E, 6 filas de datos). Fase 2 y Fase 3 aciertan. Override aplicado (agent_reviewed, corrige OCR 1373->1773 mm); structured_high bien calibrada."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 10,
+      "recordedPrintedPage": "8",
+      "visualPrintedPage": "8",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0010.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0010-01",
+        "fig:ford-training-es:p0010-02"
+      ],
+      "tableIds": [
+        "tbl:ford-training-es:p0010-02"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-training-es:p0010-02",
+          "title": "Tabla general — ford-training-es PDF 10 (8)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 7,
+          "colCount": 2,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "FP",
+        "fpCategory": "numbered_figure_legend",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_overrated_medium"
+      },
+      "notes": "Sin tabla técnica: Fig. 1 ABS con leyenda numerada de 2 columnas (1-14). Fase 3 emite p0010-02 (structured_medium) emparejando '1 Servofreno | 8 Rotor...' y partiendo el ítem 14."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 35,
+      "recordedPrintedPage": "33",
+      "visualPrintedPage": "33",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0035.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0035-01",
+        "fig:ford-training-es:p0035-02",
+        "fig:ford-training-es:p0035-03"
+      ],
+      "tableIds": [
+        "tbl:ford-training-es:p0035-03"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-training-es:p0035-03",
+          "title": "Tabla general — ford-training-es PDF 35 (33)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 4,
+          "colCount": 4,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "FP",
+        "fpCategory": "numbered_figure_legend",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_overrated_medium"
+      },
+      "notes": "Sin tabla técnica: lista con viñetas + Fig. 36 Admisión + leyenda numerada en 2 columnas (1-7). Fase 3 emite p0035-03 (structured_medium) con filas desordenadas y líneas partidas entre columnas."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 42,
+      "recordedPrintedPage": "40",
+      "visualPrintedPage": "40",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0042.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0042-01",
+        "fig:ford-training-es:p0042-02"
+      ],
+      "tableIds": [
+        "tbl:ford-training-es:p0042-02"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-training-es:p0042-02",
+          "title": "Tabla capacity — ford-training-es PDF 42 (40)",
+          "tableCategory": "capacity",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 8,
+          "colCount": 3,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "FP",
+        "fpCategory": "numbered_figure_legend",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_overrated_medium"
+      },
+      "notes": "Sin tabla técnica: Fig. 43 Refrigeración + leyenda numerada en 2 columnas (1-13). Fase 3 emite p0042-02 (structured_medium, categoría errónea 'capacity') con columnas desalineadas."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 59,
+      "recordedPrintedPage": "unnumbered",
+      "visualPrintedPage": "unnumbered",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0059.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0059-01"
+      ],
+      "tableIds": [
+        "tbl:ford-training-es:p0059-01"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-training-es:p0059-01",
+          "title": "Tabla general — ford-training-es PDF 59 (unnumbered)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 39,
+          "colCount": 2,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "FP",
+        "fpCategory": "numbered_figure_legend",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_overrated_medium"
+      },
+      "notes": "Leyenda numerada en 2 columnas ('Explicación de la Fig. 60', ítems 1-38, sin encabezados ni pines/colores). Fase 3 emite p0059-01 (structured_medium) perdiendo los números de la col. izq. y desplazando el ítem 22."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 91,
+      "recordedPrintedPage": "88",
+      "visualPrintedPage": "88",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0091.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0091-01",
+        "fig:ford-training-es:p0091-02"
+      ],
+      "tableIds": [
+        "tbl:ford-training-es:p0091-01",
+        "tbl:ford-training-es:p0091-02"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-training-es:p0091-01",
+          "title": "Herramientas especiales para mantenimiento (ford-training-es p.88)",
+          "tableCategory": "tool",
+          "reconstructionQuality": "structured_low",
+          "reviewStatus": "pending_review",
+          "rowCount": 5,
+          "colCount": 3,
+          "overrideApplied": null
+        },
+        {
+          "tableId": "tbl:ford-training-es:p0091-02",
+          "title": "Tabla capacity — ford-training-es PDF 91 (88)",
+          "tableCategory": "capacity",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 20,
+          "colCount": 4,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": true,
+        "hasTocOrIndex": false,
+        "visualTableCount": 1,
+        "tableVisualType": "bordered",
+        "tableDomain": "tool"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "FN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "TP",
+        "outcomeWithTocAsTable": "TP",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "overrated_and_fragmented"
+      },
+      "notes": "1 tabla con borde de 4 columnas ('Herramientas especiales para mantenimiento', 16 herramientas). Fase 3 la fragmenta en 2 (p0091-01 solo cabecera structured_low + p0091-02 cuerpo structured_medium mal categorizado 'capacity'), desplaza columnas cuando 'Aplicación' está vacía y tiene OCR 'cigijeñal'/'T89P-6565-Al'."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 2,
+      "recordedPrintedPage": "unnumbered",
+      "visualPrintedPage": "unnumbered",
+      "bucket": "visual_fig_no_table",
+      "contentType": "diagram",
+      "webPath": "corpus/ford-training-es/pages/web/p0002.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0002-01"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Diagrama organizativo de los 5 manuales Ford Probe 24V. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 30,
+      "recordedPrintedPage": "28",
+      "visualPrintedPage": "28",
+      "bucket": "visual_fig_no_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0030.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0030-01"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Prosa a izquierda + Fig. 28 (Bielas, leyenda 1-4 en 1 col.) y Fig. 29 (Pistones, leyenda 1-3 en 1 col.). Correctamente sin tablas (TN); obsérvese que al ser leyendas de 1 columna no dispararon FP."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 69,
+      "recordedPrintedPage": "66",
+      "visualPrintedPage": "66",
+      "bucket": "visual_fig_no_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0069.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0069-01",
+        "fig:ford-training-es:p0069-02",
+        "fig:ford-training-es:p0069-03"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Prosa corta + Fig. 63 y Fig. 64 (alternador 3G, leyendas de 1 col.). Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 1,
+      "recordedPrintedPage": "cover",
+      "visualPrintedPage": "cover",
+      "bucket": "multicol_or_prose",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0001.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Portada del folleto ('Lanzamiento Nuevo Producto 00/219 Ford Probe 24V'). Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 39,
+      "recordedPrintedPage": "37",
+      "visualPrintedPage": "37",
+      "bucket": "multicol_or_prose",
+      "contentType": "diagram",
+      "webPath": "corpus/ford-training-es/pages/web/p0039.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0039-01"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": true,
+        "hasTocOrIndex": false,
+        "visualTableCount": 1,
+        "tableVisualType": "borderless_aligned",
+        "tableDomain": "connector_ignition_map"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "FN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "FN",
+        "outcomeWithTocAsTable": "FN",
+        "fpCategory": null,
+        "fnReason": "small_borderless_2col_mapping",
+        "visualQualityAssessment": "missed_fn"
+      },
+      "notes": "FN: contiene tabla alineada sin bordes abajo a la derecha ('Conexión del cable de encendido a la bujía': A=cil.4, B=cil.5, C=cil.3 / D=cil.2, E=cil.1, F=cil.6; 3 filas x 2 pares). Fase 3 no la detecta (tableIds=[])."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 72,
+      "recordedPrintedPage": "69",
+      "visualPrintedPage": "69",
+      "bucket": "multicol_or_prose",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0072.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:ford-training-es:p0072-01"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Prosa izquierda + Fig. 69 (mandos HVAC, leyenda 1-3). Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 3,
+      "recordedPrintedPage": "1",
+      "visualPrintedPage": "1",
+      "bucket": "unqueued_auto",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0003.web.webp",
+      "anomalies": [],
+      "figureIds": [],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Prólogo en prosa de 1 columna. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 27,
+      "recordedPrintedPage": "25",
+      "visualPrintedPage": "25",
+      "bucket": "unqueued_auto",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0027.web.webp",
+      "anomalies": [],
+      "figureIds": [
+        "fig:ford-training-es:p0027-01"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Prosa + Fig. 22 Bloque motor + leyenda 1-5 en 1 col. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 66,
+      "recordedPrintedPage": "63",
+      "visualPrintedPage": "63",
+      "bucket": "unqueued_auto",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-training-es/pages/web/p0066.web.webp",
+      "anomalies": [],
+      "figureIds": [],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Pasos numerados 5, 6, 7 con viñetas (procedimiento de diagnóstico STAR; remite a tablas en páginas siguientes). Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 2,
+      "recordedPrintedPage": "toc-1",
+      "visualPrintedPage": "toc-1",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0002.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "multi_block_table"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p0002-01"
+      ],
+      "tableIds": [
+        "tbl:ford-workshop-es:p0002-01"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-workshop-es:p0002-01",
+          "title": "Tabla diagnostic — ford-workshop-es PDF 2 (toc-1)",
+          "tableCategory": "diagnostic",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 108,
+          "colCount": 3,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": true,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "toc_index"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "TP",
+        "fpCategory": "toc_index",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_overrated_medium"
+      },
+      "notes": "Índice general del manual ('Indice — Sección | Número', Grupos 00-09 en 2 columnas con puntos guía). Fase 3 emite p0002-01 (structured_medium, mal clasificado 'diagnostic', 108 filas con ruido OCR 'ooococcc')."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 269,
+      "recordedPrintedPage": "01-20B-30",
+      "visualPrintedPage": "01-20B-30",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0269.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures",
+        "multi_block_table"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p0269-01",
+        "fig:ford-workshop-es:p0269-02",
+        "fig:ford-workshop-es:p0269-03"
+      ],
+      "tableIds": [
+        "tbl:ford-workshop-es:p0269-03"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-workshop-es:p0269-03",
+          "title": "Tabla general — ford-workshop-es PDF 269 (01-20B-30)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_low",
+          "reviewStatus": "pending_review",
+          "rowCount": 30,
+          "colCount": 3,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "FP",
+        "fpCategory": "electrical_schematic",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_low"
+      },
+      "notes": "Esquema eléctrico completo a página entera (ER9979-B, Cojín neumático). Fase 3 emite p0269-03 (structured_low, 30 filas) recogiendo etiquetas sueltas del esquema."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 476,
+      "recordedPrintedPage": "03-01B-33",
+      "visualPrintedPage": "03-01B-33",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0476.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p0476-01",
+        "fig:ford-workshop-es:p0476-02",
+        "fig:ford-workshop-es:p0476-03"
+      ],
+      "tableIds": [
+        "tbl:ford-workshop-es:p0476-01"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-workshop-es:p0476-01",
+          "title": "Tabla capacity — ford-workshop-es PDF 476 (03-01B-33)",
+          "tableCategory": "capacity",
+          "reconstructionQuality": "structured_low",
+          "reviewStatus": "pending_review",
+          "rowCount": 19,
+          "colCount": 3,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "FP",
+        "fpCategory": "multicolumn_prose_or_steps",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_low"
+      },
+      "notes": "Prosa de taller en 2 columnas, pasos numerados 1-10, viñetas de herramientas y 3 figuras mecánicas. Fase 3 emite p0476-01 (structured_low, categoría errónea 'capacity') sobre fragmentos de pasos."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 768,
+      "recordedPrintedPage": "unknown",
+      "visualPrintedPage": "04-04-7",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0768.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures",
+        "multi_block_table"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p0768-01",
+        "fig:ford-workshop-es:p0768-02"
+      ],
+      "tableIds": [
+        "tbl:ford-workshop-es:p0768-02"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-workshop-es:p0768-02",
+          "title": "Tabla general — ford-workshop-es PDF 768 (unknown)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 23,
+          "colCount": 2,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "FP",
+        "fpCategory": "diagnostic_flowchart",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_overrated_medium"
+      },
+      "notes": "Prosa 2 col. + ilustración F5303-A + árbol de decisión / diagrama de flujo con cajas y flechas (PA18437-B, no tabla matricial). Fase 3 emite p0768-02 (structured_medium) mezclando texto de cajas."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1017,
+      "recordedPrintedPage": "10-01-8",
+      "visualPrintedPage": "10-01-8",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p1017.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p1017-01",
+        "fig:ford-workshop-es:p1017-02"
+      ],
+      "tableIds": [
+        "tbl:ford-workshop-es:p1017-02"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-workshop-es:p1017-02",
+          "title": "Tabla general — ford-workshop-es PDF 1017 (10-01-8)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 13,
+          "colCount": 3,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": true,
+        "hasTocOrIndex": false,
+        "visualTableCount": 1,
+        "tableVisualType": "bordered",
+        "tableDomain": "parts_reference"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "FN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "TP",
+        "outcomeWithTocAsTable": "TP",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "overrated_medium_actually_poor"
+      },
+      "notes": "1 tabla con borde (Ref. | Descripción, 1-9, tubo de llenado). Fase 3 detecta p1017-02 (TP), pero omite cabecera y filas 1-3, parte las celdas 4-9 en columnas incorrectas e ingiere prosa/etiquetas de la columna izquierda ('FILTRO DE COMBUSTIBLE...', 'V8911-A', 'Montaje'); structured_medium sobreestima severamente la calidad real."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1278,
+      "recordedPrintedPage": "14-01-1",
+      "visualPrintedPage": "14-01-1",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p1278.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p1278-01",
+        "fig:ford-workshop-es:p1278-02"
+      ],
+      "tableIds": [
+        "tbl:ford-workshop-es:p1278-01"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:ford-workshop-es:p1278-01",
+          "title": "Estado de carga de la batería .................... 14-01-2 ESPECIFICACIO (ford-workshop-es p.14-01-1)",
+          "tableCategory": "capacity",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 33,
+          "colCount": 2,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": true,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "toc_index"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "TP",
+        "fpCategory": "toc_index",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_overrated_medium"
+      },
+      "notes": "Portadilla de Sección 14-01 Batería con índice de sección ('MATERIA | PAGINA' x2) + prosa 2 col. + fig. J4088A. Fase 3 emite p1278-01 (structured_medium, mal clasificado 'capacity', título corrupto con puntos y col. 2 vacía)."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 6,
+      "recordedPrintedPage": "unknown",
+      "visualPrintedPage": "00 (intro)",
+      "bucket": "visual_fig_no_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0006.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p0006-01"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Prosa introductoria en 2 columnas ('Acerca de este manual') y direcciones de proveedores de utillaje. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 485,
+      "recordedPrintedPage": "03-01B-40",
+      "visualPrintedPage": "03-01B-40",
+      "bucket": "visual_fig_no_table",
+      "contentType": "diagram",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0485.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p0485-01",
+        "fig:ford-workshop-es:p0485-02"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Pasos de desmontaje/montaje de volante en 2 columnas con 5 diagramas mecánicos (pares en prosa, no en tabla). Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 930,
+      "recordedPrintedPage": "07-03-13",
+      "visualPrintedPage": "07-03-13",
+      "bucket": "visual_fig_no_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0930.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p0930-01",
+        "fig:ford-workshop-es:p0930-02",
+        "fig:ford-workshop-es:p0930-03"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Pasos numerados 43-48 y 1-9 en 2 columnas + 3 figuras de caja de cambios. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1,
+      "recordedPrintedPage": "cover",
+      "visualPrintedPage": "cover",
+      "bucket": "multicol_or_prose",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0001.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": true,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "toc_index"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "FN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Portada con índice visual de grupos (Grupo 00-18 en pestañas). Sin tabla técnica (TN estricto; nótese que como índice de portada no fue emitido)."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 510,
+      "recordedPrintedPage": "03-01B-65",
+      "visualPrintedPage": "03-01B-65",
+      "bucket": "multicol_or_prose",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0510.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p0510-01",
+        "fig:ford-workshop-es:p0510-02",
+        "fig:ford-workshop-es:p0510-03",
+        "fig:ford-workshop-es:p0510-04"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Pasos 37-51 en 2 columnas + 5 figuras mecánicas de cárter/bomba (aunque figureIds solo listó 4). Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 990,
+      "recordedPrintedPage": "08-01-5",
+      "visualPrintedPage": "08-01-5",
+      "bucket": "multicol_or_prose",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0990.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:ford-workshop-es:p0990-01",
+        "fig:ford-workshop-es:p0990-02",
+        "fig:ford-workshop-es:p0990-03"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Pasos e inspección de embrague en 2 columnas + 3 figuras mecánicas. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 4,
+      "recordedPrintedPage": "legal",
+      "visualPrintedPage": "legal",
+      "bucket": "unqueued_auto",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0004.web.webp",
+      "anomalies": [],
+      "figureIds": [],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Página legal / copyright en 1 columna. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 573,
+      "recordedPrintedPage": "03-03B-6",
+      "visualPrintedPage": "03-03B-6",
+      "bucket": "unqueued_auto",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p0573.web.webp",
+      "anomalies": [],
+      "figureIds": [],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Procedimiento de 5 pasos en 1 columna ('Lavado del calorífero a contracorriente'). Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1117,
+      "recordedPrintedPage": "12-03A-6",
+      "visualPrintedPage": "12-03A-6",
+      "bucket": "unqueued_auto",
+      "contentType": "scanned_text",
+      "webPath": "corpus/ford-workshop-es/pages/web/p1117.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Prosa y avisos de seguridad de aire acondicionado en 2 columnas. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 3,
+      "recordedPrintedPage": "0-3",
+      "visualPrintedPage": "0-3",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0003.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:haynes:p0003-01",
+        "fig:haynes:p0003-02"
+      ],
+      "tableIds": [
+        "tbl:haynes:p0003-01",
+        "tbl:haynes:p0003-02"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:haynes:p0003-01",
+          "title": "Tabla capacity — haynes PDF 3 (0-3)",
+          "tableCategory": "capacity",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 18,
+          "colCount": 2,
+          "overrideApplied": null
+        },
+        {
+          "tableId": "tbl:haynes:p0003-02",
+          "title": "Tabla general — haynes PDF 3 (0-3)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 36,
+          "colCount": 2,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": true,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "toc_index"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "TP",
+        "fpCategory": "toc_index",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_overrated_medium"
+      },
+      "notes": "Índice general del libro ('Contents', páginas introductorias y capítulos 1-12). Fase 3 emite 2 tablas (p0003-01 mal clasificada 'capacity' y p0003-02 'general', ambas structured_medium, OCR '4-4' por '1-1')."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 26,
+      "recordedPrintedPage": "0-26",
+      "visualPrintedPage": "0-26",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0026.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:haynes:p0026-01",
+        "fig:haynes:p0026-02"
+      ],
+      "tableIds": [
+        "tbl:haynes:p0026-01",
+        "tbl:haynes:p0026-02"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:haynes:p0026-01",
+          "title": "Tabla general — haynes PDF 26 (0-26)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 9,
+          "colCount": 3,
+          "overrideApplied": null
+        },
+        {
+          "tableId": "tbl:haynes:p0026-02",
+          "title": "Tabla capacity — haynes PDF 26 (0-26)",
+          "tableCategory": "capacity",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 6,
+          "colCount": 3,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "FP",
+        "outcomeWithTocAsTable": "FP",
+        "fpCategory": "multicolumn_prose_or_steps",
+        "fnReason": null,
+        "visualQualityAssessment": "fp_overrated_medium"
+      },
+      "notes": "Prosa de diagnóstico en 3 columnas con listas numeradas de síntomas 63-80. Fase 3 emite 2 tablas (p0026-01, p0026-02 categoría errónea 'capacity', ambas structured_medium) mezclando frases horizontales entre las 3 columnas."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 92,
+      "recordedPrintedPage": "unknown",
+      "visualPrintedPage": "2C-3",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0092.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:haynes:p0092-01",
+        "fig:haynes:p0092-02",
+        "fig:haynes:p0092-03"
+      ],
+      "tableIds": [
+        "tbl:haynes:p0092-01",
+        "tbl:haynes:p0092-02",
+        "tbl:haynes:p0092-03"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:haynes:p0092-01",
+          "title": "Tabla general — haynes PDF 92 (unknown)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 15,
+          "colCount": 2,
+          "overrideApplied": null
+        },
+        {
+          "tableId": "tbl:haynes:p0092-02",
+          "title": "Tabla general — haynes PDF 92 (unknown)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 8,
+          "colCount": 2,
+          "overrideApplied": null
+        },
+        {
+          "tableId": "tbl:haynes:p0092-03",
+          "title": "Tabla specification — haynes PDF 92 (unknown)",
+          "tableCategory": "specification",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 12,
+          "colCount": 2,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": true,
+        "hasTocOrIndex": false,
+        "visualTableCount": 1,
+        "tableVisualType": "borderless_aligned",
+        "tableDomain": "specification"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "FN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "TP",
+        "outcomeWithTocAsTable": "TP",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "overrated_medium_critical_ocr_errors"
+      },
+      "notes": "1 hoja completa de especificaciones motor V6 sin bordes (puntos guía, ~38 filas en 5 subsecciones). Fase 3 la fragmenta en 3 (p0092-01..03, structured_medium), omite bloque final 'Crankshaft and connecting rods' y contiene errores numéricos críticos: '208 psi' (real 203 psi), '1,782 inches' (real 1.732), '7.1809 inches' (real 1.1809) y '0.0076 to.0,0082 inch' (real 0.0016 to 0.0032 inch)."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 159,
+      "recordedPrintedPage": "unknown",
+      "visualPrintedPage": "6-5",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0159.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:haynes:p0159-01",
+        "fig:haynes:p0159-02"
+      ],
+      "tableIds": [
+        "tbl:haynes:p0159-01"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:haynes:p0159-01",
+          "title": "Trouble code: ‘cuit or system (haynes p.PDF 159)",
+          "tableCategory": "diagnostic",
+          "reconstructionQuality": "structured_low",
+          "reviewStatus": "pending_review",
+          "rowCount": 5,
+          "colCount": 6,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": true,
+        "hasTocOrIndex": false,
+        "visualTableCount": 1,
+        "tableVisualType": "bordered",
+        "tableDomain": "diagnostic"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "FN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "TP",
+        "outcomeWithTocAsTable": "TP",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "calibrated_low"
+      },
+      "notes": "1 tabla con líneas horizontales y fondo sombreado de códigos DTC OBD-I ('Trouble code | Circuit or system', 10 filas: 538-998). Fase 3 detecta p0159-01 (TP) y la califica acertadamente como structured_low: solo reconstruye 538 y corrompe/omite 539-998."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 221,
+      "recordedPrintedPage": "10-1",
+      "visualPrintedPage": "10-1",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0221.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [
+        "fig:haynes:p0221-01",
+        "fig:haynes:p0221-02",
+        "fig:haynes:p0221-03"
+      ],
+      "tableIds": [
+        "tbl:haynes:p0221-01",
+        "tbl:haynes:p0221-02",
+        "tbl:haynes:p0221-03"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:haynes:p0221-01",
+          "title": "Specifications (haynes p.10-1)",
+          "tableCategory": "torque",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 12,
+          "colCount": 4,
+          "overrideApplied": null
+        },
+        {
+          "tableId": "tbl:haynes:p0221-02",
+          "title": "Tabla general — haynes PDF 221 (10-1)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 21,
+          "colCount": 2,
+          "overrideApplied": null
+        },
+        {
+          "tableId": "tbl:haynes:p0221-03",
+          "title": "Tabla general — haynes PDF 221 (10-1)",
+          "tableCategory": "general",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 10,
+          "colCount": 2,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": true,
+        "hasTocOrIndex": true,
+        "visualTableCount": 1,
+        "tableVisualType": "borderless_aligned",
+        "tableDomain": "torque"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "FN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "TP",
+        "outcomeWithTocAsTable": "TP",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "calibrated_medium_plus_toc_fp"
+      },
+      "notes": "1 tabla alineada sin bordes de pares de apriete ('Torque specifications' suspensión del./tras., 19 pares) + índice Contents arriba. Fase 3 captura los pares en p0221-02 y p0221-03 con alta fidelidad numérica (100% de valores correctos, aunque categoría 'general' y sin fila de unidad Ft-lbs), pero emite además p0221-01 sobre el TOC mal etiquetado como 'torque'."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 274,
+      "recordedPrintedPage": "unknown",
+      "visualPrintedPage": "12-18",
+      "bucket": "detected_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0274.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures",
+        "multi_block_table"
+      ],
+      "figureIds": [
+        "fig:haynes:p0274-01",
+        "fig:haynes:p0274-02",
+        "fig:haynes:p0274-03"
+      ],
+      "tableIds": [
+        "tbl:haynes:p0274-03"
+      ],
+      "tables": [
+        {
+          "tableId": "tbl:haynes:p0274-03",
+          "title": "Tabla wiring_legend — haynes PDF 274 (unknown)",
+          "tableCategory": "wiring_legend",
+          "reconstructionQuality": "structured_medium",
+          "reviewStatus": "pending_review",
+          "rowCount": 22,
+          "colCount": 2,
+          "overrideApplied": null
+        }
+      ],
+      "groundTruth": {
+        "hasTechnicalTable": true,
+        "hasTocOrIndex": false,
+        "visualTableCount": 2,
+        "tableVisualType": "bordered",
+        "tableDomain": "connector_switch_test"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "FN"
+      },
+      "phase3": {
+        "predicted": true,
+        "outcomeStrict": "TP",
+        "outcomeWithTocAsTable": "TP",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "overrated_medium_merged_variants"
+      },
+      "notes": "2 tablas con borde diferenciadas por modelo: 24.12b (Probe, 6 filas) y 24.12c (Mazda 626 <=1997, 8 filas + pinout). Fase 3 las fusiona en 1 registro (p0274-03, structured_medium) mezclando variantes Probe y Mazda 626 y con OCR muy degradado ('Dae oven: Dow', 'Lane Com', 'Aand 0, B and H', 'And C, & and H')."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 1,
+      "recordedPrintedPage": "cover",
+      "visualPrintedPage": "cover",
+      "bucket": "visual_fig_no_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0001.web.webp",
+      "anomalies": [
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:haynes:p0001-01",
+        "fig:haynes:p0001-02"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Portada a color del manual Haynes 61042. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 122,
+      "recordedPrintedPage": "unknown",
+      "visualPrintedPage": "3-8",
+      "bucket": "visual_fig_no_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0122.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:haynes:p0122-01",
+        "fig:haynes:p0122-02"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": true,
+        "hasTocOrIndex": false,
+        "visualTableCount": 1,
+        "tableVisualType": "bordered",
+        "tableDomain": "diagnostic"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "FN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "FN",
+        "outcomeWithTocAsTable": "FN",
+        "fpCategory": null,
+        "fnReason": "small_bordered_shaded_table_missed",
+        "visualQualityAssessment": "missed_fn"
+      },
+      "notes": "FN: contiene tabla con borde clara ('10.9 Blower motor resistor tests': RESISTANCE | BETWEEN TERMINALS, 4 filas: 0.38/0.69/1.69/2.76 ohms) junto a diagrama de conector 4 pines. Fase 3 no emite tabla (tableIds=[])."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 235,
+      "recordedPrintedPage": "unknown",
+      "visualPrintedPage": "10-15",
+      "bucket": "visual_fig_no_table",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0235.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:haynes:p0235-01",
+        "fig:haynes:p0235-02",
+        "fig:haynes:p0235-03"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "3 fotografías (19.6, 19.10, 19.16) + prosa en 3 columnas. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 2,
+      "recordedPrintedPage": "0-1",
+      "visualPrintedPage": "0-1",
+      "bucket": "multicol_or_prose",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0002.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:haynes:p0002-01"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Portadilla interior con título, autores y modelos cubiertos. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 99,
+      "recordedPrintedPage": "2C-10",
+      "visualPrintedPage": "2C-10",
+      "bucket": "multicol_or_prose",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0099.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:haynes:p0099-01",
+        "fig:haynes:p0099-02"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "3 fotografías (9.2, 9.3, 9.4) + prosa 3 columnas con listas en cursiva. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 190,
+      "recordedPrintedPage": "8-3",
+      "visualPrintedPage": "8-3",
+      "bucket": "multicol_or_prose",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0190.web.webp",
+      "anomalies": [
+        "multi_column_layout",
+        "interleaved_figures"
+      ],
+      "figureIds": [
+        "fig:haynes:p0190-01"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "1 fotografía (5.5) + prosa procedimental en 3 columnas. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 4,
+      "recordedPrintedPage": "unknown",
+      "visualPrintedPage": "0-4",
+      "bucket": "unqueued_auto",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0004.web.webp",
+      "anomalies": [],
+      "figureIds": [
+        "fig:haynes:p0004-01"
+      ],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Fotografía a página completa del desmontaje del Ford Probe 1993. Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 20,
+      "recordedPrintedPage": "unknown",
+      "visualPrintedPage": "0-20",
+      "bucket": "unqueued_auto",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0020.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": false,
+        "hasTocOrIndex": false,
+        "visualTableCount": 0,
+        "tableVisualType": "none",
+        "tableDomain": "none"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "TN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "TN",
+        "outcomeWithTocAsTable": "TN",
+        "fpCategory": null,
+        "fnReason": null,
+        "visualQualityAssessment": "n/a"
+      },
+      "notes": "Prosa de seguridad en 3 columnas ('Safety first!'). Correctamente sin tablas (TN)."
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 161,
+      "recordedPrintedPage": "unknown",
+      "visualPrintedPage": "6-7",
+      "bucket": "unqueued_auto",
+      "contentType": "scanned_text",
+      "webPath": "corpus/haynes/pages/web/p0161.web.webp",
+      "anomalies": [
+        "multi_column_layout"
+      ],
+      "figureIds": [],
+      "tableIds": [],
+      "tables": [],
+      "groundTruth": {
+        "hasTechnicalTable": true,
+        "hasTocOrIndex": false,
+        "visualTableCount": 1,
+        "tableVisualType": "bordered",
+        "tableDomain": "diagnostic"
+      },
+      "phase2": {
+        "predicted": false,
+        "outcomeStrict": "FN"
+      },
+      "phase3": {
+        "predicted": false,
+        "outcomeStrict": "FN",
+        "outcomeWithTocAsTable": "FN",
+        "fpCategory": null,
+        "fnReason": "shaded_horizontal_ruled_dtc_table_missed",
+        "visualQualityAssessment": "missed_fn"
+      },
+      "notes": "FN: contiene tabla con líneas horizontales y fondo sombreado de códigos DTC OBD-II ('Trouble code | Circuit or system', 7 filas: P0552/P0553 hasta P0710 thru P0760). Totalmente omitida (tableIds=[], figureIds=[], unqueued_auto)."
+    }
+  ],
+  "figures": [
+    {
+      "figureId": "fig:ford-training-es:p0002-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 2,
+      "recordedPrintedPage": "unnumbered",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "diagnostic_flowchart",
+      "figureKindCorrect": false,
+      "captionSource": "fallback",
+      "emittedTitle": "Figura detectada ford-training-es PDF 2 (unnumbered)",
+      "emittedCaption": "Región visual detectada geométricamente en página unnumbered.",
+      "captionQuality": "generic_fallback",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0002-01.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0002.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 80,
+        "y": 53,
+        "width": 1078,
+        "height": 1516
+      },
+      "notes": "Recorte casi a página completa con líneas de encabezado/pie, taladros y 'Capacitación técnica'. Es un organigrama documental de los 5 manuales, no un mechanical_diagram."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0011-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 11,
+      "recordedPrintedPage": "9",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "SISTEMA DE FRENOS",
+      "emittedCaption": "SISTEMA DE FRENOS",
+      "captionQuality": "wrong_or_noise",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0011-01.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0011.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 670,
+        "y": 150,
+        "width": 311,
+        "height": 357
+      },
+      "notes": "Bordes laterales recortados (volante ligeramente cortado a la derecha). CaptionSource 'above' capturó la cabecera de página 'SISTEMA DE FRENOS' en lugar del pie 'Fig. X' debajo."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0018-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 18,
+      "recordedPrintedPage": "16",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "Fig. 9. Suspensión trasera",
+      "emittedCaption": "Fig. 9. Suspensión trasera",
+      "captionQuality": "accurate",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0018-01.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0018.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 748,
+        "y": 169,
+        "width": 292,
+        "height": 338
+      },
+      "notes": "Recorta el extremo izquierdo del subchasis y el borde derecho del neumático. Caption 'Fig. 9. Suspensión trasera' (below) exacto."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0023-02",
+      "sourceId": "ford-training-es",
+      "physicalPage": 23,
+      "recordedPrintedPage": "21",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "specification_table",
+      "expectedFigureKind": "unknown",
+      "figureKindCorrect": false,
+      "captionSource": "inline",
+      "emittedTitle": "Tabla general — ford-training-es PDF 23 (21)",
+      "emittedCaption": "Tabla detectada por alineación columnar y léxico (general, 7 líneas).",
+      "captionQuality": "generic_fallback",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0023-02.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0023.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 1,
+        "y": 1244,
+        "width": 1036,
+        "height": 247
+      },
+      "notes": "FP de tabla: es una leyenda numerada de figura en 2 columnas (1-13) con taladro de archivo a la izq. y resto de texto arriba; no es specification_table."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0028-02",
+      "sourceId": "ford-training-es",
+      "physicalPage": 28,
+      "recordedPrintedPage": "26",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "Fig. 24. Secuencia de desapriete para los",
+      "emittedCaption": "Fig. 24. Secuencia de desapriete para los",
+      "captionQuality": "truncated",
+      "framing": "clean",
+      "cropped": false,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0028-02.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0028.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 670,
+        "y": 575,
+        "width": 448,
+        "height": 434
+      },
+      "notes": "Encuadre limpio con los 24 números de secuencia intactos. Caption (below) truncado tras la 1.ª línea ('Fig. 24. Secuencia de desapriete para los')."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0033-02",
+      "sourceId": "ford-training-es",
+      "physicalPage": 33,
+      "recordedPrintedPage": "31",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "Fig. 34. Montaje de los surtidores de",
+      "emittedCaption": "Fig. 34. Montaje de los surtidores de",
+      "captionQuality": "truncated",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0033-02.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0033.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 650,
+        "y": 961,
+        "width": 370,
+        "height": 299
+      },
+      "notes": "Recortado en laterales y parte inferior del bloque. Caption (below) truncado tras la 1.ª línea ('Fig. 34. Montaje de los surtidores de')."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0037-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 37,
+      "recordedPrintedPage": "35",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "specification_table",
+      "expectedFigureKind": "specification_table",
+      "figureKindCorrect": true,
+      "captionSource": "inline",
+      "emittedTitle": "para cumplir con las especificaciones (ford-training-es p.35)",
+      "emittedCaption": "Tabla detectada por alineación columnar y léxico (capacity, 5 líneas).",
+      "captionQuality": "wrong_or_noise",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0037-01.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0037.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 131,
+        "y": 1135,
+        "width": 943,
+        "height": 219
+      },
+      "notes": "Tabla real de especificaciones/capacidades, pero cortada por abajo justo en 'Capacidad de llenado para...' (pérdida de datos). Título inline toma una línea interna de celda ('para cumplir con las especificaciones')."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0044-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 44,
+      "recordedPrintedPage": "42",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "del radiador y condensador. Un Fig. 46. Ubicación del relé para el",
+      "emittedCaption": "del radiador y condensador. Un Fig. 46. Ubicación del relé para el",
+      "captionQuality": "wrong_or_noise",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0044-01.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0044.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 709,
+        "y": 188,
+        "width": 292,
+        "height": 319
+      },
+      "notes": "Laterales/borde inferior ligeramente recortados. Caption (below) contaminado con texto de la col. izquierda ('del radiador y condensador. Un Fig. 46...') y truncado."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0049-03",
+      "sourceId": "ford-training-es",
+      "physicalPage": 49,
+      "recordedPrintedPage": "47",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "specification_table",
+      "expectedFigureKind": "unknown",
+      "figureKindCorrect": false,
+      "captionSource": "inline",
+      "emittedTitle": "Tabla diagnostic — ford-training-es PDF 49 (47)",
+      "emittedCaption": "Tabla detectada por alineación columnar y léxico (diagnostic, 12 líneas).",
+      "captionQuality": "generic_fallback",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0049-03.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0049.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 0,
+        "y": 1132,
+        "width": 1071,
+        "height": 391
+      },
+      "notes": "FP de tabla: leyenda numerada en 2 col. (1-16) con resto de 'Fig. 52' arriba, taladro a la izq. y línea de pie abajo; mal clasificada como specification_table."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0065-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 65,
+      "recordedPrintedPage": "62",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "override",
+      "emittedTitle": "Fig. 61 — Ubicación del conector de diagnóstico DLC junto a batería",
+      "emittedCaption": "Localización física del conector DLC en el vano motor.",
+      "captionQuality": "accurate",
+      "framing": "clean",
+      "cropped": false,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0065-01.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0065.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 613,
+        "y": 178,
+        "width": 472,
+        "height": 308
+      },
+      "notes": "Override aplicado: encuadre limpio del conector DLC junto a batería, kind correcto y título/caption curados exactos."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0074-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 74,
+      "recordedPrintedPage": "71",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "Fig. 70. Asiento baquet",
+      "emittedCaption": "Fig. 70. Asiento baquet",
+      "captionQuality": "accurate",
+      "framing": "cropped_and_noise",
+      "cropped": true,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0074-01.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0074.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 630,
+        "y": 536,
+        "width": 351,
+        "height": 299
+      },
+      "notes": "Recorta el reposacabezas del asiento arriba e incluye media línea del pie 'Fig. 70. Asiento baquet' abajo. Caption (below) exacto."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0080-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 80,
+      "recordedPrintedPage": "77",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "Fig. 81. Ubicación de la unidad de muelle",
+      "emittedCaption": "Fig. 81. Ubicación de la unidad de muelle",
+      "captionQuality": "wrong_or_noise",
+      "framing": "cropped_and_noise",
+      "cropped": true,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0080-01.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0080.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 630,
+        "y": 613,
+        "width": 371,
+        "height": 338
+      },
+      "notes": "Corta mazo de cables a la derecha e incluye '2 Unidad de muelle helicoidal' arriba. CaptionSource 'above' asigna erróneamente la leyenda de la figura anterior ('Fig. 81... muelle') al módulo amarillo de diagnóstico del airbag."
+    },
+    {
+      "figureId": "fig:ford-training-es:p0091-02",
+      "sourceId": "ford-training-es",
+      "physicalPage": 91,
+      "recordedPrintedPage": "88",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "specification_table",
+      "expectedFigureKind": "specification_table",
+      "figureKindCorrect": true,
+      "captionSource": "inline",
+      "emittedTitle": "Tabla capacity — ford-training-es PDF 91 (88)",
+      "emittedCaption": "Tabla detectada por alineación columnar y léxico (capacity, 26 líneas).",
+      "captionQuality": "wrong_or_noise",
+      "framing": "cropped_and_noise",
+      "cropped": true,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0091-02.web.webp",
+      "pageWebPath": "corpus/ford-training-es/pages/web/p0091.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1179,
+        "pageHeightPx": 1622,
+        "x": 127,
+        "y": 391,
+        "width": 1030,
+        "height": 1098
+      },
+      "notes": "Omite toda la cabecera de la tabla de utillaje arriba e incluye taladros en margen derecho. Título inline genérico con categoría incorrecta ('capacity' en vez de 'tool')."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0002-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 2,
+      "recordedPrintedPage": "toc-1",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "specification_table",
+      "expectedFigureKind": "unknown",
+      "figureKindCorrect": false,
+      "captionSource": "inline",
+      "emittedTitle": "Tabla diagnostic — ford-workshop-es PDF 2 (toc-1)",
+      "emittedCaption": "Tabla detectada por alineación columnar y léxico (diagnostic, 50 líneas).",
+      "captionQuality": "wrong_or_noise",
+      "framing": "clean",
+      "cropped": false,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0002-01.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0002.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 417,
+        "y": 1144,
+        "width": 4452,
+        "height": 5356
+      },
+      "notes": "Recorte limpio del índice general del manual (Grupos 00-09), pero no es una tabla técnica (specification_table) y el título inline la clasifica erróneamente como 'diagnostic'."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0127-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 127,
+      "recordedPrintedPage": "01-11-8",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "N10530-A",
+      "emittedCaption": "N10530-A",
+      "captionQuality": "code_only",
+      "framing": "clean",
+      "cropped": false,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0127-01.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0127.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 2409,
+        "y": 1231,
+        "width": 1806,
+        "height": 1129
+      },
+      "notes": "Encuadre limpio de puerta y guía delantera de cristal. Caption (below) recoge el código de ilustración Ford 'N10530-A' (el manual no imprime pie descriptivo)."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0224-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 224,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "con la ranura—guía del faldón del parachoques",
+      "emittedCaption": "con la ranura—guía del faldón del parachoques",
+      "captionQuality": "wrong_or_noise",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0224-01.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0224.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 2575,
+        "y": 981,
+        "width": 1888,
+        "height": 1379
+      },
+      "notes": "Recorta la 1.ª línea del rótulo del recuadro arriba-izquierda y la última letra 'L' del rótulo derecho. Caption 'above' captura un fragmento de prosa."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0366-02",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 366,
+      "recordedPrintedPage": "03-01A-13",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "A15968-A",
+      "emittedCaption": "A15968-A",
+      "captionQuality": "code_only",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0366-02.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0366.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 587,
+        "y": 1064,
+        "width": 1889,
+        "height": 1296
+      },
+      "notes": "Recorta 'PIÑONES' arriba y 'MARCAS DE LA [SINCRONIZACION]' + rótulo inferior del cigüeñal abajo. Caption (below) recoge el código 'A15968-A'."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0441-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 441,
+      "recordedPrintedPage": "03-01A-88",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "specification_table",
+      "expectedFigureKind": "specification_table",
+      "figureKindCorrect": true,
+      "captionSource": "inline",
+      "emittedTitle": "Tabla capacity — ford-workshop-es PDF 441 (03-01A-88)",
+      "emittedCaption": "Tabla detectada por alineación columnar y léxico (capacity, 31 líneas).",
+      "captionQuality": "wrong_or_noise",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0441-01.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0441.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 123,
+        "y": 710,
+        "width": 4148,
+        "height": 3594
+      },
+      "notes": "Tabla real de pares de apriete (Nm), pero recorta cabeceras/primera fila arriba y corta a la mitad la última fila abajo. Título inline con categoría errónea ('capacity' en vez de 'torque')."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0508-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 508,
+      "recordedPrintedPage": "03-01B-63",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": ": o la superficie de unión de la carcasa de la bomba,",
+      "emittedCaption": ": o la superficie de unión de la carcasa de la bomba,",
+      "captionQuality": "wrong_or_noise",
+      "framing": "cropped_and_noise",
+      "cropped": true,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0508-01.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0508.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 2740,
+        "y": 981,
+        "width": 1723,
+        "height": 1379
+      },
+      "notes": "Corta los rótulos superiores de la carcasa de bomba e incluye texto del paso 6 abajo ('Untar una tira continua...'). Caption (below) captura fragmento de prosa con ruido OCR."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0607-02",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 607,
+      "recordedPrintedPage": "03-04A-12",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "specification_table",
+      "expectedFigureKind": "specification_table",
+      "figureKindCorrect": true,
+      "captionSource": "inline",
+      "emittedTitle": "Tabla wiring_legend — ford-workshop-es PDF 607 (03-04A-12)",
+      "emittedCaption": "Tabla detectada por alineación columnar y léxico (wiring_legend, 8 líneas).",
+      "captionQuality": "generic_fallback",
+      "framing": "clean",
+      "cropped": false,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0607-02.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0607.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 199,
+        "y": 3800,
+        "width": 3996,
+        "height": 1170
+      },
+      "notes": "Recorte muy limpio de la tabla doble con bordes 'Ref. | Descripción' (1-11). Título inline genérico ('Tabla wiring_legend', algo impreciso para referencia de componentes)."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0719-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 719,
+      "recordedPrintedPage": "04-00-10",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "PA19721-A",
+      "emittedCaption": "PA19721-A",
+      "captionQuality": "code_only",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0719-01.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0719.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 1001,
+        "y": 3487,
+        "width": 1061,
+        "height": 1379
+      },
+      "notes": "Recorta el inicio de '[PARTE] DELANTERA DEL VEHICULO' en esquina inferior izquierda. Caption (below) recoge el código 'PA19721-A'."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0799-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 799,
+      "recordedPrintedPage": "06-00-2",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "Sistema de frenos — Mantenimiento general",
+      "emittedCaption": "Sistema de frenos — Mantenimiento general",
+      "captionQuality": "wrong_or_noise",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0799-01.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0799.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 256,
+        "y": 563,
+        "width": 3959,
+        "height": 3301
+      },
+      "notes": "Diagrama completo del sistema de frenos (PA18513-B, también encajaría en exploded_view); ruido mínimo de texto cortado en esquina sup. izq. Caption 'above' toma el título de sección."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0925-03",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 925,
+      "recordedPrintedPage": "07-03-8",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "Reemplazar el anillo de seguridad situado en la",
+      "emittedCaption": "Reemplazar el anillo de seguridad situado en la",
+      "captionQuality": "wrong_or_noise",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0925-03.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0925.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 2492,
+        "y": 4238,
+        "width": 1889,
+        "height": 1547
+      },
+      "notes": "Diagrama de palier intacto pero incluye texto de prosa debajo del marco ('Instalar los palieres...'). Caption 'above' toma un paso procedimental truncado."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p0986-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 986,
+      "recordedPrintedPage": "08-01-1",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "specification_table",
+      "expectedFigureKind": "unknown",
+      "figureKindCorrect": false,
+      "captionSource": "inline",
+      "emittedTitle": "Embrague y VOlaNte .....ooococooococconorano ss 08-01-3 08-01-5 ESPECIFI (ford-workshop-es p.08-01-1)",
+      "emittedCaption": "Tabla detectada por alineación columnar y léxico (tool, 8 líneas).",
+      "captionQuality": "wrong_or_noise",
+      "framing": "clean",
+      "cropped": false,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0986-01.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p0986.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 323,
+        "y": 708,
+        "width": 4296,
+        "height": 1510
+      },
+      "notes": "Recorte limpio de cabecera + índice de Sección 08-01, pero es un TOC (no specification_table). Título inline gravemente corrupto ('Embrague y VOlaNte .....ooococ...') y mal categorizado 'tool'."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p1081-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1081,
+      "recordedPrintedPage": "12-02-4",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "PA19292-B",
+      "emittedCaption": "PA19292-B",
+      "captionQuality": "code_only",
+      "framing": "clean",
+      "cropped": false,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p1081-01.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p1081.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 2326,
+        "y": 647,
+        "width": 1889,
+        "height": 961
+      },
+      "notes": "Encuadre limpio de luneta térmica y retrovisor exterior calefactable. Caption (below) recoge código 'PA19292-B'."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p1202-02",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1202,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "mechanical_diagram",
+      "expectedFigureKind": "mechanical_diagram",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "9-17 voltios. No hay testigo de baja tensión de",
+      "emittedCaption": "9-17 voltios. No hay testigo de baja tensión de",
+      "captionQuality": "wrong_or_noise",
+      "framing": "clean",
+      "cropped": false,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p1202-02.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p1202.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 836,
+        "y": 3319,
+        "width": 3213,
+        "height": 1964
+      },
+      "notes": "Encuadre limpio del cuadro de instrumentos y detalle del voltímetro. Caption 'above' captura un fragmento de prosa ('9-17 voltios. No hay testigo...')."
+    },
+    {
+      "figureId": "fig:ford-workshop-es:p1373-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1373,
+      "recordedPrintedPage": "17-01-42",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "specification_table",
+      "expectedFigureKind": "pinout_connector",
+      "figureKindCorrect": false,
+      "captionSource": "inline",
+      "emittedTitle": "Tabla general — ford-workshop-es PDF 1373 (17-01-42)",
+      "emittedCaption": "Tabla detectada por alineación columnar y léxico (general, 7 líneas).",
+      "captionQuality": "generic_fallback",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p1373-01.web.webp",
+      "pageWebPath": "corpus/ford-workshop-es/pages/web/p1373.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 4968,
+        "pageHeightPx": 7016,
+        "x": 885,
+        "y": 846,
+        "width": 3030,
+        "height": 738
+      },
+      "notes": "ERROR CRÍTICO DE CLASIFICACIÓN: son dos diagramas de pinout de conectores (1A/1B y 2A/2B/2G/2H con colores de cable), mal clasificados como specification_table y recortados por abajo (corta '6 (Y/LG)' y '261 (W)')."
+    },
+    {
+      "figureId": "fig:haynes:p0001-01",
+      "sourceId": "haynes",
+      "physicalPage": 1,
+      "recordedPrintedPage": "cover",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "photograph",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": true,
+      "captionSource": "fallback",
+      "emittedTitle": "Figura detectada haynes PDF 1 (cover)",
+      "emittedCaption": "Región visual detectada geométricamente en página cover.",
+      "captionQuality": "generic_fallback",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0001-01.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0001.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1182,
+        "pageHeightPx": 1492,
+        "x": 41,
+        "y": 49,
+        "width": 1120,
+        "height": 1039
+      },
+      "notes": "Recorta el cuarto inferior de la fotografía de portada del Ford Probe. Kind correcto; caption fallback."
+    },
+    {
+      "figureId": "fig:haynes:p0030-04",
+      "sourceId": "haynes",
+      "physicalPage": 30,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "photograph",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "Wheel lug nuts",
+      "emittedCaption": "Wheel lug nuts",
+      "captionQuality": "wrong_or_noise",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0030-04.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0030.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1201,
+        "pageHeightPx": 1549,
+        "x": 42,
+        "y": 862,
+        "width": 1017,
+        "height": 636
+      },
+      "notes": "Foto del vano motor V6 completa, pero el bbox invade y corta por la mitad la leyenda derecha ('Typical V6... 1-15'). Caption 'above' ('Wheel lug nuts') totalmente erróneo."
+    },
+    {
+      "figureId": "fig:haynes:p0054-02",
+      "sourceId": "haynes",
+      "physicalPage": 54,
+      "recordedPrintedPage": "1-27",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "photograph",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "plug. Place the drain pan under the transaxle,",
+      "emittedCaption": "plug. Place the drain pan under the transaxle,",
+      "captionQuality": "wrong_or_noise",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0054-02.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0054.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1193,
+        "pageHeightPx": 1554,
+        "x": 42,
+        "y": 1032,
+        "width": 533,
+        "height": 434
+      },
+      "notes": "Foto intacta pero incluye prosa cortada arriba y 1.ª línea del pie 29.2b abajo. Caption 'above' ('plug. Place the drain pan...') ignora el pie 29.2b."
+    },
+    {
+      "figureId": "fig:haynes:p0080-01",
+      "sourceId": "haynes",
+      "physicalPage": 80,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "photograph",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "6.16¢ Camshaft timing marks (arrows)",
+      "emittedCaption": "6.16¢ Camshaft timing marks (arrows)",
+      "captionQuality": "truncated",
+      "framing": "over_merged",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": true,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0080-01.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0080.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1207,
+        "pageHeightPx": 1550,
+        "x": 42,
+        "y": 69,
+        "width": 1123,
+        "height": 397
+      },
+      "notes": "Sobrefusión: agrupa 2 fotos distintas (6.16c y 6.17) en un solo recorte con sus pies cortados abajo. Caption (below) tiene errata OCR ('6.16¢'), está truncado e ignora la foto 6.17."
+    },
+    {
+      "figureId": "fig:haynes:p0102-04",
+      "sourceId": "haynes",
+      "physicalPage": 102,
+      "recordedPrintedPage": "2C-13",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "photograph",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "413.5 Mark the connecting rods and caps",
+      "emittedCaption": "413.5 Mark the connecting rods and caps",
+      "captionQuality": "wrong_or_noise",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0102-04.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0102.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1206,
+        "pageHeightPx": 1537,
+        "x": 766,
+        "y": 508,
+        "width": 418,
+        "height": 412
+      },
+      "notes": "Foto 14.1 intacta, pero incluye pestaña '2C' a la derecha y 1.ª línea del pie 14.1 abajo. Caption 'above' ('413.5 Mark the connecting rods...') corresponde a la foto anterior 13.5."
+    },
+    {
+      "figureId": "fig:haynes:p0124-02",
+      "sourceId": "haynes",
+      "physicalPage": 124,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "specification_table",
+      "expectedFigureKind": "specification_table",
+      "figureKindCorrect": true,
+      "captionSource": "inline",
+      "emittedTitle": "Tabla wiring_legend — haynes PDF 124 (unknown)",
+      "emittedCaption": "Tabla detectada por alineación columnar y léxico (wiring_legend, 9 líneas).",
+      "captionQuality": "generic_fallback",
+      "framing": "cropped",
+      "cropped": true,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0124-02.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0124.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1209,
+        "pageHeightPx": 1540,
+        "x": 116,
+        "y": 719,
+        "width": 910,
+        "height": 289
+      },
+      "notes": "Verificado contra p0124.web.webp: corta las últimas 4 filas de la tabla 12.8a (fin de 1H + 1I, 1J, 1L) y omite el pinout 10-pin y título impreso '12.8a Voltage checks for the Mazda 10-pin connector'."
+    },
+    {
+      "figureId": "fig:haynes:p0149-01",
+      "sourceId": "haynes",
+      "physicalPage": 149,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "pinout_connector",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": false,
+      "captionSource": "below",
+      "emittedTitle": "connector and check for battery voltage",
+      "emittedCaption": "connector and check for battery voltage",
+      "captionQuality": "truncated",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0149-01.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0149.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1200,
+        "pageHeightPx": 1540,
+        "x": 42,
+        "y": 50,
+        "width": 376,
+        "height": 431
+      },
+      "notes": "ERROR DE KIND: es una fotografía (6.8) de una mano sosteniendo un conector, no un pinout_connector; la palabra 'connector' en el texto disparó el falso kind. Incluye cabecera '5-6 Ch' arriba y 1.ª línea del pie dentro del recorte, por lo que caption 'below' solo captura la 2.ª línea."
+    },
+    {
+      "figureId": "fig:haynes:p0177-01",
+      "sourceId": "haynes",
+      "physicalPage": 177,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "photograph",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "Chapter 7 Part A Manual transaxle",
+      "emittedCaption": "Chapter 7 Part A Manual transaxle",
+      "captionQuality": "wrong_or_noise",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0177-01.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0177.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1169,
+        "pageHeightPx": 1566,
+        "x": 40,
+        "y": 108,
+        "width": 543,
+        "height": 381
+      },
+      "notes": "Foto 4.19b intacta pero incluye línea de encabezado arriba y 1.ª línea del pie abajo. Caption 'above' captura la cabecera 'Chapter 7 Part A Manual transaxle'."
+    },
+    {
+      "figureId": "fig:haynes:p0200-02",
+      "sourceId": "haynes",
+      "physicalPage": 200,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "photograph",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "43.24a Inspect the inner race lands and grooves for pitting, score",
+      "emittedCaption": "43.24a Inspect the inner race lands and grooves for pitting, score",
+      "captionQuality": "truncated",
+      "framing": "over_merged",
+      "cropped": true,
+      "hasNoise": true,
+      "overMerged": true,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0200-02.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0200.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1167,
+        "pageHeightPx": 1557,
+        "x": 138,
+        "y": 681,
+        "width": 1008,
+        "height": 399
+      },
+      "notes": "Sobrefusión de 2 fotos (13.24a y 13.24b), con prosa cortada arriba y pies cortados abajo/izquierda. Caption (below) tiene errata OCR ('43.24a'), está truncado e ignora 13.24b."
+    },
+    {
+      "figureId": "fig:haynes:p0220-02",
+      "sourceId": "haynes",
+      "physicalPage": 220,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "photograph",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": true,
+      "captionSource": "below",
+      "emittedTitle": "15.3 The ohmmeter should indicate",
+      "emittedCaption": "15.3 The ohmmeter should indicate",
+      "captionQuality": "truncated",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0220-02.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0220.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1187,
+        "pageHeightPx": 1110,
+        "x": 754,
+        "y": 564,
+        "width": 372,
+        "height": 391
+      },
+      "notes": "Foto 15.3 del polímetro intacta, incluye 1.ª línea del pie abajo. Caption (below) truncado tras la 1.ª línea ('15.3 The ohmmeter should indicate')."
+    },
+    {
+      "figureId": "fig:haynes:p0245-02",
+      "sourceId": "haynes",
+      "physicalPage": 245,
+      "recordedPrintedPage": "11-8",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "photograph",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": true,
+      "captionSource": "above",
+      "emittedTitle": "Chapter 11 Body",
+      "emittedCaption": "Chapter 11 Body",
+      "captionQuality": "wrong_or_noise",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0245-02.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0245.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1206,
+        "pageHeightPx": 1546,
+        "x": 625,
+        "y": 87,
+        "width": 559,
+        "height": 451
+      },
+      "notes": "Foto 12.4b intacta, incluye regla superior y pie completo 12.4b dentro del recorte. Caption 'above' captura la cabecera 'Chapter 11 Body'."
+    },
+    {
+      "figureId": "fig:haynes:p0264-01",
+      "sourceId": "haynes",
+      "physicalPage": 264,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "page_region_render",
+      "emittedFigureKind": "pinout_connector",
+      "expectedFigureKind": "photograph",
+      "figureKindCorrect": false,
+      "captionSource": "below",
+      "emittedTitle": "ground. If the connector contains more than",
+      "emittedCaption": "ground. If the connector contains more than",
+      "captionQuality": "wrong_or_noise",
+      "framing": "noise",
+      "cropped": false,
+      "hasNoise": true,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0264-01.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0264.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1190,
+        "pageHeightPx": 1557,
+        "x": 42,
+        "y": 51,
+        "width": 551,
+        "height": 435
+      },
+      "notes": "ERROR EN CADENA: foto 11.3a del cuadro de instrumentos con cabecera '12-8 Chapter 12 Chass' arriba y pie completo dentro del bbox -> el buscador 'below' saltó el pie y cogió prosa ('ground. If the connector...') -> la palabra 'connector' provocó el falso kind 'pinout_connector'."
+    },
+    {
+      "figureId": "fig:haynes:p0295-01",
+      "sourceId": "haynes",
+      "physicalPage": 295,
+      "recordedPrintedPage": "unknown",
+      "extractionMode": "full_page_extract",
+      "emittedFigureKind": "electrical_schematic",
+      "expectedFigureKind": "electrical_schematic",
+      "figureKindCorrect": true,
+      "captionSource": "fallback",
+      "emittedTitle": "Página haynes PDF 295 (unknown)",
+      "emittedCaption": "Captura visual completa preservada (schematic, página unknown).",
+      "captionQuality": "generic_fallback",
+      "framing": "clean",
+      "cropped": false,
+      "hasNoise": false,
+      "overMerged": false,
+      "webAssetPath": "corpus/haynes/figures/assets/fig_haynes_p0295-01.web.webp",
+      "pageWebPath": "corpus/haynes/pages/web/p0295.web.webp",
+      "crop": {
+        "coordinateSystem": "pixel_top_left",
+        "pageWidthPx": 1187,
+        "pageHeightPx": 1556,
+        "x": 30,
+        "y": 47,
+        "width": 1127,
+        "height": 1462
+      },
+      "notes": "Captura full_page_extract limpia del esquema eléctrico (pág. 12-39, 1998+ 4-cyl Mazda 626; ojo aplicabilidad). Kind correcto; caption fallback ignora el título impreso abajo."
+    }
+  ],
+  "postCalibrationV31": {
+    "verifiedAt": "2026-11-30T21:56:27.924Z",
+    "pipelineVersion": "3.1.0",
+    "globalCorpusCounts": {
+      "totalTables": 301,
+      "totalFigures": 2905,
+      "tableReconstructionQuality": {
+        "structured_high": 2,
+        "structured_low": 299
+      },
+      "figureKinds": {
+        "mechanical_diagram": 1878,
+        "specification_table": 310,
+        "electrical_schematic": 82,
+        "exploded_view": 11,
+        "pinout_connector": 11,
+        "diagnostic_flowchart": 1,
+        "photograph": 612
+      },
+      "captionSources": {
+        "fallback": 292,
+        "override": 37,
+        "below": 2130,
+        "inline": 280,
+        "above": 166
+      }
+    },
+    "pageLevelStrict45": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 3,
+      "tn": 35,
+      "precision": 1,
+      "recall": 0.7,
+      "f1": 0.8235,
+      "evalRows": [
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 4,
+          "printedPage": "2",
+          "gtTechnicalTable": true,
+          "predictedTableIds": [
+            "tbl:ford-training-es:p0004-01"
+          ],
+          "outcome": "TP"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 10,
+          "printedPage": "8",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 35,
+          "printedPage": "33",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 42,
+          "printedPage": "40",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 59,
+          "printedPage": "unnumbered",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 91,
+          "printedPage": "88",
+          "gtTechnicalTable": true,
+          "predictedTableIds": [
+            "tbl:ford-training-es:p0091-01"
+          ],
+          "outcome": "TP"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 2,
+          "printedPage": "unnumbered",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 30,
+          "printedPage": "28",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 69,
+          "printedPage": "66",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 1,
+          "printedPage": "cover",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 39,
+          "printedPage": "37",
+          "gtTechnicalTable": true,
+          "predictedTableIds": [],
+          "outcome": "FN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 72,
+          "printedPage": "69",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 3,
+          "printedPage": "1",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 27,
+          "printedPage": "25",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-training-es",
+          "physicalPage": 66,
+          "printedPage": "63",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 2,
+          "printedPage": "toc-1",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 269,
+          "printedPage": "01-20B-30",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 476,
+          "printedPage": "03-01B-33",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 768,
+          "printedPage": "04-04-7",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 1017,
+          "printedPage": "10-01-8",
+          "gtTechnicalTable": true,
+          "predictedTableIds": [],
+          "outcome": "FN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 1278,
+          "printedPage": "14-01-1",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 6,
+          "printedPage": "unknown",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 485,
+          "printedPage": "03-01B-40",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 930,
+          "printedPage": "07-03-13",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 1,
+          "printedPage": "cover",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 510,
+          "printedPage": "03-01B-65",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 990,
+          "printedPage": "08-01-5",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 4,
+          "printedPage": "legal",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 573,
+          "printedPage": "03-03B-6",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "ford-workshop-es",
+          "physicalPage": 1117,
+          "printedPage": "12-03A-6",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 3,
+          "printedPage": "0-3",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 26,
+          "printedPage": "0-26",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 92,
+          "printedPage": "unknown",
+          "gtTechnicalTable": true,
+          "predictedTableIds": [
+            "tbl:haynes:p0092-01",
+            "tbl:haynes:p0092-02",
+            "tbl:haynes:p0092-03"
+          ],
+          "outcome": "TP"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 159,
+          "printedPage": "unknown",
+          "gtTechnicalTable": true,
+          "predictedTableIds": [
+            "tbl:haynes:p0159-01"
+          ],
+          "outcome": "TP"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 221,
+          "printedPage": "10-1",
+          "gtTechnicalTable": true,
+          "predictedTableIds": [
+            "tbl:haynes:p0221-01",
+            "tbl:haynes:p0221-02",
+            "tbl:haynes:p0221-03"
+          ],
+          "outcome": "TP"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 274,
+          "printedPage": "unknown",
+          "gtTechnicalTable": true,
+          "predictedTableIds": [
+            "tbl:haynes:p0274-03"
+          ],
+          "outcome": "TP"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 1,
+          "printedPage": "cover",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 122,
+          "printedPage": "unknown",
+          "gtTechnicalTable": true,
+          "predictedTableIds": [],
+          "outcome": "FN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 235,
+          "printedPage": "unknown",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 2,
+          "printedPage": "0-1",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 99,
+          "printedPage": "2C-10",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 190,
+          "printedPage": "8-3",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 4,
+          "printedPage": "unknown",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 20,
+          "printedPage": "unknown",
+          "gtTechnicalTable": false,
+          "predictedTableIds": [],
+          "outcome": "TN"
+        },
+        {
+          "sourceId": "haynes",
+          "physicalPage": 161,
+          "printedPage": "unknown",
+          "gtTechnicalTable": true,
+          "predictedTableIds": [
+            "tbl:haynes:p0161-01"
+          ],
+          "outcome": "TP"
+        }
+      ]
+    },
+    "sampled40FiguresCheck": {
+      "figStillPresent": 31,
+      "figKindUpdatedCorrect": 30,
+      "figKindChanges": [
+        {
+          "figureId": "fig:haynes:p0149-01",
+          "old": "pinout_connector",
+          "new": "photograph",
+          "expected": "photograph",
+          "captionSource": "below"
+        },
+        {
+          "figureId": "fig:haynes:p0264-01",
+          "old": "pinout_connector",
+          "new": "photograph",
+          "expected": "photograph",
+          "captionSource": "below"
+        }
+      ]
+    }
+  }
+}

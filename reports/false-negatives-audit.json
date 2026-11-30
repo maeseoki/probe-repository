@@ -1,0 +1,242 @@
+{
+  "auditVersion": "1.0",
+  "sampleSource": "workspace/tmp/wave1-hydrogen-sample.json",
+  "blanksAudit": {
+    "totalBlanks": 52,
+    "top10Inspected": 10,
+    "falseNegativesCount": 0,
+    "quantitativeSummary": {
+      "bySource": {
+        "ford-workshop-es": 52
+      },
+      "byPrintedPage": {
+        "unknown": 51,
+        "blank": 1
+      },
+      "byPhysicalPageParity": {
+        "odd": 52,
+        "even": 0
+      },
+      "masterBytes": {
+        "min": 15922,
+        "max": 24593,
+        "median": 17965.5,
+        "mean": 18575
+      },
+      "allTextLengthZero": true,
+      "allBlankDuplexAnomaly": true
+    },
+    "conclusion": "Todas las 10 imágenes top10Blanks son reversos en blanco auténticos (papel perforado de 4 taladros) sin texto, sellos ni contenido técnico."
+  },
+  "unqueuedAutoAudit": {
+    "totalSampled": 30,
+    "inspectedCount": 30,
+    "bySource": {
+      "ford-training-es": 10,
+      "ford-workshop-es": 10,
+      "haynes": 10
+    },
+    "pagesWithIssuesCount": 18,
+    "totalNewlyDiscoveredIssues": 21,
+    "issuesByPriority": {
+      "high": 9,
+      "medium": 8,
+      "low": 4
+    },
+    "issuesByOrigin": {
+      "pipeline_defect": 21,
+      "original_pdf_defect": 0
+    }
+  },
+  "newlyDiscoveredIssues": [
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 2,
+      "issueType": "ocr_text_loss",
+      "priority": "low",
+      "defectOrigin": "pipeline_defect",
+      "reason": "En la página de diagrama (fig:ford-training-es:p0002-01), el OCR omite completamente la caja 'Diagrama de circuitos del Probe 24V' (corrompida a 'os') y trunca 'manual de pruebas de control del motor' a 'bas de control del motor.'.",
+      "evidencePath": "corpus/ford-training-es/raw/p0002.ocr.txt"
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 50,
+      "issueType": "missing_figure",
+      "priority": "high",
+      "defectOrigin": "pipeline_defect",
+      "reason": "La página contiene el diagrama técnico 'Fig. 53. Solenoide del VRIS' con leyenda numerada 1-5, pero figureIds está vacío ([]). Además el OCR corrompe 'Nuevos' a 'Nueyos' y los marcadores 1-5 a 'Nh YN'.",
+      "evidencePath": "corpus/ford-training-es/pages/web/p0050.web.webp"
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 58,
+      "issueType": "missing_table",
+      "priority": "high",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Tabla estructurada de 3 columnas ('Funcionamiento del EGR en el motor caliente': Condiciones de funcionamiento del motor | Funcionamiento EGR | Requisitos) no detectada (tableIds: []); el OCR aplana el texto por columnas rompiendo la asociación entre condiciones, acción EGR y requisitos.",
+      "evidencePath": "corpus/ford-training-es/pages/web/p0058.web.webp"
+    },
+    {
+      "sourceId": "ford-training-es",
+      "physicalPage": 78,
+      "issueType": "missing_or_merged_figure",
+      "priority": "medium",
+      "defectOrigin": "pipeline_defect",
+      "reason": "La página contiene dos figuras independientes (Fig. 77 'Condiciones normales de conducción' y Fig. 78 'Durante el impacto'), pero figureIds solo registra un identificador (fig:ford-training-es:p0078-01).",
+      "evidencePath": "corpus/ford-training-es/pages/web/p0078.web.webp"
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 109,
+      "issueType": "missing_printed_page",
+      "priority": "medium",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Folio impreso '01-10-4' visible en el pie izquierdo (e incluso capturado en OCR como '01—10-4'), pero registrado como printedPage: 'unknown'.",
+      "evidencePath": "corpus/ford-workshop-es/pages/web/p0109.web.webp"
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 109,
+      "issueType": "missing_table",
+      "priority": "high",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Contiene dos tablas ('CUADRO DE INSPECCION VISUAL' de 2 columnas y 'CUADRO DE DIAGNOSIS' de 3 columnas), ambas ausentes en tableIds ([]). El OCR mezcla además líneas del paso 3 con los pasos 4-5 y aplana las columnas de ambas tablas.",
+      "evidencePath": "corpus/ford-workshop-es/pages/web/p0109.web.webp"
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 278,
+      "issueType": "missing_table",
+      "priority": "high",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Tabla de prueba de diagnóstico ('CIRCUITO DE SALIDA DEL SENSOR DE SEGURIDAD CORTOCIRCUITADO AL VOLTAJE DE LA BATERÍA', operación 22-5 | RESULTADO | MEDIDAS A TOMAR) no detectada (tableIds: []); el OCR desordena las líneas ('en espiral.' antes de su inicio) y separa 'Sí'/'No' de sus medidas.",
+      "evidencePath": "corpus/ford-workshop-es/pages/web/p0278.web.webp"
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 512,
+      "issueType": "missing_or_merged_figure",
+      "priority": "medium",
+      "defectOrigin": "pipeline_defect",
+      "reason": "La página contiene dos figuras técnicas distintas (PA18473-B y A16917-A), pero figureIds solo registra una (fig:ford-workshop-es:p0512-01). Además el OCR recorta 'TAPON CONTROL ACEITE' a 's— CONTROL ACEITE'.",
+      "evidencePath": "corpus/ford-workshop-es/pages/web/p0512.web.webp"
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 672,
+      "issueType": "ocr_step_numbering_loss",
+      "priority": "medium",
+      "defectOrigin": "pipeline_defect",
+      "reason": "En el procedimiento de arranque con cables de puenteo a doble columna, el OCR omite los números de paso 2-5 y 7-9 y agrupa '6.' y '10.' fuera de lugar antes del encabezado 'Sistema de arranque — 2,5L'.",
+      "evidencePath": "corpus/ford-workshop-es/raw/p0672.ocr.txt"
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1163,
+      "issueType": "missing_table",
+      "priority": "high",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Tabla de pruebas de diagnóstico IP11-IP15 (OPERACION | RESULTADO | MEDIDAS A TOMAR) no detectada (tableIds: []). Además el OCR corrompe los códigos IP11-IP15 a '1P11'-'1P15' y 'PASAR a 1P14', y apila 'Sí'/'No' desconectados de sus acciones.",
+      "evidencePath": "corpus/ford-workshop-es/pages/web/p1163.web.webp"
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1262,
+      "issueType": "missing_table",
+      "priority": "high",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Tabla de pruebas de diagnóstico WL27-WL28 (OPERACION | RESULTADO | MEDIDAS A TOMAR) no detectada (tableIds: []); el OCR apila 'Sí'/'No' antes de las celdas de medidas perdiendo la asociación condicional.",
+      "evidencePath": "corpus/ford-workshop-es/pages/web/p1262.web.webp"
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1360,
+      "issueType": "missing_table",
+      "priority": "high",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Contiene dos tablas ('CUADRO DE INSPECCION VISUAL' y 'CUADRO DE DIAGNOSIS'), ambas ausentes en tableIds ([]), con mezcla de columnas en el texto OCR.",
+      "evidencePath": "corpus/ford-workshop-es/pages/web/p1360.web.webp"
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 4,
+      "issueType": "missing_printed_page",
+      "priority": "medium",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Folio impreso '0-4' claramente visible en la esquina superior izquierda, pero registrado como printedPage: 'unknown' y omitido en el OCR.",
+      "evidencePath": "corpus/haynes/pages/web/p0004.web.webp"
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 7,
+      "issueType": "missing_printed_page",
+      "priority": "medium",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Folio impreso '0-7' claramente visible en la esquina superior derecha, pero registrado como printedPage: 'unknown'. Además el título 'Maintenance techniques, tools and working facilities' se intercala en medio de una frase entre columnas en el OCR.",
+      "evidencePath": "corpus/haynes/pages/web/p0007.web.webp"
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 33,
+      "issueType": "mixed_columns",
+      "priority": "medium",
+      "defectOrigin": "pipeline_defect",
+      "reason": "El OCR intercala dos párrafos de la columna derecha ('low speeds...' y 'When your vehicle is new...') en mitad de la lista 'Every 30,000 miles or 24 months', y corrompe los marcadores de nota al pie '*'/'**' a comillas ('\"').",
+      "evidencePath": "corpus/haynes/raw/p0033.ocr.txt"
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 96,
+      "issueType": "missing_figure",
+      "priority": "high",
+      "defectOrigin": "pipeline_defect",
+      "reason": "La figura '4.6 Typical vacuum gauge readings' (7 manómetros: 0279H, 0282H, 0280H, 0281H, 0278H, 0284H, 0283H) no fue extraída (figureIds: []); además el OCR omite 3 de las 7 etiquetas ('Low, steady reading', 'regular drops', 'Rapid vibration') y los códigos 0279H/0280H/0281H/0278H/0283H.",
+      "evidencePath": "corpus/haynes/pages/web/p0096.web.webp"
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 150,
+      "issueType": "ocr_digit_corruption",
+      "priority": "low",
+      "defectOrigin": "pipeline_defect",
+      "reason": "El OCR altera dígitos clave de referencia: el paso '13' pasa a '18' y la figura '7.15' pasa a '7.45' en el pie de foto.",
+      "evidencePath": "corpus/haynes/raw/p0150.ocr.txt"
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 161,
+      "issueType": "missing_printed_page",
+      "priority": "medium",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Folio impreso '6-7' claramente visible en la esquina superior derecha, pero registrado como printedPage: 'unknown' y omitido en el OCR.",
+      "evidencePath": "corpus/haynes/pages/web/p0161.web.webp"
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 161,
+      "issueType": "missing_table",
+      "priority": "high",
+      "defectOrigin": "pipeline_defect",
+      "reason": "Tabla de códigos DTC OBD-II ('Trouble code | Circuit or system', P0552/P0553 a P0710 thru P0760) no detectada (tableIds: []). El OCR desordena completamente las filas mezclando la correspondencia entre código DTC y circuito/sistema (y lee P0553 como POSS3).",
+      "evidencePath": "corpus/haynes/pages/web/p0161.web.webp"
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 180,
+      "issueType": "mixed_columns",
+      "priority": "low",
+      "defectOrigin": "pipeline_defect",
+      "reason": "El OCR intercala el pie de figura y los 4 elementos de leyenda de la ilustración 1.2 ('1 Transaxle cradie', '2 Splash shield 3', 'Transaxle fluld pan 4', 'Crossmember') dentro del texto de las columnas inferiores.",
+      "evidencePath": "corpus/haynes/raw/p0180.ocr.txt"
+    },
+    {
+      "sourceId": "haynes",
+      "physicalPage": 239,
+      "issueType": "ocr_digit_corruption",
+      "priority": "low",
+      "defectOrigin": "pipeline_defect",
+      "reason": "El OCR altera números de paso en la secuencia de reparación de carrocería: paso '3' leído como '8' y paso '11' leído como '41'.",
+      "evidencePath": "corpus/haynes/raw/p0239.ocr.txt"
+    }
+  ]
+}

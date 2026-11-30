@@ -21,13 +21,16 @@ import {
   shouldSkipCheckpointItem,
 } from "../adapters/checkpoint.js";
 import { sha256Buffer, writeFileAtomic, writeJsonAtomic } from "../adapters/fs-atomic.js";
+import { detectScanCorruptionBands } from "../adapters/sharp.adapter.js";
 import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
 import {
+  computeOverridesDigestForPage,
   computeToolFingerprint,
   getCorpusPaths,
   loadInventoryManifest,
   loadPageOverride,
   loadSourceRegistry,
+  resolveDualStatuses,
   resolveTargetPagesForSource,
   selectSources,
   type StageErrorItem,
@@ -54,11 +57,51 @@ export function reconstructReadingOrderFromTsv(
 
 function resolveSectionReviewStatus(pages: PageRecord[]): SectionUnitFrontmatter["reviewStatus"] {
   if (pages.every((p) => p.reviewStatus === "human_verified")) return "human_verified";
+  if (pages.some((p) => p.reviewStatus === "disputed")) return "disputed";
   if (pages.some((p) => p.reviewStatus === "illegible_or_damaged")) return "illegible_or_damaged";
   if (pages.some((p) => p.reviewStatus === "partially_recovered")) return "partially_recovered";
   if (pages.some((p) => p.reviewStatus === "pending_review")) return "pending_review";
+  if (pages.every((p) => p.reviewStatus === "multi_agent_cross_checked")) {
+    return "multi_agent_cross_checked";
+  }
+  if (pages.some((p) => p.reviewStatus === "agent_reviewed")) return "agent_reviewed";
   if (pages.some((p) => p.reviewStatus === "reviewed")) return "reviewed";
   return "pending_review";
+}
+
+function resolveSectionDualStatuses(pages: PageRecord[]): {
+  extractionStatus: NonNullable<SectionUnitFrontmatter["extractionStatus"]>;
+  verificationStatus: NonNullable<SectionUnitFrontmatter["verificationStatus"]>;
+} {
+  const ext = pages.map((p) => p.extractionStatus).filter(Boolean);
+  const ver = pages.map((p) => p.verificationStatus).filter(Boolean);
+
+  let extractionStatus: NonNullable<SectionUnitFrontmatter["extractionStatus"]> = "auto_extracted";
+  if (ext.some((e) => e === "illegible_or_damaged")) extractionStatus = "illegible_or_damaged";
+  else if (ext.some((e) => e === "partially_recovered")) extractionStatus = "partially_recovered";
+  else if (ext.some((e) => e === "layout_reconstructed")) extractionStatus = "layout_reconstructed";
+  else if (ext.some((e) => e === "ocr_fallback")) extractionStatus = "ocr_fallback";
+
+  let verificationStatus: NonNullable<SectionUnitFrontmatter["verificationStatus"]> = "unverified";
+  if (pages.every((p) => p.verificationStatus === "human_verified")) {
+    verificationStatus = "human_verified";
+  } else if (ver.some((v) => v === "disputed")) {
+    verificationStatus = "disputed";
+  } else if (
+    pages.every(
+      (p) =>
+        p.verificationStatus === "multi_agent_cross_checked" ||
+        p.verificationStatus === "human_verified",
+    )
+  ) {
+    verificationStatus = "multi_agent_cross_checked";
+  } else if (ver.some((v) => v === "agent_reviewed" || v === "multi_agent_cross_checked")) {
+    verificationStatus = "agent_reviewed";
+  } else if (ver.some((v) => v === "unresolved_illegible")) {
+    verificationStatus = "unresolved_illegible";
+  }
+
+  return { extractionStatus, verificationStatus };
 }
 
 export async function runConversion(
@@ -194,8 +237,13 @@ export async function runConversion(
             ocrHash = sha256Buffer(await fsp.readFile(abs));
           }
         }
+        const overridesDigest = await computeOverridesDigestForPage(
+          repoRoot,
+          source.sourceId,
+          p.physicalPage,
+        );
         pageHashParts.push(
-          `${p.pageId}:${p.printedPage}:${p.textLength}:${p.ocrMeanConfidence ?? "na"}:${ocrHash}:${p.figureIds.join(",")}:${p.tableIds.join(",")}:${p.overrideApplied ?? "no-ov"}`,
+          `${p.pageId}:${p.printedPage}:${p.textLength}:${p.ocrMeanConfidence ?? "na"}:${ocrHash}:${p.figureIds.join(",")}:${p.tableIds.join(",")}:${p.reviewStatus}:${p.extractionStatus ?? ""}:${p.verificationStatus ?? ""}:${overridesDigest}`,
         );
       }
       const inputHash = sha256Buffer(
@@ -251,10 +299,20 @@ export async function runConversion(
           );
 
           if (pageRec.contentType === "blank_or_divider") {
+            const blankDual = resolveDualStatuses({
+              extractionMethod: pageRec.extractionMethod,
+              reviewStatus: pageOverride?.override.reviewStatus ?? pageRec.reviewStatus,
+              contentType: pageRec.contentType,
+              explicitExtractionStatus: pageOverride?.override.extractionStatus,
+              explicitVerificationStatus: pageOverride?.override.validationStatus,
+            });
             const updatedPage = PageRecordSchema.parse({
               ...pageRec,
               chapterId: nodeId,
               sectionId,
+              extractionStatus: blankDual.extractionStatus,
+              verificationStatus: blankDual.verificationStatus,
+              ...(pageOverride ? { overrideApplied: pageOverride.relativePath } : {}),
             });
             await writeJsonAtomic(paths.pageJson(pageRec.physicalPage), updatedPage);
             pageBlocks.push(
@@ -277,7 +335,24 @@ export async function runConversion(
           let printedConf = pageRec.printedPageConfidence;
           let updatedAnomalies = new Set(pageRec.anomalies);
 
-          if (pageRec.rawOcrTsvPath) {
+          if (pageRec.pageImageMasterPath) {
+            const masterAbs = path.join(repoRoot, pageRec.pageImageMasterPath);
+            if (fs.existsSync(masterAbs)) {
+              const bandCheck = await detectScanCorruptionBands(masterAbs);
+              if (bandCheck.corrupted) {
+                updatedAnomalies.add("scan_band_corruption");
+              } else if (!pageOverride?.override.anomalies?.includes("scan_band_corruption")) {
+                updatedAnomalies.delete("scan_band_corruption");
+              }
+            }
+          }
+          for (const extraAnom of pageOverride?.override.anomalies ?? []) {
+            updatedAnomalies.add(extraAnom);
+          }
+
+          if (pageOverride?.override.markdown) {
+            bodyContent = pageOverride.override.markdown.trim();
+          } else if (pageRec.rawOcrTsvPath) {
             const tsvAbs = path.join(repoRoot, pageRec.rawOcrTsvPath);
             if (fs.existsSync(tsvAbs)) {
               const layout = analyzeAndOrderLayoutFromTsv({
@@ -332,15 +407,38 @@ export async function runConversion(
             printedPage = pageOverride.override.printedPage;
             printedConf = pageOverride.override.printedPageConfidence ?? "verified";
           }
+          if (pageOverride?.override.pendingUncertainties?.length) {
+            for (const q of pageOverride.override.pendingUncertainties) {
+              allPendingQuestions.push(`Pág. PDF ${pageRec.physicalPage} (${printedPage}): ${q}`);
+            }
+          }
 
-          const updatedReviewStatus = pageOverride?.override.reviewStatus ?? pageRec.reviewStatus;
+          const effectiveReviewStatus =
+            pageOverride?.override.reviewStatus ??
+            (updatedAnomalies.has("scan_band_corruption")
+              ? "illegible_or_damaged"
+              : pageRec.reviewStatus);
+          const pageDual = resolveDualStatuses({
+            extractionMethod: pageRec.extractionMethod,
+            reviewStatus: effectiveReviewStatus,
+            contentType: pageRec.contentType,
+            hasOverrideMarkdownOrLayout: Boolean(
+              pageOverride?.override.markdown || pageFigures.length > 0,
+            ),
+            explicitExtractionStatus: pageOverride?.override.extractionStatus,
+            explicitVerificationStatus: pageOverride?.override.validationStatus,
+          });
           const updatedPage = PageRecordSchema.parse({
             ...pageRec,
             chapterId: nodeId,
             sectionId,
             printedPage,
             printedPageConfidence: printedConf,
-            reviewStatus: updatedReviewStatus,
+            reviewStatus: effectiveReviewStatus,
+            extractionStatus: pageDual.extractionStatus,
+            verificationStatus: pageDual.verificationStatus,
+            visualFallbackPreserved:
+              pageRec.visualFallbackPreserved || updatedAnomalies.has("scan_band_corruption"),
             ...(pageOverride ? { overrideApplied: pageOverride.relativePath } : {}),
             anomalies: [...updatedAnomalies],
           });
@@ -354,7 +452,7 @@ export async function runConversion(
             [
               `### Página física PDF ${pageRec.physicalPage} — Pág. impresa: \`${printedPage}\``,
               "",
-              `- **Tipo de página**: \`${pageRec.contentType}\` | **Estado revisión**: \`${updatedReviewStatus}\` | **Confianza media OCR**: ${
+              `- **Tipo de página**: \`${pageRec.contentType}\` | **Extracción**: \`${pageDual.extractionStatus}\` | **Verificación**: \`${pageDual.verificationStatus}\` | **Confianza media OCR**: ${
                 pageRec.ocrMeanConfidence === null
                   ? "N/A"
                   : `${pageRec.ocrMeanConfidence}%`
@@ -400,6 +498,7 @@ export async function runConversion(
               ) / 100
             : null;
         const sectionReviewStatus = resolveSectionReviewStatus(refreshedPages);
+        const sectionDual = resolveSectionDualStatuses(refreshedPages);
 
         const frontmatter: SectionUnitFrontmatter = {
           schemaVersion: SCHEMA_VERSION,
@@ -426,6 +525,8 @@ export async function runConversion(
           applicability: source.applicability,
           extractionMethod: "ocr_tesseract",
           reviewStatus: sectionReviewStatus,
+          extractionStatus: sectionDual.extractionStatus,
+          verificationStatus: sectionDual.verificationStatus,
           publicationStatus: source.publicationStatus,
           figureIds: [...new Set(allFigIds)],
           tableIds: [...new Set(allTblIds)],

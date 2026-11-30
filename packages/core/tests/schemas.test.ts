@@ -20,6 +20,15 @@ import {
   PageIndexItemSchema,
   TableIndexItemSchema,
   ReviewStatusSchema,
+  ExtractionStatusSchema,
+  VerificationStatusSchema,
+  DeclarativeOverrideSchema,
+  SemanticChunkSchema,
+  TechnicalRecordSchema,
+  QueryBenchmarkItemSchema,
+  makeChunkId,
+  makeTechRecordId,
+  makeOverrideId,
 } from "../src/index.js";
 import { buildJsonSchemaObjects } from "../src/generate-schemas.js";
 
@@ -99,6 +108,109 @@ describe("canonical schemas and identifiers", () => {
       const actual = JSON.parse(fs.readFileSync(path.join(repoRoot, "schemas/v1", filename), "utf8"));
       expect(actual, filename).toEqual(jsonSchema);
     }
-    expect(buildJsonSchemaObjects()).toHaveLength(12);
+    expect(buildJsonSchemaObjects()).toHaveLength(16);
+  });
+
+  it("validates Phase 3 separated states, declarative overrides, chunks, and technical records", () => {
+    expect(ExtractionStatusSchema.parse("layout_reconstructed")).toBe("layout_reconstructed");
+    expect(VerificationStatusSchema.parse("multi_agent_cross_checked")).toBe("multi_agent_cross_checked");
+    expect(makeChunkId("haynes", "sec-01-intro", 1)).toBe("chk:haynes:sec-01-intro:001");
+    expect(makeTechRecordId("obd1_dtc", "dtc-16-egr")).toBe("tech:obd1_dtc:dtc-16-egr");
+    expect(makeOverrideId("haynes", "p0189")).toBe("ovr:haynes:p0189");
+
+    const overrideDoc = DeclarativeOverrideSchema.parse({
+      schemaVersion: "1.0.0",
+      overrideId: "ovr:haynes:p0189",
+      targetKind: "page",
+      targetId: "page:haynes:p0189",
+      sourceId: "haynes",
+      physicalPage: 189,
+      printedPage: "7A-3",
+      reviewer: {
+        id: "sol",
+        reviewerType: "multimodal_agent",
+        model: "gpt-6.2-sol",
+        timestamp: "2026-11-30T20:00:00Z",
+      },
+      validationStatus: "agent_reviewed",
+      extractionStatus: "illegible_or_damaged",
+      visualEvidence: ["corpus/haynes/pages/p0189/p0189.web.webp"],
+      originalExtractedContent: { ocrCharCount: 400 },
+      correctedContent: { anomalies: ["scan_band_corruption"] },
+      correctionReason: "Horizontal tearing/ghosting visible across upper half of page.",
+    });
+    expect(overrideDoc.suppress).toBe(false);
+
+    const chunkDoc = SemanticChunkSchema.parse({
+      schemaVersion: "1.0.0",
+      chunkId: "chk:haynes:sec-01:001",
+      parentUnitId: "sec:haynes:sec-01",
+      corpusLayer: "corpus",
+      sourceId: "haynes",
+      title: "Cooling System Flush",
+      sectionTitle: "Cooling System",
+      headingPath: ["Chapter 1", "Cooling System"],
+      chunkIndex: 1,
+      chunkCount: 2,
+      tokenEstimate: 650,
+      charCount: 2600,
+      printedPages: ["1-12"],
+      applicability: {
+        generation: "2G (1993-1997)",
+        years: { from: 1993, to: 1997 },
+        engines: ["KL-DE 2.5L V6"],
+        transmissions: ["unknown"],
+        markets: ["US/Canada"],
+      },
+      extractionStatus: "auto_extracted",
+      verificationStatus: "unverified",
+      publicationStatus: "private_only",
+      excerpt: "Drain radiator and flush cooling passages.",
+      markdownUrl: "/md/chunks/manuals/haynes/chk-haynes-sec-01-001.md",
+      htmlUrl: "/manuals/haynes/sec-01/#chk-haynes-sec-01-001",
+      bodyMarkdown: "Drain radiator and flush cooling passages.",
+    });
+    expect(chunkDoc.chunkIndex).toBe(1);
+
+    const techDoc = TechnicalRecordSchema.parse({
+      schemaVersion: "1.0.0",
+      recordId: "tech:obd1_dtc:dtc-16",
+      domain: "obd1_dtc",
+      title: "DTC 16 — EGR Valve Position Sensor",
+      summary: "MECS / EEC-IV code 16 check on 1993–1994 KL-DE.",
+      codeOrIdentifier: "16",
+      componentName: "EGR Valve Position Sensor",
+      system: "emissions",
+      applicability: {
+        generation: "2G (1993-1997)",
+        years: { from: 1993, to: 1994 },
+        engines: ["KL-DE 2.5L V6"],
+        transmissions: ["unknown"],
+        markets: ["US/Canada", "Spain/ES"],
+      },
+      variantScope: "cross_year_93_94_conditional",
+      provenance: [
+        {
+          sourceId: "ford-training-es",
+          edition: "Ford Probe 1993",
+          physicalPages: { start: 42, end: 42 },
+          printedPages: "unknown",
+        },
+      ],
+      verificationStatus: "multi_agent_cross_checked",
+      publicationStatus: "public",
+    });
+    expect(techDoc.variantScope).toBe("cross_year_93_94_conditional");
+
+    const qDoc = QueryBenchmarkItemSchema.parse({
+      id: "q01-dtc-check",
+      category: "obd1_diagnostics",
+      language: "es",
+      query: "Cómo leer códigos DTC OBD-I en Probe 1993 2.5L",
+      applicabilityTarget: { years: ["1993"], engines: ["2.5L_KL-DE"] },
+      expectedDomains: ["obd1_dtc"],
+      expectedKeywords: ["TEN", "GND"],
+    });
+    expect(qDoc.expectUnanswerableOrPartial).toBe(false);
   });
 });

@@ -5,11 +5,13 @@ import type { FigureKind } from "../adapters/sharp.adapter.js";
 export interface DetectedVisualRegion {
   title: string;
   caption: string;
+  captionSource?: "below" | "above" | "inline" | "override" | "fallback";
   figureKind: FigureKind;
   crop: { x: number; y: number; width: number; height: number };
   extractionMode: "embedded_image" | "page_region_render" | "full_page_extract";
   isTableVisual?: boolean;
   tableTitle?: string;
+  tableCategory?: string;
 }
 
 interface TextLineBox {
@@ -57,30 +59,95 @@ function findNearestCaption(
   region: { x0: number; y0: number; x1: number; y1: number },
   lines: TextLineBox[],
   pageHeightPx: number,
-): string {
-  const maxSearchDist = Math.round(pageHeightPx * 0.08);
-  const candidates = lines.filter((l) => {
-    const horizOverlap =
-      Math.min(l.x1, region.x1 + 30) - Math.max(l.x0, region.x0 - 30) > 20;
-    const below = l.y0 >= region.y1 - 12 && l.y0 <= region.y1 + maxSearchDist;
-    const isCaption =
-      /^(Fig\.?|Figura|Illustration|Tabla|Cuadro|Esquema|Diagrama|[A-Z]{1,2}\d{4,5}[-\w]*|\d+\.\d+[a-z]?)\b/i.test(
-        l.text,
-      );
-    return horizOverlap && below && isCaption;
+  pageWidthPx: number,
+): { caption: string; captionSource: "below" | "above" | "fallback" } {
+  const maxSearchDist = Math.round(pageHeightPx * 0.085);
+  const captionPattern =
+    /^(Fig\.?|Figura|Illustration|Tabla|Cuadro|Esquema|Diagrama|Despiece|Vista|Tolerancias|Especificaciones|Pares\s+de\s+apriete|Specifications|Torque|[A-Z]{1,2}\d{4,5}[-\w]*|\d+\.\d+[a-z]?)\b/i;
+
+  const isEligibleHoriz = (l: TextLineBox) =>
+    Math.min(l.x1, region.x1 + 40) - Math.max(l.x0, region.x0 - 40) >
+    Math.min(40, (region.x1 - region.x0) * 0.25);
+
+  const belowCandidates = lines.filter((l) => {
+    const below = l.y0 >= region.y1 - 26 && l.y0 <= region.y1 + maxSearchDist;
+    return isEligibleHoriz(l) && below && (captionPattern.test(l.text) || l.wordCount <= 14);
   });
 
-  if (candidates.length === 0) return "";
-  candidates.sort((a, b) => a.y0 - b.y0);
-  // Join up to 2 consecutive caption lines
-  const picked = [candidates[0]!.text];
-  if (
-    candidates[1] &&
-    candidates[1].y0 - candidates[0]!.y1 < Math.round(pageHeightPx * 0.025)
-  ) {
-    picked.push(candidates[1].text);
+  const strictBelow = belowCandidates.filter((l) => captionPattern.test(l.text));
+  if (strictBelow.length > 0) {
+    strictBelow.sort((a, b) => a.y0 - b.y0);
+    const picked = [strictBelow[0]!.text];
+    let prevY1 = strictBelow[0]!.y1;
+    // Join up to 3 consecutive caption lines below a diagram/photo
+    const nearbyLines = lines
+      .filter((l) => l.y0 >= strictBelow[0]!.y0 && isEligibleHoriz(l) && l !== strictBelow[0]!)
+      .sort((a, b) => a.y0 - b.y0);
+    for (const cand of nearbyLines) {
+      if (picked.length >= 3) break;
+      if (cand.y0 - prevY1 <= Math.round(pageHeightPx * 0.026) && cand.y0 > strictBelow[0]!.y0) {
+        picked.push(cand.text);
+        prevY1 = cand.y1;
+      } else if (cand.y0 - prevY1 > Math.round(pageHeightPx * 0.026)) {
+        break;
+      }
+    }
+    return { caption: picked.join(" ").trim(), captionSource: "below" };
   }
-  return picked.join(" ").trim();
+
+  // Only accept explicit caption lines above (exclude top 8% running headers & body prose)
+  const aboveCandidates = lines.filter((l) => {
+    const above =
+      l.y0 > pageHeightPx * 0.08 &&
+      l.y1 <= region.y0 + 14 &&
+      l.y1 >= region.y0 - maxSearchDist;
+    return isEligibleHoriz(l) && above && captionPattern.test(l.text);
+  });
+
+  if (aboveCandidates.length > 0) {
+    aboveCandidates.sort((a, b) => b.y1 - a.y1);
+    return { caption: aboveCandidates[0]!.text.trim(), captionSource: "above" };
+  }
+
+  if (belowCandidates.length > 0) {
+    belowCandidates.sort((a, b) => a.y0 - b.y0);
+    return { caption: belowCandidates[0]!.text.trim(), captionSource: "below" };
+  }
+
+  return { caption: "", captionSource: "fallback" };
+}
+
+function classifyRegionFigureKind(options: {
+  sourceId: string;
+  contentTypeHint: string;
+  caption: string;
+  regionGraySamples: { midGrayRatio: number; meanLum: number };
+}): FigureKind {
+  const { sourceId, contentTypeHint, caption, regionGraySamples } = options;
+  if (contentTypeHint === "photograph") return "photograph";
+  // Check Haynes halftone texture BEFORE lexical connector/wiring matches in prose
+  if (
+    sourceId === "haynes" &&
+    regionGraySamples.midGrayRatio >= 0.3 &&
+    regionGraySamples.meanLum < 212 &&
+    !/wiring|circuit|exploded/i.test(caption)
+  ) {
+    return "photograph";
+  }
+  if (/despiece|exploded|conjunto\s+de\s+componentes/i.test(caption)) return "exploded_view";
+  if (/pinout|terminales?\s+del?\s+(?:ecu|pcm|m[óo]dulo)|conector\s+[cC]?\d+|caja\s+de\s+fusibles|fuse\s+box/i.test(caption)) {
+    return "pinout_connector";
+  }
+  if (/diagrama\s+de\s+flujo|flowchart|pinpoint|autodiagn[óo]stico/i.test(caption)) {
+    return "diagnostic_flowchart";
+  }
+  if (/esquema\s+el[ée]ctric|wiring\s+diagram|circuit/i.test(caption)) {
+    return "electrical_schematic";
+  }
+  if (/^(tabla|table|cuadro)\b|specifications|torque\s+spec|pares\s+de\s+apriete/i.test(caption)) {
+    return "specification_table";
+  }
+  return "mechanical_diagram";
 }
 
 /**
@@ -128,15 +195,16 @@ export async function detectVisualRegionsOnPage(options: {
       x1: pageWidthPx - marginX,
       y1: pageHeightPx - marginY,
     };
-    const caption = findNearestCaption(fullBox, lines, pageHeightPx);
+    const found = findNearestCaption(fullBox, lines, pageHeightPx, pageWidthPx);
     return [
       {
         title:
-          caption ||
+          found.caption ||
           `Página ${sourceId} PDF ${physicalPage} (${printedPage})`,
         caption:
-          caption ||
+          found.caption ||
           `Captura visual completa preservada (${contentTypeHint}, página ${printedPage}).`,
+        captionSource: found.caption ? found.captionSource : "fallback",
         figureKind: figKind,
         crop: {
           x: fullBox.x0,
@@ -252,12 +320,12 @@ export async function detectVisualRegionsOnPage(options: {
 
       const spanW = gx1 - gx0 + 1;
       const spanH = gy1 - gy0 + 1;
-      // Keep meaningful visual blocks (at least ~18% width, ~11% height, and >=12% strong ink)
+      // Keep meaningful visual blocks (at least ~18% width, ~11% height, and >=14% strong ink)
       if (
         spanW >= 11 &&
         spanH >= 9 &&
-        cells >= 16 &&
-        strongDarkCells >= Math.max(6, Math.round(cells * 0.12))
+        cells >= 18 &&
+        strongDarkCells >= Math.max(8, Math.round(cells * 0.14))
       ) {
         rawBoxes.push({ gx0, gy0, gx1, gy1, area: spanW * spanH });
       }
@@ -278,25 +346,37 @@ export async function detectVisualRegionsOnPage(options: {
     const y0 = Math.max(0, Math.round((box.gy0 / gridH) * pageHeightPx) - padY);
     const x1 = Math.min(pageWidthPx, Math.round(((box.gx1 + 1) / gridW) * pageWidthPx) + padX);
     const y1 = Math.min(pageHeightPx, Math.round(((box.gy1 + 1) / gridH) * pageHeightPx) + padY);
-    const caption = findNearestCaption({ x0, y0, x1, y1 }, lines, pageHeightPx);
+    const found = findNearestCaption({ x0, y0, x1, y1 }, lines, pageHeightPx, pageWidthPx);
 
-    let figureKind: FigureKind = "mechanical_diagram";
-    if (contentTypeHint === "photograph" || sourceId === "haynes") {
-      figureKind = contentTypeHint === "photograph" ? "photograph" : "mechanical_diagram";
+    let midGrayCount = 0;
+    let totalGridCells = 0;
+    let lumSum = 0;
+    for (let gy = box.gy0; gy <= box.gy1; gy++) {
+      for (let gx = box.gx0; gx <= box.gx1; gx++) {
+        const lum = data[gy * gridW + gx] ?? 255;
+        lumSum += lum;
+        totalGridCells++;
+        if (lum >= 45 && lum <= 210) midGrayCount++;
+      }
     }
-    if (/esquema|wiring|circuit|conector|pin|dlc|fusible/i.test(caption)) {
-      figureKind = "electrical_schematic";
-    } else if (/tabla|table|spec/i.test(caption)) {
-      figureKind = "specification_table";
-    }
+    const midGrayRatio = totalGridCells > 0 ? midGrayCount / totalGridCells : 0;
+    const meanLum = totalGridCells > 0 ? lumSum / totalGridCells : 255;
+
+    const figureKind = classifyRegionFigureKind({
+      sourceId,
+      contentTypeHint,
+      caption: found.caption,
+      regionGraySamples: { midGrayRatio, meanLum },
+    });
 
     regions.push({
       title:
-        caption ||
+        found.caption ||
         `Figura detectada ${sourceId} PDF ${physicalPage} (${printedPage})`,
       caption:
-        caption ||
+        found.caption ||
         `Región visual detectada geométricamente en página ${printedPage}.`,
+      captionSource: found.caption ? found.captionSource : "fallback",
       figureKind,
       crop: {
         x: x0,

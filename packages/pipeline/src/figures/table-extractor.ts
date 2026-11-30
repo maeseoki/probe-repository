@@ -13,6 +13,7 @@ export interface TableExtractionResult {
   columns: string[];
   rows: string[][];
   blockCount: number;
+  lowConfCount: number;
   warnings: string[];
 }
 
@@ -253,6 +254,7 @@ export function extractMultiBlockTableFromTsv(
       columns: ["Campo OCR", "Valor / Referencia visual"],
       rows: [["Sin texto OCR estructurable en la región", "Consultar imagen visual adjunta"]],
       blockCount: 1,
+      lowConfCount: 0,
       warnings: ["OCR produced zero word tokens inside table crop region."],
     };
   }
@@ -305,6 +307,7 @@ export function extractMultiBlockTableFromTsv(
     columns,
     rows: normalizedRows,
     blockCount: blocks.length,
+    lowConfCount: allLowConf.length,
     warnings,
   };
 }

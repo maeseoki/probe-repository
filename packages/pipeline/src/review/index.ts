@@ -19,7 +19,11 @@ import {
 } from "@probe/core";
 import { writeFileAtomic, writeJsonAtomic } from "../adapters/fs-atomic.js";
 import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
-import { getCorpusPaths, loadSourceRegistry } from "../shared.js";
+import {
+  getCorpusPaths,
+  loadSourceRegistry,
+  resolveDualStatuses,
+} from "../shared.js";
 
 async function walkFiles(dir: string): Promise<string[]> {
   if (!fs.existsSync(dir)) return [];
@@ -180,6 +184,14 @@ function isTorqueOrSpecPage(
   textSample: string,
 ): boolean {
   if (tables.length === 0 && page.contentType !== "table") return false;
+  const hasSpecCategory = tables.some(
+    (t) =>
+      t.tableCategory === "torque" ||
+      t.tableCategory === "specification" ||
+      t.tableCategory === "capacity" ||
+      t.tableCategory === "diagnostic",
+  );
+  if (hasSpecCategory) return true;
   const hay = `${tables.map((t) => t.title).join(" ")} ${textSample}`.toLowerCase();
   return /(torque|par de apriete|ft-?lbs|ft[·\s-]?lbf|nm\b|specs|especificaci[oó]n|clearance|holgura|firing order|orden de encendido)/.test(
     hay,
@@ -285,18 +297,55 @@ export async function buildReviewQueueItems(
         markdownSectionPath: sectionPath,
       };
 
-      const isAlreadyHumanReviewed =
-        page.reviewStatus === "human_verified" || page.reviewStatus === "reviewed";
+      const pageDual = resolveDualStatuses({
+        extractionMethod: page.extractionMethod,
+        reviewStatus: page.reviewStatus,
+        contentType: page.contentType,
+        explicitExtractionStatus: page.extractionStatus,
+        explicitVerificationStatus: page.verificationStatus,
+      });
+
+      const isResolvedReview =
+        pageDual.verificationStatus === "human_verified" ||
+        pageDual.verificationStatus === "multi_agent_cross_checked" ||
+        (Boolean(page.overrideApplied) &&
+          pageDual.verificationStatus === "unresolved_illegible");
+
+      const isAlreadyAgentReviewed =
+        isResolvedReview || pageDual.verificationStatus === "agent_reviewed";
 
       const isBlankNormal =
         page.contentType === "blank_or_divider" &&
         !page.anomalies.includes("zero_text_unexpected");
 
-      if (isBlankNormal && isAlreadyHumanReviewed) continue;
+      if (isBlankNormal && (isResolvedReview || page.reviewStatus === "human_verified" || page.reviewStatus === "reviewed")) continue;
+
+      if (page.anomalies.includes("scan_band_corruption") && !isResolvedReview) {
+        pushItem({
+          schemaVersion: SCHEMA_VERSION,
+          issueId: `rq_${src.sourceId}_p${padPageNumber(page.physicalPage)}_band`,
+          sourceId: src.sourceId,
+          physicalPage: page.physicalPage,
+          printedPage: page.printedPage,
+          chapterId,
+          sectionId: page.sectionId,
+          issueType: "scan_band_corruption",
+          region: "full_page",
+          priority: "critical",
+          evidence,
+          extractionMethod: page.extractionMethod,
+          reviewStatus: page.reviewStatus,
+          extractionStatus: pageDual.extractionStatus,
+          verificationStatus: pageDual.verificationStatus,
+          ocrMeanConfidence: page.ocrMeanConfidence,
+          description: `Banda gris o estriado horizontal corrupto detectado en la imagen original (${page.anomalies.join(", ")}).`,
+        });
+      }
 
       if (
-        page.anomalies.some((a) => /cropped|low_ink/i.test(a)) ||
-        page.reviewStatus === "illegible_or_damaged"
+        (page.anomalies.some((a) => /cropped|low_ink/i.test(a)) ||
+          page.reviewStatus === "illegible_or_damaged") &&
+        !isResolvedReview
       ) {
         pushItem({
           schemaVersion: SCHEMA_VERSION,
@@ -315,12 +364,14 @@ export async function buildReviewQueueItems(
           evidence,
           extractionMethod: page.extractionMethod,
           reviewStatus: page.reviewStatus,
+          extractionStatus: pageDual.extractionStatus,
+          verificationStatus: pageDual.verificationStatus,
           ocrMeanConfidence: page.ocrMeanConfidence,
           description: `Página potencialmente recortada, dañada o con tinta insuficiente (${page.anomalies.join(", ") || page.reviewStatus}).`,
         });
       }
 
-      if (page.anomalies.some((a) => /rotat|skew/i.test(a))) {
+      if (page.anomalies.some((a) => /rotat|skew/i.test(a)) && !isResolvedReview) {
         pushItem({
           schemaVersion: SCHEMA_VERSION,
           issueId: `rq_${src.sourceId}_p${padPageNumber(page.physicalPage)}_rot`,
@@ -335,6 +386,8 @@ export async function buildReviewQueueItems(
           evidence,
           extractionMethod: page.extractionMethod,
           reviewStatus: page.reviewStatus,
+          extractionStatus: pageDual.extractionStatus,
+          verificationStatus: pageDual.verificationStatus,
           ocrMeanConfidence: page.ocrMeanConfidence,
           description: `Rotación detectada o advertida en la página (${page.anomalies.join(", ")}).`,
         });
@@ -349,7 +402,7 @@ export async function buildReviewQueueItems(
         )
       ) {
         const lowConf = page.ocrMeanConfidence === null || page.ocrMeanConfidence < 75;
-        if (!isAlreadyHumanReviewed || lowConf) {
+        if (!isResolvedReview && (!isAlreadyAgentReviewed || lowConf)) {
           pushItem({
             schemaVersion: SCHEMA_VERSION,
             issueId: `rq_${src.sourceId}_p${padPageNumber(page.physicalPage)}_schem`,
@@ -364,6 +417,8 @@ export async function buildReviewQueueItems(
             evidence,
             extractionMethod: page.extractionMethod,
             reviewStatus: page.reviewStatus,
+            extractionStatus: pageDual.extractionStatus,
+            verificationStatus: pageDual.verificationStatus,
             ocrMeanConfidence: page.ocrMeanConfidence,
             description: `Esquema eléctrico o diagrama de pines requiere cotejo visual (${page.ocrMeanConfidence ?? "N/A"}% confianza OCR).`,
           });
@@ -371,10 +426,15 @@ export async function buildReviewQueueItems(
       }
 
       const unverifiedTables = pageTables.filter(
-        (t) => t.reviewStatus !== "human_verified",
+        (t) =>
+          t.reviewStatus !== "human_verified" &&
+          t.verificationStatus !== "human_verified" &&
+          t.verificationStatus !== "multi_agent_cross_checked",
       );
-      if (isTorqueOrSpecPage(page, pageTables, textSample) && (!isAlreadyHumanReviewed || unverifiedTables.length > 0)) {
-        const hasWarnings = unverifiedTables.some((t) => t.warnings.length > 0);
+      if (isTorqueOrSpecPage(page, pageTables, textSample) && (!isResolvedReview || unverifiedTables.length > 0)) {
+        const hasWarnings = unverifiedTables.some(
+          (t) => t.warnings.length > 0 || t.reconstructionQuality === "visual_only",
+        );
         pushItem({
           schemaVersion: SCHEMA_VERSION,
           issueId: `rq_${src.sourceId}_p${padPageNumber(page.physicalPage)}_torque`,
@@ -389,8 +449,36 @@ export async function buildReviewQueueItems(
           evidence,
           extractionMethod: page.extractionMethod,
           reviewStatus: page.reviewStatus,
+          extractionStatus: pageDual.extractionStatus,
+          verificationStatus: pageDual.verificationStatus,
           ocrMeanConfidence: page.ocrMeanConfidence,
-          description: `Tabla de pares de apriete o especificaciones críticas (${unverifiedTables.length} tabla(s) sin verificación humana completa).`,
+          description: `Tabla de pares de apriete o especificaciones críticas (${unverifiedTables.length} tabla(s) sin verificación cruzada completa).`,
+        });
+      } else if (
+        unverifiedTables.some(
+          (t) =>
+            t.reconstructionQuality === "visual_only" ||
+            t.reconstructionQuality === "structured_low",
+        )
+      ) {
+        pushItem({
+          schemaVersion: SCHEMA_VERSION,
+          issueId: `rq_${src.sourceId}_p${padPageNumber(page.physicalPage)}_tblrec`,
+          sourceId: src.sourceId,
+          physicalPage: page.physicalPage,
+          printedPage: page.printedPage,
+          chapterId,
+          sectionId: page.sectionId,
+          issueType: "table_reconstruction_needed",
+          region: unverifiedTables.map((t) => t.tableId).join(","),
+          priority: "high",
+          evidence,
+          extractionMethod: page.extractionMethod,
+          reviewStatus: page.reviewStatus,
+          extractionStatus: pageDual.extractionStatus,
+          verificationStatus: pageDual.verificationStatus,
+          ocrMeanConfidence: page.ocrMeanConfidence,
+          description: `Tabla detectada con baja calidad estructural o marcada visual_only; reconstrucción recomendada.`,
         });
       } else if (
         unverifiedTables.some(
@@ -413,13 +501,15 @@ export async function buildReviewQueueItems(
           evidence,
           extractionMethod: page.extractionMethod,
           reviewStatus: page.reviewStatus,
+          extractionStatus: pageDual.extractionStatus,
+          verificationStatus: pageDual.verificationStatus,
           ocrMeanConfidence: page.ocrMeanConfidence,
           description: `Alineación o celdas de tabla con baja confianza o múltiples bloques paralelos.`,
         });
       }
 
       if (
-        !isAlreadyHumanReviewed &&
+        !isResolvedReview &&
         isDiagnosticProcedurePage(page, textSample) &&
         ((page.ocrMeanConfidence ?? 100) < 80 ||
           page.reviewStatus === "partially_recovered" ||
@@ -439,14 +529,19 @@ export async function buildReviewQueueItems(
           evidence,
           extractionMethod: page.extractionMethod,
           reviewStatus: page.reviewStatus,
+          extractionStatus: pageDual.extractionStatus,
+          verificationStatus: pageDual.verificationStatus,
           ocrMeanConfidence: page.ocrMeanConfidence,
           description: `Procedimiento de diagnóstico o autodiagnóstico OBD-I/DTC con revisión pendiente o confianza OCR < 80%.`,
         });
       }
 
       if (
-        !isAlreadyHumanReviewed &&
-        page.warnings.some((w) => /column|layout|mask|multi-?col/i.test(w))
+        !isResolvedReview &&
+        ((page.anomalies.includes("multi_column_layout") &&
+          ((page.ocrMeanConfidence ?? 100) < 84 ||
+            page.anomalies.includes("interleaved_figures"))) ||
+          page.warnings.some((w) => /column|layout|mask|multi-?col/i.test(w)))
       ) {
         pushItem({
           schemaVersion: SCHEMA_VERSION,
@@ -462,25 +557,35 @@ export async function buildReviewQueueItems(
           evidence,
           extractionMethod: page.extractionMethod,
           reviewStatus: page.reviewStatus,
+          extractionStatus: pageDual.extractionStatus,
+          verificationStatus: pageDual.verificationStatus,
           ocrMeanConfidence: page.ocrMeanConfidence,
           description: `Diseño multicolumna o solapamiento texto/figura; validar orden de lectura en Markdown.`,
         });
       }
 
       const fallbackNeeded =
-        !isAlreadyHumanReviewed &&
+        !isResolvedReview &&
         !isBlankNormal &&
         (page.anomalies.includes("zero_text_unexpected") ||
           page.reviewStatus === "pending_review" ||
           page.reviewStatus === "partially_recovered" ||
           (page.ocrMeanConfidence !== null && page.ocrMeanConfidence < 75));
 
+      const isBlankUnknownFolio =
+        !isResolvedReview &&
+        page.contentType !== "blank_or_divider" &&
+        page.printedPage === "unknown" &&
+        page.physicalPage > 2;
+
       if (
-        fallbackNeeded &&
+        (fallbackNeeded || isBlankUnknownFolio) &&
         !seenIssueKeys.has(`${src.sourceId}:${page.physicalPage}:electrical_schematic_low_ocr`) &&
         !seenIssueKeys.has(`${src.sourceId}:${page.physicalPage}:torque_or_spec_verification`) &&
+        !seenIssueKeys.has(`${src.sourceId}:${page.physicalPage}:table_reconstruction_needed`) &&
         !seenIssueKeys.has(`${src.sourceId}:${page.physicalPage}:diagnostic_procedure_review`) &&
         !seenIssueKeys.has(`${src.sourceId}:${page.physicalPage}:cropped_or_partial_page`) &&
+        !seenIssueKeys.has(`${src.sourceId}:${page.physicalPage}:scan_band_corruption`) &&
         !seenIssueKeys.has(`${src.sourceId}:${page.physicalPage}:handwritten_or_damaged`)
       ) {
         const isZeroText = page.anomalies.includes("zero_text_unexpected");
@@ -494,19 +599,93 @@ export async function buildReviewQueueItems(
           chapterId,
           sectionId: page.sectionId,
           issueType: isZeroText ? "empty_or_unrecognized_page" : "other",
-          region: "full_page",
+          region: isBlankUnknownFolio && !fallbackNeeded ? "header_footer_folio" : "full_page",
           priority: isZeroText || lowConf ? "high" : "low",
           evidence,
           extractionMethod: page.extractionMethod,
           reviewStatus: page.reviewStatus,
+          extractionStatus: pageDual.extractionStatus,
+          verificationStatus: pageDual.verificationStatus,
           ocrMeanConfidence: page.ocrMeanConfidence,
           description: isZeroText
             ? `Página sin texto recuperado inesperado (${page.anomalies.join(", ")}).`
-            : `Revisión pendiente (${page.reviewStatus}, confianza OCR=${page.ocrMeanConfidence ?? "N/A"}).`,
+            : isBlankUnknownFolio && !fallbackNeeded
+              ? `Folio impreso no identificado (printedPage: "unknown"); requiere verificación o patrón de cabecera/pie.`
+              : `Revisión pendiente (${page.reviewStatus}, confianza OCR=${page.ocrMeanConfidence ?? "N/A"}).`,
         });
       }
 
       void paths;
+    }
+  }
+
+  // Merge audited false negatives from Wave 1 report when page lacks an override
+  const fnAuditPath = path.join(repoRoot, "reports", "false-negatives-audit.json");
+  if (fs.existsSync(fnAuditPath)) {
+    try {
+      const fnReport = JSON.parse(await fsp.readFile(fnAuditPath, "utf8")) as {
+        newlyDiscoveredIssues?: Array<{
+          sourceId: string;
+          physicalPage: number;
+          issueType?: string;
+          priority?: string;
+          reason?: string;
+          defectOrigin?: string;
+        }>;
+      };
+      for (const discovered of fnReport.newlyDiscoveredIssues ?? []) {
+        const paths = getCorpusPaths(repoRoot, discovered.sourceId);
+        const pagePath = paths.pageJson(discovered.physicalPage);
+        if (!fs.existsSync(pagePath)) continue;
+        const page = PageRecordSchema.parse(JSON.parse(await fsp.readFile(pagePath, "utf8")));
+        const dual = resolveDualStatuses({
+          extractionMethod: page.extractionMethod,
+          reviewStatus: page.reviewStatus,
+          contentType: page.contentType,
+          explicitExtractionStatus: page.extractionStatus,
+          explicitVerificationStatus: page.verificationStatus,
+        });
+        if (
+          dual.verificationStatus === "human_verified" ||
+          dual.verificationStatus === "multi_agent_cross_checked"
+        ) {
+          continue;
+        }
+        const prio: ReviewQueueItem["priority"] =
+          discovered.priority === "critical" ||
+          discovered.priority === "high" ||
+          discovered.priority === "medium" ||
+          discovered.priority === "low"
+            ? discovered.priority
+            : "medium";
+        pushItem({
+          schemaVersion: SCHEMA_VERSION,
+          issueId: `rq_${discovered.sourceId}_p${padPageNumber(discovered.physicalPage)}_fn`,
+          sourceId: discovered.sourceId,
+          physicalPage: discovered.physicalPage,
+          printedPage: page.printedPage,
+          chapterId: page.chapterId ?? page.segmentId ?? "unassigned",
+          sectionId: page.sectionId,
+          issueType: "false_negative_recovery",
+          region: discovered.issueType ?? "page",
+          priority: prio,
+          evidence: {
+            pageMasterPath: page.pageImageMasterPath,
+            pageWebPath: page.pageImageWebPath,
+            figureIds: page.figureIds,
+            tableIds: page.tableIds,
+            rawOcrTextPath: page.rawOcrTextPath,
+          },
+          extractionMethod: page.extractionMethod,
+          reviewStatus: page.reviewStatus,
+          extractionStatus: dual.extractionStatus,
+          verificationStatus: dual.verificationStatus,
+          ocrMeanConfidence: page.ocrMeanConfidence,
+          description: `[Auditoría falsos negativos / ${discovered.defectOrigin ?? "pipeline"}] ${discovered.reason ?? discovered.issueType ?? "Recuperar contenido omitido"}`,
+        });
+      }
+    } catch {
+      // Ignore malformed optional audit files during synthetic tests
     }
   }
 
@@ -620,6 +799,8 @@ export async function generateCorpusManifest(options: {
 
   const sources: CorpusSourceAccounting[] = [];
   const totalsByReviewStatus: Record<string, number> = {};
+  const totalsByExtractionStatus: Record<string, number> = {};
+  const totalsByVerificationStatus: Record<string, number> = {};
   const totalsByContentType: Record<string, number> = {};
   const globalStorage: Record<string, number> = {
     originals: 0,
@@ -654,16 +835,33 @@ export async function generateCorpusManifest(options: {
 
     const byContentType: Record<string, number> = {};
     const byReviewStatus: Record<string, number> = {};
+    const byExtractionStatus: Record<string, number> = {};
+    const byVerificationStatus: Record<string, number> = {};
     let blankOrDividerPages = 0;
     let pagesWithMasterImage = 0;
     let pagesWithWebImage = 0;
     let pagesWithOcrText = 0;
 
     for (const p of pages) {
+      const dual = resolveDualStatuses({
+        extractionMethod: p.extractionMethod,
+        reviewStatus: p.reviewStatus,
+        contentType: p.contentType,
+        explicitExtractionStatus: p.extractionStatus,
+        explicitVerificationStatus: p.verificationStatus,
+      });
       byContentType[p.contentType] = (byContentType[p.contentType] ?? 0) + 1;
       byReviewStatus[p.reviewStatus] = (byReviewStatus[p.reviewStatus] ?? 0) + 1;
+      byExtractionStatus[dual.extractionStatus] =
+        (byExtractionStatus[dual.extractionStatus] ?? 0) + 1;
+      byVerificationStatus[dual.verificationStatus] =
+        (byVerificationStatus[dual.verificationStatus] ?? 0) + 1;
       totalsByContentType[p.contentType] = (totalsByContentType[p.contentType] ?? 0) + 1;
       totalsByReviewStatus[p.reviewStatus] = (totalsByReviewStatus[p.reviewStatus] ?? 0) + 1;
+      totalsByExtractionStatus[dual.extractionStatus] =
+        (totalsByExtractionStatus[dual.extractionStatus] ?? 0) + 1;
+      totalsByVerificationStatus[dual.verificationStatus] =
+        (totalsByVerificationStatus[dual.verificationStatus] ?? 0) + 1;
 
       if (p.contentType === "blank_or_divider") blankOrDividerPages++;
       if (p.pageImageMasterPath && fs.existsSync(path.join(repoRoot, p.pageImageMasterPath))) {
@@ -707,6 +905,8 @@ export async function generateCorpusManifest(options: {
       reviewQueueCount: reviewCountBySource.get(src.sourceId) ?? 0,
       byContentType,
       byReviewStatus,
+      byExtractionStatus,
+      byVerificationStatus,
       storageBytesByArtifact: srcStorage,
     });
   }
@@ -731,6 +931,8 @@ export async function generateCorpusManifest(options: {
     complete,
     sources,
     totalsByReviewStatus,
+    totalsByExtractionStatus,
+    totalsByVerificationStatus,
     totalsByContentType,
     totalFigures,
     totalTables,
@@ -766,6 +968,18 @@ export async function generateCorpusManifest(options: {
     "| Estado | Páginas |",
     "| :--- | ---: |",
     ...Object.entries(manifest.totalsByReviewStatus).map(([k, v]) => `| \`${k}\` | ${v} |`),
+    "",
+    "## Estados de extracción (`totalsByExtractionStatus`)",
+    "",
+    "| Estado | Páginas |",
+    "| :--- | ---: |",
+    ...Object.entries(manifest.totalsByExtractionStatus ?? {}).map(([k, v]) => `| \`${k}\` | ${v} |`),
+    "",
+    "## Estados de verificación (`totalsByVerificationStatus`)",
+    "",
+    "| Estado | Páginas |",
+    "| :--- | ---: |",
+    ...Object.entries(manifest.totalsByVerificationStatus ?? {}).map(([k, v]) => `| \`${k}\` | ${v} |`),
     "",
     "## Tipos de contenido (`totalsByContentType`)",
     "",

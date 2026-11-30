@@ -1,15 +1,42 @@
 {
-  "tableId": "tbl:ford-training-es:p0004-01",
-  "verifiedBy": "Sol (visual inspection against p0004.master.png)",
-  "verifiedAt": "2026-11-30",
-  "evidenceFigureId": "fig:ford-training-es:p0004-01",
-  "reviewStatus": "human_verified",
-  "columns": ["Cota", "Valor (mm)"],
-  "rowPatches": [
-    {
-      "matchIncludes": "Anchura total",
-      "row": ["B = Anchura total (excluyendo espejos retrovisores exteriores)", "1773"]
-    }
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:tbl-p0004-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-training-es:p0004-01",
+  "sourceId": "ford-training-es",
+  "physicalPage": 4,
+  "printedPage": "2",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "visual-auditor",
+    "timestamp": "2026-11-30T10:00:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0004.master.png",
+    "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0004-01.master.png"
   ],
-  "notes": "OCR leyo 1373 en la fila B; el master p0004.master.png muestra claramente 1773 mm."
+  "originalExtractedContent": {
+    "columns": ["Cota", "Valor (mm)"],
+    "rows": [
+      ["B = Anchura total (excluyendo espejos retrovisores exteriores)", "1373"]
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "agent_reviewed",
+    "columns": ["Cota", "Valor (mm)"],
+    "rowPatches": [
+      {
+        "matchIncludes": "Anchura total",
+        "row": ["B = Anchura total (excluyendo espejos retrovisores exteriores)", "1773"]
+      }
+    ],
+    "notes": "OCR leyo 1373 en la fila B; el master p0004.master.png muestra claramente 1773 mm."
+  },
+  "correctionReason": "Corrección de lectura OCR en fila B (1773 mm frente a 1373 mm) verificada visualmente por agente; degradado desde human_verified a agent_reviewed bajo la política estricta de verificación humana.",
+  "pendingUncertainties": []
 }

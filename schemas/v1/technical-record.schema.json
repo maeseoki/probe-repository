@@ -1,0 +1,463 @@
+{
+  "$ref": "definitions/TechnicalRecord",
+  "definitions": {
+    "TechnicalRecord": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0",
+          "default": "1.0.0"
+        },
+        "recordId": {
+          "type": "string",
+          "pattern": "^tech:[a-z0-9_]+:[a-z0-9-]+$"
+        },
+        "domain": {
+          "type": "string",
+          "enum": [
+            "obd1_dtc",
+            "diagnostic_connector",
+            "sensor_actuator",
+            "ecu_terminal",
+            "relay_fuse",
+            "cooling_system",
+            "tightening_torque",
+            "fluid_capacity",
+            "mechanical_tolerance",
+            "component_ref"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "codeOrIdentifier": {
+          "type": "string"
+        },
+        "componentName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system": {
+          "type": "string",
+          "minLength": 1
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "type": "string"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "label",
+              "value",
+              "sourceId"
+            ],
+            "additionalProperties": false
+          },
+          "default": []
+        },
+        "pinOrTerminal": {
+          "type": "string"
+        },
+        "locationText": {
+          "type": "string"
+        },
+        "symptoms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "diagnosticProcedure": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "applicability": {
+          "type": "object",
+          "properties": {
+            "make": {
+              "type": "string",
+              "enum": [
+                "Ford",
+                "Mazda",
+                "unknown"
+              ],
+              "default": "Ford"
+            },
+            "model": {
+              "type": "string",
+              "enum": [
+                "Probe",
+                "MX-6",
+                "626",
+                "Probe / MX-6",
+                "unknown"
+              ],
+              "default": "Probe"
+            },
+            "generation": {
+              "type": "string",
+              "enum": [
+                "1G (1988-1992)",
+                "2G (1993-1997)",
+                "1G/2G",
+                "unknown"
+              ],
+              "default": "unknown"
+            },
+            "years": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "integer",
+                      "minimum": 1985,
+                      "maximum": 2005
+                    },
+                    "to": {
+                      "type": "integer",
+                      "minimum": 1985,
+                      "maximum": 2005
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              ],
+              "default": "unknown"
+            },
+            "engines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "FS-DE 2.0L I4",
+                  "KL-DE 2.5L V6",
+                  "KL-ZE 2.5L V6",
+                  "F2 2.2L I4",
+                  "F2T 2.2L Turbo I4",
+                  "3.0L Vulcan V6",
+                  "unknown"
+                ]
+              },
+              "minItems": 1,
+              "default": [
+                "unknown"
+              ]
+            },
+            "transmissions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "G25M-R 5MT",
+                  "F4A-EL 4AT",
+                  "CD4E 4AT",
+                  "G5M-R 5MT",
+                  "unknown"
+                ]
+              },
+              "minItems": 1,
+              "default": [
+                "unknown"
+              ]
+            },
+            "markets": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "US/Canada",
+                  "Europe",
+                  "Spain/ES",
+                  "Japan",
+                  "Global",
+                  "unknown"
+                ]
+              },
+              "minItems": 1,
+              "default": [
+                "unknown"
+              ]
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "variantScope": {
+          "type": "string",
+          "enum": [
+            "owner_1993_klde_confirmed",
+            "owner_1994_donor_klde_confirmed",
+            "cross_year_93_94_conditional",
+            "haynes_probe_general",
+            "ford_es_93_manual",
+            "mazda_626_mx6_reference_only"
+          ]
+        },
+        "discrepancies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "minLength": 1
+              },
+              "positions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sourceId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "statement": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "sourceId",
+                    "statement"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 2
+              },
+              "resolutionNote": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "topic",
+              "positions",
+              "resolutionNote"
+            ],
+            "additionalProperties": false
+          },
+          "default": []
+        },
+        "uncertainties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sourceUrn": {
+                "type": "string",
+                "pattern": "^src:[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "edition": {
+                "type": "string",
+                "minLength": 1
+              },
+              "physicalPages": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              "printedPages": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "start": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "end": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "confidence": {
+                        "type": "string",
+                        "enum": [
+                          "verified",
+                          "inferred",
+                          "unknown"
+                        ],
+                        "default": "inferred"
+                      }
+                    },
+                    "required": [
+                      "start",
+                      "end"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "string",
+                    "const": "unknown"
+                  }
+                ],
+                "default": "unknown"
+              },
+              "pageIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^page:[a-z0-9-]+:p\\d{4,}$"
+                }
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sourceId",
+              "edition",
+              "physicalPages"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "evidenceAssets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "page",
+                  "figure",
+                  "table",
+                  "override"
+                ]
+              },
+              "sourceId": {
+                "$ref": "4/provenance/items/properties/sourceId"
+              },
+              "physicalPage": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "relativePath": {
+                "type": "string",
+                "minLength": 1
+              },
+              "publicationStatus": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "private_only",
+                  "restricted_unknown"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "sourceId",
+              "physicalPage",
+              "relativePath",
+              "publicationStatus"
+            ],
+            "additionalProperties": false
+          },
+          "default": []
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "agent_reviewed",
+            "multi_agent_cross_checked",
+            "disputed",
+            "human_verified",
+            "unresolved_illegible"
+          ]
+        },
+        "publicationStatus": {
+          "$ref": "1/evidenceAssets/items/properties/publicationStatus"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "recordId",
+        "domain",
+        "title",
+        "summary",
+        "componentName",
+        "system",
+        "applicability",
+        "variantScope",
+        "provenance",
+        "verificationStatus",
+        "publicationStatus"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

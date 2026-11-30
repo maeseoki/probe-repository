@@ -10,6 +10,9 @@ export const FIGURE_ID_REGEX = /^fig:[a-z0-9-]+:p\d{4,}-\d{2,}$/;
 export const TABLE_ID_REGEX = /^tbl:[a-z0-9-]+:p\d{4,}-\d{2,}$/;
 export const KNOWLEDGE_ID_REGEX = /^kb:[a-z0-9-]+:[a-z0-9-]+$/;
 export const PROJECT_ID_REGEX = /^proj:[a-z0-9-]+$/;
+export const CHUNK_ID_REGEX = /^chk:[a-z0-9-]+:[a-z0-9-]+:\d{3,}$/;
+export const TECH_RECORD_ID_REGEX = /^tech:[a-z0-9_]+:[a-z0-9-]+$/;
+export const OVERRIDE_ID_REGEX = /^ovr:[a-z0-9-]+:[a-z0-9:_.-]+$/;
 
 export const SourceSlugSchema = z.string().regex(SOURCE_SLUG_REGEX, "Invalid source slug");
 export const SourceUrnSchema = z.string().regex(SOURCE_URN_REGEX, "Expected src:<slug>");
@@ -20,12 +23,22 @@ export const FigureIdSchema = z.string().regex(FIGURE_ID_REGEX, "Expected fig:<s
 export const TableIdSchema = z.string().regex(TABLE_ID_REGEX, "Expected tbl:<sourceId>:p0001-01");
 export const KnowledgeIdSchema = z.string().regex(KNOWLEDGE_ID_REGEX, "Expected kb:<domain>:<slug>");
 export const ProjectIdSchema = z.string().regex(PROJECT_ID_REGEX, "Expected proj:<slug>");
+export const ChunkIdSchema = z
+  .string()
+  .regex(CHUNK_ID_REGEX, "Expected chk:<scope>:<unit-slug>:<nnn>");
+export const TechRecordIdSchema = z
+  .string()
+  .regex(TECH_RECORD_ID_REGEX, "Expected tech:<domain>:<slug>");
+export const OverrideIdSchema = z
+  .string()
+  .regex(OVERRIDE_ID_REGEX, "Expected ovr:<sourceId>:<targetSlug>");
 
 export const AnyUnitIdSchema = z.union([
   SectionIdSchema,
   KnowledgeIdSchema,
   ProjectIdSchema,
   DocIdSchema,
+  ChunkIdSchema,
 ]);
 
 export function padPageNumber(page: number): string {
@@ -81,4 +94,25 @@ export function makeKnowledgeId(domain: string, slug: string): string {
 
 export function makeProjectId(slug: string): string {
   return `proj:${slugify(slug)}`;
+}
+
+export function makeChunkId(scope: string, unitSlug: string, index: number): string {
+  const padded = String(index).padStart(3, "0");
+  return `chk:${slugify(scope)}:${slugify(unitSlug)}:${padded}`;
+}
+
+export function makeTechRecordId(domain: string, slug: string): string {
+  const normalizedDomain = domain
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_]+/g, "_");
+  return `tech:${normalizedDomain}:${slugify(slug)}`;
+}
+
+export function makeOverrideId(sourceId: string, targetSlug: string): string {
+  const cleanTarget = targetSlug
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9:_.-]+/g, "-");
+  return `ovr:${slugify(sourceId)}:${cleanTarget}`;
 }

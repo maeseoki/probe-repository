@@ -1,12 +1,50 @@
 {
-  "pageId": "page:haynes:p0189",
-  "verifiedBy": "Sol & Carbon (visual inspection against p0189.master.png / p0189.web.webp)",
-  "verifiedAt": "2026-11-30",
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0189",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0189",
+  "sourceId": "haynes",
+  "physicalPage": 189,
   "printedPage": "8-2",
-  "printedPageConfidence": "verified",
-  "reviewStatus": "illegible_or_damaged",
-  "verifiedNotes": [
-    "Escaneo dañado/corrupto en el tercio inferior (banda gris plana desde aprox. fila 1072/1567 en master PNG y WebP) que oculta las últimas líneas de las tres columnas de '1 General information'.",
-    "En las tablas superiores verificadas visualmente, Automatic transaxle 1993 through 1997 Left driveaxle length dice '25-13/32 to 25-15/16 inches' (el OCR crudo leyó '25-13/82')."
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "visual-auditor",
+    "timestamp": "2026-11-30T10:00:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "agreement": "agreed",
+    "notes": "Banda gris horizontal confirmada en PNG master y WebP.",
+    "timestamp": "2026-11-30T10:00:00Z"
+  },
+  "validationStatus": "unresolved_illegible",
+  "extractionStatus": "illegible_or_damaged",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0189.master.png",
+    "corpus/haynes/pages/web/p0189.web.webp"
+  ],
+  "originalExtractedContent": {
+    "leftDriveaxleLengthOcr": "25-13/82 to 25-15/16 inches",
+    "lowerThirdStatus": "Omitido o truncado por banda gris plana"
+  },
+  "correctedContent": {
+    "printedPage": "8-2",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "illegible_or_damaged",
+    "anomalies": [
+      "scan_band_corruption"
+    ],
+    "verifiedNotes": [
+      "Escaneo dañado/corrupto en el tercio inferior (banda gris plana desde aprox. fila 1072/1567 en master PNG y WebP) que oculta las últimas líneas de las tres columnas de '1 General information'.",
+      "En las tablas superiores verificadas visualmente, Automatic transaxle 1993 through 1997 Left driveaxle length dice '25-13/32 to 25-15/16 inches' (el OCR crudo leyó '25-13/82')."
+    ]
+  },
+  "correctionReason": "Documentar corrupción de banda gris en el tercio inferior del PDF original (irrecuperable por OCR) y corregir fracción superior verificada visualmente.",
+  "pendingUncertainties": [
+    "Las últimas líneas de las tres columnas de '1 General information' en el tercio inferior están cubiertas por una banda gris plana en el PDF original."
   ]
 }

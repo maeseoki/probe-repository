@@ -32,11 +32,14 @@ import {
 import { parseTesseractTsv, type TesseractToken } from "../adapters/tesseract.adapter.js";
 import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
 import {
+  computeOverridesDigestForPage,
   computeToolFingerprint,
   getCorpusPaths,
+  loadFigureOverride,
   loadInventoryManifest,
   loadSourceRegistry,
   loadTableOverride,
+  resolveDualStatuses,
   resolveTargetPagesForSource,
   selectSources,
   type StageErrorItem,
@@ -44,6 +47,10 @@ import {
   type StageSelectionOptions,
 } from "../shared.js";
 import { detectVisualRegionsOnPage } from "./region-detector.js";
+import {
+  assessTableReconstructionQuality,
+  detectStructuredTableRegionsOnPage,
+} from "./table-detector.js";
 import { extractMultiBlockTableFromTsv } from "./table-extractor.js";
 
 interface FigureCropBlueprint {
@@ -457,8 +464,13 @@ export async function runFigures(
       const overrideHint = curatedBlueprints
         ? JSON.stringify(curatedBlueprints)
         : `auto:${pageRecord.contentType}`;
+      const overridesDigest = await computeOverridesDigestForPage(
+        repoRoot,
+        source.sourceId,
+        page,
+      );
       const inputHash = sha256Buffer(
-        `${source.sha256}:figures:${pageKey}:${toolFingerprint}:${overrideHint}`,
+        `${source.sha256}:figures:${pageKey}:${toolFingerprint}:${overrideHint}:${overridesDigest}`,
       );
 
       if (
@@ -493,11 +505,13 @@ export async function runFigures(
         const regions: Array<{
           title: string;
           caption: string;
+          captionSource?: "below" | "above" | "inline" | "override" | "fallback";
           figureKind: FigureKind;
           crop: { x: number; y: number; width: number; height: number };
           extractionMode: "embedded_image" | "page_region_render" | "full_page_extract";
           isTableVisual?: boolean;
           tableTitle?: string;
+          tableCategory?: string;
         }> = [];
 
         if (curatedBlueprints && curatedBlueprints.length > 0) {
@@ -506,6 +520,7 @@ export async function runFigures(
             regions.push({
               title: bp.title,
               caption: bp.caption,
+              captionSource: "override",
               figureKind: bp.figureKind,
               crop: {
                 x: Math.round(x0 * pageW),
@@ -516,6 +531,7 @@ export async function runFigures(
               extractionMode: bp.extractionMode,
               isTableVisual: bp.isTableVisual,
               tableTitle: bp.tableTitle,
+              tableCategory: bp.isTableVisual ? "specification" : undefined,
             });
           }
         } else {
@@ -531,15 +547,85 @@ export async function runFigures(
             contentTypeHint: pageRecord.contentType,
           });
           regions.push(...detected);
+
+          const structuredTables = detectStructuredTableRegionsOnPage({
+            tokens: tsvTokens,
+            ocrScale: pageRecord.ocrCoordinateScale ?? { sx: 1, sy: 1 },
+            pageWidthPx: pageW,
+            pageHeightPx: pageH,
+            sourceId: source.sourceId,
+            physicalPage: page,
+            printedPage: pageRecord.printedPage,
+            contentTypeHint: pageRecord.contentType,
+          });
+
+          const calcOverlapMin = (
+            a: { x: number; y: number; width: number; height: number },
+            b: { x: number; y: number; width: number; height: number },
+          ) => {
+            const ix0 = Math.max(a.x, b.x);
+            const iy0 = Math.max(a.y, b.y);
+            const ix1 = Math.min(a.x + a.width, b.x + b.width);
+            const iy1 = Math.min(a.y + a.height, b.y + b.height);
+            if (ix1 <= ix0 || iy1 <= iy0) return 0;
+            const inter = (ix1 - ix0) * (iy1 - iy0);
+            const minArea = Math.max(1, Math.min(a.width * a.height, b.width * b.height));
+            return inter / minArea;
+          };
+
+          for (const tblCand of structuredTables) {
+            const overlapping = regions.find(
+              (r) => calcOverlapMin(r.crop, tblCand.crop) >= 0.45,
+            );
+            if (overlapping) {
+              overlapping.isTableVisual = true;
+              overlapping.figureKind = "specification_table";
+              overlapping.tableTitle = tblCand.title;
+              overlapping.tableCategory = tblCand.category;
+            } else {
+              regions.push({
+                title: tblCand.title,
+                caption: tblCand.caption,
+                captionSource: "inline",
+                figureKind: "specification_table",
+                crop: tblCand.crop,
+                extractionMode: tblCand.extractionMode,
+                isTableVisual: true,
+                tableTitle: tblCand.title,
+                tableCategory: tblCand.category,
+              });
+            }
+          }
+
+          regions.sort((a, b) => a.crop.y - b.crop.y || a.crop.x - b.crop.x);
+          if (regions.length > 6) {
+            regions.length = 6;
+          }
         }
 
         const pageFigureIds: string[] = [];
         const pageTableIds: string[] = [];
         let hasMultiBlockTable = false;
+        let nextRegionNumber = 1;
 
         for (let i = 0; i < regions.length; i++) {
           const reg = regions[i]!;
-          const figId = makeFigureId(source.sourceId, page, i + 1);
+          const figNum = nextRegionNumber++;
+          const figId = makeFigureId(source.sourceId, page, figNum);
+          const figOverride = await loadFigureOverride(repoRoot, source.sourceId, figId);
+          if (figOverride?.override.suppress) {
+            continue;
+          }
+
+          const effectiveTitle = figOverride?.override.title ?? reg.title;
+          const effectiveCaption = figOverride?.override.caption ?? reg.caption;
+          const effectiveKind = figOverride?.override.figureKind ?? reg.figureKind;
+          const effectiveCaptionSource = figOverride
+            ? "override"
+            : (reg.captionSource ?? "fallback");
+          const effectiveIsTable = figOverride?.override.isTableVisual ?? reg.isTableVisual;
+          const effectiveTableTitle = figOverride?.override.tableTitle ?? reg.tableTitle;
+
           const safeSlug = figId.replace(/:/g, "_");
           const figJsonPath = path.join(paths.figuresDir, `${safeSlug}.json`);
           const masterOut = path.join(paths.figureAssetsDir, `${safeSlug}.master.png`);
@@ -550,18 +636,26 @@ export async function runFigures(
             crop: reg.crop,
             masterPath: masterOut,
             webPath: webOut,
-            figureKind: reg.figureKind,
+            figureKind: effectiveKind,
             ensureWhiteBackground: source.sourceId === "ford-workshop-es",
             repoRoot,
           });
 
           const figLegibility =
-            reg.figureKind === "electrical_schematic" ||
+            figOverride?.override.reviewStatus ??
+            (effectiveKind === "electrical_schematic" ||
             pageRecord.reviewStatus === "partially_recovered"
               ? "partially_recovered"
               : pageRecord.reviewStatus === "illegible_or_damaged"
                 ? "illegible_or_damaged"
-                : "pending_review";
+                : "pending_review");
+
+          const figDual = resolveDualStatuses({
+            extractionMethod: pageRecord.extractionMethod,
+            reviewStatus: figLegibility,
+            explicitExtractionStatus: figOverride?.override.extractionStatus,
+            explicitVerificationStatus: figOverride?.override.validationStatus,
+          });
 
           const figRecord: FigureRecord = FigureRecordSchema.parse({
             schemaVersion: SCHEMA_VERSION,
@@ -569,9 +663,10 @@ export async function runFigures(
             sourceId: source.sourceId,
             physicalPage: page,
             printedPage: pageRecord.printedPage,
-            title: reg.title,
-            caption: reg.caption,
-            figureKind: reg.figureKind,
+            title: effectiveTitle,
+            caption: effectiveCaption,
+            captionSource: effectiveCaptionSource,
+            figureKind: effectiveKind,
             crop: {
               coordinateSystem: "pixel_top_left",
               pageWidthPx: cropped.pageWidthPx,
@@ -585,7 +680,10 @@ export async function runFigures(
             masterAsset: cropped.masterAsset,
             webAsset: cropped.webAsset,
             legibilityReview: figLegibility,
+            extractionStatus: figDual.extractionStatus,
+            verificationStatus: figDual.verificationStatus,
             publicationStatus: source.publicationStatus,
+            ...(figOverride?.override.notes ? { notes: figOverride.override.notes } : {}),
           });
 
           await writeJsonAtomic(figJsonPath, figRecord);
@@ -596,8 +694,13 @@ export async function runFigures(
           );
           pageFigureIds.push(figId);
 
-          if (reg.isTableVisual) {
-            const tblId = makeTableId(source.sourceId, page, i + 1);
+          if (effectiveIsTable) {
+            const tblId = makeTableId(source.sourceId, page, figNum);
+            const tableOverride = await loadTableOverride(repoRoot, source.sourceId, tblId);
+            if (tableOverride?.override.suppress) {
+              continue;
+            }
+
             const safeTbl = tblId.replace(/:/g, "_");
             const tblJsonPath = path.join(paths.tablesDir, `${safeTbl}.json`);
             const parsedTable = extractMultiBlockTableFromTsv(
@@ -610,14 +713,16 @@ export async function runFigures(
 
             let columns = parsedTable.columns;
             let rows = parsedTable.rows;
+            let title = effectiveTableTitle ?? effectiveTitle;
             let reviewStatus: TableRecord["reviewStatus"] = "pending_review";
             let overrideApplied: string | undefined;
             const warnings = [...parsedTable.warnings];
 
-            const tableOverride = await loadTableOverride(repoRoot, source.sourceId, tblId);
             if (tableOverride) {
               const ov = tableOverride.override;
+              if (ov.title) title = ov.title;
               if (ov.columns) columns = ov.columns;
+              if (ov.rows) rows = ov.rows;
               if (ov.rowPatches) {
                 for (const patch of ov.rowPatches) {
                   const rowIdx = rows.findIndex((r) =>
@@ -633,6 +738,7 @@ export async function runFigures(
               if (ov.reviewStatus) reviewStatus = ov.reviewStatus;
               overrideApplied = tableOverride.relativePath;
               warnings.push(`Aplicado override verificado: ${tableOverride.relativePath}`);
+              if (ov.notes) warnings.push(ov.notes);
             }
 
             // Normalize every row length to columns.length (pop trailing empty padding first)
@@ -656,18 +762,45 @@ export async function runFigures(
               return trimmed;
             });
 
+            const tblDual = resolveDualStatuses({
+              extractionMethod: pageRecord.extractionMethod,
+              reviewStatus,
+              hasOverrideMarkdownOrLayout: Boolean(
+                tableOverride?.override.columns ||
+                  tableOverride?.override.rows ||
+                  tableOverride?.override.rowPatches,
+              ),
+              explicitExtractionStatus: tableOverride?.override.extractionStatus,
+              explicitVerificationStatus: tableOverride?.override.validationStatus,
+            });
+            const quality = assessTableReconstructionQuality({
+              columns,
+              rows,
+              hasOverride: Boolean(tableOverride),
+              isHumanVerified: tblDual.verificationStatus === "human_verified",
+              lowConfWarningCount: parsedTable.lowConfCount,
+            });
+
             const tableRecord: TableRecord = TableRecordSchema.parse({
               schemaVersion: SCHEMA_VERSION,
               tableId: tblId,
               sourceId: source.sourceId,
               physicalPage: page,
               printedPage: pageRecord.printedPage,
-              title: reg.tableTitle ?? reg.title,
+              title,
               visualReferenceFigureId: figId,
               columns,
               rows,
               extractionMethod: pageRecord.extractionMethod,
               reviewStatus,
+              extractionStatus:
+                quality.reconstructionQuality === "visual_only" && !tableOverride
+                  ? "visual_only"
+                  : tblDual.extractionStatus,
+              verificationStatus: tblDual.verificationStatus,
+              reconstructionQuality: quality.reconstructionQuality,
+              tableCategory: reg.tableCategory,
+              qualityMetrics: quality.metrics,
               publicationStatus: source.publicationStatus,
               ...(overrideApplied ? { overrideApplied } : {}),
               warnings,
@@ -676,6 +809,26 @@ export async function runFigures(
             await writeJsonAtomic(tblJsonPath, tableRecord);
             outputPaths.push(path.relative(repoRoot, tblJsonPath).replace(/\\/g, "/"));
             pageTableIds.push(tblId);
+          }
+        }
+
+        // Remove stale per-page figure/table artifacts left behind by earlier runs with more regions
+        const keptFigSet = new Set(pageFigureIds);
+        const keptTblSet = new Set(pageTableIds);
+        for (let k = 1; k <= 12; k++) {
+          const candFig = makeFigureId(source.sourceId, page, k);
+          if (!keptFigSet.has(candFig)) {
+            const slug = candFig.replace(/:/g, "_");
+            await Promise.all([
+              fsp.rm(path.join(paths.figuresDir, `${slug}.json`), { force: true }),
+              fsp.rm(path.join(paths.figureAssetsDir, `${slug}.master.png`), { force: true }),
+              fsp.rm(path.join(paths.figureAssetsDir, `${slug}.web.webp`), { force: true }),
+            ]);
+          }
+          const candTbl = makeTableId(source.sourceId, page, k);
+          if (!keptTblSet.has(candTbl)) {
+            const tblSlug = candTbl.replace(/:/g, "_");
+            await fsp.rm(path.join(paths.tablesDir, `${tblSlug}.json`), { force: true });
           }
         }
 

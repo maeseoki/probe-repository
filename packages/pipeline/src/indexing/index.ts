@@ -336,6 +336,8 @@ export async function runExport(options: {
         ...u,
         figureIds: figs.map((f) => f.figureId),
         tableIds: tabs.map((t) => t.tableId),
+        extractionStatus: u.extractionStatus,
+        verificationStatus: u.verificationStatus,
         webUrl,
         markdownUrl: mdUrl,
         contentSha256: sha256Buffer(body),
@@ -410,6 +412,9 @@ export async function runExport(options: {
         columnCount: tbl.columns.length,
         extractionMethod: tbl.extractionMethod,
         reviewStatus: tbl.reviewStatus,
+        extractionStatus: tbl.extractionStatus,
+        verificationStatus: tbl.verificationStatus,
+        reconstructionQuality: tbl.reconstructionQuality,
         publicationStatus: tbl.publicationStatus,
         visualFigureUrl: refFig
           ? formatPublicMediaUrl(
@@ -435,6 +440,8 @@ export async function runExport(options: {
         contentType: page.contentType,
         extractionMethod: page.extractionMethod,
         reviewStatus: page.reviewStatus,
+        extractionStatus: page.extractionStatus,
+        verificationStatus: page.verificationStatus,
         ocrMeanConfidence: page.ocrMeanConfidence,
         anomalies: page.anomalies,
         pageWebUrl: page.pageImageWebPath

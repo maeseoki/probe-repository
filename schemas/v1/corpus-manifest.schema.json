@@ -93,6 +93,20 @@
                   "minimum": 0
                 }
               },
+              "byExtractionStatus": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "byVerificationStatus": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
               "storageBytesByArtifact": {
                 "type": "object",
                 "additionalProperties": {
@@ -123,6 +137,20 @@
           "minItems": 1
         },
         "totalsByReviewStatus": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "totalsByExtractionStatus": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "totalsByVerificationStatus": {
           "type": "object",
           "additionalProperties": {
             "type": "integer",

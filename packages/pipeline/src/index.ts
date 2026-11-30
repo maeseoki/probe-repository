@@ -14,6 +14,7 @@ export * from "./segmentation/index.js";
 export * from "./extraction/index.js";
 export * from "./ocr/index.js";
 export * from "./figures/index.js";
+export * from "./figures/table-detector.js";
 export * from "./conversion/index.js";
 export * from "./review/index.js";
 export * from "./validation/index.js";

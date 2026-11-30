@@ -67,9 +67,11 @@ export function extractPrintedPageFromEdges(options: {
   headerLines: ScaledLine[];
   footerLines: ScaledLine[];
 }): PrintedPageExtraction {
+  const normalizeDashes = (raw: string) =>
+    raw.replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D—–]+/g, "-");
   const headerText = options.headerLines.map((l) => l.text).join(" | ").trim();
   const footerText = options.footerLines.map((l) => l.text).join(" | ").trim();
-  const combined = `${headerText} ${footerText}`.trim();
+  const combined = normalizeDashes(`${headerText} ${footerText}`.trim());
 
   if (options.sourceId === "ford-workshop-es") {
     if (options.physicalPage >= 1472 && options.physicalPage <= 1477) {

@@ -242,3 +242,148 @@ export async function generatePageWebDerivative(options: {
     sha256: sha,
   };
 }
+
+export interface ScanCorruptionBand {
+  startRatio: number;
+  endRatio: number;
+  reason: "flat_gray_band" | "vertical_streak_smear";
+}
+
+export interface ScanCorruptionResult {
+  corrupted: boolean;
+  bandFraction: number;
+  bands: ScanCorruptionBand[];
+}
+
+/**
+ * Detect internal horizontal scan-band corruption (flat gray blocks or vertical streak smears)
+ * inside a rasterized page while ignoring white paper margins and normal line drawings.
+ */
+export async function detectScanCorruptionBands(
+  imagePath: string,
+): Promise<ScanCorruptionResult> {
+  const sampleW = 160;
+  const sampleH = 220;
+  const { data, info } = await sharp(imagePath, { limitInputPixels: false })
+    .grayscale()
+    .resize(sampleW, sampleH, { fit: "fill" })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const x0 = Math.floor(info.width * 0.1);
+  const x1 = Math.ceil(info.width * 0.9);
+  const colCount = Math.max(1, x1 - x0);
+  const yStart = Math.floor(info.height * 0.04);
+  const yEnd = Math.ceil(info.height * 0.96);
+
+  const rowStats: Array<{
+    y: number;
+    mean: number;
+    stddev: number;
+    rowDelta: number;
+  }> = [];
+
+  for (let y = yStart; y < yEnd; y++) {
+    let sum = 0;
+    let deltaSum = 0;
+    for (let x = x0; x < x1; x++) {
+      const val = data[y * info.width + x] ?? 255;
+      sum += val;
+      if (y > yStart) {
+        const prev = data[(y - 1) * info.width + x] ?? 255;
+        deltaSum += Math.abs(val - prev);
+      }
+    }
+    const mean = sum / colCount;
+    let sq = 0;
+    for (let x = x0; x < x1; x++) {
+      const val = data[y * info.width + x] ?? 255;
+      const diff = val - mean;
+      sq += diff * diff;
+    }
+    const stddev = Math.sqrt(sq / colCount);
+    const rowDelta = y > yStart ? deltaSum / colCount : 999;
+    rowStats.push({ y, mean, stddev, rowDelta });
+  }
+
+  const sortedMeans = [...rowStats.map((r) => r.mean)].sort((a, b) => a - b);
+  const paperLum = sortedMeans[Math.floor(sortedMeans.length * 0.85)] ?? 220;
+  // Dark full-bleed covers (e.g. Haynes glossy front cover) are not paper-margin scan defects
+  if (paperLum < 185) {
+    return {
+      corrupted: false,
+      bandFraction: 0,
+      bands: [],
+    };
+  }
+  const maxBandLum = Math.min(195, paperLum - 22);
+
+  const minRunRows = Math.max(16, Math.round(info.height * 0.08));
+  const minStreakRows = Math.max(20, Math.round(info.height * 0.1));
+  const bands: ScanCorruptionBand[] = [];
+
+  const collectRuns = (
+    predicate: (r: (typeof rowStats)[number]) => boolean,
+    thresholdRows: number,
+    reason: ScanCorruptionBand["reason"],
+  ) => {
+    let runStart: number | null = null;
+    for (let i = 0; i < rowStats.length; i++) {
+      const row = rowStats[i]!;
+      if (predicate(row)) {
+        if (runStart === null) runStart = row.y;
+      } else if (runStart !== null) {
+        const prevY = rowStats[i - 1]!.y;
+        if (prevY - runStart + 1 >= thresholdRows) {
+          bands.push({
+            startRatio: Math.round((runStart / info.height) * 1000) / 1000,
+            endRatio: Math.round(((prevY + 1) / info.height) * 1000) / 1000,
+            reason,
+          });
+        }
+        runStart = null;
+      }
+    }
+    if (runStart !== null) {
+      const lastY = rowStats[rowStats.length - 1]!.y;
+      if (lastY - runStart + 1 >= thresholdRows) {
+        bands.push({
+          startRatio: Math.round((runStart / info.height) * 1000) / 1000,
+          endRatio: Math.round(((lastY + 1) / info.height) * 1000) / 1000,
+          reason,
+        });
+      }
+    }
+  };
+
+  collectRuns(
+    (r) => r.mean >= 35 && r.mean <= maxBandLum && r.stddev < 6.0,
+    minRunRows,
+    "flat_gray_band",
+  );
+  collectRuns(
+    (r) => r.mean >= 35 && r.mean <= maxBandLum && r.rowDelta < 1.2 && r.stddev >= 6.0 && r.stddev < 35,
+    minStreakRows,
+    "vertical_streak_smear",
+  );
+
+  // Merge overlapping ratio intervals for accurate fraction calculation
+  const sorted = [...bands].sort((a, b) => a.startRatio - b.startRatio);
+  const merged: Array<{ start: number; end: number }> = [];
+  for (const b of sorted) {
+    const last = merged[merged.length - 1];
+    if (!last || b.startRatio > last.end) {
+      merged.push({ start: b.startRatio, end: b.endRatio });
+    } else {
+      last.end = Math.max(last.end, b.endRatio);
+    }
+  }
+  const bandFraction =
+    Math.round(merged.reduce((acc, m) => acc + (m.end - m.start), 0) * 1000) / 1000;
+
+  return {
+    corrupted: bands.length > 0,
+    bandFraction,
+    bands,
+  };
+}

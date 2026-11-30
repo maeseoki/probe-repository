@@ -4,7 +4,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import {
   CheckpointSchema,
+  ChunkIndexItemSchema,
   CorpusManifestSchema,
+  DeclarativeOverrideSchema,
   DocumentIndexItemSchema,
   DocumentTreeSchema,
   ExportProfilesConfigSchema,
@@ -13,12 +15,15 @@ import {
   InventoryManifestSchema,
   PageIndexItemSchema,
   PageRecordSchema,
+  QueryBenchmarkItemSchema,
   ReviewQueueItemSchema,
   SectionIndexItemSchema,
   SectionUnitFrontmatterSchema,
+  SemanticChunkSchema,
   SourceRegistrySchema,
   TableIndexItemSchema,
   TableRecordSchema,
+  TechnicalRecordSchema,
 } from "./schemas.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -40,11 +45,16 @@ export const SCHEMA_EXPORTS = [
     schema: DocumentIndexItemSchema.or(SectionIndexItemSchema)
       .or(FigureIndexItemSchema)
       .or(TableIndexItemSchema)
-      .or(PageIndexItemSchema),
+      .or(PageIndexItemSchema)
+      .or(ChunkIndexItemSchema),
   },
   { filename: "corpus-manifest.schema.json", name: "CorpusManifest", schema: CorpusManifestSchema },
   { filename: "review-queue-item.schema.json", name: "ReviewQueueItem", schema: ReviewQueueItemSchema },
   { filename: "export-profiles.schema.json", name: "ExportProfilesConfig", schema: ExportProfilesConfigSchema },
+  { filename: "declarative-override.schema.json", name: "DeclarativeOverride", schema: DeclarativeOverrideSchema },
+  { filename: "semantic-chunk.schema.json", name: "SemanticChunk", schema: SemanticChunkSchema },
+  { filename: "technical-record.schema.json", name: "TechnicalRecord", schema: TechnicalRecordSchema },
+  { filename: "query-benchmark-item.schema.json", name: "QueryBenchmarkItem", schema: QueryBenchmarkItemSchema },
 ] as const;
 
 export function buildJsonSchemaObjects() {

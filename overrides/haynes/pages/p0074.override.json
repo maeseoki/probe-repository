@@ -1,11 +1,35 @@
 {
-  "pageId": "page:haynes:p0074",
-  "verifiedBy": "Sol (visual inspection against p0074.master.png)",
-  "verifiedAt": "2026-11-30",
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0074",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0074",
+  "sourceId": "haynes",
+  "physicalPage": 74,
   "printedPage": "2B-1",
-  "printedPageConfidence": "verified",
-  "reviewStatus": "reviewed",
-  "verifiedNotes": [
-    "Verificado visualmente en p0074.master.png: cilindrada V6 = 152.2 cubic inches (2.5 liters) (OCR leyo 462.2 / 2.6) y orden de encendido = 1-2-3-4-5-6 (OCR leyo 1-2-3-4-6-6)."
-  ]
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "visual-auditor",
+    "timestamp": "2026-11-30T10:00:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "auto_extracted",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0074.master.png"
+  ],
+  "originalExtractedContent": {
+    "notes": "OCR crudo leyo cilindrada V6 462.2 / 2.6 litros y orden de encendido 1-2-3-4-6-6."
+  },
+  "correctedContent": {
+    "printedPage": "2B-1",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "verifiedNotes": [
+      "Verificado visualmente en p0074.master.png: cilindrada V6 = 152.2 cubic inches (2.5 liters) (OCR leyo 462.2 / 2.6) y orden de encendido = 1-2-3-4-5-6 (OCR leyo 1-2-3-4-6-6)."
+    ]
+  },
+  "correctionReason": "Corrección visual de cilindrada y orden de encendido del V6 2.5L KL-DE frente a errores numéricos del OCR.",
+  "pendingUncertainties": []
 }

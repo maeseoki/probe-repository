@@ -1,0 +1,102 @@
+{
+  "$ref": "definitions/QueryBenchmarkItem",
+  "definitions": {
+    "QueryBenchmarkItem": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0",
+          "default": "1.0.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^q\\d{2}-[a-z0-9-]+$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "es",
+            "en",
+            "mixed"
+          ]
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1
+        },
+        "applicabilityTarget": {
+          "type": "object",
+          "properties": {
+            "years": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            },
+            "engines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "expectedDomains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "expectedKeywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "expectedSourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "expectedPagesOrIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "expectUnanswerableOrPartial": {
+          "type": "boolean",
+          "default": false
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "language",
+        "query",
+        "applicabilityTarget"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

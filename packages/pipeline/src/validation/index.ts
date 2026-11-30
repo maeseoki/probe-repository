@@ -6,6 +6,7 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import {
   CorpusManifestSchema,
+  DeclarativeOverrideSchema,
   DocumentTreeSchema,
   FigureRecordSchema,
   InventoryManifestSchema,
@@ -307,6 +308,104 @@ export async function runValidation(options: {
     ...(await walkFiles(path.join(repoRoot, "knowledge"))).filter((f) => f.endsWith(".md")),
     ...(await walkFiles(path.join(repoRoot, "projects"))).filter((f) => f.endsWith(".md")),
   ];
+
+  // 3.5 Validate declarative overrides and enforce strict human_verified policy
+  const humanApprovedOverridePaths = new Set<string>();
+  const overrideFiles = (await walkFiles(path.join(repoRoot, "overrides"))).filter((f) =>
+    f.endsWith(".override.json"),
+  );
+  for (const ovFile of overrideFiles) {
+    const rel = path.relative(repoRoot, ovFile).replace(/\\/g, "/");
+    try {
+      const ov = DeclarativeOverrideSchema.parse(
+        JSON.parse(await fsp.readFile(ovFile, "utf8")),
+      );
+      const hasHumanSignoff =
+        ov.reviewer.reviewerType === "human" || ov.crossCheck?.reviewerType === "human";
+      const claimsHuman =
+        ov.validationStatus === "human_verified" ||
+        ov.correctedContent.reviewStatus === "human_verified";
+
+      if (claimsHuman && !hasHumanSignoff) {
+        errors.push({
+          severity: "error",
+          file: rel,
+          message: `Override claims human_verified without human reviewerType (got reviewerType='${ov.reviewer.reviewerType}')`,
+        });
+      }
+      if (hasHumanSignoff && ov.validationStatus === "human_verified") {
+        humanApprovedOverridePaths.add(rel);
+      }
+
+      for (const evPath of ov.visualEvidence) {
+        const evAbs = path.join(repoRoot, evPath);
+        if (!fs.existsSync(evAbs)) {
+          warnings.push({
+            severity: "warning",
+            file: rel,
+            message: `Override visualEvidence path not present locally: ${evPath}`,
+          });
+        }
+      }
+    } catch (err) {
+      errors.push({
+        severity: "error",
+        file: rel,
+        message: `Invalid DeclarativeOverride schema: ${err instanceof Error ? err.message : String(err)}`,
+      });
+    }
+  }
+
+  for (const { rel, pageRec } of pageRecordsToVerify) {
+    const claimsHuman =
+      pageRec.reviewStatus === "human_verified" ||
+      pageRec.verificationStatus === "human_verified";
+    if (
+      claimsHuman &&
+      pageRec.extractionMethod !== "manual_curation" &&
+      pageRec.extractionMethod !== "manual_transcription" &&
+      (!pageRec.overrideApplied || !humanApprovedOverridePaths.has(pageRec.overrideApplied))
+    ) {
+      errors.push({
+        severity: "error",
+        file: rel,
+        message: `PageRecord claims human_verified without a human-signed override (${pageRec.overrideApplied ?? "none"})`,
+      });
+    }
+  }
+
+  for (const tbl of tablesById.values()) {
+    const claimsHuman =
+      tbl.reviewStatus === "human_verified" || tbl.verificationStatus === "human_verified";
+    if (
+      claimsHuman &&
+      tbl.extractionMethod !== "manual_curation" &&
+      tbl.extractionMethod !== "manual_transcription" &&
+      (!tbl.overrideApplied || !humanApprovedOverridePaths.has(tbl.overrideApplied))
+    ) {
+      errors.push({
+        severity: "error",
+        file: `corpus/${tbl.sourceId}/tables/${tbl.tableId}`,
+        message: `TableRecord claims human_verified without a human-signed override (${tbl.overrideApplied ?? "none"})`,
+      });
+    }
+  }
+
+  for (const fig of figuresById.values()) {
+    if (
+      fig.legibilityReview === "human_verified" ||
+      fig.verificationStatus === "human_verified"
+    ) {
+      const ovCandidate = `overrides/${fig.sourceId}/figures/${fig.figureId.replace(/:/g, "_")}.override.json`;
+      if (!humanApprovedOverridePaths.has(ovCandidate)) {
+        errors.push({
+          severity: "error",
+          file: `corpus/${fig.sourceId}/figures/${fig.figureId}`,
+          message: `FigureRecord claims human_verified without human-signed figure override (${ovCandidate})`,
+        });
+      }
+    }
+  }
 
   const seenUnitIds = new Map<string, string>();
 

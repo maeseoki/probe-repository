@@ -166,10 +166,36 @@
             "partially_recovered",
             "illegible_or_damaged",
             "reviewed",
+            "agent_reviewed",
+            "multi_agent_cross_checked",
+            "unresolved_illegible",
             "human_verified",
             "disputed"
           ],
           "default": "unreviewed"
+        },
+        "extractionStatus": {
+          "type": "string",
+          "enum": [
+            "auto_extracted",
+            "ocr_fallback",
+            "layout_reconstructed",
+            "partially_recovered",
+            "visual_only",
+            "illegible_or_damaged",
+            "blank_or_divider"
+          ]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "agent_reviewed",
+            "multi_agent_cross_checked",
+            "disputed",
+            "human_verified",
+            "unresolved_illegible"
+          ]
         },
         "anomalies": {
           "type": "array",
