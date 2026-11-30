@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Schemas, Tests & Public Site Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.1
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck workspace
+        run: pnpm typecheck
+
+      - name: Verify generated JSON Schemas are up to date
+        run: |
+          pnpm --filter @probe/core generate:schemas
+          git diff --exit-code schemas/
+
+      - name: Run unit and integration tests
+        run: pnpm test
+
+      - name: Build static site with public profile
+        env:
+          PROBE_PROFILE: public
+        run: pnpm --filter @probe/site build
+
+      - name: Verify no private corpus or manual content leaked into site/dist
+        run: |
+          if [ -d "site/dist/media/corpus" ]; then
+            echo "ERROR: site/dist/media/corpus must not exist in public build!"
+            exit 1
+          fi
+          if [ -d "site/dist/md/manuals" ]; then
+            echo "ERROR: site/dist/md/manuals must not exist in public build!"
+            exit 1
+          fi
+          if [ -d "site/dist/manuals" ] && [ -n "$(find site/dist/manuals -mindepth 2 -type d 2>/dev/null)" ]; then
+            echo "ERROR: site/dist/manuals contains private chapter/section routes in public build!"
+            exit 1
+          fi
+          echo "Public build privacy check passed."

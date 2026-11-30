@@ -1,0 +1,277 @@
+{
+  "$ref": "definitions/SourceRegistry",
+  "definitions": {
+    "SourceRegistry": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "updatedAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "$ref": "4/schemaVersion"
+              },
+              "sourceId": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sourceUrn": {
+                "type": "string",
+                "pattern": "^src:[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "originalFilename": {
+                "type": "string",
+                "minLength": 1
+              },
+              "relativePath": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "sizeBytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pageCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "pdfVersion": {
+                "type": "string",
+                "minLength": 1
+              },
+              "edition": {
+                "type": "string",
+                "minLength": 1,
+                "default": "unknown"
+              },
+              "publisher": {
+                "type": "string",
+                "minLength": 1,
+                "default": "unknown"
+              },
+              "publicationDate": {
+                "type": "string",
+                "minLength": 1,
+                "default": "unknown"
+              },
+              "scanOrCreationDate": {
+                "type": "string",
+                "minLength": 1,
+                "default": "unknown"
+              },
+              "languages": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "minItems": 1
+              },
+              "applicability": {
+                "type": "object",
+                "properties": {
+                  "make": {
+                    "type": "string",
+                    "enum": [
+                      "Ford",
+                      "Mazda",
+                      "unknown"
+                    ],
+                    "default": "Ford"
+                  },
+                  "model": {
+                    "type": "string",
+                    "enum": [
+                      "Probe",
+                      "MX-6",
+                      "626",
+                      "Probe / MX-6",
+                      "unknown"
+                    ],
+                    "default": "Probe"
+                  },
+                  "generation": {
+                    "type": "string",
+                    "enum": [
+                      "1G (1988-1992)",
+                      "2G (1993-1997)",
+                      "1G/2G",
+                      "unknown"
+                    ],
+                    "default": "unknown"
+                  },
+                  "years": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "integer",
+                            "minimum": 1985,
+                            "maximum": 2005
+                          },
+                          "to": {
+                            "type": "integer",
+                            "minimum": 1985,
+                            "maximum": 2005
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "to"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "string",
+                        "const": "unknown"
+                      }
+                    ],
+                    "default": "unknown"
+                  },
+                  "engines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "FS-DE 2.0L I4",
+                        "KL-DE 2.5L V6",
+                        "KL-ZE 2.5L V6",
+                        "F2 2.2L I4",
+                        "F2T 2.2L Turbo I4",
+                        "3.0L Vulcan V6",
+                        "unknown"
+                      ]
+                    },
+                    "minItems": 1,
+                    "default": [
+                      "unknown"
+                    ]
+                  },
+                  "transmissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "G25M-R 5MT",
+                        "F4A-EL 4AT",
+                        "CD4E 4AT",
+                        "G5M-R 5MT",
+                        "unknown"
+                      ]
+                    },
+                    "minItems": 1,
+                    "default": [
+                      "unknown"
+                    ]
+                  },
+                  "markets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "US/Canada",
+                        "Europe",
+                        "Spain/ES",
+                        "Japan",
+                        "Global",
+                        "unknown"
+                      ]
+                    },
+                    "minItems": 1,
+                    "default": [
+                      "unknown"
+                    ]
+                  },
+                  "notes": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "publicationStatus": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "private_only",
+                  "restricted_unknown"
+                ]
+              },
+              "copyrightNotes": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hasBookmarks": {
+                "type": "boolean"
+              },
+              "hasPageLabels": {
+                "type": "boolean"
+              },
+              "hasEmbeddedDigitalText": {
+                "type": "boolean"
+              },
+              "ocrStatus": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "partial",
+                  "full",
+                  "unknown"
+                ]
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "sourceId",
+              "sourceUrn",
+              "title",
+              "originalFilename",
+              "relativePath",
+              "sha256",
+              "sizeBytes",
+              "pageCount",
+              "pdfVersion",
+              "languages",
+              "applicability",
+              "publicationStatus",
+              "copyrightNotes",
+              "hasBookmarks",
+              "hasPageLabels",
+              "hasEmbeddedDigitalText",
+              "ocrStatus"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "updatedAt",
+        "sources"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

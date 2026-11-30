@@ -1,0 +1,153 @@
+{
+  "$ref": "definitions/PageRecord",
+  "definitions": {
+    "PageRecord": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "pageId": {
+          "type": "string",
+          "pattern": "^page:[a-z0-9-]+:p\\d{4,}$"
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "physicalPage": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "printedPage": {
+          "type": "string",
+          "minLength": 1,
+          "default": "unknown"
+        },
+        "printedPageConfidence": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "inferred",
+            "unknown"
+          ],
+          "default": "unknown"
+        },
+        "segmentId": {
+          "type": "string"
+        },
+        "sectionId": {
+          "type": "string",
+          "pattern": "^sec:[a-z0-9-]+:[a-z0-9-]+$"
+        },
+        "contentType": {
+          "type": "string",
+          "enum": [
+            "digital_text",
+            "scanned_text",
+            "mixed",
+            "table",
+            "schematic",
+            "diagram",
+            "photograph",
+            "blank_or_divider",
+            "unknown"
+          ]
+        },
+        "extractionMethod": {
+          "type": "string",
+          "enum": [
+            "digital_pdf",
+            "ocr_tesseract",
+            "hybrid",
+            "manual_transcription",
+            "manual_curation",
+            "unknown"
+          ]
+        },
+        "ocrRequired": {
+          "type": "boolean"
+        },
+        "ocrLanguage": {
+          "type": "string"
+        },
+        "ocrMeanConfidence": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "textLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rawDigitalTextPath": {
+          "type": "string"
+        },
+        "rawOcrTextPath": {
+          "type": "string"
+        },
+        "rawOcrTsvPath": {
+          "type": "string"
+        },
+        "pageImageMasterPath": {
+          "type": "string"
+        },
+        "figureIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^fig:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
+          },
+          "default": []
+        },
+        "tableIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^tbl:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
+          },
+          "default": []
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": [
+            "unreviewed",
+            "pending_review",
+            "auto_extracted",
+            "human_verified",
+            "disputed"
+          ],
+          "default": "unreviewed"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "pageId",
+        "sourceId",
+        "physicalPage",
+        "contentType",
+        "extractionMethod",
+        "ocrRequired",
+        "textLength"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

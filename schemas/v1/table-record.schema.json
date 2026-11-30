@@ -1,0 +1,117 @@
+{
+  "$ref": "definitions/TableRecord",
+  "definitions": {
+    "TableRecord": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "tableId": {
+          "type": "string",
+          "pattern": "^tbl:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "physicalPage": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "printedPage": {
+          "type": "string",
+          "minLength": 1,
+          "default": "unknown"
+        },
+        "sectionId": {
+          "type": "string",
+          "pattern": "^sec:[a-z0-9-]+:[a-z0-9-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "visualReferenceFigureId": {
+          "type": "string",
+          "pattern": "^fig:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "extractionMethod": {
+          "type": "string",
+          "enum": [
+            "digital_pdf",
+            "ocr_tesseract",
+            "hybrid",
+            "manual_transcription",
+            "manual_curation",
+            "unknown"
+          ]
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": [
+            "unreviewed",
+            "pending_review",
+            "auto_extracted",
+            "human_verified",
+            "disputed"
+          ],
+          "default": "pending_review"
+        },
+        "publicationStatus": {
+          "type": "string",
+          "enum": [
+            "public",
+            "private_only",
+            "restricted_unknown"
+          ],
+          "default": "private_only"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "tableId",
+        "sourceId",
+        "physicalPage",
+        "title",
+        "visualReferenceFigureId",
+        "columns",
+        "rows",
+        "extractionMethod"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

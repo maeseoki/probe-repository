@@ -1,0 +1,396 @@
+{
+  "$ref": "definitions/InventoryManifest",
+  "definitions": {
+    "InventoryManifest": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "generatedAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment": {
+          "type": "object",
+          "properties": {
+            "os": {
+              "type": "string",
+              "minLength": 1
+            },
+            "nodeVersion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toolsChecked": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "os",
+            "nodeVersion",
+            "toolsChecked"
+          ],
+          "additionalProperties": false
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "originalFilename": {
+                "type": "string",
+                "minLength": 1
+              },
+              "relativePath": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "sizeBytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pageCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "pdfVersion": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pdfInfoMetadata": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "identity": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "edition": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "publisher": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "publicationDate": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scanOrCreationDate": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "languages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "minItems": 1
+                  },
+                  "publicationStatus": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "private_only",
+                      "restricted_unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "edition",
+                  "publisher",
+                  "publicationDate",
+                  "scanOrCreationDate",
+                  "languages",
+                  "publicationStatus"
+                ],
+                "additionalProperties": false
+              },
+              "structure": {
+                "type": "object",
+                "properties": {
+                  "hasOutlines": {
+                    "type": "boolean"
+                  },
+                  "hasPageLabels": {
+                    "type": "boolean"
+                  },
+                  "hasStructTreeRoot": {
+                    "type": "boolean"
+                  },
+                  "hasXmpMetadata": {
+                    "type": "boolean"
+                  },
+                  "printedPageNumberingPattern": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "tocPhysicalPages": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "required": [
+                  "hasOutlines",
+                  "hasPageLabels",
+                  "hasStructTreeRoot",
+                  "hasXmpMetadata",
+                  "printedPageNumberingPattern",
+                  "tocPhysicalPages"
+                ],
+                "additionalProperties": false
+              },
+              "contentDistribution": {
+                "type": "object",
+                "properties": {
+                  "digitalTextPages": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "emptyFontLayerPages": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "priorOcrPages": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "scannedImageOnlyPages": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "mixedPages": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "blankOrDividerCandidates": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "required": [
+                  "digitalTextPages",
+                  "emptyFontLayerPages",
+                  "priorOcrPages",
+                  "scannedImageOnlyPages",
+                  "mixedPages",
+                  "blankOrDividerCandidates"
+                ],
+                "additionalProperties": false
+              },
+              "imaging": {
+                "type": "object",
+                "properties": {
+                  "mediaBoxDistribution": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "rotations": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "streamFilters": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "colorSpaces": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "nominalDpi": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "effectiveDpi": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pixelDimensionsSummary": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "qualityAssessment": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "mediaBoxDistribution",
+                  "rotations",
+                  "streamFilters",
+                  "colorSpaces",
+                  "nominalDpi",
+                  "effectiveDpi",
+                  "pixelDimensionsSummary",
+                  "qualityAssessment"
+                ],
+                "additionalProperties": false
+              },
+              "detectedContentTypes": {
+                "type": "object",
+                "properties": {
+                  "hasTables": {
+                    "type": "boolean"
+                  },
+                  "hasPhotographs": {
+                    "type": "boolean"
+                  },
+                  "hasMechanicalDiagrams": {
+                    "type": "boolean"
+                  },
+                  "hasElectricalSchematics": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "hasTables",
+                  "hasPhotographs",
+                  "hasMechanicalDiagrams",
+                  "hasElectricalSchematics"
+                ],
+                "additionalProperties": false
+              },
+              "anomalies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "blank_or_divider",
+                        "empty_font_layer",
+                        "synthetic_mediabox",
+                        "rotated",
+                        "skewed",
+                        "low_resolution",
+                        "dense_schematic",
+                        "damaged_or_illegible",
+                        "other"
+                      ]
+                    },
+                    "details": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "kind",
+                    "details"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "pilotSamplePages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "printedPage": {
+                      "type": "string",
+                      "minLength": 1,
+                      "default": "unknown"
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1
+                    },
+                    "rationale": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "categories",
+                    "rationale"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "sourceId",
+              "originalFilename",
+              "relativePath",
+              "sha256",
+              "sizeBytes",
+              "pageCount",
+              "pdfVersion",
+              "pdfInfoMetadata",
+              "identity",
+              "structure",
+              "contentDistribution",
+              "imaging",
+              "detectedContentTypes",
+              "anomalies",
+              "pilotSamplePages"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "generatedAt",
+        "environment",
+        "sources"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

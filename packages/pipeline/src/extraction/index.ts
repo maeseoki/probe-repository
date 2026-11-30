@@ -1,0 +1,208 @@
+import path from "node:path";
+import {
+  PageRecordSchema,
+  SCHEMA_VERSION,
+  makePageId,
+  padPageNumber,
+  type PageRecord,
+} from "@probe/core";
+import {
+  loadOrCreateCheckpoint,
+  markCheckpointItem,
+  saveCheckpoint,
+  shouldSkipCheckpointItem,
+} from "../adapters/checkpoint.js";
+import {
+  runWithConcurrency,
+  sha256Buffer,
+  writeJsonAtomic,
+} from "../adapters/fs-atomic.js";
+import { pdfimagesList, pdftotextPageRange } from "../adapters/poppler.adapter.js";
+import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
+import {
+  computeToolFingerprint,
+  getCorpusPaths,
+  loadInventoryManifest,
+  loadSourceRegistry,
+  resolveTargetPagesForSource,
+  selectSources,
+  type StageRunSummary,
+  type StageSelectionOptions,
+} from "../shared.js";
+
+function parseImageSizeBytes(sizeLabel: string): number | null {
+  const m = sizeLabel.trim().match(/^([\d.]+)([KMG]?)$/i);
+  if (!m) return null;
+  const val = Number.parseFloat(m[1]!);
+  const unit = (m[2] ?? "").toUpperCase();
+  if (!Number.isFinite(val)) return null;
+  if (unit === "K") return Math.round(val * 1024);
+  if (unit === "M") return Math.round(val * 1024 * 1024);
+  if (unit === "G") return Math.round(val * 1024 * 1024 * 1024);
+  return Math.round(val);
+}
+
+export async function runExtraction(
+  options: StageSelectionOptions = {},
+): Promise<StageRunSummary[]> {
+  const repoRoot = options.repoRoot ?? DEFAULT_REPO_ROOT;
+  const registry = await loadSourceRegistry(repoRoot);
+  const inventory = await loadInventoryManifest(repoRoot);
+  const sources = selectSources(registry, options.sourceIds);
+  const toolFingerprint = await computeToolFingerprint(repoRoot);
+  const concurrency = Math.max(1, options.concurrency ?? 2);
+  const summaries: StageRunSummary[] = [];
+
+  for (const source of sources) {
+    const startedAt = performance.now();
+    const paths = getCorpusPaths(repoRoot, source.sourceId);
+    const pdfPath = path.join(repoRoot, source.relativePath);
+    const invEntry = inventory?.sources.find((s) => s.sourceId === source.sourceId);
+    const targetPages = resolveTargetPagesForSource(source, invEntry, options.pages);
+
+    const cp = await loadOrCreateCheckpoint({
+      repoRoot,
+      sourceId: source.sourceId,
+      stage: "extract",
+      sourceSha256: source.sha256,
+      toolVersionFingerprint: toolFingerprint,
+    });
+
+    let processedItems = 0;
+    let skippedCachedItems = 0;
+    let failedItems = 0;
+
+    await runWithConcurrency(targetPages, concurrency, async (page) => {
+      const pageKey = `p${padPageNumber(page)}`;
+      const pageJsonPath = paths.pageJson(page);
+      const rawExtractPath = paths.rawExtractJson(page);
+      const outRel = [
+        path.relative(repoRoot, pageJsonPath).replace(/\\/g, "/"),
+        path.relative(repoRoot, rawExtractPath).replace(/\\/g, "/"),
+      ];
+      const inputHash = sha256Buffer(`${source.sha256}:extract:${pageKey}`);
+
+      if (
+        shouldSkipCheckpointItem(cp, pageKey, inputHash, repoRoot, Boolean(options.force))
+      ) {
+        skippedCachedItems++;
+        return;
+      }
+
+      if (options.dryRun) {
+        processedItems++;
+        return;
+      }
+
+      try {
+        const [rawText, images] = await Promise.all([
+          pdftotextPageRange(pdfPath, page, page, {
+            layout: true,
+            repoRoot,
+            signal: options.signal,
+          }),
+          pdfimagesList(pdfPath, page, page, repoRoot),
+        ]);
+
+        const nonWhitespaceChars = rawText.replace(/\s+/g, "").length;
+        const pilotMeta = invEntry?.pilotSamplePages.find((p) => p.page === page);
+        const categories = pilotMeta?.categories ?? [];
+        const imgBytes = images.reduce(
+          (sum, img) => sum + (parseImageSizeBytes(img.size) ?? 0),
+          0,
+        );
+
+        const isBlank =
+          categories.includes("blank_or_divider") ||
+          (source.sourceId === "ford-workshop-es" &&
+            nonWhitespaceChars === 0 &&
+            imgBytes > 0 &&
+            imgBytes < 58000);
+
+        const hasEmptyFontAnomaly =
+          invEntry?.anomalies.some(
+            (a) => a.page === page && a.kind === "empty_font_layer",
+          ) ?? false;
+
+        let contentType: PageRecord["contentType"] = "scanned_text";
+        if (isBlank) contentType = "blank_or_divider";
+        else if (categories.some((c) => c.includes("schematic"))) contentType = "schematic";
+        else if (categories.some((c) => c.includes("table"))) contentType = "table";
+        else if (categories.some((c) => c.includes("photograph"))) contentType = "photograph";
+        else if (categories.some((c) => c.includes("diagram") || c.includes("pinout")))
+          contentType = "diagram";
+        else if (nonWhitespaceChars >= 40 && images.length > 0) contentType = "mixed";
+        else if (nonWhitespaceChars >= 40) contentType = "digital_text";
+
+        const ocrRequired = !isBlank && nonWhitespaceChars < 40;
+
+        const warnings: string[] = [];
+        if (hasEmptyFontAnomaly) {
+          warnings.push("PDF page declares /Font layer containing only whitespace tokens; OCR required.");
+        }
+        if (isBlank) {
+          warnings.push("Detected duplex blank or divider page; OCR skipped.");
+        }
+
+        const rawPayload = {
+          page,
+          extractedAt: new Date().toISOString(),
+          digitalText: rawText,
+          nonWhitespaceChars,
+          images,
+        };
+
+        const printedPage = pilotMeta?.printedPage ?? "unknown";
+        const pageRecord: PageRecord = PageRecordSchema.parse({
+          schemaVersion: SCHEMA_VERSION,
+          pageId: makePageId(source.sourceId, page),
+          sourceId: source.sourceId,
+          physicalPage: page,
+          printedPage,
+          printedPageConfidence: printedPage === "unknown" ? "unknown" : "verified",
+          contentType,
+          extractionMethod: ocrRequired ? "ocr_tesseract" : "digital_pdf",
+          ocrRequired,
+          ocrMeanConfidence: null,
+          textLength: nonWhitespaceChars,
+          rawDigitalTextPath: path.relative(repoRoot, rawExtractPath).replace(/\\/g, "/"),
+          figureIds: [],
+          tableIds: [],
+          reviewStatus: isBlank ? "human_verified" : "unreviewed",
+          warnings,
+        });
+
+        await writeJsonAtomic(rawExtractPath, rawPayload);
+        await writeJsonAtomic(pageJsonPath, pageRecord);
+
+        markCheckpointItem(cp, pageKey, "completed", inputHash, outRel);
+        await saveCheckpoint(repoRoot, cp);
+        processedItems++;
+      } catch (err) {
+        markCheckpointItem(
+          cp,
+          pageKey,
+          "failed",
+          inputHash,
+          outRel,
+          err instanceof Error ? err.message : String(err),
+        );
+        await saveCheckpoint(repoRoot, cp);
+        failedItems++;
+        throw err;
+      }
+    });
+
+    summaries.push({
+      stage: "extract",
+      sourceId: source.sourceId,
+      totalItems: targetPages.length,
+      processedItems,
+      skippedCachedItems,
+      failedItems,
+      durationMs: Math.round((performance.now() - startedAt) * 100) / 100,
+    });
+  }
+
+  return summaries;
+}

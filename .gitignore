@@ -1,0 +1,35 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+*.tsbuildinfo
+.astro/
+site/.astro/
+site/dist/
+site/dist-public-check/
+site/src/content/docs/
+site/public/md/
+site/public/index/
+site/public/media/
+site/public/llms.txt
+
+# OS & editor artifacts
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.log
+
+# Original copyrighted PDFs (never commit binaries)
+sources/originals/*
+!sources/originals/.gitkeep
+!sources/originals/README.md
+
+# Extracted private corpus from copyrighted manuals
+corpus/*/*
+!corpus/README.md
+!corpus/*/.gitkeep
+
+# Local caches, native sysroot, intermediate renders, checkpoints, and exports
+workspace/*
+!workspace/.gitkeep

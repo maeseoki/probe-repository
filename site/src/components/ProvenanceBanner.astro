@@ -1,0 +1,41 @@
+---
+const { unit, markdownUrl } = Astro.props;
+const yearsLabel =
+  unit.applicability.years === 'unknown'
+    ? 'unknown'
+    : `${unit.applicability.years.from}–${unit.applicability.years.to}`;
+---
+<aside class="evidence-card" aria-label="Procedencia y trazabilidad">
+  <h2>Procedencia y trazabilidad</h2>
+  <dl class="meta-grid">
+    <dt>ID unidad</dt>
+    <dd><code>{unit.id}</code></dd>
+    <dt>Fuentes y páginas</dt>
+    <dd>
+      <ul>
+        {unit.provenance.map((p: any) => (
+          <li>
+            <strong>{p.sourceId}</strong> ({p.edition}) — PDF pág. {p.physicalPages.start}–{p.physicalPages.end}
+            {p.printedPages === 'unknown'
+              ? ' (pág. impresa: unknown)'
+              : ` (impreso: ${p.printedPages.start}–${p.printedPages.end}, ${p.printedPages.confidence})`}
+          </li>
+        ))}
+      </ul>
+    </dd>
+    <dt>Aplicabilidad</dt>
+    <dd>
+      {unit.applicability.make} {unit.applicability.model} · {unit.applicability.generation} · Años: {yearsLabel} ·
+      Motores: {unit.applicability.engines.join(', ')} · Mercados: {unit.applicability.markets.join(', ')}
+    </dd>
+    <dt>Extracción y revisión</dt>
+    <dd><code>{unit.extractionMethod}</code> · <code>{unit.reviewStatus}</code> · Perfil: <code>{unit.publicationStatus}</code></dd>
+  </dl>
+  {unit.discrepancies.length > 0 && (
+    <p class="alert-discrepancy"><strong>Discrepancias documentadas:</strong> {unit.discrepancies.join(' | ')}</p>
+  )}
+  {unit.pendingQuestions.length > 0 && (
+    <p class="alert-pending"><strong>Pendiente de verificación:</strong> {unit.pendingQuestions.join(' | ')}</p>
+  )}
+  <p><a href={markdownUrl}>Ver versión Markdown autónoma ({markdownUrl})</a></p>
+</aside>

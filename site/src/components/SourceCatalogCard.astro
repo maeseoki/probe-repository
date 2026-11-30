@@ -1,0 +1,27 @@
+---
+const { source } = Astro.props;
+const yearsLabel =
+  source.applicability.years === 'unknown'
+    ? 'unknown'
+    : `${source.applicability.years.from}–${source.applicability.years.to}`;
+---
+<article class="evidence-card">
+  <h2><a href={`/manuals/${source.sourceId}/`}>{source.title}</a></h2>
+  <p>
+    <strong>ID:</strong> <code>{source.sourceId}</code> ·
+    <strong>Edición:</strong> {source.edition} ·
+    <strong>Editorial:</strong> {source.publisher} ·
+    <strong>Publicación:</strong> {source.publicationDate}
+  </p>
+  <p>
+    <strong>Idiomas:</strong> {source.languages.join(', ')} ·
+    <strong>Páginas:</strong> {source.pageCount} ·
+    <strong>Política:</strong> <code>{source.publicationStatus}</code>
+  </p>
+  <p>
+    <strong>Aplicabilidad:</strong> {source.applicability.make} {source.applicability.model} ({source.applicability.generation}),
+    años {yearsLabel}, motores [{source.applicability.engines.join(', ')}], mercados [{source.applicability.markets.join(', ')}]
+  </p>
+  <p>{source.copyrightNotes}</p>
+  <p><strong>SHA-256:</strong> <code>{source.sha256}</code></p>
+</article>

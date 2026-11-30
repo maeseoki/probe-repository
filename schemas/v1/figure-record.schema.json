@@ -1,0 +1,200 @@
+{
+  "$ref": "definitions/FigureRecord",
+  "definitions": {
+    "FigureRecord": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "figureId": {
+          "type": "string",
+          "pattern": "^fig:[a-z0-9-]+:p\\d{4,}-\\d{2,}$"
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "physicalPage": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "printedPage": {
+          "type": "string",
+          "minLength": 1,
+          "default": "unknown"
+        },
+        "sectionId": {
+          "type": "string",
+          "pattern": "^sec:[a-z0-9-]+:[a-z0-9-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caption": {
+          "type": "string",
+          "default": ""
+        },
+        "figureKind": {
+          "type": "string",
+          "enum": [
+            "electrical_schematic",
+            "mechanical_diagram",
+            "exploded_view",
+            "photograph",
+            "specification_table",
+            "diagnostic_flowchart",
+            "pinout_connector",
+            "full_page_scan",
+            "unknown"
+          ]
+        },
+        "crop": {
+          "type": "object",
+          "properties": {
+            "coordinateSystem": {
+              "type": "string",
+              "const": "pixel_top_left"
+            },
+            "pageWidthPx": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pageHeightPx": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "x": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "dpi": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "coordinateSystem",
+            "pageWidthPx",
+            "pageHeightPx",
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "extractionMode": {
+          "type": "string",
+          "enum": [
+            "embedded_image",
+            "page_region_render",
+            "full_page_extract"
+          ]
+        },
+        "masterAsset": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "png",
+                "webp",
+                "jpg",
+                "svg",
+                "tiff"
+              ]
+            },
+            "lossless": {
+              "type": "boolean"
+            },
+            "widthPx": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "heightPx": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sizeBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "format",
+            "lossless",
+            "widthPx",
+            "heightPx",
+            "sizeBytes",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "webAsset": {
+          "$ref": "1/masterAsset"
+        },
+        "legibilityReview": {
+          "type": "string",
+          "enum": [
+            "unreviewed",
+            "pending_review",
+            "auto_extracted",
+            "human_verified",
+            "disputed"
+          ],
+          "default": "pending_review"
+        },
+        "publicationStatus": {
+          "type": "string",
+          "enum": [
+            "public",
+            "private_only",
+            "restricted_unknown"
+          ],
+          "default": "private_only"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "figureId",
+        "sourceId",
+        "physicalPage",
+        "title",
+        "figureKind",
+        "crop",
+        "extractionMode",
+        "masterAsset",
+        "webAsset"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

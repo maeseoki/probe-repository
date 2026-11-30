@@ -1,0 +1,27 @@
+{
+  "name": "probe-repository",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ford Probe technical knowledge base, reproducible archival pipeline, and static/LLM publishing platform",
+  "license": "MIT",
+  "packageManager": "pnpm@11.5.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "probe": "tsx packages/pipeline/src/cli/index.ts",
+    "bootstrap:tools": "node scripts/bootstrap-native-tools.mjs",
+    "generate:schemas": "pnpm --filter @probe/core generate:schemas",
+    "build": "pnpm --filter @probe/core build && pnpm --filter @probe/pipeline build && pnpm --filter @probe/site build",
+    "test": "vitest run",
+    "typecheck": "pnpm -r typecheck",
+    "clean:site-generated": "node -e \"for (const p of ['site/src/content/docs/manuals','site/src/content/docs/knowledge','site/src/content/docs/projects','site/public/md','site/public/index','site/public/media','site/public/llms.txt']) { require('node:fs').rmSync(p, { recursive: true, force: true }); }\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}

@@ -1,0 +1,105 @@
+# Arquitectura Técnica (`docs/architecture.md`)
+
+Este documento describe el diseño interno de `probe-repository`. Para las reglas de gobernanza y rigor técnico, consulta [`AGENTS.md`](../AGENTS.md).
+
+---
+
+## 1. Capas de datos e inmutabilidad
+
+El sistema sigue una arquitectura de flujo unidireccional sin bases de datos ni servicios residentes:
+
+```text
+sources/originals/ (PDFs chmod 0444, SHA-256 en sources/registry.yaml)
+        │
+        ▼  @probe/pipeline (inventory -> segment -> extract/ocr/figures -> convert)
+corpus/<sourceId>/ (Markdown + JSON por fuente, idioma original, private_only)
+        │
+        ▼  Curación multi-fuente y verificación humana
+knowledge/<dominio>/ (12 dominios temáticos publicables)
+projects/obd1-diagnostics/ (Diagnóstico aplicado MECS / EEC-IV)
+        │
+        ▼  @probe/site (Astro 5 + Starlight + Pagefind)
+site/dist/ (HTML estático + /md/... + /index/*.json(l) + /llms.txt)
+```
+
+- **Inmutabilidad de origen**: los archivos en `sources/originals/` nunca se reescriben ni se versionan en Git. Toda referencia en [`sources/registry.yaml`](../sources/registry.yaml) se verifica mediante hash SHA-256.
+- **Contratos compartidos (`@probe/core`)**: [`packages/core/src/schemas.ts`](../packages/core/src/schemas.ts) define las estructuras en Zod v3.24 y genera los esquemas JSON Schema Draft 7 en [`schemas/v1/`](../schemas/v1/).
+- **Consumidor estático (`@probe/site`)**: `site/` no es el dueño canónico del contenido; sincroniza vistas filtradas por perfil (`PROBE_PROFILE`) antes de compilar.
+
+---
+
+## 2. Adaptadores nativos y ejecución sin shell
+
+La interacción con binarios externos (`qpdf`, `pdfinfo`, `pdftotext`, `pdfimages`, `pdftoppm`, `pdftocairo`, `tesseract`) está encapsulada en [`packages/pipeline/src/adapters/`](../packages/pipeline/src/adapters/):
+
+- **Ejecución segura (`process-runner.ts`)**: [`runCommand`](../packages/pipeline/src/adapters/process-runner.ts) invoca `child_process.spawn` con `shell: false` y arreglos explícitos de argumentos, eliminando riesgos de inyección por nombres de archivo con espacios o caracteres especiales (como `MANUAL DE TALLER OFICIAL FORD PROBE EN ESPAÑOL.pdf`).
+- **Control de fallos y cancelación**: soporta `AbortSignal`, límite de buffer de salida (`maxOutputBytes`, por defecto 32 MiB) y `timeoutMs` con escalado `SIGTERM` -> `SIGKILL` tras 1,500 ms.
+- **Resolución de binarios (`tool-resolver.ts`)**: [`resolveNativeBinary`](../packages/pipeline/src/adapters/tool-resolver.ts) busca primero en el `PATH` del sistema y, si no está disponible, recurre al sysroot local en `workspace/.tools/sysroot/usr/bin`. [`buildToolEnv`](../packages/pipeline/src/adapters/tool-resolver.ts) inyecta `LD_LIBRARY_PATH` y `TESSDATA_PREFIX` automáticamente.
+
+---
+
+## 3. Streaming y control de memoria (>450 MB)
+
+El manual de taller oficial en español pesa **457,126,854 bytes** (1,493 páginas). Para procesarlo en equipos locales o WSL2 sin agotar la RAM:
+
+1. **Hashing por streaming**: [`sha256File`](../packages/pipeline/src/adapters/fs-atomic.ts) utiliza `fs.createReadStream` con `highWaterMark` de 1 MiB, manteniendo memoria constante independientemente del tamaño del PDF.
+2. **Procesamiento acotado por rangos de páginas**: las herramientas de Poppler y Tesseract operan por página individual o ventanas acotadas, evitando cargar el PDF completo en memoria de Node.js.
+3. **Concurrencia controlada**: [`runWithConcurrency`](../packages/pipeline/src/adapters/fs-atomic.ts) limita el número de procesos hijos simultáneos para evitar picos de memoria RSS al rasterizar páginas a 600 DPI o ejecutar OCR.
+4. **Escrituras atómicas**: [`writeFileAtomic` y `writeJsonAtomic`](../packages/pipeline/src/adapters/fs-atomic.ts) escriben primero en un archivo temporal hermano (`.tmp-<pid>-<timestamp>`) y realizan `rename` atómico al destino final.
+
+---
+
+## 4. Checkpoints e idempotencia
+
+Cada etapa costosa del pipeline persiste su progreso conforme al contrato [`schemas/v1/checkpoint.schema.json`](../schemas/v1/checkpoint.schema.json):
+
+- Permite reanudar ejecuciones interrumpidas sin reprocesar páginas ya completadas y validadas.
+- Garantiza idempotencia: reejecutar una etapa con las mismas entradas y versión de esquema produce resultados deterministas o omite unidades cuyo hash de entrada y estado sigan vigentes.
+
+---
+
+## 5. Estrategia de imágenes y esquemas eléctricos
+
+El tratamiento gráfico distingue según la naturaleza del contenido visual:
+
+| Tipo de contenido | Formato objetivo | Razón técnica |
+| :--- | :--- | :--- |
+| **Esquemas eléctricos, diagramas de cableado y tablas** | **Sin pérdida** (PNG / TIFF / 1-bit CCITTFax) | Preserva líneas finas, etiquetas de pines, códigos de color y texto técnico sin artefactos de compresión. |
+| **Fotografías de componentes y vistas reales** | **Optimizado** (WebP / JPEG vía `sharp`) | Reduce peso en disco y ancho de banda manteniendo legibilidad visual para consulta web. |
+
+Las figuras extraídas mantienen trazabilidad hacia su `PageId`, página física y fuente de origen mediante [`schemas/v1/figure-record.schema.json`](../schemas/v1/figure-record.schema.json).
+
+---
+
+## 6. Formatos e índices para LLMs (`@probe/site`)
+
+Además del sitio HTML navegable con búsqueda local **Pagefind** y sitemap (`@astrojs/sitemap`), `@probe/site` genera artefactos estáticos diseñados para agentes e indexadores LLM:
+
+- **`/llms.txt`**: mapa de entrada legible por modelos con la estructura pública del repositorio.
+- **`/md/...`**: espejos Markdown limpios de las páginas publicadas, listos para consumo directo sin ruido HTML.
+- **`/index/*.json` y `/index/*.jsonl`**: índices estructurados de documentos, secciones y figuras conformes a [`schemas/v1/index-items.schema.json`](../schemas/v1/index-items.schema.json).
+
+---
+
+## 7. Licencias de dependencias principales y hosting estático
+
+### Licencias del ecosistema
+
+Las dependencias de tiempo de ejecución y compilación del workspace utilizan licencias permisivas estándar de código abierto:
+
+- **MIT**: `astro`, `@astrojs/starlight`, `@astrojs/sitemap`, `zod`, `zod-to-json-schema`, `commander`, `pdf-lib`, `unified`, `remark-parse`, `remark-stringify`, `remark-gfm`, `tsx`, `vitest`.
+- **ISC**: `yaml`.
+- **Apache-2.0**: `pdfjs-dist`, `sharp` (con libvips bajo LGPL-3.0+ en binarios precompilados), `typescript`.
+
+Consulta [`LICENSE`](../LICENSE) para la exclusión explícita de los manuales de terceros.
+
+### Compatibilidad de despliegue estático
+
+La salida de `@probe/site` (`site/dist/`) es 100 % estática (HTML, CSS, JS, JSON, JSONL y Markdown), sin funciones serverless obligatorias ni base de datos. Es compatible directamente con:
+
+- **Cloudflare Pages**
+- **Vercel** (preset estático)
+- **GitHub Pages**
+- Cualquier servidor HTTP estático (Nginx, Caddy, S3/R2 + CDN)
+
+Para despliegues públicos debe compilarse siempre con `PROBE_PROFILE=public`.

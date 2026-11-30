@@ -1,0 +1,4 @@
+---
+const { figure, webUrl, masterUrl } = Astro.props;
+---
+<figure class="evidence-card" id={figure.figureId}><img src={webUrl} alt={figure.caption || figure.title} loading="lazy"/><figcaption>{figure.title} — {figure.caption} ({figure.figureId}). Recorte: x={figure.crop.x}, y={figure.crop.y}, ancho={figure.crop.width}, alto={figure.crop.height}. Legibilidad: {figure.legibilityReview}. <a href={masterUrl}>Archivo maestro</a></figcaption></figure>

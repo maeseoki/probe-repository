@@ -1,0 +1,122 @@
+schemaVersion: "1.0.0"
+updatedAt: "2026-11-30T16:42:00+01:00"
+sources:
+  - schemaVersion: "1.0.0"
+    sourceId: "ford-training-es"
+    sourceUrn: "src:ford-training-es"
+    title: "Capacitación Técnica de Postventa — Lanzamiento Nuevo Producto 00/219: Ford Probe 24V"
+    originalFilename: "Capacitacion oficial ford probe 24.pdf"
+    relativePath: "sources/originals/Capacitacion oficial ford probe 24.pdf"
+    sha256: "65663e5ceb06cf42b9c1cd8662a17d55377a7ee65a588b1a5879db025991c2bf"
+    sizeBytes: 18616543
+    pageCount: 99
+    pdfVersion: "1.5"
+    edition: "00/219 · CG 7488 E 09/92"
+    publisher: "Ford-Werke AG / Ford España, S.A."
+    publicationDate: "1992-09"
+    scanOrCreationDate: "2018-11-18T17:37:30+01:00"
+    languages:
+      - "es"
+    applicability:
+      make: "Ford"
+      model: "Probe"
+      generation: "2G (1993-1997)"
+      years:
+        from: 1993
+        to: 1993
+      engines:
+        - "KL-DE 2.5L V6"
+      transmissions:
+        - "G25M-R 5MT"
+      markets:
+        - "Europe"
+        - "Spain/ES"
+      notes: "Verificado visualmente en portada y prologo (p1-p3): Ford Probe 24V (2.5L DOHC V6 KL-DE, cambio manual M5, lanzamiento europeo MY 1993, WMI 1FD)."
+    publicationStatus: "private_only"
+    copyrightNotes: "Material tecnico oficial Ford protegido por derechos de autor; excluido de exportacion publica."
+    hasBookmarks: false
+    hasPageLabels: false
+    hasEmbeddedDigitalText: false
+    ocrStatus: "none"
+    notes: "99 paginas A4 escaneadas en JPEG RGB (1179x1622 px); 14 paginas con capa /Font vacia de Word (solo espacios); salto de paginacion impresa en p59 (desplegable Fig. 60)."
+
+  - schemaVersion: "1.0.0"
+    sourceId: "ford-workshop-es"
+    sourceUrn: "src:ford-workshop-es"
+    title: "Manual de taller Probe"
+    originalFilename: "MANUAL DE TALLER OFICIAL FORD PROBE EN ESPAÑOL.pdf"
+    relativePath: "sources/originals/MANUAL DE TALLER OFICIAL FORD PROBE EN ESPAÑOL.pdf"
+    sha256: "727162d587dde11749a1131c9b3fd4579369a7e49e85a404298cc9f620d15655"
+    sizeBytes: 457126854
+    pageCount: 1493
+    pdfVersion: "1.6"
+    edition: "12/93 · CG 1577/ES"
+    publisher: "Ford Motor Company Limited"
+    publicationDate: "1993-12"
+    scanOrCreationDate: "2019-07-31T10:32:01+02:00"
+    languages:
+      - "es"
+    applicability:
+      make: "Ford"
+      model: "Probe"
+      generation: "2G (1993-1997)"
+      years:
+        from: 1993
+        to: 1994
+      engines:
+        - "FS-DE 2.0L I4"
+        - "KL-DE 2.5L V6"
+      transmissions:
+        - "G25M-R 5MT"
+      markets:
+        - "Europe"
+        - "Spain/ES"
+      notes: "Verificado visualmente en portada, indice y pagina legal (p1-p4): Manual de taller Probe, Revision 12/93, Codigo CG 1577/ES (© Marzo 1993), cubre 2.0L (A) y 2.5L (B), LHD y RHD."
+    publicationStatus: "private_only"
+    copyrightNotes: "Manual de taller oficial Ford protegido por derechos de autor; excluido de exportacion publica."
+    hasBookmarks: false
+    hasPageLabels: false
+    hasEmbeddedDigitalText: false
+    ocrStatus: "none"
+    notes: "1493 paginas A4 escaneadas a 600 DPI 1-bit CCITTFaxDecode (4968x7016 px) en RICOH Aficio MP C3002; polaridad blanco/negro correcta verificada; incluye ~52 reversos en blanco duplex."
+
+  - schemaVersion: "1.0.0"
+    sourceId: "haynes"
+    sourceUrn: "src:haynes"
+    title: "Mazda 626 & MX-6 / Ford Probe 1993 thru 2001 — Haynes Automotive Repair Manual"
+    originalFilename: "haynes_ford_probe__mazda_mx6_9.pdf"
+    relativePath: "sources/originals/haynes_ford_probe__mazda_mx6_9.pdf"
+    sha256: "778c5ef6c7d68540b2aa3f6aab717737e994d12a1aaa30b6a373c45ae268ef70"
+    sizeBytes: 137042234
+    pageCount: 343
+    pdfVersion: "1.3"
+    edition: "Manual No. 61042 (7E4 - 61042)"
+    publisher: "Haynes Publishing Group / Haynes North America, Inc."
+    publicationDate: "unknown"
+    scanOrCreationDate: "2010-04-22T15:39:28"
+    languages:
+      - "en"
+    applicability:
+      make: "Ford"
+      model: "Probe / MX-6"
+      generation: "2G (1993-1997)"
+      years:
+        from: 1993
+        to: 1997
+      engines:
+        - "FS-DE 2.0L I4"
+        - "KL-DE 2.5L V6"
+      transmissions:
+        - "G25M-R 5MT"
+        - "F4A-EL 4AT"
+        - "CD4E 4AT"
+      markets:
+        - "US/Canada"
+      notes: "Verificado en portada y portadilla (p1-p3): cubre Ford Probe 1993-1997, Mazda MX-6 1993-1997 y Mazda 626 1993-2001 (motores 2.0L I4 y 2.5L V6, mercado US/NA). Pagina legal 0-2 omitida en el escaneo."
+    publicationStatus: "private_only"
+    copyrightNotes: "Manual comercial Haynes protegido por derechos de autor; excluido de exportacion publica."
+    hasBookmarks: false
+    hasPageLabels: false
+    hasEmbeddedDigitalText: false
+    ocrStatus: "none"
+    notes: "343 paginas JPEG RGB con MediaBox sintetico 1200x1600 pt (PDFArea Image to PDF Converter Free); ~140-145 DPI efectivos; algunas paginas recortadas (p27, p132) y anotaciones manuscritas en p320."

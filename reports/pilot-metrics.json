@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-11-30T15:52:01.230Z",
+  "totalDurationMs": 93121.39,
+  "stages": [
+    {
+      "stage": "segment",
+      "sourceId": "ford-training-es",
+      "totalItems": 5,
+      "processedItems": 5,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 64.36
+    },
+    {
+      "stage": "segment",
+      "sourceId": "ford-workshop-es",
+      "totalItems": 6,
+      "processedItems": 6,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 335.73
+    },
+    {
+      "stage": "segment",
+      "sourceId": "haynes",
+      "totalItems": 8,
+      "processedItems": 8,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 154.55
+    },
+    {
+      "stage": "extract",
+      "sourceId": "ford-training-es",
+      "totalItems": 15,
+      "processedItems": 15,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 1393.62
+    },
+    {
+      "stage": "extract",
+      "sourceId": "ford-workshop-es",
+      "totalItems": 15,
+      "processedItems": 15,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 1332.89
+    },
+    {
+      "stage": "extract",
+      "sourceId": "haynes",
+      "totalItems": 14,
+      "processedItems": 14,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 1117.93
+    },
+    {
+      "stage": "ocr",
+      "sourceId": "ford-training-es",
+      "totalItems": 15,
+      "processedItems": 15,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 17830.03
+    },
+    {
+      "stage": "ocr",
+      "sourceId": "ford-workshop-es",
+      "totalItems": 15,
+      "processedItems": 15,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 26437.2
+    },
+    {
+      "stage": "ocr",
+      "sourceId": "haynes",
+      "totalItems": 14,
+      "processedItems": 14,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 19342.8
+    },
+    {
+      "stage": "figures",
+      "sourceId": "ford-training-es",
+      "totalItems": 15,
+      "processedItems": 10,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 4716.68
+    },
+    {
+      "stage": "figures",
+      "sourceId": "ford-workshop-es",
+      "totalItems": 15,
+      "processedItems": 8,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 12078.94
+    },
+    {
+      "stage": "figures",
+      "sourceId": "haynes",
+      "totalItems": 14,
+      "processedItems": 10,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 6216.92
+    },
+    {
+      "stage": "convert",
+      "sourceId": "ford-training-es",
+      "totalItems": 5,
+      "processedItems": 5,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 34.82
+    },
+    {
+      "stage": "convert",
+      "sourceId": "ford-workshop-es",
+      "totalItems": 5,
+      "processedItems": 5,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 30.36
+    },
+    {
+      "stage": "convert",
+      "sourceId": "haynes",
+      "totalItems": 8,
+      "processedItems": 8,
+      "skippedCachedItems": 0,
+      "failedItems": 0,
+      "durationMs": 33.87
+    }
+  ],
+  "storageBytes": {
+    "corpus/ford-training-es": 40347915,
+    "corpus/ford-workshop-es": 70757501,
+    "corpus/haynes": 58389947,
+    "workspace/exports/private": 37215543,
+    "workspace/exports/public": 383
+  },
+  "validationOk": true
+}
