@@ -1,6 +1,6 @@
 # Evaluación ampliada de calidad OCR, maquetación y tablas
 
-- **Fecha de generación**: `2026-11-30T18:17:03.282Z`
+- **Fecha de generación**: `2026-11-30T19:20:33.706Z`
 - **Versión de esquema**: `1.0.0`
 - **Páginas evaluadas**: **33** (`ford-training-es`: 7 · `ford-workshop-es`: 13 · `haynes`: 13)
 - **Páginas con referencia visual verificada directamente**: **13** de 33

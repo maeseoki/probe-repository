@@ -296,7 +296,22 @@ export async function runConversion(
               if (layout.maskedFigureWords > 0) {
                 updatedAnomalies.add("interleaved_figures");
               }
-              if (printedPage === "unknown" && layout.printedPageGuess.printedPage !== "unknown") {
+              if (
+                printedPage === "unknown" ||
+                (source.sourceId === "ford-workshop-es" &&
+                  pageRec.physicalPage >= 1472 &&
+                  printedConf !== "verified")
+              ) {
+                if (layout.printedPageGuess.printedPage !== "unknown") {
+                  printedPage = layout.printedPageGuess.printedPage;
+                  printedConf = layout.printedPageGuess.confidence;
+                }
+              } else if (
+                source.sourceId === "haynes" &&
+                printedConf !== "verified" &&
+                !/^(cover|0|1|2[ABC]|3|4|5|6|7[AB]|8|9|10|11|12|IND)-\d+$/i.test(printedPage) &&
+                printedPage !== "cover"
+              ) {
                 printedPage = layout.printedPageGuess.printedPage;
                 printedConf = layout.printedPageGuess.confidence;
               }
@@ -318,12 +333,15 @@ export async function runConversion(
             printedConf = pageOverride.override.printedPageConfidence ?? "verified";
           }
 
+          const updatedReviewStatus = pageOverride?.override.reviewStatus ?? pageRec.reviewStatus;
           const updatedPage = PageRecordSchema.parse({
             ...pageRec,
             chapterId: nodeId,
             sectionId,
             printedPage,
             printedPageConfidence: printedConf,
+            reviewStatus: updatedReviewStatus,
+            ...(pageOverride ? { overrideApplied: pageOverride.relativePath } : {}),
             anomalies: [...updatedAnomalies],
           });
           await writeJsonAtomic(paths.pageJson(pageRec.physicalPage), updatedPage);
@@ -336,7 +354,7 @@ export async function runConversion(
             [
               `### Página física PDF ${pageRec.physicalPage} — Pág. impresa: \`${printedPage}\``,
               "",
-              `- **Tipo de página**: \`${pageRec.contentType}\` | **Estado revisión**: \`${pageRec.reviewStatus}\` | **Confianza media OCR**: ${
+              `- **Tipo de página**: \`${pageRec.contentType}\` | **Estado revisión**: \`${updatedReviewStatus}\` | **Confianza media OCR**: ${
                 pageRec.ocrMeanConfidence === null
                   ? "N/A"
                   : `${pageRec.ocrMeanConfidence}%`

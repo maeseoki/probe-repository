@@ -90,7 +90,9 @@ async function measureSourceArtifacts(
     }
   }
 
-  let checkpoints = 0;
+  let checkpoints = await computeDirBytes(
+    path.join(repoRoot, "workspace", "checkpoints", sourceId),
+  );
   const cpDir = path.join(repoRoot, "workspace", "checkpoints");
   if (fs.existsSync(cpDir)) {
     for (const entry of await fsp.readdir(cpDir, { withFileTypes: true })) {
@@ -369,7 +371,7 @@ export async function buildReviewQueueItems(
       }
 
       const unverifiedTables = pageTables.filter(
-        (t) => t.reviewStatus !== "human_verified" && t.reviewStatus !== "reviewed",
+        (t) => t.reviewStatus !== "human_verified",
       );
       if (isTorqueOrSpecPage(page, pageTables, textSample) && (!isAlreadyHumanReviewed || unverifiedTables.length > 0)) {
         const hasWarnings = unverifiedTables.some((t) => t.warnings.length > 0);
@@ -715,7 +717,8 @@ export async function generateCorpusManifest(options: {
     (await computeDirBytes(path.join(repoRoot, "projects")));
   globalStorage.caches =
     (await computeDirBytes(path.join(repoRoot, "workspace", "cache"))) +
-    (await computeDirBytes(path.join(repoRoot, "workspace", "tmp")));
+    (await computeDirBytes(path.join(repoRoot, "workspace", "tmp"))) +
+    (await computeDirBytes(path.join(repoRoot, "workspace", "inspection")));
   globalStorage.exports = await computeDirBytes(path.join(repoRoot, "workspace", "exports"));
 
   const complete = sources.every((s) => s.missingPhysicalPages.length === 0);

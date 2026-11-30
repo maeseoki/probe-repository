@@ -33,11 +33,9 @@ profiles:
     allowBibliographicCitationsToExcludedSources: true
 
   full_public_corpus:
-    description: "Perfil futuro configurable cuando se autorice publicar el corpus documental completo junto a conocimiento y proyectos (conservando exclusion de notas personales)."
+    description: "Perfil futuro configurable para publicar el corpus junto a conocimiento y proyectos UNA VEZ que las fuentes en sources/registry.yaml hayan sido autorizadas y cambiadas explícitamente a publicationStatus: public (conservando exclusion de notas personales)."
     allowedPublicationStatuses:
       - "public"
-      - "private_only"
-      - "restricted_unknown"
     includeCorpusManuals: true
     includeKnowledge: true
     includeProjects: true

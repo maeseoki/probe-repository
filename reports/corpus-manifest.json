@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-11-30T19:20:30.927Z",
+  "totalExpectedPages": 1935,
+  "totalRecordedPages": 1935,
+  "complete": true,
+  "sources": [
+    {
+      "sourceId": "ford-training-es",
+      "expectedPageCount": 99,
+      "recordedPageCount": 99,
+      "missingPhysicalPages": [],
+      "blankOrDividerPages": 0,
+      "pagesWithMasterImage": 99,
+      "pagesWithWebImage": 99,
+      "pagesWithOcrText": 99,
+      "sectionCount": 7,
+      "figureCount": 102,
+      "tableCount": 3,
+      "reviewQueueCount": 11,
+      "byContentType": {
+        "scanned_text": 88,
+        "diagram": 6,
+        "table": 3,
+        "schematic": 2
+      },
+      "byReviewStatus": {
+        "auto_extracted": 90,
+        "partially_recovered": 8,
+        "illegible_or_damaged": 1
+      },
+      "storageBytesByArtifact": {
+        "originals": 18616543,
+        "segments": 30065579,
+        "pageMasters": 113115704,
+        "pageWeb": 20030074,
+        "figures": 54350672,
+        "rawOcr": 1211855,
+        "markdown": 172470,
+        "metadata": 275150,
+        "checkpoints": 141505,
+        "caches": 0,
+        "exports": 0
+      }
+    },
+    {
+      "sourceId": "ford-workshop-es",
+      "expectedPageCount": 1493,
+      "recordedPageCount": 1493,
+      "missingPhysicalPages": [],
+      "blankOrDividerPages": 52,
+      "pagesWithMasterImage": 1493,
+      "pagesWithWebImage": 1493,
+      "pagesWithOcrText": 1441,
+      "sectionCount": 100,
+      "figureCount": 1837,
+      "tableCount": 4,
+      "reviewQueueCount": 73,
+      "byContentType": {
+        "scanned_text": 1433,
+        "blank_or_divider": 52,
+        "diagram": 4,
+        "table": 4
+      },
+      "byReviewStatus": {
+        "auto_extracted": 1440,
+        "partially_recovered": 53
+      },
+      "storageBytesByArtifact": {
+        "originals": 457126854,
+        "segments": 963176006,
+        "pageMasters": 300885420,
+        "pageWeb": 672707818,
+        "figures": 166319782,
+        "rawOcr": 32836730,
+        "markdown": 3850918,
+        "metadata": 4396185,
+        "checkpoints": 2103232,
+        "caches": 0,
+        "exports": 0
+      }
+    },
+    {
+      "sourceId": "haynes",
+      "expectedPageCount": 343,
+      "recordedPageCount": 343,
+      "missingPhysicalPages": [],
+      "blankOrDividerPages": 0,
+      "pagesWithMasterImage": 343,
+      "pagesWithWebImage": 343,
+      "pagesWithOcrText": 343,
+      "sectionCount": 19,
+      "figureCount": 693,
+      "tableCount": 3,
+      "reviewQueueCount": 110,
+      "byContentType": {
+        "scanned_text": 279,
+        "photograph": 4,
+        "table": 3,
+        "schematic": 57
+      },
+      "byReviewStatus": {
+        "auto_extracted": 271,
+        "illegible_or_damaged": 45,
+        "reviewed": 1,
+        "partially_recovered": 26
+      },
+      "storageBytesByArtifact": {
+        "originals": 137042234,
+        "segments": 136993774,
+        "pageMasters": 737839305,
+        "pageWeb": 191689590,
+        "figures": 416922871,
+        "rawOcr": 11640817,
+        "markdown": 1274417,
+        "metadata": 1343288,
+        "checkpoints": 496613,
+        "caches": 0,
+        "exports": 0
+      }
+    }
+  ],
+  "totalsByReviewStatus": {
+    "auto_extracted": 1801,
+    "partially_recovered": 87,
+    "illegible_or_damaged": 46,
+    "reviewed": 1
+  },
+  "totalsByContentType": {
+    "scanned_text": 1800,
+    "diagram": 10,
+    "table": 10,
+    "schematic": 59,
+    "blank_or_divider": 52,
+    "photograph": 4
+  },
+  "totalFigures": 2632,
+  "totalTables": 10,
+  "totalSections": 126,
+  "totalReviewQueueItems": 194,
+  "storageBytes": {
+    "originals": 612785631,
+    "segments": 1130235359,
+    "pageMasters": 1151840429,
+    "pageWeb": 884427482,
+    "figures": 637593325,
+    "rawOcr": 45689402,
+    "markdown": 5350209,
+    "metadata": 6014623,
+    "checkpoints": 2741350,
+    "caches": 211758089,
+    "exports": 2683754688
+  }
+}

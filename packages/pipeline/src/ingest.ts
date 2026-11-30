@@ -90,6 +90,8 @@ export async function runIngest(
     validationOk = validation.ok;
     validationErrorsCount = validation.errors.length;
 
+    await runIndexing({ repoRoot });
+
     const manifestRes = await generateCorpusManifest({ repoRoot });
     manifestComplete = manifestRes.manifest.complete;
     totalExpectedPages = manifestRes.manifest.totalExpectedPages;
@@ -97,8 +99,6 @@ export async function runIngest(
 
     const rqRes = await generateReviewQueue({ repoRoot });
     reviewQueueItems = rqRes.items.length;
-
-    await runIndexing({ repoRoot });
   }
 
   const report: IngestReport = {

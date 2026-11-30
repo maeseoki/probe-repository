@@ -28,11 +28,11 @@ export type ReviewStatus = z.infer<typeof ReviewStatusSchema>;
  */
 export const PIPELINE_STAGE_VERSIONS = {
   inventory: "2.0.0",
-  segment: "2.0.0",
+  segment: "2.1.0",
   extract: "2.0.0",
   ocr: "2.1.0",
   figures: "2.2.0",
-  convert: "2.2.0",
+  convert: "2.3.0",
   index: "2.1.0",
 } as const;
 

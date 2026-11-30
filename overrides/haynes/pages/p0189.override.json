@@ -1,0 +1,12 @@
+{
+  "pageId": "page:haynes:p0189",
+  "verifiedBy": "Sol & Carbon (visual inspection against p0189.master.png / p0189.web.webp)",
+  "verifiedAt": "2026-11-30",
+  "printedPage": "8-2",
+  "printedPageConfidence": "verified",
+  "reviewStatus": "illegible_or_damaged",
+  "verifiedNotes": [
+    "Escaneo dañado/corrupto en el tercio inferior (banda gris plana desde aprox. fila 1072/1567 en master PNG y WebP) que oculta las últimas líneas de las tres columnas de '1 General information'.",
+    "En las tablas superiores verificadas visualmente, Automatic transaxle 1993 through 1997 Left driveaxle length dice '25-13/32 to 25-15/16 inches' (el OCR crudo leyó '25-13/82')."
+  ]
+}

@@ -5,6 +5,7 @@ import {
   DocumentTreeSchema,
   PageRecordSchema,
   SCHEMA_VERSION,
+  padPageNumber,
   slugify,
   type DocumentNodeInput,
   type DocumentTree,
@@ -438,6 +439,7 @@ async function buildFullBlueprintsForSource(
   }
 
   if (source.sourceId === "haynes") {
+    const rawDir = path.join(path.dirname(pagesDir), "raw");
     const pageChapterKey = new Array<string>(source.pageCount + 1);
     let lastChap = "0";
     for (let p = 1; p <= source.pageCount; p++) {
@@ -448,10 +450,35 @@ async function buildFullBlueprintsForSource(
       } else if (p === 343) {
         pageChapterKey[p] = "BACK";
       } else {
+        const ocrTxtPath = path.join(rawDir, `p${padPageNumber(p)}.ocr.txt`);
+        let headerChap: string | undefined;
+        if (fs.existsSync(ocrTxtPath)) {
+          const firstLines = (await fsp.readFile(ocrTxtPath, "utf8"))
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .slice(0, 3)
+            .join(" ");
+          const hdrMatch = firstLines.match(
+            /(?<!See\s+)\bChapter\s*(\d{1,2})\s*(?:Part\s*([ABC]))?\b/i,
+          );
+          if (hdrMatch) {
+            const candidate = `${hdrMatch[1]}${(hdrMatch[2] ?? "").toUpperCase()}`;
+            if (Object.prototype.hasOwnProperty.call(HAYNES_CHAPTER_TITLES, candidate)) {
+              headerChap = candidate;
+            }
+          }
+        }
         const rec = pageMap.get(p);
-        const match = rec?.printedPage.match(/^(\d{1,2}[A-C]?)-\d+/);
-        if (match) {
-          lastChap = match[1]!.toUpperCase();
+        const match = rec?.printedPage.match(/^((?:0|1|2[ABC]|3|4|5|6|7[AB]|8|9|10|11|12))-\d+/i);
+        const printedChap =
+          match && Object.prototype.hasOwnProperty.call(HAYNES_CHAPTER_TITLES, match[1]!.toUpperCase())
+            ? match[1]!.toUpperCase()
+            : undefined;
+        if (headerChap) {
+          lastChap = headerChap;
+        } else if (printedChap) {
+          lastChap = printedChap;
         } else if (p >= 279 && p <= 335) {
           lastChap = "12-WIRING";
         }

@@ -88,8 +88,7 @@ function escapeMdxBody(markdown: string): string {
           .replace(/<!--[\s\S]*?-->/g, '')
           .replace(/\{/g, '\\{')
           .replace(/\}/g, '\\}')
-          .replace(/<(?=[0-9\s=.~+-])/g, '&lt;')
-          .replace(/<(\/?)(?!(?:a|br|code|em|hr|img|kbd|li|ol|p|strong|sub|sup|ul)\b)/g, '&lt;$1');
+          .replace(/</g, '&lt;');
       })
       .join('');
     out.push(transformed);
@@ -213,7 +212,8 @@ for (const file of unitFiles) {
   }
 
   const mdUrl = `/md/${route}.md`;
-  const webUrl = `/${route}/`;
+  const webRoute = route.replace(/(?:^|\/)index$/, '');
+  const webUrl = webRoute ? `/${webRoute}/` : '/';
 
   const figs = u.figureIds
     .map((id) => figures.get(id))

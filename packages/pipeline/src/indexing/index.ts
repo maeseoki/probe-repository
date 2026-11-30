@@ -267,7 +267,8 @@ export async function runExport(options: {
     }
 
     const mdUrl = `/md/${route}.md`;
-    const webUrl = `/${route}/`;
+    const webRoute = route.replace(/(?:^|\/)index$/, "");
+    const webUrl = webRoute ? `/${webRoute}/` : "/";
     sectionMdUrlById.set(u.id, mdUrl);
 
     const figs = u.figureIds

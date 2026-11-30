@@ -72,15 +72,6 @@ export function extractPrintedPageFromEdges(options: {
   const combined = `${headerText} ${footerText}`.trim();
 
   if (options.sourceId === "ford-workshop-es") {
-    const codeMatch = combined.match(/\b(\d{2}-\d{2}[A-Za-z]?-\d{1,3})\b/);
-    if (codeMatch) {
-      return {
-        printedPage: codeMatch[1]!.toUpperCase(),
-        confidence: "inferred",
-        headerText,
-        footerText,
-      };
-    }
     if (options.physicalPage >= 1472 && options.physicalPage <= 1477) {
       return {
         printedPage: `Glosario-${options.physicalPage - 1471}`,
@@ -97,8 +88,18 @@ export function extractPrintedPageFromEdges(options: {
         footerText,
       };
     }
+    const codeMatch = combined.match(/\b(\d{2}-\d{2}[A-Za-z]?-\d{1,3})\b/);
+    if (codeMatch) {
+      return {
+        printedPage: codeMatch[1]!.toUpperCase(),
+        confidence: "inferred",
+        headerText,
+        footerText,
+      };
+    }
   } else if (options.sourceId === "haynes") {
-    const indexMatch = combined.match(/\b(IND-\d{1,2})\b/i);
+    const normalizedHaynes = combined.replace(/\b[T7]A-(\d{1,2})\b/g, "7A-$1");
+    const indexMatch = normalizedHaynes.match(/\b(IND-\d{1,2})\b/i);
     if (indexMatch) {
       return {
         printedPage: indexMatch[1]!.toUpperCase(),
@@ -107,7 +108,9 @@ export function extractPrintedPageFromEdges(options: {
         footerText,
       };
     }
-    const chMatch = combined.match(/\b(\d{1,2}[A-C]?-\d{1,3})\b/);
+    const chMatch = normalizedHaynes.match(
+      /\b((?:0|1|2[ABC]|3|4|5|6|7[AB]|8|9|10|11|12)-\d{1,3})\b/i,
+    );
     if (chMatch) {
       return {
         printedPage: chMatch[1]!.toUpperCase(),

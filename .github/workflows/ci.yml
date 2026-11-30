@@ -58,8 +58,29 @@ jobs:
             echo "ERROR: site/dist/md/manuals must not exist in public build!"
             exit 1
           fi
-          if [ -d "site/dist/manuals" ] && [ -n "$(find site/dist/manuals -mindepth 2 -type d 2>/dev/null)" ]; then
-            echo "ERROR: site/dist/manuals contains private chapter/section routes in public build!"
+          if [ -d "site/dist/manuals" ]; then
+            echo "ERROR: site/dist/manuals must not exist in public build!"
             exit 1
           fi
+          if ! grep -q "Perfil activo: public" site/dist/llms.txt; then
+            echo "ERROR: site/dist/llms.txt does not declare Perfil activo: public!"
+            exit 1
+          fi
+          if [ -s "site/dist/index/pages.jsonl" ]; then
+            echo "ERROR: site/dist/index/pages.jsonl must be empty in public build!"
+            exit 1
+          fi
+          node -e '
+            const fs = require("fs");
+            for (const f of ["site/dist/index/sections.jsonl", "site/dist/index/figures.jsonl", "site/dist/index/tables.jsonl"]) {
+              if (!fs.existsSync(f)) continue;
+              for (const line of fs.readFileSync(f, "utf8").split("\n").filter(Boolean)) {
+                const row = JSON.parse(line);
+                if (row.publicationStatus !== "public") {
+                  console.error("LEAK in", f, row);
+                  process.exit(1);
+                }
+              }
+            }
+          '
           echo "Public build privacy check passed."
