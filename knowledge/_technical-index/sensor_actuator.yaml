@@ -1,0 +1,407 @@
+- schemaVersion: "1.0.0"
+  recordId: "tech:sensor_actuator:tps-fig58-pinout"
+  domain: "sensor_actuator"
+  title: "Sensor de posición de mariposa (TPS) con interruptor de ralentí — Fig. 58 (1993 24V)"
+  summary: "Pinout de 4 terminales del TPS verificado en Ford Capacitación Fig. 58 (pág. 53) y correspondencia con pines PCM 2F (señal) y 1T (interruptor ralentí)."
+  codeOrIdentifier: "Fig. 58 / TPS"
+  componentName: "Sensor TPS + interruptor de ralentí"
+  system: "Admisión / gestión electrónica KL-DE"
+  values:
+    - label: "Terminal 1"
+      value: "VREF (5 V)"
+      sourceId: "ford-training-es"
+    - label: "Terminal 2"
+      value: "Salida señal TPS -> PCM 2F (caja 47, amarillo)"
+      sourceId: "ford-training-es"
+    - label: "Terminal 3"
+      value: "Interruptor de velocidad de ralentí -> PCM 1T (caja 18, marrón)"
+      sourceId: "ford-training-es"
+    - label: "Terminal 4"
+      value: "Masa"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "1=VREF (5V), 2=Salida TPS, 3=Interruptor ralentí, 4=Masa"
+  symptoms:
+    - "DTC 12, ralentí incorrecto o inhibición incorrecta de EGR/corte en deceleración"
+  diagnosticProcedure:
+    - "Comprobar masa en terminal 4, 5 V estables en 1 y transición limpia de interruptor en 3."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 55, end: 55 }
+      printedPages: { start: "53", end: "53", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0055"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 55
+      relativePath: "overrides/ford-training-es/pages/p0055.override.json"
+      publicationStatus: "public"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["tps", "vref", "idle-switch", "klde", "pinout"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:sensor_actuator:vris-solenoids-p48-p59"
+  domain: "sensor_actuator"
+  title: "Solenoides de inducción de resonancia variable VRIS 1 y VRIS 2 (KL-DE 2.5L)"
+  summary: "Función descrita en Ford Capacitación pág. 48 y pines verificados en pág. 59: VRIS 1 en PCM 3I (caja 42, blanco/verde) y VRIS 2 en PCM 3J (caja 35, azul/rojo)."
+  codeOrIdentifier: "VRIS 1 / VRIS 2"
+  componentName: "Solenoides VRIS 1 y VRIS 2"
+  system: "Admisión variable KL-DE"
+  values:
+    - label: "VRIS 1 PCM -> Caja diag. / color"
+      value: "3I -> 42 (blanco/verde)"
+      sourceId: "ford-training-es"
+    - label: "VRIS 2 PCM -> Caja diag. / color"
+      value: "3J -> 35 (azul/rojo)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "PCM 3I (42 blanco/verde) y PCM 3J (35 azul/rojo)"
+  locationText: "Parte anterior del compartimiento motor / colector de admisión V6"
+  symptoms:
+    - "Pérdida de par en medios regímenes si las válvulas de resonancia permanecen abiertas o cerradas"
+  diagnosticProcedure:
+    - "Verificar accionamiento por vacío y mando eléctrico PCM en 3I / 3J según rpm y apertura de mariposa."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "owner_1993_klde_confirmed"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 50, end: 62 }
+      printedPages: { start: "48", end: "59", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0050", "page:ford-training-es:p0062"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 50
+      relativePath: "overrides/ford-training-es/pages/p0050.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 62
+      relativePath: "overrides/ford-training-es/pages/p0062.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["vris", "intake", "klde", "solenoid"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:sensor_actuator:egr-hot-operation-table"
+  domain: "sensor_actuator"
+  title: "Funcionamiento de la válvula EGR con motor caliente (tabla 3x7 pág. 55)"
+  summary: "Tabla reconstruida íntegramente (cross-checked): sin EGR en ralentí (interruptor abierto), deceleración, >5500 rpm ni WOT; caudal reducido en medios gases y en calentamiento entre +55 °C y +60 °C."
+  codeOrIdentifier: "Tabla EGR pág. 55"
+  componentName: "Válvula EGR y sensor de posición EVP"
+  system: "Control de emisiones EGR"
+  values:
+    - label: "Mariposa cerrada (ralentí / deceleración)"
+      value: "No funciona (interruptor velocidad ralentí abierto)"
+      sourceId: "ford-training-es"
+    - label: "Alta velocidad"
+      value: "No funciona (> 5500 rpm)"
+      sourceId: "ford-training-es"
+    - label: "Mariposa completamente abierta (WOT)"
+      value: "No funciona"
+      sourceId: "ford-training-es"
+    - label: "Calentamiento"
+      value: "Caudal de escape reducido (temperatura refrigerante +55 °C a +60 °C)"
+      sourceId: "ford-training-es"
+    - label: "Medios gases / otras condiciones"
+      value: "Controlado con señal del sensor de posición de válvula EGR (PCM 2J -> 27)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "PCM 2J (caja 27 rojo/negro)"
+  symptoms:
+    - "Tironeo a carga parcial o fallo DTC 16 si el sensor EVP no devuelve apertura real"
+  diagnosticProcedure:
+    - "Corregida la lectura OCR anterior; validar +55 °C a +60 °C durante la fase de calentamiento."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 58, end: 58 }
+      printedPages: { start: "55", end: "55", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0058"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 58
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0058-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["egr", "evp", "55c-60c", "table"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:sensor_actuator:ckp-cmp-connectors-haynes-6-11"
+  domain: "sensor_actuator"
+  title: "Conectores de sensores CKP y CMP (Haynes Fig. 8.3b A–F, p. 165 / 6-11)"
+  summary: "Seis configuraciones visuales de conectores CKP/CMP (A–F) recuperadas de Haynes 6-11:Layouts A/B de 6 vías, C/D de 4 vías, E en cigüeñal (A,B,C) y F exclusivo Mazda CMP 1998 (BLU, PK)."
+  codeOrIdentifier: "Haynes Fig. 8.3b"
+  componentName: "Conectores sensor CKP / CMP"
+  system: "Encendido e inyección"
+  values:
+    - label: "Layout A (6 pines, izq->der)"
+      value: "IGN +, IGN GRD, CMP, CKP1, B+, GRD"
+      sourceId: "haynes"
+    - label: "Layout B (6 pines, izq->der)"
+      value: "IGN +, IGN GRD, CMP, NOT USED, B+, GRD"
+      sourceId: "haynes"
+    - label: "Layout C (4 pines, izq->der)"
+      value: "CMP, NOT USED, B+, GRD"
+      sourceId: "haynes"
+    - label: "Layout D (4 pines, izq->der)"
+      value: "CMP, CKP1, B+, GRD"
+      sourceId: "haynes"
+    - label: "Layout E"
+      value: "(A), (B), (C) — sensor CKP montado en cigüeñal"
+      sourceId: "haynes"
+    - label: "Layout F"
+      value: "BLU, PK — solo sensor CMP Mazda 1998+"
+      sourceId: "haynes"
+  pinOrTerminal: "Ver tabla de layouts A–F con pestaña arriba"
+  symptoms:
+    - "Incompatibilidad de conector al mezclar distribuidor/sensores 1993 vs 1994+"
+  diagnosticProcedure:
+    - "Comparar visualmente el conector físico del coche y del motor donante con los layouts A–E antes de puntear alimentación IGN+ / B+."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies: []
+  uncertainties:
+    - "Haynes indica elegir el layout que coincida con el vehículo sin fijar qué código de año/motor exacto lleva cada variante A–D."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 165, end: 165 }
+      printedPages: { start: "6-11", end: "6-11", confidence: "verified" }
+      pageIds: ["page:haynes:p0165"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 165
+      relativePath: "overrides/haynes/pages/p0165.override.json"
+      publicationStatus: "public"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["ckp", "cmp", "distributor", "connector", "1993-1994"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:sensor_actuator:blower-resistor-haynes-10-9"
+  domain: "sensor_actuator"
+  title: "Bloque de resistencias del motor soplador (Haynes 10.9, folio 3-8)"
+  summary: "Tabla sombreada recuperada con resistencia exacta entre terminales 1–4 (corrigiendo error OCR 1.60 -> 1.69 ohms) y ubicación del relé de baja velocidad según año en Ford Probe."
+  codeOrIdentifier: "Haynes 10.9"
+  componentName: "Resistencia de velocidades de calefacción/soplador"
+  system: "Climatización (HVAC)"
+  values:
+    - label: "Entre terminales 3 y 4"
+      value: "0.38"
+      unit: "ohms"
+      sourceId: "haynes"
+    - label: "Entre terminales 3 y 2"
+      value: "0.69"
+      unit: "ohms"
+      sourceId: "haynes"
+    - label: "Entre terminales 1 y 2"
+      value: "1.69"
+      unit: "ohms"
+      condition: "corregido desde 1.60 OCR"
+      sourceId: "haynes"
+    - label: "Entre terminales 1 y 4"
+      value: "2.76"
+      unit: "ohms"
+      sourceId: "haynes"
+  pinOrTerminal: "Bloque 4 pines (pestaña arriba): sup [2 | 1], inf [4 | 3]"
+  locationText: "Carcasa del soplador bajo el lado derecho del salpicadero; relé baja Probe 1993 delante derecha radiador vs Probe 1994+ esquina trasera izq."
+  symptoms:
+    - "El soplador solo funciona en velocidad máxima (HI) o pierde velocidades intermedias"
+  diagnosticProcedure:
+    - "Medir continuidad entre pares (3-4, 3-2, 1-2, 1-4) con el bloque desmontado."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies: []
+  uncertainties:
+    - "Los pasos del procedimiento separan explícitamente Probe 1993 vs 1994+ vs Mazda para relés y cables (white/black-orange en Ford vs blue-red/blue-white en Mazda), pero la tabla 10.9 no indica distinción interna de modelo."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 122, end: 122 }
+      printedPages: { start: "3-8", end: "3-8", confidence: "verified" }
+      pageIds: ["page:haynes:p0122"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 122
+      relativePath: "overrides/haynes/pages/p0122.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["blower-resistor", "hvac", "10.9", "1993-vs-1994"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:sensor_actuator:distributor-cap-outputs-fig40"
+  domain: "sensor_actuator"
+  title: "Salida de tapa de distribuidor 2.5L V6 (Fig. 40) vs orden de encendido KL-DE"
+  summary: "Relación física de bornes A–F en la tapa del distribuidor europeo 1993 (Fig. 40, pág. 37) y preservación de la discrepancia de orden de encendido entre Ford (1-4-2-5-3-6) y Haynes (1-2-3-4-5-6)."
+  codeOrIdentifier: "Fig. 40 / KL-DE"
+  componentName: "Tapa del distribuidor, módulo ICM y bobina interna"
+  system: "Encendido V6 2.5L"
+  values:
+    - label: "Marcas tapa A..F -> Cilindro (Fig. 40)"
+      value: "A=4, B=5, C=3, D=2, E=1, F=6"
+      sourceId: "ford-training-es"
+    - label: "Orden de encendido Ford Capacitación (pág. 35/37)"
+      value: "1-4-2-5-3-6"
+      sourceId: "ford-training-es"
+    - label: "Orden de encendido Haynes V6 (folio 2B-1)"
+      value: "1-2-3-4-5-6 (bancada trasera 1-3-5, delantera 2-4-6)"
+      sourceId: "haynes"
+    - label: "Avance base encendido KL-DE"
+      value: "10° ± 1° antes TDC"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "Bornes alta tensión A..F"
+  symptoms:
+    - "Fallos de encendido, explosiones en admisión si se permutan cables entre convenciones"
+  diagnosticProcedure:
+    - "No intercambiar cables de bujía sin comprobar previamente qué convención de numeración de cilindros corresponde al bloque y tapa instalada."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES", "US/Canada"]
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies:
+    - topic: "Orden de encendido V6 2.5L KL-DE / numeración de cilindros"
+      positions:
+        - sourceId: "ford-training-es"
+          statement: "Tabla técnica pág. PDF 37 / impresa 35 indica orden de encendido 1-4-2-5-3-6 y Fig. 40 asocia A=4, B=5, C=3, D=2, E=1, F=6."
+        - sourceId: "haynes"
+          statement: "Folio 2B-1 (PDF 74) imprime literalmente Firing order 1-2-3-4-5-6 con bancada trasera 1-3-5 y delantera 2-4-6."
+      resolutionNote: "Discrepancia real preservada entre fuentes (probable distinta convención de numeración de cilindros o errata documental); verificar físicamente en giro de rotor y posición PMS del cilindro 1 antes de cablear."
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 37, end: 39 }
+      printedPages: { start: "35", end: "37", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0037", "page:ford-training-es:p0039"]
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 74, end: 74 }
+      printedPages: { start: "2B-1", end: "2B-1", confidence: "verified" }
+      pageIds: ["page:haynes:p0074"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 37
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0037-01.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 74
+      relativePath: "overrides/haynes/pages/p0074.override.json"
+      publicationStatus: "public"
+  verificationStatus: "disputed"
+  publicationStatus: "public"
+  tags: ["firing-order", "distributor", "klde", "discrepancy"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:sensor_actuator:power-window-switch-probe-vs-626"
+  domain: "sensor_actuator"
+  title: "Interruptor principal elevalunas — Probe 24.12b (backprobe) vs Mazda 626 24.12c (continuidad)"
+  summary: "Separación crítica verificada en Haynes 12-18 (p. 274): Probe lleva electrónica de estado sólido (NO usar óhmetro; probar tensión por backprobe según 24.12b) mientras Mazda 626 ≤1997 usa pruebas de continuidad en 10 pines (24.12c)."
+  codeOrIdentifier: "Haynes 24.12a/b vs 24.12c"
+  componentName: "Interruptor maestro de elevalunas"
+  system: "Carrocería eléctrica"
+  values:
+    - label: "Probe Left switch Up / Down / One-touch Down"
+      value: "Green/blue wire (Up), Red/blue wire (Down / One-touch Down)"
+      sourceId: "haynes"
+    - label: "Probe Right switch Up / Down / One-touch Down"
+      value: "Green/white wire (Up), Red/white wire (Down / One-touch Down)"
+      sourceId: "haynes"
+    - label: "Mazda 626 ≤1997 (NO Probe) conector 10 vías"
+      value: "Sup [K, I, notch, E, C, A], Inf [L, J, H, blank, D, B]"
+      sourceId: "haynes"
+  pinOrTerminal: "Probe: cables Green/blue, Red/blue, Green/white, Red/white (backprobe)"
+  symptoms: []
+  diagnosticProcedure:
+    - "NO usar óhmetro en el interruptor maestro del Ford Probe 24.12a: riesgo de dañar la electrónica de estado sólido."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "haynes_probe_general"
+  discrepancies:
+    - topic: "Compatibilidad de prueba eléctrica Probe vs Mazda 626"
+      positions:
+        - sourceId: "haynes"
+          statement: "24.12a/b (Probe): estado sólido, prohibido óhmetro, prueba de tensión por backprobe."
+        - sourceId: "haynes"
+          statement: "24.12c (Mazda 626 ≤1997): prueba de continuidad con interruptor desmontado en conector K..B."
+      resolutionNote: "No aplicar tabla de continuidad 24.12c a Ford Probe."
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 274, end: 274 }
+      printedPages: { start: "12-18", end: "12-18", confidence: "verified" }
+      pageIds: ["page:haynes:p0274"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 274
+      relativePath: "overrides/haynes/pages/p0274.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["power-window", "probe-vs-626", "backprobe", "no-ohmmeter"]

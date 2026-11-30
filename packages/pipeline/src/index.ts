@@ -19,5 +19,8 @@ export * from "./conversion/index.js";
 export * from "./review/index.js";
 export * from "./validation/index.js";
 export * from "./indexing/index.js";
+export * from "./chunking/index.js";
+export * from "./technical-index/index.js";
+export * from "./query-eval/index.js";
 export * from "./pilot.js";
 export * from "./ingest.js";

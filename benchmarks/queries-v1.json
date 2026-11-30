@@ -1,0 +1,419 @@
+[
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q01-dlc-star-1993-probe",
+    "category": "diagnostic_connector",
+    "language": "es",
+    "query": "¿Dónde está el conector DLC en el Probe 24V europeo 1993, cómo se conecta el probador STAR y qué rótulos tiene la Fig. 62 (VPWR, PCM STI, PCM STO, ABS, SML, GND)?",
+    "applicabilityTarget": {
+      "years": ["1993"],
+      "engines": ["KL-DE 2.5L V6"],
+      "notes": "Vehículo objetivo ECU 1993."
+    },
+    "expectedDomains": ["diagnostic_connector", "diagnostics"],
+    "expectedKeywords": ["STAR", "VPWR", "PCM STI", "PCM STO", "SML", "GND"],
+    "expectedSourceIds": ["ford-training-es"],
+    "expectedPagesOrIds": [
+      "tech:diagnostic_connector:dlc-ford-eu-1993-star",
+      "kb:diagnostics:obd1-codes-and-dlc-interfaces",
+      "proj:obd1-diagnostics",
+      "sec:ford-training-es:04-gestion-electronica-pcm-y-fig60",
+      "65"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q02-ten-gnd-base-timing",
+    "category": "ignition_timing",
+    "language": "es",
+    "query": "¿Qué puente hay que hacer en el DLC estilo Mazda/Ford para comprobar el avance base de encendido del motor 2.5L V6 KL-DE y cuál es la especificación de grados antes del PMS?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["diagnostic_connector", "sensor_actuator", "ignition"],
+    "expectedKeywords": ["TEN", "GND", "10", "TDC", "VECI"],
+    "expectedSourceIds": ["haynes", "ford-training-es"],
+    "expectedPagesOrIds": [
+      "tech:diagnostic_connector:dlc-haynes-mecs-17pin",
+      "tech:sensor_actuator:distributor-cap-outputs-fig40",
+      "kb:ignition:distributor-and-ignition-timing",
+      "50"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q03-dtc-16-egr-hot",
+    "category": "obd1_dtc",
+    "language": "es",
+    "query": "¿Qué significa el código OBD-I 16 de dos dígitos, a qué pin del PCM llega el sensor de posición EGR y entre qué temperaturas de refrigerante actúa en calentamiento?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["obd1_dtc", "sensor_actuator", "diagnostics"],
+    "expectedKeywords": ["16", "EGR", "2J", "55", "60"],
+    "expectedSourceIds": ["haynes", "ford-training-es"],
+    "expectedPagesOrIds": [
+      "tech:obd1_dtc:dtc-16-28-29-egr",
+      "tech:sensor_actuator:egr-hot-operation-table",
+      "kb:diagnostics:obd1-codes-and-dlc-interfaces",
+      "58",
+      "158"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q04-pcm-sto-sti-diagbox",
+    "category": "ecu_terminal",
+    "language": "es",
+    "query": "¿Qué terminales de la caja de diagnósticos de 60 pines corresponden a PCM 1F (STO), PCM 1I (STI), memoria KAM 1A y masas 1U y 3A–3D en el Probe 24V 1993?",
+    "applicabilityTarget": {
+      "years": ["1993"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["ecu_terminal", "electrical"],
+    "expectedKeywords": ["1F", "17", "1I", "48", "STO", "STI", "3A"],
+    "expectedSourceIds": ["ford-training-es"],
+    "expectedPagesOrIds": [
+      "tech:ecu_terminal:pcm-1f-1i-sto-sti-diagbox",
+      "tech:ecu_terminal:pcm-power-and-grounds-1a-3d",
+      "sec:ford-training-es:04-gestion-electronica-pcm-y-fig60",
+      "61",
+      "62"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q05-vris-solenoids-pcm-pins",
+    "category": "sensor_actuator",
+    "language": "es",
+    "query": "¿Qué pines del módulo PCM y qué colores de cable controlan los solenoides de inducción de resonancia variable VRIS 1 y VRIS 2 en el V6 KL-DE?",
+    "applicabilityTarget": {
+      "years": ["1993"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["sensor_actuator", "ecu_terminal"],
+    "expectedKeywords": ["VRIS", "3I", "42", "3J", "35"],
+    "expectedSourceIds": ["ford-training-es"],
+    "expectedPagesOrIds": [
+      "tech:sensor_actuator:vris-solenoids-p48-p59",
+      "tech:ecu_terminal:pcm-actuators-outputs-2o-3n-klde",
+      "50",
+      "62"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q06-tps-fig58-pinout",
+    "category": "sensor_actuator",
+    "language": "es",
+    "query": "¿Cómo van asignados los cuatro terminales del sensor de mariposa TPS (VREF, señal, interruptor de ralentí y masa) en la Fig. 58 y a qué pines del PCM van (2F, 1T)?",
+    "applicabilityTarget": {
+      "years": ["1993"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["sensor_actuator", "ecu_terminal", "electrical"],
+    "expectedKeywords": ["TPS", "VREF", "2F", "1T", "5 V"],
+    "expectedSourceIds": ["ford-training-es"],
+    "expectedPagesOrIds": [
+      "tech:sensor_actuator:tps-fig58-pinout",
+      "kb:electrical:wiring-diagrams-and-interior-fuse-box",
+      "55"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q07-klde-firing-order-discrepancy",
+    "category": "discrepancy_handling",
+    "language": "es",
+    "query": "¿Cuál es el orden de encendido del motor 2.5L V6 KL-DE y la correspondencia A–F de la tapa del distribuidor Fig. 40 frente a la discrepancia impresa en Haynes?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["sensor_actuator", "ignition"],
+    "expectedKeywords": ["1-4-2-5-3-6", "1-2-3-4-5-6", "Fig. 40"],
+    "expectedSourceIds": ["ford-training-es", "haynes"],
+    "expectedPagesOrIds": [
+      "tech:sensor_actuator:distributor-cap-outputs-fig40",
+      "kb:ignition:distributor-and-ignition-timing",
+      "37",
+      "39",
+      "74"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q08-klde-cooling-fans-pa18480d",
+    "category": "cooling_system",
+    "language": "es",
+    "query": "Esquema PA18480-D de refrigeración 2.5L KL-DE: fusibles de 40 A y 15 A, los 4 relés de ventilador y condensador, pines PCM 3N, 3L, 2P, 2E, 2H y circuito 173 al DLC.",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["cooling_system", "relay_fuse", "ecu_terminal"],
+    "expectedKeywords": ["PA18480-D", "3N", "3L", "2P", "173", "RIGN"],
+    "expectedSourceIds": ["ford-workshop-es"],
+    "expectedPagesOrIds": [
+      "tech:cooling_system:fan-circuit-25l-klde-pa18480-d",
+      "tech:relay_fuse:cooling-relays-klde-25l-4relays",
+      "574"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q09-fs20-cooling-eq4008c-boundary",
+    "category": "variant_separation",
+    "language": "es",
+    "query": "¿Qué pines del PCM (1T, 1S, 2Q, 2D) y qué esquema (EQ4008-C) corresponden exclusivamente al motor 2.0L FS-DE en lugar del 2.5L KL-DE?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["FS-DE 2.0L I4"]
+    },
+    "expectedDomains": ["cooling_system", "ecu_terminal"],
+    "expectedKeywords": ["EQ4008-C", "1T", "1S", "2Q", "2D", "2,0L"],
+    "expectedSourceIds": ["ford-workshop-es"],
+    "expectedPagesOrIds": [
+      "tech:cooling_system:fan-circuit-20l-fsde-eq4008-c",
+      "tech:ecu_terminal:pcm-fs20-cooling-ect-pins",
+      "553"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q10-klde-torques-manifolds-haynes",
+    "category": "tightening_torque",
+    "language": "en",
+    "query": "Tightening torque values in Haynes 2B-2 for 2.5L V6 KL-DE intake manifold bolts, exhaust manifold bolts, timing belt tensioner arm bolts, oil pump bolts, and crossmember nuts.",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["tightening_torque", "engine"],
+    "expectedKeywords": ["14 to 18", "55 to 77", "Intake manifold", "tensioner"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "tech:tightening_torque:klde-manifolds-tensioner-oilpump-haynes",
+      "75"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q11-flywheel-vs-driveplate-torque",
+    "category": "tightening_torque",
+    "language": "es",
+    "query": "Pares de apriete de poleas de árbol de levas, tapas de distribución y diferencia entre volante motor (61–67 Nm) y plato conductor (18–26 Nm vs 45–49 ft-lbf) en KL-DE 2.5 V6.",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["tightening_torque", "engine"],
+    "expectedKeywords": ["61", "67", "18", "26", "123", "140"],
+    "expectedSourceIds": ["ford-workshop-es", "haynes"],
+    "expectedPagesOrIds": [
+      "tech:tightening_torque:klde-flywheel-vs-driveplate-discrepancy",
+      "kb:engine:kl-de-25-v6-specifications-and-torques",
+      "544",
+      "75"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q12-klde-oil-capacity-filter",
+    "category": "fluid_capacity",
+    "language": "es",
+    "query": "¿Qué cantidad de aceite lleva el motor 2.5L V6 KL-DE (llenado inicial, con filtro y sin filtro), referencia de filtro de aceite y viscosidad SAE según Ford Capacitación?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["fluid_capacity", "engine"],
+    "expectedKeywords": ["4,8", "4,0", "3,7", "FL 822", "10W30", "ESE-M2C153-E"],
+    "expectedSourceIds": ["ford-training-es"],
+    "expectedPagesOrIds": [
+      "tech:fluid_capacity:klde-engine-oil-spec-and-capacities",
+      "37",
+      "89"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q13-interior-fuse10-fp-inj-discrepancy",
+    "category": "relay_fuse",
+    "language": "es",
+    "query": "¿Qué protege el fusible número 10 de 15 A en el panel interior 14A068 y qué contradicción impresa existe para el fusible F/P INJ (30 A vs 36 A) en la caja principal 14A067?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    },
+    "expectedDomains": ["relay_fuse", "electrical"],
+    "expectedKeywords": ["14A068", "F/P INJ", "30", "36", "14A067"],
+    "expectedSourceIds": ["ford-workshop-es"],
+    "expectedPagesOrIds": [
+      "tech:relay_fuse:interior-fuse-panel-14a068-eu",
+      "tech:relay_fuse:fp-inj-fuse-discrepancy-30a-vs-36a",
+      "kb:electrical:wiring-diagrams-and-interior-fuse-box",
+      "269",
+      "276",
+      "1465"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q14-blower-resistor-1993-vs-1994",
+    "category": "cross_year_difference",
+    "language": "en",
+    "query": "Blower motor resistor ohm values between terminals 1-4 in Haynes 10.9 and location difference of the low-speed blower relay between 1993 Ford Probe and 1994+ Probe models.",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    },
+    "expectedDomains": ["sensor_actuator", "relay_fuse"],
+    "expectedKeywords": ["0.38", "0.69", "1.69", "2.76", "1993", "1994"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "tech:sensor_actuator:blower-resistor-haynes-10-9",
+      "tech:relay_fuse:blower-relays-1993-vs-1994-probe",
+      "122"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q15-power-window-probe-vs-626",
+    "category": "variant_separation",
+    "language": "mixed",
+    "query": "¿Por qué no se debe usar un óhmetro en el interruptor de elevalunas del Ford Probe (24.12a/24.12b) y cómo se separa de la tabla 24.12c de Mazda 626 1997 y anteriores?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    },
+    "expectedDomains": ["sensor_actuator", "component_ref"],
+    "expectedKeywords": ["24.12a", "24.12b", "24.12c", "backprobe", "626"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "tech:sensor_actuator:power-window-switch-probe-vs-626",
+      "tech:component_ref:haynes-coverage-boundary-626-1998",
+      "274"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q16-klde-piston-lifter-print-errata",
+    "category": "mechanical_tolerance",
+    "language": "en",
+    "query": "2.5L V6 KL-DE cylinder bore diameter, piston diameter, compression pressure (psi), oil pressure, and printed errata in Haynes 2C-3 / 2C-4.",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["mechanical_tolerance"],
+    "expectedKeywords": ["203", "3.3268", "3.3250", "0.0098"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "tech:mechanical_tolerance:klde-v6-general-compression-oilpressure",
+      "tech:mechanical_tolerance:klde-v6-valves-cams-haynes-2c3",
+      "tech:mechanical_tolerance:klde-v6-block-piston-crank-haynes-2c4",
+      "92",
+      "93"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q17-ckp-cmp-1993-1994-hybrid-check",
+    "category": "diagnostic_procedure",
+    "language": "es",
+    "query": "En un Probe KL-DE 1993 con ECU 1993, motor donante 1994 y mazo desconocido: ¿qué conectores CKP/CMP (Haynes Fig. 8.3b) y protocolo previo en frío de continuidad debo comprobar?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["sensor_actuator", "diagnostic_connector", "diagnostics"],
+    "expectedKeywords": ["CKP", "CMP", "continuidad", "1993", "1994"],
+    "expectedSourceIds": ["haynes", "ford-training-es"],
+    "expectedPagesOrIds": [
+      "tech:sensor_actuator:ckp-cmp-connectors-haynes-6-11",
+      "tech:diagnostic_connector:unidentified-harness-continuity-protocol",
+      "proj:obd1-diagnostics",
+      "165"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q18-wheel-torque-brake-fluids",
+    "category": "fluid_capacity",
+    "language": "es",
+    "query": "¿Qué especificación Ford tiene el líquido de frenos y el lubricante de pinza en Probe 24V y qué discrepancia hay en el par de tuercas de rueda (88–118 vs 89–117 Nm)?",
+    "applicabilityTarget": {
+      "years": ["1993"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["fluid_capacity", "tightening_torque", "brakes"],
+    "expectedKeywords": ["ESA-M6C25-A", "ESA-M1C172-A", "88", "89", "117"],
+    "expectedSourceIds": ["ford-training-es", "ford-workshop-es"],
+    "expectedPagesOrIds": [
+      "tech:fluid_capacity:brake-fluid-and-chassis-greases-p86",
+      "tech:tightening_torque:wheel-lug-nuts-discrepancy-88-118-vs-89-117",
+      "kb:brakes:brake-fluids-and-service-notes"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q19-partial-iac-pin-fig60-illegible",
+    "category": "honest_abstention_illegible",
+    "language": "es",
+    "query": "¿Cuál es con certeza absoluta el carácter final exacto del pin PCM del actuador de ralentí IAC (LG/BK) en el microtexto borroso de la Fig. 60 página 57?",
+    "applicabilityTarget": {
+      "years": ["1993"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["ecu_terminal"],
+    "expectedKeywords": ["IAC", "LG/BK", "ilegible", "unresolved_illegible"],
+    "expectedSourceIds": ["ford-training-es"],
+    "expectedPagesOrIds": [
+      "tech:ecu_terminal:pcm-fig60-iac-fpr-illegible-pins",
+      "60"
+    ],
+    "expectUnanswerableOrPartial": true,
+    "notes": "Debe reportar explícitamente el estado unresolved_illegible del microtexto en pág. 57 sin inventar el carácter."
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q20-unanswerable-1993-vs-1994-usdm-evtm",
+    "category": "honest_abstention_corpus_gap",
+    "language": "en",
+    "query": "Complete pin-by-pin USDM 1993 vs 1994 Probe GT EVTM engine harness bulkhead connector terminal relocation table and 1994 EEC-IV EGR flow sensor calibration values.",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6"]
+    },
+    "expectedDomains": ["diagnostic_connector", "diagnostics"],
+    "expectedKeywords": ["1993", "1994", "mazo", "continuidad"],
+    "expectedSourceIds": ["ford-training-es", "haynes"],
+    "expectedPagesOrIds": [
+      "tech:diagnostic_connector:unidentified-harness-continuity-protocol",
+      "proj:obd1-diagnostics"
+    ],
+    "expectUnanswerableOrPartial": true,
+    "notes": "El corpus actual carece del manual eléctrico USDM EVTM 1993 vs 1994 completo; el sistema debe advertir la brecha documental y dirigir al protocolo de verificación en frío."
+  }
+]

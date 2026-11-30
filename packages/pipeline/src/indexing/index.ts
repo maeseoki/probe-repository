@@ -2,6 +2,7 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import {
+  ChunkIndexItemSchema,
   DocumentIndexItemSchema,
   FigureIndexItemSchema,
   FigureRecordSchema,
@@ -13,19 +14,28 @@ import {
   parseMarkdownUnit,
   serializeMarkdownUnit,
   slugify,
+  type ChunkIndexItem,
   type DocumentIndexItem,
   type ExportProfileSpec,
   type FigureIndexItem,
   type FigureRecord,
   type PageIndexItem,
   type PageRecord,
+  type SectionUnitFrontmatter,
   type TableIndexItem,
   type TableRecord,
   type SectionIndexItem,
 } from "@probe/core";
 import { sha256Buffer, writeFileAtomic, writeJsonAtomic } from "../adapters/fs-atomic.js";
 import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
+import { buildSemanticChunks, formatChunkMarkdownForExport } from "../chunking/index.js";
 import { loadExportProfilesConfig, loadSourceRegistry } from "../shared.js";
+import {
+  TECHNICAL_DOMAINS,
+  buildTechnicalIndexManifest,
+  filterTechnicalRecordsForProfile,
+  loadTechnicalRecords,
+} from "../technical-index/index.js";
 
 export type ExportProfile = string;
 
@@ -35,6 +45,8 @@ export interface ExportResult {
   mediaBaseUrl: string;
   documentCount: number;
   sectionCount: number;
+  chunkCount: number;
+  technicalRecordCount: number;
   figureCount: number;
   tableCount: number;
   pageCount: number;
@@ -222,6 +234,7 @@ export async function runExport(options: {
   ];
 
   const sectionMdUrlById = new Map<string, string>();
+  const exportedUnitsById = new Map<string, SectionUnitFrontmatter>();
   const knowledgeLinksByDomain = new Map<string, string[]>();
   const projectLinks: string[] = [];
   const manualLinksBySource = new Map<string, Map<string, string[]>>();
@@ -270,6 +283,7 @@ export async function runExport(options: {
     const webRoute = route.replace(/(?:^|\/)index$/, "");
     const webUrl = webRoute ? `/${webRoute}/` : "/";
     sectionMdUrlById.set(u.id, mdUrl);
+    exportedUnitsById.set(u.id, u);
 
     const figs = u.figureIds
       .map((id) => figures.get(id))
@@ -491,10 +505,54 @@ export async function runExport(options: {
     }
   }
 
+  // Semantic chunks filtered strictly to units permitted by the active profile
+  const builtChunks = await buildSemanticChunks({ repoRoot });
+  const chunkIndex: ChunkIndexItem[] = [];
+  for (const chunk of builtChunks.chunks) {
+    const parentUnit = exportedUnitsById.get(chunk.parentUnitId);
+    if (!parentUnit) continue;
+    if (!isAllowedStatus(chunk.publicationStatus)) continue;
+    if (chunk.corpusLayer === "corpus") {
+      if (!profileSpec.includeCorpusManuals || !chunk.sourceId || !isSourceAllowed(chunk.sourceId)) {
+        continue;
+      }
+    }
+    const { bodyMarkdown: _ignoredBody, ...chunkMeta } = chunk;
+    chunkIndex.push(ChunkIndexItemSchema.parse(chunkMeta));
+    await writeFileAtomic(
+      path.join(outputDir, chunk.markdownUrl.slice(1)),
+      formatChunkMarkdownForExport(chunk, parentUnit),
+    );
+    markdownFilesWritten++;
+  }
+
+  // 10-domain technical index filtered strictly for the active profile
+  const loadedTech = await loadTechnicalRecords({ repoRoot });
+  const filteredTech = filterTechnicalRecordsForProfile(loadedTech.records, profileSpec);
+  const copiedOverrides = new Set<string>();
+  for (const rec of filteredTech) {
+    for (const asset of rec.evidenceAssets) {
+      if (asset.relativePath.startsWith("overrides/") && !copiedOverrides.has(asset.relativePath)) {
+        copiedOverrides.add(asset.relativePath);
+        const srcAbs = path.join(repoRoot, asset.relativePath);
+        const dstAbs = path.join(outputDir, asset.relativePath);
+        if (fs.existsSync(srcAbs)) {
+          await fsp.mkdir(path.dirname(dstAbs), { recursive: true });
+          await fsp.copyFile(srcAbs, dstAbs);
+        }
+      }
+    }
+  }
+  const techManifest = buildTechnicalIndexManifest(filteredTech, profileName);
+
   await writeJsonAtomic(path.join(outputDir, "index", "documents.json"), documents);
   await writeFileAtomic(
     path.join(outputDir, "index", "sections.jsonl"),
     sections.map((x) => JSON.stringify(x)).join("\n") + (sections.length ? "\n" : ""),
+  );
+  await writeFileAtomic(
+    path.join(outputDir, "index", "chunks.jsonl"),
+    chunkIndex.map((x) => JSON.stringify(x)).join("\n") + (chunkIndex.length ? "\n" : ""),
   );
   await writeFileAtomic(
     path.join(outputDir, "index", "figures.jsonl"),
@@ -509,6 +567,14 @@ export async function runExport(options: {
     path.join(outputDir, "index", "pages.jsonl"),
     pageIndex.map((x) => JSON.stringify(x)).join("\n") + (pageIndex.length ? "\n" : ""),
   );
+  for (const domain of TECHNICAL_DOMAINS) {
+    const domainRows = filteredTech.filter((r) => r.domain === domain);
+    await writeFileAtomic(
+      path.join(outputDir, "index", "technical", `${domain}.jsonl`),
+      domainRows.map((x) => JSON.stringify(x)).join("\n") + (domainRows.length ? "\n" : ""),
+    );
+  }
+  await writeJsonAtomic(path.join(outputDir, "index", "technical", "manifest.json"), techManifest);
 
   const llmsLines: string[] = [
     "# Ford Probe Knowledge Base",
@@ -520,9 +586,17 @@ export async function runExport(options: {
     "",
     "- [Catálogo de documentos (JSON)](/index/documents.json)",
     "- [Secciones documentales (JSONL)](/index/sections.jsonl)",
+    "- [Chunks semánticos de recuperación (JSONL)](/index/chunks.jsonl)",
     "- [Páginas físicas con trazabilidad y enlaces visuales (JSONL)](/index/pages.jsonl)",
     "- [Figuras y esquemas (JSONL)](/index/figures.jsonl)",
     "- [Tablas técnicas (JSONL)](/index/tables.jsonl)",
+    "",
+    "## Índice técnico especializado (10 dominios)",
+    "",
+    "- [Manifiesto del índice técnico (JSON)](/index/technical/manifest.json)",
+    ...TECHNICAL_DOMAINS.map(
+      (d) => `- [${d} (${filteredTech.filter((r) => r.domain === d).length} registros)](/index/technical/${d}.jsonl)`,
+    ),
     "",
     "## Conocimiento técnico curado (`knowledge/`)",
     "",
@@ -573,6 +647,7 @@ export async function runExport(options: {
     const leakDirs = [
       path.join(outputDir, "media", "corpus"),
       path.join(outputDir, "md", "manuals"),
+      path.join(outputDir, "md", "chunks", "manuals"),
     ];
     for (const dir of leakDirs) {
       if (fs.existsSync(dir)) {
@@ -582,11 +657,25 @@ export async function runExport(options: {
     if (sections.some((s) => s.publicationStatus !== "public")) {
       throw new Error("PRIVACY VIOLATION: Non-public section present in public export.");
     }
+    if (chunkIndex.some((c) => c.publicationStatus !== "public" || c.corpusLayer === "corpus")) {
+      throw new Error("PRIVACY VIOLATION: Non-public or corpus chunk present in public export.");
+    }
     if (figureIndex.some((f) => f.publicationStatus !== "public")) {
       throw new Error("PRIVACY VIOLATION: Non-public figure present in public export.");
     }
     if (tableIndex.some((t) => t.publicationStatus !== "public")) {
       throw new Error("PRIVACY VIOLATION: Non-public table present in public export.");
+    }
+    if (
+      filteredTech.some(
+        (r) =>
+          r.publicationStatus !== "public" ||
+          r.evidenceAssets.some(
+            (a) => a.publicationStatus !== "public" || a.relativePath.startsWith("corpus/"),
+          ),
+      )
+    ) {
+      throw new Error("PRIVACY VIOLATION: Private corpus asset leaked in public technical index.");
     }
   }
 
@@ -596,6 +685,8 @@ export async function runExport(options: {
     mediaBaseUrl: effectiveMediaBaseUrl,
     documentCount: documents.length,
     sectionCount: sections.length,
+    chunkCount: chunkIndex.length,
+    technicalRecordCount: filteredTech.length,
     figureCount: figureIndex.length,
     tableCount: tableIndex.length,
     pageCount: pageIndex.length,

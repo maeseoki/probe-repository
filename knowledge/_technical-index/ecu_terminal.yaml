@@ -1,0 +1,324 @@
+- schemaVersion: "1.0.0"
+  recordId: "tech:ecu_terminal:pcm-1f-1i-sto-sti-diagbox"
+  domain: "ecu_terminal"
+  title: "Pines PCM de autocomprobación STO (1F->17) y STI (1I->48) — Probe 24V 1993"
+  summary: "Mapeo verificado (multi_agent_cross_checked) en Ford Capacitación pág. 58 entre módulo PCM 1993 y caja de diagnósticos de 60 pines: 1F a 17 (STO) y 1I a 48 (STI)."
+  codeOrIdentifier: "PCM 1F / 1I"
+  componentName: "Módulo PCM pines 1F y 1I"
+  system: "Gestión electrónica PCM y DLC"
+  values:
+    - label: "PCM 1F -> Caja diag. 17"
+      value: "verde claro/rojo — Salida de autocomprobación (STO)"
+      sourceId: "ford-training-es"
+    - label: "PCM 1I -> Caja diag. 48"
+      value: "rojo/blaco (sic) [Fig. 60: R/W] — Entrada de autocomprobación (STI)"
+      sourceId: "ford-training-es"
+    - label: "PCM 1D -> Caja 38 / 1E -> Caja 51"
+      value: "1D blanco/rojo (interruptor supervisión funcional) / 1E azul (intermitente de averías MIL/SML)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "PCM 1F (17 LG/R), 1I (48 R/W), 1D (38 W/R), 1E (51 BL)"
+  symptoms: []
+  diagnosticProcedure:
+    - "Conservar la errata tipográfica impresa «rojo/blaco» junto a la lectura «R/W» confirmada de Fig. 60."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "owner_1993_klde_confirmed"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 60, end: 61 }
+      printedPages: { start: "57", end: "58", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0060", "page:ford-training-es:p0061"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 61
+      relativePath: "overrides/ford-training-es/pages/p0061.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["pcm", "sto", "sti", "pin-1f", "pin-1i", "1993"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:ecu_terminal:pcm-power-and-grounds-1a-3d"
+  domain: "ecu_terminal"
+  title: "Alimentaciones (1A–1C) y masas principales (1U, 3A–3D) del PCM — 1993 24V"
+  summary: "Asignación verificada de alimentación KAM (1A->1), alimentación contacto ON (1B->37/57), arranque (1C->5) y todas las líneas de masa del PCM (1U->39, 3A->40/60, 3B->20, 3C->49, 3D->46)."
+  codeOrIdentifier: "PCM 1A, 1B, 1C, 1U, 3A–3D"
+  componentName: "Alimentación y masas del PCM"
+  system: "Gestión electrónica PCM"
+  values:
+    - label: "1A -> 1 (KAM)"
+      value: "azul/rojo — Alimentación memoria KAM"
+      sourceId: "ford-training-es"
+    - label: "1B -> 37/57 (IG ON)"
+      value: "rojo/negro — Alimentación encendido abierto"
+      sourceId: "ford-training-es"
+    - label: "1C -> 5 (START)"
+      value: "negro/rojo — Alimentación arranque"
+      sourceId: "ford-training-es"
+    - label: "Masas PCM"
+      value: "1U->39 (negro), 3A->40/60 (negro), 3B->20 (negro), 3C->49 (negro/rojo), 3D->46 (negro/azul)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "1A (1), 1B (37/57), 1C (5), 1U (39), 3A (40/60), 3B (20), 3C (49), 3D (46)"
+  symptoms:
+    - "PCM sin alimentación o lecturas erráticas de sensores por pérdida de masa"
+  diagnosticProcedure:
+    - "Primera comprobación obligatoria de continuidad en mazo desconocido antes de dar contacto."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "owner_1993_klde_confirmed"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 61, end: 62 }
+      printedPages: { start: "58", end: "59", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0061", "page:ford-training-es:p0062"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 61
+      relativePath: "overrides/ford-training-es/pages/p0061.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 62
+      relativePath: "overrides/ford-training-es/pages/p0062.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["pcm", "kam", "ground", "pinout", "1993"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:ecu_terminal:pcm-sensors-2b-3h-klde"
+  domain: "ecu_terminal"
+  title: "Entradas de sensores de motor en PCM (2B–2M, 3E–3H) — KL-DE 1993"
+  summary: "Tabla recuperada de pines de caudalímetro (2B->44), HEGOs (2C->29, 2D->43), ECT (2E->7, 2G->50), TPS (2F->47), VREF (2I->26), EGR (2J->27), IAT (2K->25), detonación (2M->23), CKP1/CKPRTN/CID/CKP2 (3E->56, 3F->16, 3G->6, 3H->4)."
+  codeOrIdentifier: "PCM 2B–2M, 3E–3H"
+  componentName: "Entradas analógicas y de sincronización PCM"
+  system: "Sensores de motor KL-DE"
+  values:
+    - label: "2B -> 44 / 2I -> 26 / 2F -> 47"
+      value: "Caudalímetro aire (rojo) / VREF (violeta) / Mariposa TPS (amarillo)"
+      sourceId: "ford-training-es"
+    - label: "2C -> 29 / 2D -> 43"
+      value: "HEGO derecho (negro/amarillo) / HEGO izquierdo (azul/blanco)"
+      sourceId: "ford-training-es"
+    - label: "2E -> 7 / 2G -> 50 / 2K -> 25"
+      value: "ECT (rojo/verde) / Sensor ventilador ECT (rojo/blanco) / IAT (negro/rojo)"
+      sourceId: "ford-training-es"
+    - label: "2J -> 27 / 2M -> 23"
+      value: "Posición EGR (rojo/negro) / Sensor detonación (blanco)"
+      sourceId: "ford-training-es"
+    - label: "3E->56, 3F->16, 3G->6, 3H->4"
+      value: "CKP1 (verde claro/naranja), retorno CKP (azul), CID (azul/rosado), CKP2 (verde)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "2B..2M (sin 2N) y 3E..3H"
+  symptoms: []
+  diagnosticProcedure:
+    - "La tabla original salta de 2M a 2O (2N no figura)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 61, end: 62 }
+      printedPages: { start: "58", end: "59", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0061", "page:ford-training-es:p0062"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 61
+      relativePath: "overrides/ford-training-es/pages/p0061.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 62
+      relativePath: "overrides/ford-training-es/pages/p0062.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["pcm", "ckp", "cid", "hego", "ect", "tps", "egr", "vref"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:ecu_terminal:pcm-actuators-outputs-2o-3n-klde"
+  domain: "ecu_terminal"
+  title: "Salidas de actuadores PCM: ventiladores (2P, 3L, 3N), VRIS (3I, 3J), EVAP (2O), FPR (3M)"
+  summary: "Correspondencia completa de salidas de actuadores PCM <-> caja diagnósticos en Probe 24V 1993 (confirmada en págs. 59 y 03-03B-7)."
+  codeOrIdentifier: "PCM 2O, 2P, 3I, 3J, 3L, 3M, 3N"
+  componentName: "Salidas de mando PCM KL-DE"
+  system: "Gestión electrónica PCM y actuadores"
+  values:
+    - label: "2O -> 31 / 3M -> 21A"
+      value: "Purga EVAP (azul/negro) / Control regulador presión combustible (verde/negro)"
+      sourceId: "ford-training-es"
+    - label: "3I -> 42 / 3J -> 35"
+      value: "VRIS 1 (blanco/verde) / VRIS 2 (azul/rojo)"
+      sourceId: "ford-training-es"
+    - label: "2P -> 54 / 3L -> 55 / 3N -> 53A"
+      value: "Relé ventilador alta (azul/verde), baja (rojo/blanco), relé condensador (azul/naranja)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "2O (31), 2P (54), 3I (42), 3J (35), 3L (55), 3M (21A), 3N (53A)"
+  symptoms: []
+  diagnosticProcedure:
+    - "La tabla original salta de 3J a 3L (3K omitido en impreso)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "owner_1993_klde_confirmed"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 62, end: 62 }
+      printedPages: { start: "59", end: "59", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0062"]
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 574, end: 574 }
+      printedPages: { start: "03-03B-7", end: "03-03B-7", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0574"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 62
+      relativePath: "overrides/ford-training-es/pages/p0062.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 574
+      relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["pcm", "vris", "fans", "evap", "fpr", "pinout"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:ecu_terminal:pcm-fig60-iac-fpr-illegible-pins"
+  domain: "ecu_terminal"
+  title: "Fig. 60 pág. 57 — Microtexto parcialmente ilegible en pines IAC y FPR (unresolved_illegible)"
+  summary: "En Ford Capacitación pág. 57 (p0060), la última letra de los rótulos de pin del actuador de ralentí IAC (LG/BK) y regulador FPR (LG) mide ~4x7 px con borrado de tinta; permanecen honestamente como unresolved_illegible."
+  codeOrIdentifier: "Fig. 60 (IAC / FPR)"
+  componentName: "Terminales PCM derecha Fig. 60 (IAC / FPR)"
+  system: "Gestión electrónica PCM"
+  values:
+    - label: "Actuador ralentí (IAC) — color legible"
+      value: "LG/BK (pin terminal ilegible: posible letra final O/Q en microtexto)"
+      sourceId: "ford-training-es"
+    - label: "Solenoide regulador presión (FPR) — color legible"
+      value: "LG (pin terminal ilegible: posible letra final I/T; en pág. 59 figura 3M)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "Unresolved_illegible en p0060; verificar directamente en mazo o nueva captura >= 600 DPI"
+  symptoms: []
+  diagnosticProcedure:
+    - "NO adivinar ni extrapolar el carácter borroso del pin IAC de Fig. 60; verificar continuidad desde el conector físico del actuador IAC."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties:
+    - "La última letra del pin de IAC junto a LG/BK se confunde con O/Q en el microtexto (confirmado por Sol y Neon en cross-check)."
+    - "La última letra del pin de FPR junto a LG se confunde con I/T en el microtexto."
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 60, end: 60 }
+      printedPages: { start: "57", end: "57", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0060"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 60
+      relativePath: "overrides/ford-training-es/pages/p0060.override.json"
+      publicationStatus: "public"
+    - kind: "page"
+      sourceId: "ford-training-es"
+      physicalPage: 60
+      relativePath: "corpus/ford-training-es/pages/p0060.master.png"
+      publicationStatus: "private_only"
+  verificationStatus: "unresolved_illegible"
+  publicationStatus: "public"
+  tags: ["iac", "fpr", "fig-60", "unresolved-illegible", "honest-gap"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:ecu_terminal:pcm-fs20-cooling-ect-pins"
+  domain: "ecu_terminal"
+  title: "Pines PCM refrigeración y sensor ECT en motor 2.0L FS-DE (EQ4008-C)"
+  summary: "Pines exclusivos del esquema 2.0L (03-03A-6): relé baja velocidad en 1T (R/W), relé alta velocidad en 1S (BL/GN), ECT señal en 2Q (R/GN) y retorno ECT en 2D (BK/BL). NO confundir con 2.5L (3L/2P/2E)."
+  codeOrIdentifier: "PCM 1S, 1T, 2Q, 2D (2.0L)"
+  componentName: "Pines PCM 2.0L FS-DE refrigeración"
+  system: "Refrigeración 2.0L FS-DE"
+  values:
+    - label: "PCM 1T / 1S"
+      value: "1T=174 R/W (baja), 1S=173 BL/GN (alta)"
+      sourceId: "ford-workshop-es"
+    - label: "PCM 2Q / 2D"
+      value: "2Q=724 R/GN (ECT señal), 2D=66 BK/BL (ECT retorno)"
+      sourceId: "ford-workshop-es"
+  pinOrTerminal: "1S, 1T, 2Q, 2D (exclusivo 2.0L FS-DE)"
+  symptoms: []
+  diagnosticProcedure:
+    - "Mantener estrictamente separado del pinout 2.5L KL-DE (3N/3L/2P/2E/2H)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 553, end: 553 }
+      printedPages: { start: "03-03A-6", end: "03-03A-6", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0553"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 553
+      relativePath: "overrides/ford-workshop-es/pages/p0553.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["pcm", "fs-de", "cooling", "scope-2.0l"]

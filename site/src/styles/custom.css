@@ -57,3 +57,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+.status-badge { display:inline-block; padding:.15rem .5rem; border:1px solid currentColor; border-radius:.4rem; font-size:.85em; }
+.status-badge.disputed, .status-badge.unresolved_illegible { color:#b3261e; }
+.status-badge.multi_agent_cross_checked { color:#167047; }
+.status-badge.variantScope { color:#735000; }

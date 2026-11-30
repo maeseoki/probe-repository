@@ -1,0 +1,1138 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-11-30T22:59:50.218Z",
+  "benchmarkPath": "benchmarks/queries-v1.json",
+  "queryCount": 20,
+  "corpusSizes": {
+    "sections": 141,
+    "chunks": 859,
+    "technicalRecords": 59
+  },
+  "modes": {
+    "sections": {
+      "mode": "sections",
+      "queryCount": 20,
+      "hitAt1": 0.75,
+      "hitAt3": 0.9,
+      "hitAt5": 1,
+      "mrrAt5": 0.85,
+      "meanKeywordRecallAt3": 0.855,
+      "meanVariantPrecisionAt3": 1,
+      "boundaryHonestyRate": 1,
+      "meanTop3Tokens": 30766,
+      "durationMs": 166.1,
+      "perQuery": [
+        {
+          "queryId": "q01-dlc-star-1993-probe",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 9243,
+          "topIds": [
+            "proj:obd1-diagnostics",
+            "sec:ford-training-es:05-diagnostico-obd1-y-transmision",
+            "kb:diagnostics:obd1-codes-and-dlc-interfaces",
+            "sec:ford-training-es:04-gestion-electronica-pcm-y-fig60",
+            "sec:ford-workshop-es:19-glosario"
+          ]
+        },
+        {
+          "queryId": "q02-ten-gnd-base-timing",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.8,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 8094,
+          "topIds": [
+            "proj:obd1-diagnostics",
+            "sec:ford-training-es:02-motor-25l-v6-mecanica",
+            "kb:ignition:distributor-and-ignition-timing",
+            "kb:diagnostics:obd1-codes-and-dlc-interfaces",
+            "kb:engine:kl-de-25-v6-specifications-and-torques"
+          ]
+        },
+        {
+          "queryId": "q03-dtc-16-egr-hot",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.8,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 9243,
+          "topIds": [
+            "kb:diagnostics:obd1-codes-and-dlc-interfaces",
+            "proj:obd1-diagnostics",
+            "sec:ford-training-es:05-diagnostico-obd1-y-transmision",
+            "sec:ford-training-es:04-gestion-electronica-pcm-y-fig60",
+            "sec:haynes:ch06-chapter-6-emissions-and-engine-control-systems"
+          ]
+        },
+        {
+          "queryId": "q04-pcm-sto-sti-diagbox",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 13692,
+          "topIds": [
+            "sec:ford-training-es:04-gestion-electronica-pcm-y-fig60",
+            "proj:obd1-diagnostics",
+            "sec:ford-workshop-es:19-glosario",
+            "kb:diagnostics:obd1-codes-and-dlc-interfaces",
+            "sec:haynes:ch06-chapter-6-emissions-and-engine-control-systems"
+          ]
+        },
+        {
+          "queryId": "q05-vris-solenoids-pcm-pins",
+          "hitAt1": false,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 0.5,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 19741,
+          "topIds": [
+            "sec:ford-training-es:02-motor-25l-v6-mecanica",
+            "sec:ford-training-es:03-encendido-admision-y-escape",
+            "sec:ford-training-es:04-gestion-electronica-pcm-y-fig60",
+            "proj:obd1-diagnostics",
+            "kb:engine:kl-de-25-v6-specifications-and-torques"
+          ]
+        },
+        {
+          "queryId": "q06-tps-fig58-pinout",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 22223,
+          "topIds": [
+            "sec:ford-training-es:04-gestion-electronica-pcm-y-fig60",
+            "proj:obd1-diagnostics",
+            "sec:ford-workshop-es:sec-03-04b",
+            "sec:ford-training-es:03-encendido-admision-y-escape",
+            "sec:ford-training-es:05-diagnostico-obd1-y-transmision"
+          ]
+        },
+        {
+          "queryId": "q07-klde-firing-order-discrepancy",
+          "hitAt1": false,
+          "hitAt3": false,
+          "hitAt5": true,
+          "reciprocalRank": 0.25,
+          "keywordRecallAt3": 0,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 8294,
+          "topIds": [
+            "sec:ford-training-es:02-motor-25l-v6-mecanica",
+            "kb:engine:kl-de-25-v6-specifications-and-torques",
+            "proj:obd1-diagnostics",
+            "sec:ford-training-es:03-encendido-admision-y-escape",
+            "kb:ignition:distributor-and-ignition-timing"
+          ]
+        },
+        {
+          "queryId": "q08-klde-cooling-fans-pa18480d",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 31178,
+          "topIds": [
+            "sec:ford-workshop-es:sec-03-03b",
+            "sec:ford-training-es:04-gestion-electronica-pcm-y-fig60",
+            "sec:ford-training-es:02-motor-25l-v6-mecanica",
+            "proj:obd1-diagnostics",
+            "sec:ford-training-es:03-encendido-admision-y-escape"
+          ]
+        },
+        {
+          "queryId": "q09-fs20-cooling-eq4008c-boundary",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 37803,
+          "topIds": [
+            "sec:ford-workshop-es:sec-03-03a",
+            "sec:ford-training-es:02-motor-25l-v6-mecanica",
+            "sec:ford-workshop-es:sec-03-03b",
+            "kb:engine:fs-20-i4-overview",
+            "proj:obd1-diagnostics"
+          ]
+        },
+        {
+          "queryId": "q10-klde-torques-manifolds-haynes",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.75,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 52276,
+          "topIds": [
+            "sec:haynes:ch2b-chapter-2-part-b-2-5l-v6-engine",
+            "sec:haynes:ch2a-chapter-2-part-a-2-0l-four-cylinder-engine",
+            "sec:haynes:ch10-chapter-10-suspension-and-steering-systems",
+            "sec:haynes:ch04-chapter-4-fuel-and-exhaust-systems",
+            "sec:haynes:ch01-chapter-1-tune-up-and-routine-maintenance"
+          ]
+        },
+        {
+          "queryId": "q11-flywheel-vs-driveplate-torque",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 67043,
+          "topIds": [
+            "kb:engine:kl-de-25-v6-specifications-and-torques",
+            "sec:ford-training-es:02-motor-25l-v6-mecanica",
+            "sec:ford-workshop-es:sec-03-01b",
+            "proj:obd1-diagnostics",
+            "sec:ford-workshop-es:sec-03-01a"
+          ]
+        },
+        {
+          "queryId": "q12-klde-oil-capacity-filter",
+          "hitAt1": false,
+          "hitAt3": false,
+          "hitAt5": true,
+          "reciprocalRank": 0.25,
+          "keywordRecallAt3": 0,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 8294,
+          "topIds": [
+            "sec:ford-training-es:02-motor-25l-v6-mecanica",
+            "kb:engine:kl-de-25-v6-specifications-and-torques",
+            "proj:obd1-diagnostics",
+            "sec:ford-training-es:03-encendido-admision-y-escape",
+            "sec:ford-workshop-es:sec-00-03"
+          ]
+        },
+        {
+          "queryId": "q13-interior-fuse10-fp-inj-discrepancy",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 74469,
+          "topIds": [
+            "sec:ford-workshop-es:sec-01-20b-part-2",
+            "sec:ford-workshop-es:sec-18-01",
+            "sec:ford-workshop-es:sec-14-02-part-2",
+            "sec:ford-workshop-es:sec-06-09",
+            "kb:electrical:wiring-diagrams-and-interior-fuse-box"
+          ]
+        },
+        {
+          "queryId": "q14-blower-resistor-1993-vs-1994",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 51637,
+          "topIds": [
+            "sec:haynes:ch03-chapter-3-cooling-heating-and-air-conditioning-systems",
+            "sec:haynes:ch06-chapter-6-emissions-and-engine-control-systems",
+            "sec:haynes:ch05-chapter-5-engine-electrical-systems",
+            "sec:haynes:ch04-chapter-4-fuel-and-exhaust-systems",
+            "sec:haynes:ch12-chapter-12-chassis-electrical-system"
+          ]
+        },
+        {
+          "queryId": "q15-power-window-probe-vs-626",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 30610,
+          "topIds": [
+            "sec:haynes:ch12-chapter-12-chassis-electrical-system",
+            "proj:obd1-diagnostics",
+            "sec:ford-workshop-es:sec-03-12a-part-2",
+            "sec:ford-workshop-es:sec-03-12b",
+            "sec:ford-workshop-es:sec-03-03b"
+          ]
+        },
+        {
+          "queryId": "q16-klde-piston-lifter-print-errata",
+          "hitAt1": false,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 0.5,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 56327,
+          "topIds": [
+            "sec:haynes:ch2b-chapter-2-part-b-2-5l-v6-engine",
+            "sec:haynes:ch2c-chapter-2-part-c-general-engine-overhaul-procedures",
+            "sec:ford-training-es:02-motor-25l-v6-mecanica",
+            "sec:haynes:ch00-chapter-0-introductory-pages-reference-tables",
+            "sec:haynes:ch2a-chapter-2-part-a-2-0l-four-cylinder-engine"
+          ]
+        },
+        {
+          "queryId": "q17-ckp-cmp-1993-1994-hybrid-check",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 21597,
+          "topIds": [
+            "proj:obd1-diagnostics",
+            "sec:haynes:ch06-chapter-6-emissions-and-engine-control-systems",
+            "kb:diagnostics:obd1-codes-and-dlc-interfaces",
+            "kb:engine:kl-de-25-v6-specifications-and-torques",
+            "sec:ford-training-es:02-motor-25l-v6-mecanica"
+          ]
+        },
+        {
+          "queryId": "q18-wheel-torque-brake-fluids",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 22385,
+          "topIds": [
+            "kb:brakes:brake-fluids-and-service-notes",
+            "sec:ford-workshop-es:sec-06-04",
+            "sec:ford-workshop-es:sec-06-00",
+            "sec:ford-workshop-es:sec-06-03",
+            "sec:ford-training-es:06-carroceria-electricidad-y-mantenimiento"
+          ]
+        },
+        {
+          "queryId": "q19-partial-iac-pin-fig60-illegible",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.75,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 37275,
+          "topIds": [
+            "sec:ford-training-es:04-gestion-electronica-pcm-y-fig60",
+            "sec:ford-workshop-es:sec-03-04b",
+            "sec:ford-workshop-es:sec-12-03a-part-2",
+            "sec:ford-workshop-es:sec-01-09",
+            "sec:ford-workshop-es:sec-17-01"
+          ]
+        },
+        {
+          "queryId": "q20-unanswerable-1993-vs-1994-usdm-evtm",
+          "hitAt1": false,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 0.5,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 33891,
+          "topIds": [
+            "sec:haynes:ch06-chapter-6-emissions-and-engine-control-systems",
+            "proj:obd1-diagnostics",
+            "sec:haynes:ch05-chapter-5-engine-electrical-systems",
+            "sec:haynes:ch7b-chapter-7-part-b-automatic-transaxle",
+            "sec:haynes:ch03-chapter-3-cooling-heating-and-air-conditioning-systems"
+          ]
+        }
+      ]
+    },
+    "chunks": {
+      "mode": "chunks",
+      "queryCount": 20,
+      "hitAt1": 0.9,
+      "hitAt3": 0.9,
+      "hitAt5": 0.9,
+      "mrrAt5": 0.9,
+      "meanKeywordRecallAt3": 0.7825,
+      "meanVariantPrecisionAt3": 1,
+      "boundaryHonestyRate": 1,
+      "meanTop3Tokens": 3281,
+      "durationMs": 86.72,
+      "perQuery": [
+        {
+          "queryId": "q01-dlc-star-1993-probe",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2919,
+          "topIds": [
+            "chk:obd1-diagnostics:index:001",
+            "chk:ford-training-es:05-diagnostico-obd1-y-transmision:001",
+            "chk:obd1-diagnostics:index:002",
+            "chk:diagnostics:obd1-codes-and-dlc-interfaces:001",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:004"
+          ]
+        },
+        {
+          "queryId": "q02-ten-gnd-base-timing",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.8,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2506,
+          "topIds": [
+            "chk:obd1-diagnostics:index:001",
+            "chk:ignition:distributor-and-ignition-timing:001",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:001",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:005",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:003"
+          ]
+        },
+        {
+          "queryId": "q03-dtc-16-egr-hot",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.8,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2123,
+          "topIds": [
+            "chk:diagnostics:obd1-codes-and-dlc-interfaces:001",
+            "chk:obd1-diagnostics:index:001",
+            "chk:obd1-diagnostics:index:002",
+            "chk:ford-training-es:05-diagnostico-obd1-y-transmision:001",
+            "chk:fuel:fuel-and-emissions-overview:001"
+          ]
+        },
+        {
+          "queryId": "q04-pcm-sto-sti-diagbox",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2368,
+          "topIds": [
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:005",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:004",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:003",
+            "chk:obd1-diagnostics:index:001",
+            "chk:obd1-diagnostics:index:002"
+          ]
+        },
+        {
+          "queryId": "q05-vris-solenoids-pcm-pins",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.4,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2713,
+          "topIds": [
+            "chk:ford-training-es:03-encendido-admision-y-escape:005",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:005",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:004",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:001",
+            "chk:ford-training-es:03-encendido-admision-y-escape:004"
+          ]
+        },
+        {
+          "queryId": "q06-tps-fig58-pinout",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.6,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 3512,
+          "topIds": [
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:002",
+            "chk:obd1-diagnostics:index:002",
+            "chk:ford-training-es:03-encendido-admision-y-escape:004",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:003",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:004"
+          ]
+        },
+        {
+          "queryId": "q07-klde-firing-order-discrepancy",
+          "hitAt1": false,
+          "hitAt3": false,
+          "hitAt5": false,
+          "reciprocalRank": 0,
+          "keywordRecallAt3": 0,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 3178,
+          "topIds": [
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:001",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:005",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:003",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:004",
+            "chk:engine:kl-de-25-v6-specifications-and-torques:001"
+          ]
+        },
+        {
+          "queryId": "q08-klde-cooling-fans-pa18480d",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 3195,
+          "topIds": [
+            "chk:ford-workshop-es:sec-03-03b:005",
+            "chk:ford-workshop-es:sec-03-03b:003",
+            "chk:ford-workshop-es:sec-03-03b:004",
+            "chk:ford-workshop-es:sec-03-03b:006",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:001"
+          ]
+        },
+        {
+          "queryId": "q09-fs20-cooling-eq4008c-boundary",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 3075,
+          "topIds": [
+            "chk:ford-workshop-es:sec-03-03a:004",
+            "chk:ford-workshop-es:sec-03-03a:003",
+            "chk:ford-workshop-es:sec-03-03b:004",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:001",
+            "chk:haynes:ch2a-chapter-2-part-a-2-0l-four-cylinder-engine:006"
+          ]
+        },
+        {
+          "queryId": "q10-klde-torques-manifolds-haynes",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.75,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 3472,
+          "topIds": [
+            "chk:haynes:ch2b-chapter-2-part-b-2-5l-v6-engine:001",
+            "chk:haynes:ch2b-chapter-2-part-b-2-5l-v6-engine:011",
+            "chk:haynes:ch2b-chapter-2-part-b-2-5l-v6-engine:015",
+            "chk:haynes:ch2b-chapter-2-part-b-2-5l-v6-engine:008",
+            "chk:haynes:ch2b-chapter-2-part-b-2-5l-v6-engine:007"
+          ]
+        },
+        {
+          "queryId": "q11-flywheel-vs-driveplate-torque",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 3811,
+          "topIds": [
+            "chk:engine:kl-de-25-v6-specifications-and-torques:001",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:002",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:001",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:003",
+            "chk:ford-workshop-es:sec-03-01b:025"
+          ]
+        },
+        {
+          "queryId": "q12-klde-oil-capacity-filter",
+          "hitAt1": false,
+          "hitAt3": false,
+          "hitAt5": false,
+          "reciprocalRank": 0,
+          "keywordRecallAt3": 0,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2810,
+          "topIds": [
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:005",
+            "chk:engine:kl-de-25-v6-specifications-and-torques:001",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:004",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:001",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:003"
+          ]
+        },
+        {
+          "queryId": "q13-interior-fuse10-fp-inj-discrepancy",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.8,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 4850,
+          "topIds": [
+            "chk:ford-workshop-es:sec-01-20b-part-2:015",
+            "chk:ford-workshop-es:sec-01-20b-part-2:013",
+            "chk:ford-workshop-es:sec-01-20b-part-2:018",
+            "chk:ford-workshop-es:sec-18-01:001",
+            "chk:ford-workshop-es:sec-14-02-part-2:001"
+          ]
+        },
+        {
+          "queryId": "q14-blower-resistor-1993-vs-1994",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 4629,
+          "topIds": [
+            "chk:haynes:ch03-chapter-3-cooling-heating-and-air-conditioning-systems:006",
+            "chk:haynes:ch03-chapter-3-cooling-heating-and-air-conditioning-systems:007",
+            "chk:haynes:ch03-chapter-3-cooling-heating-and-air-conditioning-systems:009",
+            "chk:haynes:ch01-chapter-1-tune-up-and-routine-maintenance:020",
+            "chk:haynes:ch03-chapter-3-cooling-heating-and-air-conditioning-systems:003"
+          ]
+        },
+        {
+          "queryId": "q15-power-window-probe-vs-626",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 4885,
+          "topIds": [
+            "chk:haynes:ch12-chapter-12-chassis-electrical-system:014",
+            "chk:haynes:ch12-chapter-12-chassis-electrical-system:013",
+            "chk:haynes:ch01-chapter-1-tune-up-and-routine-maintenance:003",
+            "chk:ford-workshop-es:sec-01-11:003",
+            "chk:haynes:ch12b-wiring-diagrams:002"
+          ]
+        },
+        {
+          "queryId": "q16-klde-piston-lifter-print-errata",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 3706,
+          "topIds": [
+            "chk:haynes:ch2c-chapter-2-part-c-general-engine-overhaul-procedures:002",
+            "chk:haynes:ch2b-chapter-2-part-b-2-5l-v6-engine:001",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:005",
+            "chk:haynes:ch2c-chapter-2-part-c-general-engine-overhaul-procedures:003",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:001"
+          ]
+        },
+        {
+          "queryId": "q17-ckp-cmp-1993-1994-hybrid-check",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2123,
+          "topIds": [
+            "chk:obd1-diagnostics:index:002",
+            "chk:obd1-diagnostics:index:001",
+            "chk:diagnostics:obd1-codes-and-dlc-interfaces:001",
+            "chk:engine:kl-de-25-v6-specifications-and-torques:001",
+            "chk:general:index:001"
+          ]
+        },
+        {
+          "queryId": "q18-wheel-torque-brake-fluids",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 3584,
+          "topIds": [
+            "chk:brakes:brake-fluids-and-service-notes:001",
+            "chk:ford-training-es:06-carroceria-electricidad-y-mantenimiento:002",
+            "chk:ford-workshop-es:sec-06-03:003",
+            "chk:ford-workshop-es:sec-06-04:005",
+            "chk:ford-workshop-es:sec-06-00:009"
+          ]
+        },
+        {
+          "queryId": "q19-partial-iac-pin-fig60-illegible",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.75,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2368,
+          "topIds": [
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:004",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:003",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:005",
+            "chk:ford-workshop-es:sec-03-04b:003",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:002"
+          ]
+        },
+        {
+          "queryId": "q20-unanswerable-1993-vs-1994-usdm-evtm",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 0.75,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 3783,
+          "topIds": [
+            "chk:obd1-diagnostics:index:001",
+            "chk:haynes:ch06-chapter-6-emissions-and-engine-control-systems:001",
+            "chk:ford-workshop-es:19-glosario:003",
+            "chk:diagnostics:obd1-codes-and-dlc-interfaces:001",
+            "chk:ford-workshop-es:19-glosario:002"
+          ]
+        }
+      ]
+    },
+    "hybrid_technical_plus_chunks": {
+      "mode": "hybrid_technical_plus_chunks",
+      "queryCount": 20,
+      "hitAt1": 1,
+      "hitAt3": 1,
+      "hitAt5": 1,
+      "mrrAt5": 1,
+      "meanKeywordRecallAt3": 1,
+      "meanVariantPrecisionAt3": 1,
+      "boundaryHonestyRate": 1,
+      "meanTop3Tokens": 1180,
+      "durationMs": 79.43,
+      "perQuery": [
+        {
+          "queryId": "q01-dlc-star-1993-probe",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2485,
+          "topIds": [
+            "tech:diagnostic_connector:dlc-ford-eu-1993-star",
+            "chk:obd1-diagnostics:index:001",
+            "chk:ford-training-es:05-diagnostico-obd1-y-transmision:001",
+            "chk:obd1-diagnostics:index:002",
+            "tech:ecu_terminal:pcm-1f-1i-sto-sti-diagbox"
+          ]
+        },
+        {
+          "queryId": "q02-ten-gnd-base-timing",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 908,
+          "topIds": [
+            "tech:diagnostic_connector:dlc-haynes-mecs-17pin",
+            "tech:sensor_actuator:distributor-cap-outputs-fig40",
+            "tech:mechanical_tolerance:klde-v6-general-compression-oilpressure",
+            "tech:cooling_system:fan-circuit-25l-klde-pa18480-d",
+            "tech:fluid_capacity:klde-engine-oil-spec-and-capacities"
+          ]
+        },
+        {
+          "queryId": "q03-dtc-16-egr-hot",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 808,
+          "topIds": [
+            "tech:obd1_dtc:dtc-16-28-29-egr",
+            "tech:obd1_dtc:dtc-03-cmp",
+            "tech:obd1_dtc:dtc-09-116-ect",
+            "tech:obd1_dtc:dtc-12-121-tps",
+            "tech:obd1_dtc:dtc-02-ckp"
+          ]
+        },
+        {
+          "queryId": "q04-pcm-sto-sti-diagbox",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 789,
+          "topIds": [
+            "tech:ecu_terminal:pcm-power-and-grounds-1a-3d",
+            "tech:ecu_terminal:pcm-1f-1i-sto-sti-diagbox",
+            "tech:diagnostic_connector:dlc-ford-eu-1993-star",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:005",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:004"
+          ]
+        },
+        {
+          "queryId": "q05-vris-solenoids-pcm-pins",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 1318,
+          "topIds": [
+            "tech:sensor_actuator:vris-solenoids-p48-p59",
+            "chk:ford-training-es:03-encendido-admision-y-escape:005",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:005",
+            "tech:ecu_terminal:pcm-actuators-outputs-2o-3n-klde",
+            "tech:sensor_actuator:distributor-cap-outputs-fig40"
+          ]
+        },
+        {
+          "queryId": "q06-tps-fig58-pinout",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 703,
+          "topIds": [
+            "tech:sensor_actuator:tps-fig58-pinout",
+            "tech:obd1_dtc:dtc-12-121-tps",
+            "tech:ecu_terminal:pcm-sensors-2b-3h-klde",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:002",
+            "tech:ecu_terminal:pcm-fig60-iac-fpr-illegible-pins"
+          ]
+        },
+        {
+          "queryId": "q07-klde-firing-order-discrepancy",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 891,
+          "topIds": [
+            "tech:sensor_actuator:distributor-cap-outputs-fig40",
+            "tech:tightening_torque:klde-flywheel-vs-driveplate-discrepancy",
+            "tech:tightening_torque:klde-main-rod-bolts-haynes-2c4",
+            "tech:tightening_torque:klde-manifolds-tensioner-oilpump-haynes",
+            "tech:mechanical_tolerance:klde-v6-general-compression-oilpressure"
+          ]
+        },
+        {
+          "queryId": "q08-klde-cooling-fans-pa18480d",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 906,
+          "topIds": [
+            "tech:cooling_system:fan-circuit-25l-klde-pa18480-d",
+            "tech:relay_fuse:cooling-relays-klde-25l-4relays",
+            "tech:obd1_dtc:dtc-67-cooling-fan-relay",
+            "chk:ford-workshop-es:sec-03-03b:005",
+            "tech:diagnostic_connector:dlc-cooling-fan-branch-173"
+          ]
+        },
+        {
+          "queryId": "q09-fs20-cooling-eq4008c-boundary",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2021,
+          "topIds": [
+            "tech:ecu_terminal:pcm-fs20-cooling-ect-pins",
+            "tech:cooling_system:fan-circuit-20l-fsde-eq4008-c",
+            "chk:ford-workshop-es:sec-03-03a:004",
+            "tech:diagnostic_connector:dlc-cooling-fan-branch-173",
+            "chk:ford-workshop-es:sec-03-03a:003"
+          ]
+        },
+        {
+          "queryId": "q10-klde-torques-manifolds-haynes",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 689,
+          "topIds": [
+            "tech:tightening_torque:klde-manifolds-tensioner-oilpump-haynes",
+            "tech:tightening_torque:klde-flywheel-vs-driveplate-discrepancy",
+            "tech:tightening_torque:klde-main-rod-bolts-haynes-2c4",
+            "tech:tightening_torque:head-bolt-angle-procedure-2b4",
+            "chk:haynes:ch2b-chapter-2-part-b-2-5l-v6-engine:001"
+          ]
+        },
+        {
+          "queryId": "q11-flywheel-vs-driveplate-torque",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 1111,
+          "topIds": [
+            "tech:tightening_torque:klde-flywheel-vs-driveplate-discrepancy",
+            "chk:engine:kl-de-25-v6-specifications-and-torques:001",
+            "tech:tightening_torque:klde-manifolds-tensioner-oilpump-haynes",
+            "tech:tightening_torque:klde-main-rod-bolts-haynes-2c4",
+            "chk:ford-training-es:02-motor-25l-v6-mecanica:002"
+          ]
+        },
+        {
+          "queryId": "q12-klde-oil-capacity-filter",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 729,
+          "topIds": [
+            "tech:fluid_capacity:klde-engine-oil-spec-and-capacities",
+            "tech:mechanical_tolerance:klde-v6-general-compression-oilpressure",
+            "tech:tightening_torque:klde-manifolds-tensioner-oilpump-haynes",
+            "tech:sensor_actuator:distributor-cap-outputs-fig40",
+            "tech:tightening_torque:klde-main-rod-bolts-haynes-2c4"
+          ]
+        },
+        {
+          "queryId": "q13-interior-fuse10-fp-inj-discrepancy",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 889,
+          "topIds": [
+            "tech:relay_fuse:fp-inj-fuse-discrepancy-30a-vs-36a",
+            "tech:relay_fuse:interior-fuse-panel-14a068-eu",
+            "tech:relay_fuse:main-fuses-starting-charging-1993-1997",
+            "chk:ford-workshop-es:sec-01-20b-part-2:015",
+            "chk:ford-workshop-es:sec-01-20b-part-2:013"
+          ]
+        },
+        {
+          "queryId": "q14-blower-resistor-1993-vs-1994",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2156,
+          "topIds": [
+            "tech:sensor_actuator:blower-resistor-haynes-10-9",
+            "tech:relay_fuse:blower-relays-1993-vs-1994-probe",
+            "chk:haynes:ch03-chapter-3-cooling-heating-and-air-conditioning-systems:006",
+            "chk:haynes:ch03-chapter-3-cooling-heating-and-air-conditioning-systems:007",
+            "chk:haynes:ch03-chapter-3-cooling-heating-and-air-conditioning-systems:009"
+          ]
+        },
+        {
+          "queryId": "q15-power-window-probe-vs-626",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 2187,
+          "topIds": [
+            "tech:sensor_actuator:power-window-switch-probe-vs-626",
+            "tech:component_ref:haynes-coverage-boundary-626-1998",
+            "chk:haynes:ch12-chapter-12-chassis-electrical-system:014",
+            "chk:haynes:ch12-chapter-12-chassis-electrical-system:013",
+            "tech:relay_fuse:main-fuses-starting-charging-1993-1997"
+          ]
+        },
+        {
+          "queryId": "q16-klde-piston-lifter-print-errata",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 983,
+          "topIds": [
+            "tech:mechanical_tolerance:klde-v6-block-piston-crank-haynes-2c4",
+            "tech:mechanical_tolerance:klde-v6-valves-cams-haynes-2c3",
+            "tech:mechanical_tolerance:klde-v6-general-compression-oilpressure",
+            "tech:tightening_torque:klde-main-rod-bolts-haynes-2c4",
+            "chk:haynes:ch2c-chapter-2-part-c-general-engine-overhaul-procedures:002"
+          ]
+        },
+        {
+          "queryId": "q17-ckp-cmp-1993-1994-hybrid-check",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 1372,
+          "topIds": [
+            "tech:diagnostic_connector:unidentified-harness-continuity-protocol",
+            "tech:sensor_actuator:ckp-cmp-connectors-haynes-6-11",
+            "chk:obd1-diagnostics:index:002",
+            "chk:obd1-diagnostics:index:001",
+            "tech:obd1_dtc:dtc-02-ckp"
+          ]
+        },
+        {
+          "queryId": "q18-wheel-torque-brake-fluids",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 758,
+          "topIds": [
+            "tech:tightening_torque:wheel-lug-nuts-discrepancy-88-118-vs-89-117",
+            "chk:brakes:brake-fluids-and-service-notes:001",
+            "tech:fluid_capacity:brake-fluid-and-chassis-greases-p86",
+            "tech:tightening_torque:klde-flywheel-vs-driveplate-discrepancy",
+            "tech:obd1_dtc:dtc-09-116-ect"
+          ]
+        },
+        {
+          "queryId": "q19-partial-iac-pin-fig60-illegible",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 809,
+          "topIds": [
+            "tech:ecu_terminal:pcm-fig60-iac-fpr-illegible-pins",
+            "tech:obd1_dtc:dtc-25-26-fpr-evap",
+            "tech:ecu_terminal:pcm-1f-1i-sto-sti-diagbox",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:004",
+            "chk:ford-training-es:04-gestion-electronica-pcm-y-fig60:003"
+          ]
+        },
+        {
+          "queryId": "q20-unanswerable-1993-vs-1994-usdm-evtm",
+          "hitAt1": true,
+          "hitAt3": true,
+          "hitAt5": true,
+          "reciprocalRank": 1,
+          "keywordRecallAt3": 1,
+          "variantPrecisionAt3": 1,
+          "boundaryHonest": true,
+          "top3Tokens": 1094,
+          "topIds": [
+            "tech:diagnostic_connector:unidentified-harness-continuity-protocol",
+            "chk:obd1-diagnostics:index:001",
+            "tech:obd1_dtc:dtc-03-cmp",
+            "chk:haynes:ch06-chapter-6-emissions-and-engine-control-systems:001",
+            "tech:diagnostic_connector:dlc-haynes-eeciv-4cyl-at"
+          ]
+        }
+      ]
+    }
+  }
+}

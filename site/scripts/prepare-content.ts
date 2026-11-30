@@ -2,8 +2,10 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import YAML from 'yaml';
+import { chunkUnit, formatChunkMarkdownForExport } from '../../packages/pipeline/src/chunking/index.js';
+import { TECHNICAL_DOMAINS, TECHNICAL_DOMAIN_LABELS, loadTechnicalRecords, filterTechnicalRecordsForProfile, buildTechnicalIndexManifest } from '../../packages/pipeline/src/technical-index/index.js';
 import {
-  SourceRegistrySchema, ExportProfilesConfigSchema, PageRecordSchema, PageIndexItemSchema, TableIndexItemSchema,
+  ChunkIndexItemSchema, slugify, SourceRegistrySchema, ExportProfilesConfigSchema, PageRecordSchema, PageIndexItemSchema, TableIndexItemSchema,
   FigureRecordSchema,
   TableRecordSchema,
   DocumentIndexItemSchema,
@@ -13,7 +15,7 @@ import {
   serializeMarkdownUnit,
 } from '@probe/core';
 import type {
-  FigureRecord,
+  ChunkIndexItem, TechnicalRecord, FigureRecord,
   TableRecord,
   DocumentIndexItem,
   SectionIndexItem,
@@ -96,6 +98,7 @@ function escapeMdxBody(markdown: string): string {
   return out.join('\n');
 }
 
+function escapeHtml(value: string): string { return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll('{', '&#123;').replaceAll('}', '&#125;'); }
 function yamlTitle(title: string, description?: string): string {
   const lines = [`title: ${JSON.stringify(title)}`];
   if (description) lines.push(`description: ${JSON.stringify(description)}`);
@@ -112,16 +115,18 @@ const isSourceAllowed = (id: string): boolean => {
 };
 
 // Clean generated content before regenerating for the active profile
-for (const p of ['manuals', 'knowledge', 'projects']) {
+for (const p of ['manuals', 'knowledge', 'projects', 'technical-index']) {
   await fs.rm(path.join(docs, p), { recursive: true, force: true });
 }
-for (const p of ['md', 'index', 'media', 'llms.txt']) {
+for (const p of ['md', 'index', 'media', 'overrides', 'llms.txt']) {
   await fs.rm(path.join(pub, p), { recursive: true, force: true });
 }
 
 const corpusFiles = spec.includeCorpusManuals ? (await Promise.all(registry.sources.filter((s) => isSourceAllowed(s.sourceId)).map((s) => walk(path.join(root, 'corpus', s.sourceId))))).flat() : [];
 const pages = corpusFiles.filter((f) => /\/pages\/p[^/]+\.json$/.test(f)).map(async (f) => PageRecordSchema.parse(JSON.parse(await fs.readFile(f, 'utf8'))));
 const pageRecords = await Promise.all(pages);
+const pagesBySourceAndNum = new Map(pageRecords.map((p) => [`${p.sourceId}:${p.physicalPage}`, p]));
+const chunkIndex: ChunkIndexItem[] = [];
 const figures = new Map<string, FigureRecord>();
 const tables = new Map<string, TableRecord>();
 
@@ -215,6 +220,14 @@ for (const file of unitFiles) {
   const webRoute = route.replace(/(?:^|\/)index$/, '');
   const webUrl = webRoute ? `/${webRoute}/` : '/';
 
+  const corpusLayer = u.kind === 'corpus_section' ? 'corpus' : u.kind === 'knowledge_topic' ? 'knowledge' : 'project';
+  const scope = corpusLayer === 'corpus' ? u.sourceId! : corpusLayer === 'knowledge' ? (u.domain ?? 'general') : 'obd1-diagnostics';
+  const chunks = chunkUnit({ file, corpusLayer, route, webUrl, scope, unitSlug: slugify(path.basename(file, '.md')), frontmatter: u, body }, pagesBySourceAndNum, figures, tables);
+  for (const chk of chunks) {
+    await write(path.join(pub, chk.markdownUrl.slice(1)), formatChunkMarkdownForExport(chk, u));
+    const { bodyMarkdown: _bodyMarkdown, ...metadata } = chk;
+    chunkIndex.push(ChunkIndexItemSchema.parse(metadata));
+  }
   const figs = u.figureIds
     .map((id) => figures.get(id))
     .filter((x): x is FigureRecord => Boolean(x));
@@ -276,7 +289,7 @@ for (const file of unitFiles) {
 
   const safeBody = escapeMdxBody(body);
   const render = [
-    `<ProvenanceBanner unit={${JSON.stringify(u)}} markdownUrl=${JSON.stringify(mdUrl)} />`,
+    `<ProvenanceBanner unit={${JSON.stringify(u)}} markdownUrl=${JSON.stringify(mdUrl)} chunks={${JSON.stringify(chunks.map(({ bodyMarkdown: _bodyMarkdown, ...c }) => c))}} />`,
     '',
     unitPages.length
       ? `<PageEvidenceStrip pages={${JSON.stringify(
@@ -285,15 +298,18 @@ for (const file of unitFiles) {
             printedPage: p.printedPage,
             printedPageConfidence: p.printedPageConfidence,
             reviewStatus: p.reviewStatus,
+            extractionStatus: p.extractionStatus,
+            verificationStatus: p.verificationStatus,
             ocrMeanConfidence: p.ocrMeanConfidence,
             anomalies: p.anomalies,
             warnings: p.warnings,
             webUrl: p.pageImageWebPath ? assetUrl(p.pageImageWebPath) : undefined,
             masterUrl: p.pageImageMasterPath ? assetUrl(p.pageImageMasterPath) : undefined,
           })),
-        )}} />`
+        )}} chunks={${JSON.stringify(chunks.map(({ bodyMarkdown: _bodyMarkdown, ...c }) => c))}} />`
       : '',
     safeBody,
+    ...chunks.map((c) => `<section id="chunk-${String(c.chunkIndex).padStart(3, '0')}"><a href="${c.markdownUrl}">Chunk ${c.chunkIndex}: ${escapeHtml(c.sectionTitle)}</a></section>`),
     figs.length
       ? '\n' +
         figs
@@ -423,6 +439,33 @@ for (const [route, title, prefix] of generatedIndices) {
   await write(path.join(docs, `${route}.mdx`), yamlTitle(title) + list + '\n');
 }
 
+const { records } = await loadTechnicalRecords({ repoRoot: root });
+const filteredTech: TechnicalRecord[] = filterTechnicalRecordsForProfile(records, spec);
+const copiedOverrides = new Set<string>();
+for (const rec of filteredTech) {
+  for (const asset of rec.evidenceAssets) {
+    if (asset.relativePath.startsWith('overrides/')) {
+      if (copiedOverrides.has(asset.relativePath)) continue;
+      copiedOverrides.add(asset.relativePath);
+      const srcAbs = path.join(root, asset.relativePath);
+      const dstAbs = path.join(pub, asset.relativePath);
+      await fs.mkdir(path.dirname(dstAbs), { recursive: true });
+      await fs.copyFile(srcAbs, dstAbs);
+    } else if (asset.relativePath.startsWith('corpus/')) {
+      await copyAsset(asset.relativePath);
+    }
+  }
+}
+const manifest = buildTechnicalIndexManifest(filteredTech, profile);
+await write(path.join(pub, 'index/chunks.jsonl'), chunkIndex.map((c) => JSON.stringify(c)).join('\n') + (chunkIndex.length ? '\n' : ''));
+await write(path.join(pub, 'index/technical/manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+for (const domain of TECHNICAL_DOMAINS) {
+  const items = filteredTech.filter((r) => r.domain === domain);
+  await write(path.join(pub, `index/technical/${domain}.jsonl`), items.map((r) => JSON.stringify(r)).join('\n') + (items.length ? '\n' : ''));
+  await write(path.join(docs, `technical-index/${domain}.mdx`), yamlTitle(TECHNICAL_DOMAIN_LABELS[domain].title) + componentImport('TechnicalIndexList') + `\n<TechnicalIndexList records={${JSON.stringify(items)}} mediaBase={${JSON.stringify(mediaBase)}} />\n\n[Descargar JSONL](/index/technical/${domain}.jsonl)\n`);
+}
+await write(path.join(docs, 'technical-index/index.mdx'), yamlTitle('Índice Técnico') + `Registros: **${manifest.totalRecords}**. Discrepancias preservadas: **${manifest.discrepancyCount}**.\n\n` + ['multi_agent_cross_checked', 'agent_reviewed', 'disputed', 'unresolved_illegible'].map((status) => `- ${status}: ${manifest.countsByVerificationStatus[status] ?? 0}`).join('\n') + '\n\n' + manifest.domains.map((d) => `- [${d.title}](/technical-index/${d.domain}/) — ${d.recordCount} registros · [JSONL](${d.jsonlUrl})`).join('\n') + '\n');
+
 await write(
   path.join(docs, 'index.mdx'),
   yamlTitle('Ford Probe Knowledge Base') +
@@ -433,6 +476,9 @@ await write(
     `- [Base de conocimiento temática](/knowledge/) (${sections.filter((s) => s.kind === 'knowledge_topic').length} artículos públicos)\n` +
     `- [Proyecto de diagnóstico OBD-I](/projects/obd1-diagnostics/)\n\n` +
     `## Acceso para LLMs e integraciones\n\n` +
+    `- [Índice Técnico](/technical-index/)\n` +
+    `- [Chunks](/index/chunks.jsonl) · [Manifiesto técnico](/index/technical/manifest.json)\n` +
+    TECHNICAL_DOMAINS.map((d) => `- [${TECHNICAL_DOMAIN_LABELS[d].title} JSONL](/index/technical/${d}.jsonl)\n`).join('') +
     `- [llms.txt](/llms.txt)\n` +
     `- [Catálogo de documentos (JSON)](/index/documents.json)\n` +
     `- [Índice de secciones (JSONL)](/index/sections.jsonl)\n` +
@@ -459,6 +505,10 @@ await write(
     '',
     '## Índices estructurados',
     '',
+    '- [Índice Técnico](/technical-index/)',
+    '- [Chunks](/index/chunks.jsonl)',
+    '- [Manifiesto técnico](/index/technical/manifest.json)',
+    ...TECHNICAL_DOMAINS.map((d) => `- [${TECHNICAL_DOMAIN_LABELS[d].title}](/index/technical/${d}.jsonl)`),
     '- [Catálogo de documentos (JSON)](/index/documents.json)',
     '- [Secciones documentales (JSONL)](/index/sections.jsonl)',
     '- [Páginas físicas con trazabilidad y enlaces visuales (JSONL)](/index/pages.jsonl)',
@@ -476,4 +526,9 @@ await write(
 const tableIndex = [...tables.values()].map((t) => TableIndexItemSchema.parse({ ...t, rowCount: t.rows.length, columnCount: t.columns.length, visualFigureUrl: assetUrl(figures.get(t.visualReferenceFigureId)!.webAsset.path), markdownSectionUrl: sections.find((s) => s.id === t.sectionId)?.markdownUrl }));
 const pageIndex = pageRecords.map((p) => PageIndexItemSchema.parse({ ...p, anomalies: [...p.anomalies, ...p.warnings], pageWebUrl: p.pageImageWebPath ? assetUrl(p.pageImageWebPath) : undefined, pageMasterUrl: p.pageImageMasterPath ? assetUrl(p.pageImageMasterPath) : undefined, markdownSectionUrl: sections.find((s) => s.id === p.sectionId)?.markdownUrl }));
 for (const [name, items] of [['tables', tableIndex], ['pages', pageIndex]] as const) await write(path.join(pub, `index/${name}.jsonl`), items.map((x) => JSON.stringify(x)).join('\n') + (items.length ? '\n' : ''));
-if (!spec.includeCorpusManuals) for (const dir of [path.join(pub, 'media/corpus'), path.join(pub, 'md/manuals'), path.join(docs, 'manuals')]) { try { await fs.access(dir); throw new Error(`Private path emitted: ${dir}`); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e; } }
+if (!spec.includeCorpusManuals) for (const dir of [path.join(pub, 'media/corpus'), path.join(pub, 'md/manuals'), path.join(pub, 'md/chunks/manuals'), path.join(docs, 'manuals')]) { try { await fs.access(dir); throw new Error(`Private path emitted: ${dir}`); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e; } }
+
+if (!spec.includeCorpusManuals) {
+  if (chunkIndex.some((c) => c.publicationStatus !== 'public' || c.corpusLayer === 'corpus')) throw new Error('Private chunk emitted');
+  if (filteredTech.some((r) => r.publicationStatus !== 'public' || r.evidenceAssets.some((a) => a.publicationStatus !== 'public' || a.relativePath.startsWith('corpus/')))) throw new Error('Private technical evidence emitted');
+}

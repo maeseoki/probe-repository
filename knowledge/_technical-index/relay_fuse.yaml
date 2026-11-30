@@ -1,0 +1,283 @@
+- schemaVersion: "1.0.0"
+  recordId: "tech:relay_fuse:interior-fuse-panel-14a068-eu"
+  domain: "relay_fuse"
+  title: "Panel de fusibles interior 14A068 — Probe Europa 12/93 (18-01-6)"
+  summary: "Posiciones 1–15 del panel de fusibles interior europeo (PA19487-C / PA19782-A): fusible 10 (15 A azul) protege control de motor/emisiones, ventilador y ABS."
+  codeOrIdentifier: "Caja 14A068 (Posiciones 1–15)"
+  componentName: "Panel de fusibles interior (14A068)"
+  system: "Distribución eléctrica"
+  values:
+    - label: "Posición 1"
+      value: "20 A amarillo — Luces de freno y bocina"
+      sourceId: "ford-workshop-es"
+    - label: "Posición 3"
+      value: "30 A verde — Cierre eléctrico de puertas"
+      sourceId: "ford-workshop-es"
+    - label: "Posición 10 (MOTOR)"
+      value: "15 A azul — Control del motor y emisiones, ventilador, ABS y otras cargas"
+      sourceId: "ford-workshop-es"
+    - label: "Posición 11"
+      value: "30 A verde — Elevalunas eléctricos"
+      sourceId: "ford-workshop-es"
+    - label: "Posición 12 (ACOND. AIRE)"
+      value: "15 A azul — Aire acondicionado"
+      sourceId: "ford-workshop-es"
+    - label: "Posición 13"
+      value: "20 A amarillo — Limpia/lavaparabrisas delantero"
+      sourceId: "ford-workshop-es"
+  locationText: "Panel interior de fusibles (14A068)"
+  symptoms:
+    - "Sin alimentación de relés de refrigeración o control de motor con encendido en ON"
+  diagnosticProcedure:
+    - "Para recambio respetar exactamente el amperaje de posición 10 (15 A) antes de sospechar del relé de ventiladores."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 1465, end: 1465 }
+      printedPages: { start: "18-01-6", end: "18-01-6", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p1465"]
+  evidenceAssets:
+    - kind: "page"
+      sourceId: "ford-workshop-es"
+      physicalPage: 1465
+      relativePath: "corpus/ford-workshop-es/pages/p1465.master.png"
+      publicationStatus: "private_only"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["fuse-box", "14a068", "interior", "motor-15a"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:relay_fuse:fp-inj-fuse-discrepancy-30a-vs-36a"
+  domain: "relay_fuse"
+  title: "Fusible F/P INJ en caja principal 14A067 — Discrepancia documental 30 A vs 36 A"
+  summary: "El manual Ford Taller 12/93 imprime 30 A para F/P INJ en el esquema ER9979-B (01-20B-30, pág. 269) pero imprime 36 A en ER9981-B (01-20B-37, pág. 276) para el mismo circuito 9C W/GN hacia terminal 13 del monitor SRS."
+  codeOrIdentifier: "F/P INJ (14A067)"
+  componentName: "Fusible F/P INJ (Caja principal 14A067)"
+  system: "Distribución principal / alimentación SRS y bomba"
+  values:
+    - label: "Valor impreso en ER9979-B (01-20B-30)"
+      value: "30"
+      unit: "A"
+      sourceId: "ford-workshop-es"
+    - label: "Valor impreso en ER9981-B (01-20B-37)"
+      value: "36"
+      unit: "A"
+      sourceId: "ford-workshop-es"
+  pinOrTerminal: "Circuito 9C W/GN (9* / 9X* W/GN en GB)"
+  locationText: "Caja principal de fusibles bajo capó (14A067)"
+  symptoms: []
+  diagnosticProcedure:
+    - "Inspeccionar directamente el valor marcado en la tapa de la caja 14A067 del vehículo real antes de sustituir el fusible."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies:
+    - topic: "Capacidad nominal impresa del fusible F/P INJ en caja 14A067"
+      positions:
+        - sourceId: "ford-workshop-es"
+          statement: "ER9979-B (folio 01-20B-30, PDF 269) imprime F/P INJ = 30 A."
+        - sourceId: "ford-workshop-es"
+          statement: "ER9981-B (folio 01-20B-37, PDF 276) imprime F/P INJ = 36 A sin explicar variante."
+      resolutionNote: "Ambos valores coexisten en la misma edición 12/93; probablemente errata tipográfica en uno de los esquemas, mantener ambos y verificar físicamente."
+  uncertainties:
+    - "El esquema no identifica una variante que explique la diferencia entre 30 A y 36 A."
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 269, end: 276 }
+      printedPages: { start: "01-20B-30", end: "01-20B-37", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0269", "page:ford-workshop-es:p0276"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 269
+      relativePath: "overrides/ford-workshop-es/pages/p0269.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 276
+      relativePath: "overrides/ford-workshop-es/pages/p0276.override.json"
+      publicationStatus: "public"
+  verificationStatus: "disputed"
+  publicationStatus: "public"
+  tags: ["fp-inj", "14a067", "30a-vs-36a", "discrepancy"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:relay_fuse:cooling-relays-klde-25l-4relays"
+  domain: "relay_fuse"
+  title: "4 relés y 4 fusibles del circuito de refrigeración 2.5L KL-DE (PA18480-D)"
+  summary: "Distribución completa de fusibles y conectores de los 4 relés de refrigeración 2.5L: VENTILADOR REFRIGERACION 40A, ACOND. AIRE 40A, MOTOR 15A, ACOND. AIRE 15A y vistas de cavidades de los 4 relés."
+  codeOrIdentifier: "PA18480-D (4 relés)"
+  componentName: "Relés alta/baja ventilador refrigeración y condensador (2.5L)"
+  system: "Refrigeración y A/A 2.5L KL-DE"
+  values:
+    - label: "Fusibles principales (siempre con tensión)"
+      value: "VENTILADOR REFRIGERACION 40A (15 BK/R) y ACOND. AIRE 40A (88 GN/O)"
+      sourceId: "ford-workshop-es"
+    - label: "Fusibles interiores (arranque o marcha)"
+      value: "MOTOR 15A (40G BK/W) y ACOND. AIRE 15A (73 BL/BK)"
+      sourceId: "ford-workshop-es"
+    - label: "Relé Alta Ventilador Refrigeración (SPDT 6 cav.)"
+      value: "Sup [40G | 16 | 173C], Inf [15 | — | 171 BL/BK]"
+      sourceId: "ford-workshop-es"
+    - label: "Relé Baja Ventilador Refrigeración (6 cav.)"
+      value: "Sup [40F | 16 | 194 BL/O], Inf [174 R/W | — | —]"
+      sourceId: "ford-workshop-es"
+    - label: "Relé Alta Condensador (6 cav.) / Baja Condensador (4 cav.)"
+      value: "Alta: Sup [73B | 88A | 171 PK], Inf [173 | — | —]; Baja: Sup [73A | 88B], Inf [197 BL/O | 189 BL/Y]"
+      sourceId: "ford-workshop-es"
+  pinOrTerminal: "Ver matrices de cavidades en PA18480-D"
+  symptoms:
+    - "Fallo de velocidad baja o alta del ventilador principal o del condensador"
+  diagnosticProcedure:
+    - "Comprobar conmutación NC/NO entre 15 (BK/R), 16 (R) y 171 (BL/BK) en el relé de alta velocidad."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 574, end: 574 }
+      printedPages: { start: "03-03B-7", end: "03-03B-7", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0574"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 574
+      relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["relays", "fuses", "cooling", "klde", "pa18480-d"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:relay_fuse:main-fuses-starting-charging-1993-1997"
+  domain: "relay_fuse"
+  title: "Fusibles de arranque y carga 1993–1997 vs 1998+ (Haynes 12-23..12-25)"
+  summary: "Valores confirmados en Haynes: 1993–1997 usa MAIN FUSE 100A, IG KEY FUSE 40A, EGI INJ 30A, METER 15A y ENGINE 15A; 1998+ (Mazda 626) cambia IG KEY a 30A y METER a 10A."
+  codeOrIdentifier: "Haynes 12-23 / 12-24 / 12-25"
+  componentName: "Fusibles MAIN, IG KEY, EGI INJ, METER, ENGINE y Starter Cut Relay"
+  system: "Arranque y carga"
+  values:
+    - label: "1993–1997 (Haynes 12-23 / 12-24)"
+      value: "MAIN 100A, IG KEY 40A, EGI INJ 30A, METER FUSE 8 15A, ENGINE 15A"
+      sourceId: "haynes"
+    - label: "1998+ (Haynes 12-25 — Mazda 626)"
+      value: "MAIN 100A, IG KEY 30A, EGI INJ 30A, METER FUSE 8 10A"
+      sourceId: "haynes"
+  pinOrTerminal: "Alternador 1993–1997: doble hilo BLK al terminal principal, WHT/GRN, BLK/WHT, BLK/YEL (con diodo), WHT/BLK"
+  symptoms:
+    - "No hay giro de arranque (verificar Starter Cut Relay si lleva antirrobo W/ ANTI-THEFT) o fallo de carga"
+  diagnosticProcedure:
+    - "En Haynes 12-26 (1993–1995 I4 A/T) persiste ambigüedad visual en etiqueta de masa ?/C-01 (unresolved_illegible)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties:
+    - "No aplicar los valores de 1998+ (IG KEY 30A / METER 10A en 12-25) a Probe 1993–1997."
+    - "En p0282 (12-26) el carácter inicial antes de /C-01 queda unresolved_illegible (~6x8 px)."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 279, end: 282 }
+      printedPages: { start: "12-23", end: "12-26", confidence: "verified" }
+      pageIds: ["page:haynes:p0279", "page:haynes:p0280", "page:haynes:p0281", "page:haynes:p0282"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 279
+      relativePath: "overrides/haynes/pages/p0279.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 280
+      relativePath: "overrides/haynes/pages/p0280.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["starting", "charging", "main-fuse-100a", "ig-key-40a"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:relay_fuse:blower-relays-1993-vs-1994-probe"
+  domain: "relay_fuse"
+  title: "Ubicación del relé de baja velocidad del soplador: Probe 1993 vs Probe 1994+"
+  summary: "Haynes 3-8 documenta una diferencia física explícita por año en Ford Probe: el relé de baja velocidad cambia de ubicación entre 1993 (delante del radiador derecha) y 1994+ (esquina trasera izquierda)."
+  codeOrIdentifier: "Haynes 3-8 (Paso 2)"
+  componentName: "Relés de baja y alta velocidad del soplador"
+  system: "Climatización (HVAC)"
+  values:
+    - label: "Relé baja velocidad — 1993 Ford Probe"
+      value: "Delante del radiador en el lado derecho"
+      sourceId: "haynes"
+    - label: "Relé baja velocidad — 1994+ Ford Probe"
+      value: "Esquina trasera izq. del vano motor, entre torreta y cortafuegos"
+      sourceId: "haynes"
+    - label: "Relé alta velocidad — Todos Probe"
+      value: "En carcasa del soplador bajo lado derecho del salpicadero (Fig. 10.4)"
+      sourceId: "haynes"
+    - label: "Fusibles asociados"
+      value: "Engine 15 A, Meter 15 A (interior), Heater 40 A (bajo capó)"
+      sourceId: "haynes"
+  locationText: "1993: frontal dcha radiador | 1994+: torreta/cortafuegos izq | Alta: salpicadero dcha"
+  symptoms:
+    - "Soplador inoperativo al mezclar ubicaciones de relés en vehículo híbrido 1993/1994"
+  diagnosticProcedure:
+    - "Comprobar la posición real en el vano motor del vehículo 1993 (delante radiador) para confirmar si el mazo de carrocería es 1993."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 122, end: 122 }
+      printedPages: { start: "3-8", end: "3-8", confidence: "verified" }
+      pageIds: ["page:haynes:p0122"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 122
+      relativePath: "overrides/haynes/pages/p0122.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["blower-relay", "1993-vs-1994", "location"]

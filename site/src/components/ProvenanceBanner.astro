@@ -1,9 +1,18 @@
 ---
 const { unit, markdownUrl } = Astro.props;
 const reviewLabels: Record<string, string> = {
-  human_verified: 'Verificado por una persona', reviewed: 'Revisado', auto_extracted: 'Extraído automáticamente',
-  partially_recovered: 'Recuperado parcialmente', pending_review: 'Pendiente de revisión',
-  illegible_or_damaged: 'Ilegible o dañado', disputed: 'En disputa', unreviewed: 'Sin revisar',
+  human_verified: 'Verificado por una persona',
+  multi_agent_cross_checked: 'Verificación cruzada multi-agente',
+  agent_reviewed: 'Revisado por agente multimodal',
+  unresolved_illegible: 'Ilegible sin resolver',
+  reviewed: 'Revisado',
+  auto_extracted: 'Extraído automáticamente',
+  partially_recovered: 'Recuperado parcialmente',
+  pending_review: 'Pendiente de revisión',
+  illegible_or_damaged: 'Ilegible o dañado',
+  disputed: 'En disputa',
+  unreviewed: 'Sin revisar',
+  unverified: 'Sin verificar',
 };
 const yearsLabel =
   unit.applicability.years === 'unknown'
@@ -33,8 +42,8 @@ const yearsLabel =
       {unit.applicability.make} {unit.applicability.model} · {unit.applicability.generation} · Años: {yearsLabel} ·
       Motores: {unit.applicability.engines.join(', ')} · Mercados: {unit.applicability.markets.join(', ')}
     </dd>
-    <dt>Extracción y revisión</dt>
-    <dd><code>{unit.extractionMethod}</code> · <strong>{reviewLabels[unit.reviewStatus] ?? unit.reviewStatus}</strong> (<code>{unit.reviewStatus}</code>) · Perfil: <code>{unit.publicationStatus}</code></dd>
+    <dt>Extracción y verificación</dt>
+    <dd><span class="status-badge">Extracción: {unit.extractionStatus ?? unit.extractionMethod}</span> <span class={`status-badge ${unit.verificationStatus ?? 'unverified'}`}>Verificación: {reviewLabels[unit.verificationStatus ?? (unit.reviewStatus === 'human_verified' ? 'human_verified' : 'unverified')] ?? unit.verificationStatus ?? 'unverified'}</span> · Perfil: <code>{unit.publicationStatus}</code></dd>
   </dl>
   {unit.discrepancies.length > 0 && (
     <p class="alert-discrepancy"><strong>Discrepancias documentadas:</strong> {unit.discrepancies.join(' | ')}</p>

@@ -1,0 +1,14 @@
+---
+import type { TechnicalRecord } from '@probe/core';
+const { records, mediaBase } = Astro.props as { records: TechnicalRecord[]; mediaBase: string };
+---
+{records.map((r) => <article id={r.recordId} data-pagefind-body class="evidence-card">
+  <h2>{r.title}</h2><p><code>{r.recordId}</code>{r.codeOrIdentifier ? ` · ${r.codeOrIdentifier}` : ''} · {r.componentName} · {r.system}</p>
+  <p>{r.summary}</p><p><span class={`status-badge ${r.verificationStatus}`}>Verificación: {r.verificationStatus === 'human_verified' ? 'Verificado por una persona' : r.verificationStatus}</span> <span class="status-badge variantScope">{r.variantScope}</span></p>
+  {r.pinOrTerminal && <p>Pin / terminal: {r.pinOrTerminal}</p>}{r.locationText && <p>Ubicación: {r.locationText}</p>}
+  {r.values.length > 0 && <table><thead><tr><th>Parámetro / Valor</th><th>Fuente</th></tr></thead><tbody>{r.values.map((v) => <tr><td>{v.label}: <strong>{v.value}</strong>{v.unit ? ` ${v.unit}` : ''}{v.condition ? ` (${v.condition})` : ''}</td><td>{v.sourceId}</td></tr>)}</tbody></table>}
+  {r.discrepancies.map((d) => <div class="alert-discrepancy"><strong>Discrepancia: {d.topic}</strong><ul>{d.positions.map((p) => <li>{p.sourceId}: {p.statement}</li>)}</ul><p>{d.resolutionNote}</p></div>)}
+  {r.uncertainties.length > 0 && <p class="alert-pending">Incertidumbres: {r.uncertainties.join(' | ')}</p>}
+  {r.diagnosticProcedure.length > 0 && <><h3>Procedimiento diagnóstico</h3><ol>{r.diagnosticProcedure.map((step) => <li>{step}</li>)}</ol></>}
+  {r.evidenceAssets.length > 0 && <ul>{r.evidenceAssets.map((a) => <li><a href={a.relativePath.startsWith('overrides/') ? `/${a.relativePath}` : `${mediaBase}/media/${a.relativePath}`} target="_blank" rel="noopener">{a.kind} · {a.sourceId} · PDF {a.physicalPage} ({a.relativePath})</a></li>)}</ul>}
+</article>)}

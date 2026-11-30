@@ -11,6 +11,7 @@ import {
   FigureRecordSchema,
   InventoryManifestSchema,
   PageRecordSchema,
+  QueryBenchmarkItemSchema,
   ReviewQueueItemSchema,
   TableRecordSchema,
   parseMarkdownUnit,
@@ -21,6 +22,7 @@ import {
 import { runWithConcurrency, sha256File } from "../adapters/fs-atomic.js";
 import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
 import { loadExportProfilesConfig, loadSourceRegistry } from "../shared.js";
+import { loadTechnicalRecords } from "../technical-index/index.js";
 
 export interface ValidationIssue {
   severity: "error" | "warning";
@@ -37,6 +39,8 @@ export interface ValidationReport {
     figures: number;
     tables: number;
     markdownUnits: number;
+    technicalRecords: number;
+    benchmarkQueries: number;
   };
   errors: ValidationIssue[];
   warnings: ValidationIssue[];
@@ -72,6 +76,8 @@ export async function runValidation(options: {
     figures: 0,
     tables: 0,
     markdownUnits: 0,
+    technicalRecords: 0,
+    benchmarkQueries: 0,
   };
 
   // 1. Validate sources/registry.yaml and sources/export-profiles.yaml
@@ -470,6 +476,81 @@ export async function runValidation(options: {
       errors.push({
         severity: "error",
         file: rel,
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  // 5. Validate 10-domain technical index YAML files
+  try {
+    const loadedTech = await loadTechnicalRecords({ repoRoot });
+    counts.technicalRecords = loadedTech.records.length;
+    for (const rec of loadedTech.records) {
+      const recFile = `knowledge/_technical-index/${rec.domain}.yaml#${rec.recordId}`;
+      if (rec.verificationStatus === "human_verified") {
+        errors.push({
+          severity: "error",
+          file: recFile,
+          message: "TechnicalRecord cannot claim human_verified without explicit human sign-off",
+        });
+      }
+      for (const prov of rec.provenance) {
+        if (!registeredSourceIds.has(prov.sourceId)) {
+          errors.push({
+            severity: "error",
+            file: recFile,
+            message: `TechnicalRecord provenance references unregistered sourceId '${prov.sourceId}'`,
+          });
+        }
+      }
+      for (const asset of rec.evidenceAssets) {
+        if (!fs.existsSync(path.join(repoRoot, asset.relativePath))) {
+          errors.push({
+            severity: "error",
+            file: recFile,
+            message: `TechnicalRecord evidenceAsset not found: ${asset.relativePath}`,
+          });
+        }
+      }
+    }
+  } catch (err) {
+    errors.push({
+      severity: "error",
+      file: "knowledge/_technical-index",
+      message: err instanceof Error ? err.message : String(err),
+    });
+  }
+
+  // 6. Validate benchmarks/queries-v1.json if present
+  const benchPath = path.join(repoRoot, "benchmarks", "queries-v1.json");
+  if (fs.existsSync(benchPath)) {
+    try {
+      const rawBench = JSON.parse(await fsp.readFile(benchPath, "utf8")) as unknown[];
+      if (!Array.isArray(rawBench)) {
+        errors.push({
+          severity: "error",
+          file: "benchmarks/queries-v1.json",
+          message: "Expected JSON array in benchmarks/queries-v1.json",
+        });
+      } else {
+        const seenQids = new Set<string>();
+        for (const item of rawBench) {
+          const parsedQ = QueryBenchmarkItemSchema.parse(item);
+          if (seenQids.has(parsedQ.id)) {
+            errors.push({
+              severity: "error",
+              file: "benchmarks/queries-v1.json",
+              message: `Duplicate query ID '${parsedQ.id}'`,
+            });
+          }
+          seenQids.add(parsedQ.id);
+          counts.benchmarkQueries++;
+        }
+      }
+    } catch (err) {
+      errors.push({
+        severity: "error",
+        file: "benchmarks/queries-v1.json",
         message: err instanceof Error ? err.message : String(err),
       });
     }

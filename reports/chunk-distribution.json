@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-11-30T22:59:38.804Z",
+  "targetTokenRange": {
+    "min": 500,
+    "max": 2000
+  },
+  "inTargetRangeCount": 842,
+  "underMinCount": 17,
+  "overMaxCount": 0,
+  "byLayer": {
+    "corpus": 843,
+    "knowledge": 14,
+    "project": 2
+  },
+  "sectionDistribution": {
+    "count": 141,
+    "charCount": {
+      "min": 671,
+      "median": 22094,
+      "p95": 104458,
+      "max": 240266
+    },
+    "tokenEstimate": {
+      "min": 168,
+      "median": 5524,
+      "p95": 26115,
+      "max": 60067
+    },
+    "pageSpan": {
+      "min": 1,
+      "median": 10,
+      "p95": 38,
+      "max": 104
+    },
+    "figureCount": {
+      "min": 0,
+      "median": 12,
+      "p95": 61,
+      "max": 235
+    },
+    "tableCount": {
+      "min": 0,
+      "median": 1,
+      "p95": 7,
+      "max": 24
+    }
+  },
+  "chunkDistribution": {
+    "count": 859,
+    "charCount": {
+      "min": 671,
+      "median": 6403,
+      "p95": 6597,
+      "max": 7946
+    },
+    "tokenEstimate": {
+      "min": 168,
+      "median": 1601,
+      "p95": 1650,
+      "max": 1987
+    },
+    "pageSpan": {
+      "min": 1,
+      "median": 3,
+      "p95": 5,
+      "max": 11
+    },
+    "figureCount": {
+      "min": 0,
+      "median": 4,
+      "p95": 11,
+      "max": 22
+    },
+    "tableCount": {
+      "min": 0,
+      "median": 0,
+      "p95": 2,
+      "max": 6
+    }
+  }
+}

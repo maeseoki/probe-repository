@@ -1,0 +1,295 @@
+- schemaVersion: "1.0.0"
+  recordId: "tech:mechanical_tolerance:klde-v6-general-compression-oilpressure"
+  domain: "mechanical_tolerance"
+  title: "Especificaciones base V6 2.5L KL-DE: cotas, compresión, potencia y presión aceite"
+  summary: "Datos contrastados entre Ford Capacitación (pág. 35) y Haynes (2C-3, p. 92): 2497 cc (84,5×74,2 mm / 3.33×2.92 in), 120 kW (163 ps), compresión 203 psi estándar / 142 psi mín., presión aceite 28 psi @ 1000 rpm y 49–71 psi @ 3000 rpm."
+  codeOrIdentifier: "2.5L V6 KL-DE Specs"
+  componentName: "Grupo motor 2.5L V6 KL-DE"
+  system: "Mecánica de motor V6"
+  values:
+    - label: "Diámetro × Carrera / Cilindrada"
+      value: "84,5 × 74,2 mm / 2497 cc (3.33 × 2.92 in / 152.2 cu in)"
+      sourceId: "ford-training-es"
+    - label: "Potencia y par DIN (Ford 1993 24V)"
+      value: "120 kW (163 ps) @ 5400 rpm | 216 Nm @ 4800 rpm"
+      sourceId: "ford-training-es"
+    - label: "Compresión @ 250 rpm (Haynes 2C-3) vs nominal (Ford)"
+      value: "Estándar 203 psi, mínimo 142 psi | 9,8 bar (relación 9.2:1)"
+      sourceId: "haynes"
+    - label: "Presión aceite motor caliente (Haynes 2C-3)"
+      value: "28 psi @ 1000 rpm | 49 to 71 psi @ 3000 rpm"
+      sourceId: "haynes"
+    - label: "Alabeo límite de culata (Haynes 2C-3)"
+      value: "0.0039"
+      unit: "inch"
+      sourceId: "haynes"
+    - label: "Ralentí / bujías / electrodo / CO (Ford pág. 35)"
+      value: "650 ± 50 rpm | AGSP33C (1,0 mm) | CO 0,5–1,0 %"
+      sourceId: "ford-training-es"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES", "US/Canada"]
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 37, end: 37 }
+      printedPages: { start: "35", end: "35", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0037"]
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 92, end: 92 }
+      printedPages: { start: "2C-3", end: "2C-3", confidence: "verified" }
+      pageIds: ["page:haynes:p0092"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 37
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0037-01.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 92
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0092-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["klde", "compression", "oil-pressure", "agsp33c", "163ps"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:mechanical_tolerance:klde-v6-valves-cams-haynes-2c3"
+  domain: "mechanical_tolerance"
+  title: "Válvulas, árboles de levas y taqués V6 2.5L KL-DE (Haynes 2C-3 — errata impresa)"
+  summary: "Tolerancias verificadas de culata y cigüeñal V6 en Haynes 2C-3, preservando literalmente la errata impresa descendente «0.0098 to 0.0026 inch» en lifter-to-bore clearance."
+  codeOrIdentifier: "Haynes 2C-3 (V6 Culata/Árboles)"
+  componentName: "Válvulas, muelles, árboles de levas y muñequillas V6"
+  system: "Culata y tren alternativo V6 KL-DE"
+  values:
+    - label: "Válvulas margen / vástago / guía (2C-3)"
+      value: "Margen adm. 0.0355 / esc. 0.0394 in | Vástago 0.2351–0.2356 / 0.2349–0.2354 in | Holgura guía 0.0010–0.0023 / 0.0012–0.0025 in"
+      sourceId: "haynes"
+    - label: "Longitud libre muelles / fuera escuadra"
+      value: "Adm. 1.732 in, Esc. 1.847 in; fuera escuadra máx. 0.0642 in"
+      sourceId: "haynes"
+    - label: "Altura leva (lobe height)"
+      value: "1.7145 in estándar / 1.7067 in límite servicio"
+      sourceId: "haynes"
+    - label: "Holgura taqué-alojamiento (lifter-to-bore) — ERRATA IMPRESA"
+      value: "0.0098 to 0.0026 in (literal impreso; probable 0.00098 to 0.0026 in por analogía con 2C-2)"
+      sourceId: "haynes"
+    - label: "Muñequilla de biela V6 diámetro / holgura"
+      value: "2.0843 to 2.0848 in; holgura aceite 0.0009 to 0.0017 in (límite 0.0032 in)"
+      sourceId: "haynes"
+  symptoms: []
+  diagnosticProcedure:
+    - "No confundir holgura de taqué de 1998+ (válvula mecánica en frío) con taqués hidráulicos de 1993–1997."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties:
+    - "Errata de imprenta literal en Haynes 2C-3: «Lifter-to-bore clearance / Standard: 0.0098 to 0.0026 inch» (rango descendente; verificar con micrómetro y galga sobre pieza física)."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 92, end: 92 }
+      printedPages: { start: "2C-3", end: "2C-3", confidence: "verified" }
+      pageIds: ["page:haynes:p0092"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 92
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0092-02.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 92
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0092-03.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["klde", "valves", "camshaft", "conrod", "print-erratum"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:mechanical_tolerance:klde-v6-block-piston-crank-haynes-2c4"
+  domain: "mechanical_tolerance"
+  title: "Bloque, bancada, pistones y segmentos V6 2.5L KL-DE (Haynes 2C-4 — errata pistón)"
+  summary: "Tolerancias V6 de cigüeñal, cilindros y segmentos (2C-4, p. 93), conservando literalmente la anomalía impresa en diámetro de pistón «3.3250 to 3.261 inches» junto al cilindro 3.3268–3.3276 in."
+  codeOrIdentifier: "Haynes 2C-4 (V6 Bloque)"
+  componentName: "Cigüeñal, cilindros, pistones y segmentos V6"
+  system: "Bloque motor V6 KL-DE"
+  values:
+    - label: "Diámetro muñequilla bancada V6 / mínimo"
+      value: "2.4385 to 2.4392 in (mín. 2.4382 in); holgura aceite 0.0015–0.0022 in (lím. 0.0025 in)"
+      sourceId: "haynes"
+    - label: "Juego axial cigüeñal (endplay)"
+      value: "0.0032 to 0.0111 in (límite 0.0125 in)"
+      sourceId: "haynes"
+    - label: "Diámetro cilindro V6 (bore)"
+      value: "3.3268 to 3.3276"
+      unit: "inches"
+      sourceId: "haynes"
+    - label: "Diámetro pistón V6 (AS PRINTED ERRATUM)"
+      value: "3.3250 to 3.261 in (rango descendente impreso — verificar medición real)"
+      sourceId: "haynes"
+    - label: "Holgura pistón-cilindro V6"
+      value: "0.0012 to 0.0022 in (límite servicio 0.0051 in)"
+      sourceId: "haynes"
+    - label: "Holgura puntas segmentos V6 (No.1 / No.2 / aceite)"
+      value: "Top 0.0060–0.0118 in | Middle 0.010–0.015 in | Oil 0.008–0.027 in"
+      sourceId: "haynes"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties:
+    - "El rango impreso de diámetro de pistón V6 «3.3250 to 3.261 inches» es descendente y parece inconsistente (posiblemente «3.3250 to 3.3261 inches» dado cilindro 3.3268–3.3276 e intervalo de holgura 0.0012–0.0022); se conserva literal sin inventar."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 93, end: 93 }
+      printedPages: { start: "2C-4", end: "2C-4", confidence: "verified" }
+      pageIds: ["page:haynes:p0093"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 93
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0093-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["klde", "piston", "bore", "rings", "crankshaft", "print-erratum"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:mechanical_tolerance:fs20-i4-general-specs-and-clearances"
+  domain: "mechanical_tolerance"
+  title: "Tolerancias y compresión motor 2.0L FS I4 (Haynes 2C-1 / 2C-2)"
+  summary: "Especificaciones exclusivas del motor 4 cilindros 2.0L (3.27×3.62 in): compresión 171 psi (mín. 119 psi), cilindro 3.2677–3.2685 in, pistón 3.2659–3.2667 in y holguras 2C-2. NO confundir con KL-DE."
+  codeOrIdentifier: "Haynes 2C-1 / 2C-2 (4 cilindros)"
+  componentName: "Motor 2.0L FS-DE cuatro cilindros"
+  system: "Mecánica motor 2.0L I4"
+  values:
+    - label: "Diámetro × Carrera / Cilindrada (2.0L)"
+      value: "3.27 × 3.62 in / 121.5 cu in (2.0 L)"
+      sourceId: "haynes"
+    - label: "Compresión (estándar / mínimo / máx. variación)"
+      value: "171 psi / 119 psi / 15 psi"
+      sourceId: "haynes"
+    - label: "Presión aceite caliente @ 3000 rpm / alabeo culata"
+      value: "57 to 71 psi / 0.002 inch"
+      sourceId: "haynes"
+    - label: "Cilindro y pistón (2.0L)"
+      value: "Cilindro 3.2677–3.2685 in | Pistón 3.2659–3.2667 in | Holgura 0.0015–0.0020 in (lím. 0.006 in)"
+      sourceId: "haynes"
+    - label: "Muñequillas biela / bancada (2.0L)"
+      value: "Biela 1.8874–1.8880 in | Bancada 2.2022–2.2029 in (holgura lím. Service limit 0.0026 in)"
+      sourceId: "haynes"
+  symptoms: []
+  diagnosticProcedure:
+    - "La holgura de válvulas indicada en 2C-2 (0.0089–0.0116 in) corresponde expresamente a «1998 and later models only»."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 90, end: 91 }
+      printedPages: { start: "2C-1", end: "2C-2", confidence: "verified" }
+      pageIds: ["page:haynes:p0090", "page:haynes:p0091"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 90
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0090-02.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 91
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0091-02.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["fsde", "2.0l", "compression", "clearances", "scope-2.0l"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:mechanical_tolerance:bolt-dimensions-fig23-p26"
+  domain: "mechanical_tolerance"
+  title: "Dimensiones de pernos A, B, C de culata/bloque Fig. 23 (Ford Capacitación pág. 26)"
+  summary: "Medidas nominales de los pernos A (8.05–8.15 × 135.7–136.3), B (7.45–7.55 × 135.7–136.3) y C (9.75–10.00 × 119.7–120.3); sustituir todos al montar salvo los dos C de separación."
+  codeOrIdentifier: "Fig. 23 (Pernos A, B, C)"
+  componentName: "Pernos A, B y C Fig. 23"
+  system: "Bloque/culata Probe 24V"
+  values:
+    - label: "Perno A"
+      value: "8.05–8.15 / 135.7–136.3"
+      unit: "mm"
+      sourceId: "ford-training-es"
+    - label: "Perno B"
+      value: "7.45–7.55 / 135.7–136.3"
+      unit: "mm"
+      sourceId: "ford-training-es"
+    - label: "Perno C"
+      value: "9.75–10.00 / 119.7–120.3"
+      unit: "mm"
+      sourceId: "ford-training-es"
+  symptoms: []
+  diagnosticProcedure:
+    - "Sustituir todos los pernos al montar salvo los dos pernos C de separación."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties:
+    - "La página no explicita el nombre de las dos columnas numéricas (diámetro / longitud), aunque las cotas corresponden a diámetro de rosca/vástago y longitud."
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 28, end: 28 }
+      printedPages: { start: "26", end: "26", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0028"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 28
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0028-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["bolts", "fig-23", "klde", "dimensions"]

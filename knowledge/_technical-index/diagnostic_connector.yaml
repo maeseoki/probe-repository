@@ -1,0 +1,321 @@
+- schemaVersion: "1.0.0"
+  recordId: "tech:diagnostic_connector:dlc-ford-eu-1993-star"
+  domain: "diagnostic_connector"
+  title: "Conector de enlace de datos (DLC) y probador STAR — Probe 24V europeo 1993"
+  summary: "Identificación verificada en Fig. 62 de Ford Capacitación: DLC junto a la batería conectado con adaptador STAR en posición PCM/ECU y 7 rótulos de cavidad confirmados."
+  codeOrIdentifier: "Fig. 62 / DLC 1993 EU"
+  componentName: "Conector de diagnóstico (DLC) junto a batería"
+  system: "Diagnóstico OBD-I / STAR"
+  values:
+    - label: "Rótulos verificados en Fig. 62"
+      value: "VPWR, PCM STI, PCM STO, ABS STI, ABS STO, SML, GND"
+      sourceId: "ford-training-es"
+    - label: "Posición probador STAR para motor"
+      value: "PCM o ECU (separado de ABS)"
+      sourceId: "ford-training-es"
+    - label: "Advertencia de lectura STAR"
+      value: "Registrar los primeros códigos mostrados; una repetición puede perder códigos temporales"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "VPWR, PCM STI (1I->48), PCM STO (1F->17), ABS STI, ABS STO, SML (1D/1E según Fig. 60/62), GND"
+  locationText: "Compartimiento motor, junto a la batería (Fig. 61)"
+  symptoms: []
+  diagnosticProcedure:
+    - "No cruzar terminales ABS STI/STO con PCM STI/STO al puentear o conectar el adaptador."
+    - "Conectar el captador/probador antes de dar contacto y anotar la primera pasada completa de códigos."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties:
+    - "La equivalencia física exacta de cavidad entre PCM STI de Fig. 62 y TEN de Haynes Fig. 23.10 requiere comprobación física sobre el conector."
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 65, end: 65 }
+      printedPages: { start: "62", end: "62", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0065"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 65
+      relativePath: "overrides/ford-training-es/pages/p0065.override.json"
+      publicationStatus: "public"
+    - kind: "page"
+      sourceId: "ford-training-es"
+      physicalPage: 65
+      relativePath: "corpus/ford-training-es/pages/p0065.master.png"
+      publicationStatus: "private_only"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["dlc", "star", "sti", "sto", "vpwr", "sml", "1993"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:diagnostic_connector:dlc-haynes-mecs-17pin"
+  domain: "diagnostic_connector"
+  title: "DLC estilo Mazda/Ford MECS de 17 cavidades — puentes STI–GND y TEN–GND"
+  summary: "Configuración Haynes Fig. 2.6b (17 cavidades + bloque auxiliar) para códigos de dos dígitos (puente STI–GND) y Fig. 23.10 para ajuste de avance base V6 (puente TEN–GND)."
+  codeOrIdentifier: "Haynes Fig. 2.6b / Fig. 23.10"
+  componentName: "Data Link Connector (MECS 17-pin)"
+  system: "Diagnóstico OBD-I y ajuste de encendido"
+  values:
+    - label: "Puente lectura códigos 2 dígitos (Fig. 2.6b)"
+      value: "STI–GND"
+      sourceId: "haynes"
+    - label: "Puente ajuste avance base V6 (Fig. 23.10)"
+      value: "TEN–GND"
+      sourceId: "haynes"
+    - label: "Año límite OBD-I en Haynes US"
+      value: "1995 inclusive (1996+ pasa a OBD-II)"
+      sourceId: "haynes"
+  pinOrTerminal: "Bloque de 17 cavidades (STI, TEN, GND) + bloque auxiliar"
+  symptoms: []
+  diagnosticProcedure:
+    - "Antes de ajustar avance base en 2.5L KL-DE con puente TEN–GND, comprobar etiqueta VECI y verificar ralentí a temperatura de servicio."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1995 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies: []
+  uncertainties:
+    - "Confirmar orientación visual de pestillo y cavidades respecto al mazo montado en el coche 1993/1994."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 157, end: 157 }
+      printedPages: { start: "6-3", end: "6-3", confidence: "verified" }
+      pageIds: ["page:haynes:p0157"]
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 50, end: 50 }
+      printedPages: { start: "1-23", end: "1-23", confidence: "verified" }
+      pageIds: ["page:haynes:p0050"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 157
+      relativePath: "overrides/haynes/pages/p0157.override.json"
+      publicationStatus: "public"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["dlc", "ten", "gnd", "sti", "mecs", "timing"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:diagnostic_connector:dlc-haynes-eeciv-4cyl-at"
+  domain: "diagnostic_connector"
+  title: "DLC EEC-IV para 2.0L I4 automático (Haynes Fig. 2.6a) — códigos 3 dígitos"
+  summary: "Variante EEC-IV representada en Haynes Fig. 2.6a para 4 cilindros automático con toma STI separada del bloque principal (GND, STO)."
+  codeOrIdentifier: "Haynes Fig. 2.6a (EEC-IV)"
+  componentName: "DLC EEC-IV (Self-Test)"
+  system: "Diagnóstico EEC-IV"
+  values:
+    - label: "Puente de lectura (3 dígitos)"
+      value: "STI (toma separada) – GND"
+      sourceId: "haynes"
+    - label: "Aplicabilidad representada"
+      value: "4 cilindros con caja automática (NO aplicable a V6 KL-DE)"
+      sourceId: "haynes"
+  pinOrTerminal: "Toma separada STI + bloque principal con STO y GND"
+  symptoms: []
+  diagnosticProcedure:
+    - "No utilizar el protocolo de 3 dígitos ni el puente SPOUT de 4 cilindros automático en un Probe V6 KL-DE MECS."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1995 }
+    engines: ["FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 157, end: 157 }
+      printedPages: { start: "6-3", end: "6-3", confidence: "verified" }
+      pageIds: ["page:haynes:p0157"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 157
+      relativePath: "overrides/haynes/pages/p0157.override.json"
+      publicationStatus: "public"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["dlc", "eec-iv", "4cyl", "scope-boundary"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:diagnostic_connector:dlc-cooling-fan-branch-173"
+  domain: "diagnostic_connector"
+  title: "Derivación diagnóstica 173/173A (BL/GN) hacia DLC — relé alta velocidad"
+  summary: "Tanto el esquema 2.5L KL-DE (PA18480-D) como el 2.0L FS-DE (EQ4008-C) llevan una derivación en circuito 173 / 173A (BL/GN) hacia el DLC vinculada al mando del relé de alta velocidad del ventilador."
+  codeOrIdentifier: "Circuito 173 / 173A (BL/GN)"
+  componentName: "Línea de diagnóstico relé alta velocidad en DLC"
+  system: "Refrigeración y enlace DLC"
+  values:
+    - label: "2.5L KL-DE (PA18480-D, 03-03B-7)"
+      value: "PCM 2P <-> empalme 173/173C (BL/GN) <-> relés alta condensador + refrigeración <-> DLC"
+      sourceId: "ford-workshop-es"
+    - label: "2.0L FS-DE (EQ4008-C, 03-03A-6)"
+      value: "PCM 1S <-> empalme 173 / 173A (BL/GN) <-> relé alta refrigeración <-> DLC"
+      sourceId: "ford-workshop-es"
+  pinOrTerminal: "2.5L: PCM 2P | 2.0L: PCM 1S | Color: BL/GN"
+  symptoms: []
+  diagnosticProcedure:
+    - "Identificar primero si el mazo corresponde al esquema 2.5L (PCM 2P) o 2.0L (PCM 1S) antes de verificar la derivación al DLC."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 574, end: 574 }
+      printedPages: { start: "03-03B-7", end: "03-03B-7", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0574"]
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 553, end: 553 }
+      printedPages: { start: "03-03A-6", end: "03-03A-6", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0553"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 574
+      relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 553
+      relativePath: "overrides/ford-workshop-es/pages/p0553.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["dlc", "circuit-173", "cooling-fan", "klde", "fsde"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:diagnostic_connector:srs-monitor-14b056-dlc-ge"
+  domain: "diagnostic_connector"
+  title: "Monitor de diagnosis SRS 14B056 y conector de diagnóstico — variantes GB vs CE"
+  summary: "Esquemas ER9977-B y ER9979-B de Ford Taller 12/93 muestran el monitor de diagnosis 14B056, barra cortocircuitadora en pines 4–5 del conector gris y diferencias de posición del conector intermedio entre variantes GB y CE."
+  codeOrIdentifier: "14B056 / ER9977-B / ER9979-B"
+  componentName: "Monitor de diagnosis SRS 14B056"
+  system: "Cojín neumático / SRS"
+  values:
+    - label: "Terminales monitor 14B056 (ER9977-B)"
+      value: "Pin 1: 40S BK/W (ON), Pin 4: 952 R/GN, Pin 5: 55A BK (masa), Pin 6: 40K BK/W; barra cortocircuitadora entre 4 y 5 al desenchufar"
+      sourceId: "ford-workshop-es"
+    - label: "Terminales monitor 14B056 (ER9979-B)"
+      value: "Pin 1: 40S BK/W (ON), Pin 3: 55 BK/GN (BK* GB), Pin 13: 9C W/GN (9* W/GN GB) desde F/P INJ"
+      sourceId: "ford-workshop-es"
+  pinOrTerminal: "14B056 pines 1, 3, 4, 5, 6, 13"
+  symptoms:
+    - "Testigo de cojín neumático no se enciende o fallo a masa en sensor"
+  diagnosticProcedure:
+    - "Asegurar que la barra cortocircuitadora del conector gris abre correctamente al quedar enchufado a fondo (pines 4 y 5)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties:
+    - "Los esquemas separan variante GB y CE, sin diferenciar año ni motor."
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 259, end: 259 }
+      printedPages: { start: "01-20B-20", end: "01-20B-20", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0259"]
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 269, end: 269 }
+      printedPages: { start: "01-20B-30", end: "01-20B-30", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0269"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 259
+      relativePath: "overrides/ford-workshop-es/pages/p0259.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 269
+      relativePath: "overrides/ford-workshop-es/pages/p0269.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["srs", "14b056", "gb-vs-ce", "shorting-bar"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:diagnostic_connector:unidentified-harness-continuity-protocol"
+  domain: "diagnostic_connector"
+  title: "Protocolo de verificación de mazo de origen desconocido (1993 ECU + 1994 KL-DE)"
+  summary: "Procedimiento obligatorio antes de dar contacto cuando el bloque 1994, la ECU 1993 y el mazo tienen procedencia sin confirmar: comprobar masas, VPWR, STI/STO/TEN y líneas CKP/CID/TPS sin tensión."
+  codeOrIdentifier: "Checklist pre-energizado 93/94"
+  componentName: "Mazo motor y enlace DLC/PCM"
+  system: "Diagnóstico de integración"
+  values:
+    - label: "Comprobaciones previas prioritarias"
+      value: "1) Identificar VIN/ECU/distribuidor; 2) Batería desconectada: continuidad punto a punto; 3) Confirmar masas 1U, 3A, 3B, 3C, 3D; 4) Verificar CKP1/CKP2/CID/TPS"
+      sourceId: "ford-training-es"
+  symptoms:
+    - "Riesgo de cortocircuito de 12 V / masa / VREF sobre PCM o módulo ICM si existen variaciones de pinout 1993 vs 1994"
+  diagnosticProcedure:
+    - "No energizar mientras exista discrepancia entre alimentación, masa o retorno en conector PCM o distribuidor."
+    - "Nota de límite documental: las fuentes cargadas no contienen una tabla pin-a-pin completa USDM 1993 vs 1994 EVTM de Ford Norteamérica."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["unknown"]
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies: []
+  uncertainties:
+    - "El corpus actual incluye la correspondencia PCM-Caja de diagnósticos Ford Capacitación 1993 (pág. 58-59) y esquemas generales Haynes 1993–1997, pero carece de un manual eléctrico EVTM USDM específico comparativo 1993 vs 1994 pin a pin."
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 61, end: 62 }
+      printedPages: { start: "58", end: "59", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0061", "page:ford-training-es:p0062"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 61
+      relativePath: "overrides/ford-training-es/pages/p0061.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 62
+      relativePath: "overrides/ford-training-es/pages/p0062.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["harness", "1993-ecu", "1994-donor", "continuity", "gap-warning"]

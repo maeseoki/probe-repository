@@ -1,0 +1,598 @@
+- schemaVersion: "1.0.0"
+  recordId: "tech:obd1_dtc:dtc-02-ckp"
+  domain: "obd1_dtc"
+  title: "Código OBD-I 02 — Sensor de posición del cigüeñal (CKP)"
+  summary: "Código de destellos de dos dígitos (sistema MECS) asociado al circuito o señal del sensor de posición del cigüeñal (CKP) en Probe 1993–1995 según Haynes 6-4."
+  codeOrIdentifier: "02"
+  componentName: "Sensor de posición del cigüeñal (CKP)"
+  system: "Encendido / gestión motor OBD-I"
+  values:
+    - label: "Código OBD-I (2 dígitos)"
+      value: "02"
+      sourceId: "haynes"
+    - label: "PCM pin CKP1 (Ford Capacitación 1993 24V)"
+      value: "3E -> Caja diag. 56 (verde claro/naranja)"
+      sourceId: "ford-training-es"
+    - label: "PCM pin CKP2 (Ford Capacitación 1993 24V)"
+      value: "3H -> Caja diag. 4 (verde)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "PCM 3E / 3F (retorno) / 3H (según Ford Capacitación pág. 59)"
+  symptoms:
+    - "No arranque o pérdida intermitente de señal de sincronización CKP"
+  diagnosticProcedure:
+    - "Conservar el cero inicial al leer destellos (02 = 2 destellos cortos tras pausa)."
+    - "En configuración 1993 ECU + motor 1994 KL-DE, verificar continuidad y apantallamiento en 3E, 3F y 3H antes de energizar."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years:
+      from: 1993
+      to: 1995
+    engines:
+      - "KL-DE 2.5L V6"
+      - "FS-DE 2.0L I4"
+    transmissions:
+      - "unknown"
+    markets:
+      - "US/Canada"
+      - "Europe"
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies: []
+  uncertainties:
+    - "Cotejar la asignación exacta CKP1/CKP2 entre mazo 1993 y bloque donante 1994 (conectores de distribuidor vs sensor en cigüeñal en Haynes Fig. 8.3b)."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 158, end: 158 }
+      printedPages: { start: "6-4", end: "6-4", confidence: "verified" }
+      pageIds: ["page:haynes:p0158"]
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 62, end: 62 }
+      printedPages: { start: "59", end: "59", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0062"]
+  evidenceAssets:
+    - kind: "page"
+      sourceId: "haynes"
+      physicalPage: 158
+      relativePath: "corpus/haynes/pages/p0158.master.png"
+      publicationStatus: "private_only"
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 62
+      relativePath: "overrides/ford-training-es/pages/p0062.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["obd1", "dtc-02", "ckp", "klde", "1993-1994"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:obd1_dtc:dtc-03-cmp"
+  domain: "obd1_dtc"
+  title: "Código OBD-I 03 (2 dígitos) y 214/244 (3 dígitos EEC-IV) — Sensor CMP"
+  summary: "Códigos asociados al circuito del sensor de posición del árbol de levas (CMP / CID): código 03 en lectura MECS de dos dígitos y 214/244 en EEC-IV de tres dígitos."
+  codeOrIdentifier: "03 / 214, 244"
+  componentName: "Sensor CMP / Identificación de cilindro (CID)"
+  system: "Encendido / inyección secuencial"
+  values:
+    - label: "Código OBD-I 2 dígitos (MECS)"
+      value: "03"
+      sourceId: "haynes"
+    - label: "Códigos OBD-I 3 dígitos (EEC-IV)"
+      value: "214, 244"
+      sourceId: "haynes"
+    - label: "PCM pin CID (Ford Capacitación 1993 24V)"
+      value: "3G -> Caja diag. 6 (azul/rosado)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "PCM 3G (señal CID en Ford Capacitación pág. 59)"
+  symptoms:
+    - "Testigo MIL/Check Engine encendido y error de identificación de cilindro"
+  diagnosticProcedure:
+    - "No mezclar lectura de 2 dígitos (KL-DE / MECS) con códigos de 3 dígitos (EEC-IV I4 automática)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years:
+      from: 1993
+      to: 1995
+    engines:
+      - "KL-DE 2.5L V6"
+      - "FS-DE 2.0L I4"
+    transmissions:
+      - "unknown"
+    markets:
+      - "US/Canada"
+      - "Europe"
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies: []
+  uncertainties:
+    - "Verificar correspondencia entre diseño de distribuidor 1993 (CMP en distribuidor) y posibles variantes de sensor 1994+ (Haynes p. 165 / 6-11)."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 158, end: 158 }
+      printedPages: { start: "6-4", end: "6-4", confidence: "verified" }
+      pageIds: ["page:haynes:p0158"]
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 62, end: 62 }
+      printedPages: { start: "59", end: "59", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0062"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 165
+      relativePath: "overrides/haynes/pages/p0165.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 62
+      relativePath: "overrides/ford-training-es/pages/p0062.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["obd1", "dtc-03", "cmp", "cid", "eec-iv"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:obd1_dtc:dtc-09-116-ect"
+  domain: "obd1_dtc"
+  title: "Código OBD-I 09 (2 dígitos) y 116/117/118 (3 dígitos) — Sensor ECT"
+  summary: "Fallo en circuito del sensor de temperatura de refrigerante del motor (ECT): código 09 en dos dígitos y 116/117/118 en tres dígitos."
+  codeOrIdentifier: "09 / 116, 117, 118"
+  componentName: "Sensor de temperatura de refrigerante (ECT)"
+  system: "Gestión motor y refrigeración"
+  values:
+    - label: "Código 2 dígitos"
+      value: "09"
+      sourceId: "haynes"
+    - label: "Códigos 3 dígitos"
+      value: "116, 117, 118"
+      sourceId: "haynes"
+    - label: "Pin PCM ECT (Ford Capacitación 1993 24V)"
+      value: "2E -> Caja diag. 7 (rojo/verde); 2G -> Caja diag. 50 (ventilador ECT, rojo/blanco)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "PCM 2E (señal ECT) / 2G (ventilador ECT)"
+  symptoms:
+    - "Ventilador permanentemente encendido, ralentí inestable en frío o fallo de enriquecimiento"
+  diagnosticProcedure:
+    - "Registrar primero si el defecto proviene del circuito de gestión (2E) o de ventilación (2G según esquema de motor)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years:
+      from: 1993
+      to: 1995
+    engines:
+      - "KL-DE 2.5L V6"
+      - "FS-DE 2.0L I4"
+    transmissions:
+      - "unknown"
+    markets:
+      - "US/Canada"
+      - "Europe"
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies: []
+  uncertainties:
+    - "Separar lectura de circuito 724 ('R/GN' vs rótulo literal 'RIGN' en PA18480-D p0574)."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 158, end: 158 }
+      printedPages: { start: "6-4", end: "6-4", confidence: "verified" }
+      pageIds: ["page:haynes:p0158"]
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 61, end: 62 }
+      printedPages: { start: "58", end: "59", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0061", "page:ford-training-es:p0062"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 61
+      relativePath: "overrides/ford-training-es/pages/p0061.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 574
+      relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["obd1", "dtc-09", "ect", "cooling"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:obd1_dtc:dtc-12-121-tps"
+  domain: "obd1_dtc"
+  title: "Código OBD-I 12 (2 dígitos) y 121/122/123 (3 dígitos) — Sensor TPS"
+  summary: "Fallo del sensor de posición de mariposa (TPS): código 12 en MECS de dos dígitos y 121/122/123 en EEC-IV."
+  codeOrIdentifier: "12 / 121, 122, 123"
+  componentName: "Sensor de posición de mariposa (TPS)"
+  system: "Admisión y gestión electrónica"
+  values:
+    - label: "Código 2 dígitos"
+      value: "12"
+      sourceId: "haynes"
+    - label: "Códigos 3 dígitos"
+      value: "121, 122, 123"
+      sourceId: "haynes"
+    - label: "PCM TPS y ralenti (Ford Capacitación 1993 24V)"
+      value: "2F (47 amarillo, señal TPS) y 1T (18 marrón, interruptor ralentí)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "Conector TPS Fig. 58: 1=VREF (5V), 2=Salida TPS, 3=Interruptor ralentí, 4=Masa; PCM 2F / 1T"
+  symptoms:
+    - "Tirones al acelerar, ralentí errático o corte en funcionamiento EGR"
+  diagnosticProcedure:
+    - "Verificar tensión de referencia VREF (~5 V) en terminal 1 de Fig. 58 y retorno a masa en 4 antes de cambiar sensor."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years:
+      from: 1993
+      to: 1995
+    engines:
+      - "KL-DE 2.5L V6"
+      - "FS-DE 2.0L I4"
+    transmissions:
+      - "unknown"
+    markets:
+      - "US/Canada"
+      - "Europe"
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 158, end: 158 }
+      printedPages: { start: "6-4", end: "6-4", confidence: "verified" }
+      pageIds: ["page:haynes:p0158"]
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 55, end: 55 }
+      printedPages: { start: "53", end: "53", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0055"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 55
+      relativePath: "overrides/ford-training-es/pages/p0055.override.json"
+      publicationStatus: "public"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["obd1", "dtc-12", "tps", "vref"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:obd1_dtc:dtc-15-17-hego"
+  domain: "obd1_dtc"
+  title: "Códigos OBD-I 15, 17 y 172/173/179/181 — Sondas HEGO"
+  summary: "Fallo de sonda de oxígeno / HEGO (15) o sonda con comprobación de combustible y encendido (17) en sistemas OBD-I; separación de bancadas derecha e izquierda en KL-DE."
+  codeOrIdentifier: "15, 17 / 172, 173, 179, 181"
+  componentName: "Sonda de oxígeno calefactada (HO2S / HEGO)"
+  system: "Control lambda y emisiones"
+  values:
+    - label: "DTC 15 (2 dígitos)"
+      value: "15 — Sonda de oxígeno / sonda calefactada"
+      sourceId: "haynes"
+    - label: "DTC 17 (2 dígitos)"
+      value: "17 — Sonda de oxígeno con comprobación de combustible y encendido"
+      sourceId: "haynes"
+    - label: "PCM HEGO Dcha/Izda (KL-DE 1993)"
+      value: "2C (29 negro/amarillo) derecha; 2D (43 azul/blanco) izquierda"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "PCM 2C (HEGO derecho) / 2D (HEGO izquierdo)"
+  symptoms:
+    - "Mezcla rica o pobre persistente, testigo MIL"
+  diagnosticProcedure:
+    - "En KL-DE V6 confirmar cuál de las dos sondas (bancada delantera/trasera) corresponde al código leído según esquema del año."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years:
+      from: 1993
+      to: 1995
+    engines:
+      - "KL-DE 2.5L V6"
+      - "FS-DE 2.0L I4"
+    transmissions:
+      - "unknown"
+    markets:
+      - "US/Canada"
+      - "Europe"
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties:
+    - "Distinguir cableado de sonda trasera/delantera en motor donante 1994 vs ECU 1993."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 158, end: 158 }
+      printedPages: { start: "6-4", end: "6-4", confidence: "verified" }
+      pageIds: ["page:haynes:p0158"]
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 61, end: 61 }
+      printedPages: { start: "58", end: "58", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0061"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 61
+      relativePath: "overrides/ford-training-es/pages/p0061.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["obd1", "dtc-15", "dtc-17", "hego", "lambda"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:obd1_dtc:dtc-16-28-29-egr"
+  domain: "obd1_dtc"
+  title: "Código OBD-I 16 (posición/funcionamiento EGR), 28/29 (solenoides) y 327/332/337"
+  summary: "Código 16 en tabla Haynes (6-4) para posición o funcionamiento EGR; 28 y 29 para solenoides de control y ventilación EGR (ventilación California). En KL-DE 1993 el sensor EGR va al PCM 2J."
+  codeOrIdentifier: "16, 28, 29 / 327, 332, 337"
+  componentName: "Válvula, sensor de posición (EVP) y solenoides EGR"
+  system: "Recirculación de gases de escape (EGR)"
+  values:
+    - label: "Código 2 dígitos posición EGR"
+      value: "16"
+      sourceId: "haynes"
+    - label: "Códigos 2 dígitos solenoides EGR"
+      value: "28 (control), 29 (ventilación California)"
+      sourceId: "haynes"
+    - label: "Códigos 3 dígitos EEC-IV"
+      value: "327, 332, 337"
+      sourceId: "haynes"
+    - label: "PCM pin sensor posición EGR (KL-DE 1993)"
+      value: "2J -> Caja diag. 27 (rojo/negro)"
+      sourceId: "ford-training-es"
+    - label: "Ventana térmica de operación EGR caliente"
+      value: "+55 °C a +60 °C (caudal de escape reducido en calentamiento)"
+      sourceId: "ford-training-es"
+  pinOrTerminal: "PCM 2J (caja diagnóstico 27, rojo/negro)"
+  symptoms:
+    - "Código 16 almacenado tras alcanzar temperatura de servicio (+55 a +60 °C)"
+  diagnosticProcedure:
+    - "Comprobar tensión de alimentación de referencia en sensor de posición EGR y continuidad a pin 2J."
+    - "Verificar mangueras de vacío de solenoides EGR y que el interruptor de ralentí (1T) cierre correctamente (en ralentí la EGR no funciona según tabla pág. 58)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years:
+      from: 1993
+      to: 1995
+    engines:
+      - "KL-DE 2.5L V6"
+      - "FS-DE 2.0L I4"
+    transmissions:
+      - "unknown"
+    markets:
+      - "US/Canada"
+      - "Europe"
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies: []
+  uncertainties:
+    - "Los modelos europeos/California difieren en presencia del solenoide de ventilación EGR (código 29); comprobar si la ECU 1993 y el bloque 1994 coinciden en sensor EVP."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 158, end: 158 }
+      printedPages: { start: "6-4", end: "6-4", confidence: "verified" }
+      pageIds: ["page:haynes:p0158"]
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 58, end: 62 }
+      printedPages: { start: "55", end: "59", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0058", "page:ford-training-es:p0062"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 58
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0058-01.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 62
+      relativePath: "overrides/ford-training-es/pages/p0062.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["obd1", "dtc-16", "egr", "klde"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:obd1_dtc:dtc-25-26-fpr-evap"
+  domain: "obd1_dtc"
+  title: "Códigos OBD-I 25 (regulador presión combustible), 26 (purga EVAP) y 34 (IAC)"
+  summary: "Códigos de actuadores OBD-I de dos dígitos según Haynes 6-4: 25 (solenoide regulador presión combustible), 26 (purga EVAP) y 34 (control de ralentí IAC; 411/412 en 3 dígitos)."
+  codeOrIdentifier: "25, 26, 34 / 411, 412"
+  componentName: "Actuadores FPR (25), purga EVAP (26) e IAC (34)"
+  system: "Alimentación combustible y ralentí"
+  values:
+    - label: "DTC 25 (2 dígitos)"
+      value: "Solenoide del regulador de presión de combustible (PCM 3M -> caja 21A)"
+      sourceId: "haynes"
+    - label: "DTC 26 (2 dígitos)"
+      value: "Purga de vapores / canister EVAP (PCM 2O -> caja 31)"
+      sourceId: "haynes"
+    - label: "DTC 34 (2 dígitos) / 411, 412 (3 dígitos)"
+      value: "Control del ralentí (IAC)"
+      sourceId: "haynes"
+  pinOrTerminal: "PCM 3M (21A verde/negro) y 2O (31 azul/negro); pines IAC en pág. 57 parcialmente ilegibles"
+  symptoms:
+    - "Ralentí alto/inestable o olor a vapores de combustible"
+  diagnosticProcedure:
+    - "Verificar bobina del solenoide de purga (2O) y regulador de presión (3M); para el pin exacto del IAC en pág. 57 no asumir el carácter final ilegible."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years:
+      from: 1993
+      to: 1995
+    engines:
+      - "KL-DE 2.5L V6"
+      - "FS-DE 2.0L I4"
+    transmissions:
+      - "unknown"
+    markets:
+      - "US/Canada"
+      - "Europe"
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties:
+    - "La última letra del pin de IAC junto a LG/BK y FPR junto a LG en Fig. 60 (p0060) es ilegible (unresolved_illegible)."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 158, end: 158 }
+      printedPages: { start: "6-4", end: "6-4", confidence: "verified" }
+      pageIds: ["page:haynes:p0158"]
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 60, end: 62 }
+      printedPages: { start: "57", end: "59", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0060", "page:ford-training-es:p0062"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 60
+      relativePath: "overrides/ford-training-es/pages/p0060.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 62
+      relativePath: "overrides/ford-training-es/pages/p0062.override.json"
+      publicationStatus: "public"
+  verificationStatus: "unresolved_illegible"
+  publicationStatus: "public"
+  tags: ["obd1", "dtc-25", "dtc-26", "dtc-34", "iac", "evap"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:obd1_dtc:dtc-67-cooling-fan-relay"
+  domain: "obd1_dtc"
+  title: "Código OBD-I 67 — Relé del ventilador de refrigeración"
+  summary: "Fallo en circuito de control del relé del ventilador de refrigeración (código de dos dígitos 67 en Haynes 6-4); conectado al DLC en el circuito 173 (BL/GN)."
+  codeOrIdentifier: "67"
+  componentName: "Relé de ventilador de refrigeración"
+  system: "Refrigeración y diagnóstico DLC"
+  values:
+    - label: "Código OBD-I 2 dígitos"
+      value: "67"
+      sourceId: "haynes"
+    - label: "Derivación DLC circuito ventilador alta (PA18480-D / EQ4008-C)"
+      value: "173 (BL/GN) a PCM 2P (2.5L) / 1S (2.0L) y DLC"
+      sourceId: "ford-workshop-es"
+  pinOrTerminal: "2.5L KL-DE: PCM 2P (alta) / 3L (baja) / 3N (condensador)"
+  symptoms:
+    - "Ventilador no conmuta en alta/baja velocidad o fallo en autoprueba"
+  diagnosticProcedure:
+    - "Revisar fusible MOTOR 15A (interior) y VENTILADOR REFRIGERACION 40A (principal), relés y línea 173 (BL/GN)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years:
+      from: 1993
+      to: 1995
+    engines:
+      - "KL-DE 2.5L V6"
+      - "FS-DE 2.0L I4"
+    transmissions:
+      - "unknown"
+    markets:
+      - "US/Canada"
+      - "Europe"
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 158, end: 158 }
+      printedPages: { start: "6-4", end: "6-4", confidence: "verified" }
+      pageIds: ["page:haynes:p0158"]
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 574, end: 574 }
+      printedPages: { start: "03-03B-7", end: "03-03B-7", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0574"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 574
+      relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["obd1", "dtc-67", "cooling-fan", "relay"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:obd1_dtc:dtc-p0552-p0760-obd2-cont"
+  domain: "obd1_dtc"
+  title: "Códigos P0552–P0760 (tabla OBD-II Haynes p. 161 / 6-7)"
+  summary: "Continuación verificada de tabla de códigos P0xxx en Haynes p. 161: PSP (P0552, P0553), memoria KAM/ROM ECM (P0603, P0605), BOO (P0703), embrague (P0704), rango transmisión (P0705) y control electrónico transmisión (P0710–P0760)."
+  codeOrIdentifier: "P0552–P0760"
+  componentName: "Tabla de códigos genéricos / OBD-II (P0552–P0760)"
+  system: "Diagnóstico OBD-II (1996+)"
+  values:
+    - label: "P0552, P0553"
+      value: "Power Steering Pressure (PSP) switch or circuit fault"
+      sourceId: "haynes"
+    - label: "P0603"
+      value: "ECM Keep Alive Memory test error"
+      sourceId: "haynes"
+    - label: "P0605"
+      value: "ECM Read Only Memory test error"
+      sourceId: "haynes"
+    - label: "P0703"
+      value: "Brake On/Off (BOO) switch or circuit fault"
+      sourceId: "haynes"
+    - label: "P0704"
+      value: "Clutch pedal position switch or circuit fault"
+      sourceId: "haynes"
+    - label: "P0705"
+      value: "Transmission range sensor or circuit fault"
+      sourceId: "haynes"
+    - label: "P0710 thru P0760"
+      value: "Electronic transmission control system fault"
+      sourceId: "haynes"
+  symptoms: []
+  diagnosticProcedure:
+    - "No aplicar esta tabla OBD-II (1996+) al vehículo objetivo 1993 con ECU 1993 (OBD-I)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years:
+      from: 1996
+      to: 2002
+    engines:
+      - "KL-DE 2.5L V6"
+      - "FS-DE 2.0L I4"
+    transmissions:
+      - "unknown"
+    markets:
+      - "US/Canada"
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties:
+    - "La página 161 de Haynes presenta la continuación de una tabla P0xxx sin encabezado de inicio visible en esa misma página."
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 161, end: 161 }
+      printedPages: "unknown"
+      pageIds: ["page:haynes:p0161"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 161
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0161-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["obd2", "p0552", "p0603", "p0705", "scope-warning"]

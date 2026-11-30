@@ -1,0 +1,321 @@
+- schemaVersion: "1.0.0"
+  recordId: "tech:tightening_torque:klde-manifolds-tensioner-oilpump-haynes"
+  domain: "tightening_torque"
+  title: "Pares V6 2.5L KL-DE: colectores, brazo tensor y bomba aceite (Haynes 2B-2)"
+  summary: "Pares corregidos visualmente (multi_agent_cross_checked) en tabla Haynes 2B-2 (p. 75), reparando fusión OCR '1410 18' -> '14 to 18 ft-lbs' y '56' -> '55 to 77 ft-lbs'."
+  codeOrIdentifier: "Haynes 2B-2 (KL-DE)"
+  componentName: "Colectores admisión/escape, brazo tensor y bomba aceite V6"
+  system: "Motor 2.5L V6 KL-DE"
+  values:
+    - label: "Intake manifold bolts/nuts"
+      value: "14 to 18"
+      unit: "ft-lbs"
+      sourceId: "haynes"
+    - label: "Exhaust manifold bolts/nuts"
+      value: "14 to 18"
+      unit: "ft-lbs (Ford 03-01B: 19–25 Nm)"
+      sourceId: "haynes"
+    - label: "Timing belt tensioner arm bolts"
+      value: "14 to 18"
+      unit: "ft-lbs"
+      sourceId: "haynes"
+    - label: "Oil pump mounting bolts"
+      value: "14 to 18"
+      unit: "ft-lbs"
+      sourceId: "haynes"
+    - label: "Insulator-to-crossmember nuts"
+      value: "55 to 77"
+      unit: "ft-lbs"
+      sourceId: "haynes"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 75, end: 75 }
+      printedPages: { start: "2B-2", end: "2B-2", confidence: "verified" }
+      pageIds: ["page:haynes:p0075"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 75
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0075-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["torque", "klde", "manifold", "tensioner", "oil-pump"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:tightening_torque:klde-main-rod-bolts-haynes-2c4"
+  domain: "tightening_torque"
+  title: "Pares y secuencia bancada/bielas 2.5L V6 KL-DE (Haynes 2C-4)"
+  summary: "Secuencia multietapa recuperada visualmente en Haynes 2C-4 para sombreretes de bancada (17–19 ft-lbs + in-lbs + 90° + 90°) y tornillos de biela V6 KL-DE."
+  codeOrIdentifier: "Haynes 2C-4 (V6)"
+  componentName: "Tornillos de bancada y biela V6 2.5L"
+  system: "Bloque motor V6 KL-DE"
+  values:
+    - label: "Main bearing cap bolts — Step 1 (A y B)"
+      value: "17 to 19"
+      unit: "ft-lbs"
+      sourceId: "haynes"
+    - label: "Main bearing cap bolts — Step 2 (C)"
+      value: "156 to 180"
+      unit: "in-lbs"
+      sourceId: "haynes"
+    - label: "Main bearing cap bolts — Step 3 / Step 4"
+      value: "Steps adicionales +90° y +90° (ver p0093-01)"
+      sourceId: "haynes"
+  symptoms: []
+  diagnosticProcedure:
+    - "Sustituir los pernos que el manual exija desechar tras el estiramiento angular."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 93, end: 93 }
+      printedPages: { start: "2C-4", end: "2C-4", confidence: "verified" }
+      pageIds: ["page:haynes:p0093"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 93
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0093-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["torque", "klde", "main-caps", "90-degrees"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:tightening_torque:klde-flywheel-vs-driveplate-discrepancy"
+  domain: "tightening_torque"
+  title: "Volante vs plato conductor, poleas de levas y tapas distribución 2.5L KL-DE"
+  summary: "Pares curados de distribución V6 KL-DE (Ford 03-01B vs Haynes 2B-2): poleas de levas 123–140 Nm (90–103 ft-lbf), tapas 8–10 Nm (71–88 in-lbf) y discrepancia volante (61–67 Nm) vs plato conductor (18–26 Nm vs 45–49 ft-lbf)."
+  codeOrIdentifier: "Ford 03-01B-101 vs Haynes 2B-2"
+  componentName: "Volante motor / plato conductor / poleas de árbol / tapas"
+  system: "Distribución y volante V6 KL-DE"
+  values:
+    - label: "Poleas de árboles de levas (Ford 03-01B / Haynes 2B-2)"
+      value: "123–140 Nm / 90–103 ft-lbf"
+      sourceId: "ford-workshop-es"
+    - label: "Tapas correa distribución (Ford / Haynes)"
+      value: "8–10 Nm / 71–88 in-lbf"
+      sourceId: "ford-workshop-es"
+    - label: "Tornillos volante (Ford 03-01B / Haynes)"
+      value: "61–67 Nm / 45–49 ft-lbf"
+      sourceId: "ford-workshop-es"
+    - label: "Tornillos plato conductor (Ford fila separada)"
+      value: "18–26 Nm (frente a 45–49 ft-lbf fila conjunta Haynes)"
+      sourceId: "ford-workshop-es"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES", "US/Canada"]
+  variantScope: "cross_year_93_94_conditional"
+  discrepancies:
+    - topic: "Tornillos de plato conductor (driveplate) frente a volante"
+      positions:
+        - sourceId: "ford-workshop-es"
+          statement: "Ford 03-01B (PDF 544 / 485) separa volante (61–67 Nm) y plato conductor (18–26 Nm)."
+        - sourceId: "haynes"
+          statement: "Haynes 2B-2 reúne ambos conceptos en una única fila de 45–49 ft-lbf (~61–67 Nm)."
+      resolutionNote: "Confirmar transmisión (MT volante vs AT driveplate / plato de presión) e identificar exactamente la pieza antes de apretar."
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 544, end: 544 }
+      printedPages: { start: "03-01B-101", end: "03-01B-101", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0544"]
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 75, end: 75 }
+      printedPages: { start: "2B-2", end: "2B-2", confidence: "verified" }
+      pageIds: ["page:haynes:p0075"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 75
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0075-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "disputed"
+  publicationStatus: "public"
+  tags: ["torque", "flywheel", "cam-sprocket", "klde", "discrepancy"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:tightening_torque:wheel-lug-nuts-discrepancy-88-118-vs-89-117"
+  domain: "tightening_torque"
+  title: "Tuercas de rueda — discrepancia menor 88–118 Nm (Ford Capacitación) vs 89–117 Nm (Ford Taller)"
+  summary: "Las fuentes europeas Ford publican rangos ligeramente distintos para las tuercas de rueda (88–118 Nm en Ford Capacitación pág. 3 vs 89–117 Nm en Ford Taller 03-01B-101)."
+  codeOrIdentifier: "Tuercas de rueda"
+  componentName: "Tuercas de fijación de rueda"
+  system: "Chasis / frenos / ruedas"
+  values:
+    - label: "Ford Capacitación (pág. 3)"
+      value: "88–118"
+      unit: "Nm"
+      sourceId: "ford-training-es"
+    - label: "Ford Taller 12/93"
+      value: "89–117"
+      unit: "Nm"
+      sourceId: "ford-workshop-es"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies:
+    - topic: "Rango nominal de apriete de tuercas de rueda"
+      positions:
+        - sourceId: "ford-training-es"
+          statement: "Página impresa 3 (PDF 5) indica 88–118 Nm."
+        - sourceId: "ford-workshop-es"
+          statement: "Manual de taller 12/93 indica 89–117 Nm."
+      resolutionNote: "Ambos rangos solapan completamente en torno a 103 Nm; respetar tolerancia de origen."
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 5, end: 5 }
+      printedPages: { start: "3", end: "3", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0005"]
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 544, end: 544 }
+      printedPages: { start: "03-01B-101", end: "03-01B-101", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0544"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 5
+      relativePath: "overrides/ford-training-es/pages/p0005.override.json"
+      publicationStatus: "public"
+  verificationStatus: "disputed"
+  publicationStatus: "public"
+  tags: ["torque", "wheel-lug-nuts", "discrepancy"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:tightening_torque:fs20-4cyl-bottom-end-torques-haynes-2c2"
+  domain: "tightening_torque"
+  title: "Pares bancada, bielas y refuerzo inferior motor 2.0L I4 (Haynes 2C-2)"
+  summary: "Pares de apriete exclusivos del motor de cuatro cilindros 2.0L FS (Haynes 2C-2, p. 91): bancada 13–16 ft-lbs + 90°, bielas 16–19 ft-lbs + 90°, refuerzo inferior 14–18 ft-lbs."
+  codeOrIdentifier: "Haynes 2C-2 (4 cilindros)"
+  componentName: "Tornillos bancada, bielas y refuerzo bloque 2.0L I4"
+  system: "Bloque motor 2.0L FS"
+  values:
+    - label: "Main bearing cap bolts (2.0L)"
+      value: "Step 1: 13 to 16 ft-lbs; Step 2: +90 degrees"
+      sourceId: "haynes"
+    - label: "Connecting rod cap nuts (2.0L)"
+      value: "Step 1: 16 to 19 ft-lbs; Step 2: +90 degrees"
+      sourceId: "haynes"
+    - label: "Lower block reinforcement bolts (2.0L)"
+      value: "14 to 18"
+      unit: "ft-lbs"
+      sourceId: "haynes"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 91, end: 91 }
+      printedPages: { start: "2C-2", end: "2C-2", confidence: "verified" }
+      pageIds: ["page:haynes:p0091"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 91
+      relativePath: "overrides/haynes/tables/tbl_haynes_p0091-03.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["torque", "fsde", "2.0l", "main-caps"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:tightening_torque:head-bolt-angle-procedure-2b4"
+  domain: "tightening_torque"
+  title: "Secuencia angular culata/distribución (360-degrees en paso 11, Haynes 2B-4)"
+  summary: "Folio 2B-4 verificado (multi_agent_cross_checked por Hydrogen + Sol): conserva literalmente «(360-degrees)» en paso 11 y la numeración original en 3 columnas."
+  codeOrIdentifier: "Haynes 2B-4 (p. 76–78)"
+  componentName: "Secuencia de apriete / giro cigüeñal 2B-4..2B-5"
+  system: "Motor V6 2.5L KL-DE"
+  values:
+    - label: "Paso 11 folio 2B-4"
+      value: "Giro completo literal (360-degrees)"
+      sourceId: "haynes"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 76, end: 78 }
+      printedPages: { start: "2B-3", end: "2B-5", confidence: "verified" }
+      pageIds: ["page:haynes:p0076", "page:haynes:p0077", "page:haynes:p0078"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 76
+      relativePath: "overrides/haynes/pages/p0076.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 77
+      relativePath: "overrides/haynes/pages/p0077.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["sequence", "360-degrees", "klde", "2b-4"]

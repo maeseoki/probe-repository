@@ -58,6 +58,10 @@ jobs:
             echo "ERROR: site/dist/md/manuals must not exist in public build!"
             exit 1
           fi
+          if [ -d "site/dist/md/chunks/manuals" ]; then
+            echo "ERROR: site/dist/md/chunks/manuals must not exist in public build!"
+            exit 1
+          fi
           if [ -d "site/dist/manuals" ]; then
             echo "ERROR: site/dist/manuals must not exist in public build!"
             exit 1
@@ -72,13 +76,27 @@ jobs:
           fi
           node -e '
             const fs = require("fs");
-            for (const f of ["site/dist/index/sections.jsonl", "site/dist/index/figures.jsonl", "site/dist/index/tables.jsonl"]) {
+            const path = require("path");
+            for (const f of ["site/dist/index/sections.jsonl", "site/dist/index/chunks.jsonl", "site/dist/index/figures.jsonl", "site/dist/index/tables.jsonl"]) {
               if (!fs.existsSync(f)) continue;
               for (const line of fs.readFileSync(f, "utf8").split("\n").filter(Boolean)) {
                 const row = JSON.parse(line);
-                if (row.publicationStatus !== "public") {
+                if (row.publicationStatus !== "public" || row.corpusLayer === "corpus") {
                   console.error("LEAK in", f, row);
                   process.exit(1);
+                }
+              }
+            }
+            const techDir = "site/dist/index/technical";
+            if (fs.existsSync(techDir)) {
+              for (const entry of fs.readdirSync(techDir)) {
+                if (!entry.endsWith(".jsonl")) continue;
+                for (const line of fs.readFileSync(path.join(techDir, entry), "utf8").split("\n").filter(Boolean)) {
+                  const row = JSON.parse(line);
+                  if (row.publicationStatus !== "public" || (row.evidenceAssets || []).some((a) => a.publicationStatus !== "public" || a.relativePath.startsWith("corpus/"))) {
+                    console.error("TECH LEAK in", entry, row.recordId);
+                    process.exit(1);
+                  }
                 }
               }
             }

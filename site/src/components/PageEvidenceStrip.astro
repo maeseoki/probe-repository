@@ -5,10 +5,11 @@ const { pages } = Astro.props;
   <h2>Evidencia visual de páginas</h2>
   {pages.map((page: any) => (
     <details>
-      <summary>PDF {page.physicalPage} · impresa {page.printedPage} ({page.printedPageConfidence}) · {page.reviewStatus}</summary>
+      <summary>PDF {page.physicalPage} · impresa {page.printedPage} ({page.printedPageConfidence}) </summary>
+      <p><span class="status-badge">Extracción: {page.extractionStatus ?? "unknown"}</span> <span class={`status-badge ${page.verificationStatus ?? "unverified"}`}>Verificación: {page.verificationStatus === "human_verified" ? "Verificado por una persona" : page.verificationStatus ?? (page.reviewStatus === "human_verified" ? "Verificado por una persona" : "unverified")}</span></p>
       <p>Confianza OCR: {page.ocrMeanConfidence ?? 'unknown'} · Avisos: {[...page.anomalies, ...page.warnings].join(' | ') || 'ninguno'}</p>
       {page.webUrl && <a href={page.webUrl}><img src={page.webUrl} alt={`Página PDF ${page.physicalPage}`} loading="lazy" width="400" /></a>}
-      {page.masterUrl && <p><a href={page.masterUrl}>Imagen maestra</a></p>}
+      {page.masterUrl && <p><a href={page.masterUrl} target="_blank" rel="noopener">Imagen maestra</a></p>}
     </details>
   ))}
 </section>

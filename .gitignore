@@ -10,6 +10,7 @@ site/src/content/docs/
 site/public/md/
 site/public/index/
 site/public/media/
+site/public/overrides/
 site/public/llms.txt
 
 # OS & editor artifacts

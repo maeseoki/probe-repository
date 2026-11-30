@@ -6,6 +6,7 @@ import { diagnoseEnvironment, DEFAULT_REPO_ROOT } from "../adapters/tool-resolve
 import { runBenchmark } from "../benchmark/index.js";
 import { runConversion } from "../conversion/index.js";
 import { EXTENDED_EVALUATION_SAMPLE_PAGES, runEvaluation } from "../evaluation/index.js";
+import { runChunking } from "../chunking/index.js";
 import { runExtraction } from "../extraction/index.js";
 import { runFigures } from "../figures/index.js";
 import { runExport, runIndexing, type ExportProfile } from "../indexing/index.js";
@@ -13,6 +14,7 @@ import { runIngest } from "../ingest.js";
 import { runInventory } from "../inventory/index.js";
 import { runOcr } from "../ocr/index.js";
 import { runPilot } from "../pilot.js";
+import { runQueryEvaluation } from "../query-eval/index.js";
 import { generateCorpusManifest, generateReviewQueue } from "../review/index.js";
 import { runSegmentation } from "../segmentation/index.js";
 import { parsePageListArg, type StageSelectionOptions } from "../shared.js";
@@ -312,6 +314,42 @@ async function main(): Promise<void> {
         mediaBaseUrl: flags.mediaBaseUrl,
       });
       console.log(JSON.stringify(res, null, 2));
+    });
+
+  program
+    .command("chunk")
+    .description("Build semantic retrieval chunks (500-2000 target tokens) and write reports/chunk-distribution.{json,md}")
+    .action(async () => {
+      const res = await runChunking({ repoRoot: DEFAULT_REPO_ROOT });
+      console.log(
+        `Semantic chunks built: ${res.totalChunks} chunks from ${res.totalUnits} units -> ${res.reportJsonPath}`,
+      );
+    });
+
+  program
+    .command("eval-queries")
+    .description("Run 20-query automotive retrieval evaluation (Sections vs Chunks vs Hybrid Technical Index)")
+    .action(async () => {
+      const res = await runQueryEvaluation({ repoRoot: DEFAULT_REPO_ROOT });
+      console.log(JSON.stringify({
+        queryCount: res.report.queryCount,
+        corpusSizes: res.report.corpusSizes,
+        modes: Object.fromEntries(
+          Object.entries(res.report.modes).map(([k, v]) => [
+            k,
+            {
+              hitAt1: v.hitAt1,
+              hitAt3: v.hitAt3,
+              mrrAt5: v.mrrAt5,
+              meanKeywordRecallAt3: v.meanKeywordRecallAt3,
+              meanVariantPrecisionAt3: v.meanVariantPrecisionAt3,
+              boundaryHonestyRate: v.boundaryHonestyRate,
+              meanTop3Tokens: v.meanTop3Tokens,
+            },
+          ]),
+        ),
+        reportPath: res.outputMarkdownPath,
+      }, null, 2));
     });
 
   await program.parseAsync(process.argv);

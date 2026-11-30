@@ -14,6 +14,7 @@ export default defineConfig({
       sidebar: [
         ...(existsSync(new URL('./src/content/docs/manuals/', import.meta.url)) ? [{ label: 'Manuales y Fuentes', collapsed: true, autogenerate: { directory: 'manuals', collapsed: true } }] : []),
         { label: 'Base de Conocimiento', autogenerate: { directory: 'knowledge' } },
+        { label: 'Índice Técnico', autogenerate: { directory: 'technical-index' } },
         { label: 'Proyectos', autogenerate: { directory: 'projects' } },
       ],
     }),

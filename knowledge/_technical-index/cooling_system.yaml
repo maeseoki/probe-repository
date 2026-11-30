@@ -1,0 +1,261 @@
+- schemaVersion: "1.0.0"
+  recordId: "tech:cooling_system:fan-circuit-25l-klde-pa18480-d"
+  domain: "cooling_system"
+  title: "Esquema completo sistema refrigeración 2.5L KL-DE (PA18480-D, 03-03B-7)"
+  summary: "Diagrama eléctrico verificado (multi_agent_cross_checked) para Probe 2.5L 12/93: 4 fusibles, 4 relés (condensador + refrigeración alta/baja), pines PCM 3N, 3L, 2P, 2E, 2H, derivación 173 al DLC y variantes SOLO UK."
+  codeOrIdentifier: "PA18480-D / 03-03B-7"
+  componentName: "Sistema electroventiladores 2.5L V6 KL-DE"
+  system: "Refrigeración 2.5L V6"
+  values:
+    - label: "PCM pin 3N -> Baja condensador"
+      value: "197 (BL/O)"
+      sourceId: "ford-workshop-es"
+    - label: "PCM pin 3L -> Baja refrigeración"
+      value: "174 (R/W)"
+      sourceId: "ford-workshop-es"
+    - label: "PCM pin 2P -> Alta refrigeración y condensador + DLC"
+      value: "173 / 173C (BL/GN)"
+      sourceId: "ford-workshop-es"
+    - label: "PCM pin 2E -> Sensor ECT"
+      value: "724 (rotulado literalmente «RIGN»); retorno 53H->53A->53 (BK/BL)->55 (BK/R)"
+      sourceId: "ford-workshop-es"
+    - label: "PCM pin 2H -> Interruptor alta presión A/A"
+      value: "185 (P/Y); masa 50 (BK)"
+      sourceId: "ford-workshop-es"
+  pinOrTerminal: "PCM 3N, 3L, 2P, 2E, 2H | Retornos UK: 50Z / 52F* (BK)"
+  symptoms:
+    - "Ventilador de refrigeración o condensador no entra en baja o alta velocidad"
+  diagnosticProcedure:
+    - "Comprobar fusibles MOTOR 15A, ACOND. AIRE 15A, VENTILADOR REFRIGERACION 40A y ACOND. AIRE 40A antes de sustituir relés."
+    - "Verificar excitación a masa del pin 2P para conmutar el relé SPDT de alta velocidad (15->171 BL/BK)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "owner_1993_klde_confirmed"
+  discrepancies: []
+  uncertainties:
+    - "El cable 724 hacia el pin 2E del PCM está rotulado «RIGN» en PA18480-D; su interpretación como «R/GN» queda sin confirmar para este esquema 2.5L."
+    - "Los rótulos 52F* y caja discontinua SOLO UK / UK ONLY añaden un conector intermedio en 40G BK/W exclusivo de mercado UK."
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 574, end: 574 }
+      printedPages: { start: "03-03B-7", end: "03-03B-7", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0574"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 574
+      relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
+      publicationStatus: "public"
+    - kind: "page"
+      sourceId: "ford-workshop-es"
+      physicalPage: 574
+      relativePath: "corpus/ford-workshop-es/pages/p0574.master.png"
+      publicationStatus: "private_only"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["cooling", "fans", "klde", "pa18480-d", "ect"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:cooling_system:fan-circuit-20l-fsde-eq4008-c"
+  domain: "cooling_system"
+  title: "Esquema sistema refrigeración 2.0L FS-DE (EQ4008-C, 03-03A-6)"
+  summary: "Diagrama exclusivo de Probe 2.0L (FS-DE) con dos fusibles (MOTOR 15A y VENTILADOR 40A), dos relés, ventilador único 8K621 y pines PCM 1T, 1S, 2Q, 2D. NO usar en V6 KL-DE."
+  codeOrIdentifier: "EQ4008-C / 03-03A-6"
+  componentName: "Sistema electroventilador 2.0L FS-DE (8K621)"
+  system: "Refrigeración 2.0L I4"
+  values:
+    - label: "PCM pin 1T -> Relé baja velocidad"
+      value: "174 (R/W)"
+      sourceId: "ford-workshop-es"
+    - label: "PCM pin 1S -> Relé alta velocidad y DLC (173A)"
+      value: "173 / 173A (BL/GN)"
+      sourceId: "ford-workshop-es"
+    - label: "PCM pins ECT (2Q / 2D)"
+      value: "2Q=724 (R/GN), 2D=66 (BK/BL)"
+      sourceId: "ford-workshop-es"
+    - label: "Motor ventilador 8K621 (3 cavidades)"
+      value: "Sup [50Z BK o 52F* BK UK | 171 BL/BK], Inf [189 BL/Y]"
+      sourceId: "ford-workshop-es"
+  pinOrTerminal: "PCM 1T, 1S, 2Q, 2D (exclusivo 2.0L)"
+  symptoms: []
+  diagnosticProcedure:
+    - "No aplicar los pines 1S/1T/2Q/2D a un motor KL-DE V6."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 553, end: 553 }
+      printedPages: { start: "03-03A-6", end: "03-03A-6", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0553"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 553
+      relativePath: "overrides/ford-workshop-es/pages/p0553.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["cooling", "fsde", "2.0l", "eq4008-c", "scope-warning"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:cooling_system:coolant-spec-esa-m97b44-a"
+  domain: "cooling_system"
+  title: "Especificación de refrigerante Ford Probe 24V (ESA-M97B44-A)"
+  summary: "Especificación oficial de refrigerante recogida en la tabla de mantenimiento de Ford Capacitación pág. 86 para Probe 24V."
+  codeOrIdentifier: "ESA-M97B44-A"
+  componentName: "Circuito de refrigeración del motor"
+  system: "Refrigeración"
+  values:
+    - label: "Especificación Ford de refrigerante"
+      value: "ESA-M97B44-A"
+      sourceId: "ford-training-es"
+  symptoms: []
+  diagnosticProcedure:
+    - "En motores V6 revisar igualmente las dos mangueras de refrigerante al enfriador de aceite bajo el filtro (Haynes Fig. 9.3, folio 3-8)."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties:
+    - "Capacidades totales del circuito de refrigerante e intervalos de sustitución quedan pendientes de verificar en tablas de mantenimiento completas."
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 89, end: 89 }
+      printedPages: { start: "86", end: "86", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0089"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 89
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0089-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["coolant", "esa-m97b44-a", "oil-cooler"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:cooling_system:oil-cooler-v6-haynes-9-3"
+  domain: "cooling_system"
+  title: "Enfriador de aceite de motor refrigerado por líquido — V6 KL-DE (Haynes 9.3, 3-8)"
+  summary: "Procedimiento de desmontaje y montaje del enfriador de aceite acoplado entre el filtro y el adaptador en motores V6, drenando refrigerante y cambiando la junta tórica lubricada."
+  codeOrIdentifier: "Haynes Fig. 9.3"
+  componentName: "Enfriador de aceite V6"
+  system: "Refrigeración y lubricación V6"
+  values:
+    - label: "Montaje V6 KL-DE"
+      value: "Tuerca hueca grande entre enfriador y adaptador de filtro; 2 mangueras de refrigerante (Fig. 9.3)"
+      sourceId: "haynes"
+    - label: "Filtro aceite KL-DE 24V (Ford Capacitación pág. 35)"
+      value: "FL 822"
+      sourceId: "ford-training-es"
+  symptoms:
+    - "Fuga de aceite o mezcla de aceite/refrigerante en el intercambiador del bloque"
+  diagnosticProcedure:
+    - "Drenar sistema de refrigeración, retirar filtro (FL 822), desconectar dos mangueras (B) y retirar tuerca central."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada", "Europe"]
+  variantScope: "haynes_probe_general"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 122, end: 122 }
+      printedPages: { start: "3-8", end: "3-8", confidence: "verified" }
+      pageIds: ["page:haynes:p0122"]
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 37, end: 37 }
+      printedPages: { start: "35", end: "35", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0037"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 122
+      relativePath: "overrides/haynes/pages/p0122.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["oil-cooler", "klde", "fl-822", "cooling"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:cooling_system:throttle-body-clearance-adjustment-pa18473-b"
+  domain: "cooling_system"
+  title: "Cota de ajuste / montaje distribución 2.5L KL-DE y cuerpo mariposa 19–25 Nm"
+  summary: "Cota A verificada 13,0–14,0 mm (PA18473-B, folio 03-01B-67) en motor 2.5L KL-DE y descarga de presión / par de montaje 19–25 Nm de cuerpo de mariposa en 2.5L (03-04B-17)."
+  codeOrIdentifier: "PA18473-B / 03-04B-17"
+  componentName: "Subsistema de admisión/mariposa y cota 03-01B-67 (2.5L)"
+  system: "Motor 2.5L KL-DE"
+  values:
+    - label: "Paso 54 / Cota A (PA18473-B, 03-01B-67)"
+      value: "13,0–14,0"
+      unit: "mm"
+      sourceId: "ford-workshop-es"
+    - label: "Cuerpo de mariposa 2.5L (03-04B-17)"
+      value: "19–25"
+      unit: "Nm"
+      sourceId: "ford-workshop-es"
+  symptoms: []
+  diagnosticProcedure:
+    - "Descargar la presión del circuito de combustible (PA19118-A) antes de intervenir conducciones cercanas al cuerpo de mariposa 2.5L."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 512, end: 636 }
+      printedPages: { start: "03-01B-67", end: "03-04B-17", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0512", "page:ford-workshop-es:p0636"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 512
+      relativePath: "overrides/ford-workshop-es/pages/p0512.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 636
+      relativePath: "overrides/ford-workshop-es/pages/p0636.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["throttle-body", "klde", "19-25nm", "13-14mm"]

@@ -1,0 +1,269 @@
+- schemaVersion: "1.0.0"
+  recordId: "tech:fluid_capacity:klde-engine-oil-spec-and-capacities"
+  domain: "fluid_capacity"
+  title: "Aceite de motor, viscosidad, capacidades y filtro — 2.5L V6 KL-DE (Ford Cap. 35 / 86)"
+  summary: "Especificaciones cross-checked para Probe 24V V6: 4,8 L llenado inicial, 4,0 L con filtro, 3,7 L sin filtro, filtro FL 822, SAE 10W30 (>−18 °C) / SAE 5W30 (<−18 °C), ESE-M2C153-E / Mobil 1 API SG."
+  codeOrIdentifier: "FL 822 / ESE-M2C153-E"
+  componentName: "Aceite motor 2.5L KL-DE"
+  system: "Lubricación del motor V6"
+  values:
+    - label: "Llenado inicial"
+      value: "4,8"
+      unit: "litros"
+      sourceId: "ford-training-es"
+    - label: "Mantenimiento con cambio de filtro"
+      value: "4,0"
+      unit: "litros"
+      sourceId: "ford-training-es"
+    - label: "Mantenimiento sin cambio de filtro"
+      value: "3,7"
+      unit: "litros"
+      sourceId: "ford-training-es"
+    - label: "Filtro de aceite"
+      value: "FL 822"
+      sourceId: "ford-training-es"
+    - label: "Viscosidad y especificación Ford (pág. 86)"
+      value: "Por encima de −18 °C SAE 10W30; por debajo de −18 °C SAE 5W30 (ESE-M2C153-E y API SG/CC o SC/CD)"
+      sourceId: "ford-training-es"
+    - label: "Nota Mobil 1 en tabla técnica pág. 35"
+      value: "Mobil 1 o aceite sintético solamente API SG/CC o SG/CD"
+      sourceId: "ford-training-es"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "owner_1993_klde_confirmed"
+  discrepancies: []
+  uncertainties:
+    - "El texto de pág. 86 no precisa el criterio exacto exactamente a −18 °C."
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 37, end: 89 }
+      printedPages: { start: "35", end: "86", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0037", "page:ford-training-es:p0089"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 37
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0037-01.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 89
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0089-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["oil", "capacity", "4.0l", "fl-822", "klde"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:fluid_capacity:transmission-power-steering-mercon"
+  domain: "fluid_capacity"
+  title: "Transmisión y servodirección: aceite 75W90 MERCON y grasa ESW-M1C87-A"
+  summary: "Tabla oficial pág. 86 de Ford Capacitación: aceite de transmisión «75W90 MERCON», aceite MERCON en depósito de servodirección y grasa ESW-M1C87-A en mecanismo de dirección."
+  codeOrIdentifier: "MERCON / ESW-M1C87-A"
+  componentName: "Transmisión y dirección asistida Probe 24V"
+  system: "Transmisión y dirección"
+  values:
+    - label: "Transmisión (tabla pág. 86)"
+      value: "Aceite de transmisión 75W90 MERCON"
+      sourceId: "ford-training-es"
+    - label: "Depósito de servodirección"
+      value: "Aceite de transmisión MERCON"
+      sourceId: "ford-training-es"
+    - label: "Mecanismo de dirección (grasa)"
+      value: "ESW-M1C87-A"
+      sourceId: "ford-training-es"
+  symptoms: []
+  diagnosticProcedure:
+    - "Separar la especificación impresa de la caja manual G25M-R frente a transmisiones automáticas antes de rellenar sin confirmar transmisión real del vehículo."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties:
+    - "La tabla impresa en pág. 86 escribe literalmente «Aceite de transmisión 75W90 MERCON»; validar volumen de llenado y especificación específica para caja manual vs automática."
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 89, end: 89 }
+      printedPages: { start: "86", end: "86", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0089"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 89
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0089-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["transmission", "power-steering", "mercon", "esw-m1c87-a"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:fluid_capacity:brake-fluid-and-chassis-greases-p86"
+  domain: "fluid_capacity"
+  title: "Líquido de frenos (ESA-M6C25-A) y grasas de servicio chasis/embrague (pág. 86)"
+  summary: "Especificaciones de líquidos y grasas recuperadas de Ford Capacitación pág. 86: líquido frenos ESA-M6C25-A, grasa pinza ESA-M1C172-A, freno mano / cerradura ESR-M1C159-A y grasa permanente ESA-M1C75-B."
+  codeOrIdentifier: "ESA-M6C25-A / ESA-M1C172-A / ESR-M1C159-A / ESA-M1C75-B"
+  componentName: "Frenos, embrague y lubricación de chasis"
+  system: "Frenos y chasis"
+  values:
+    - label: "Sistema hidráulico de frenos"
+      value: "Líquido de frenos ESA-M6C25-A"
+      sourceId: "ford-training-es"
+    - label: "Clavija y aislador de pinza de freno"
+      value: "Grasa lubricante ESA-M1C172-A"
+      sourceId: "ford-training-es"
+    - label: "Cable freno de mano y cerradura capó"
+      value: "Grasa lubricante / uso general ESR-M1C159-A"
+      sourceId: "ford-training-es"
+    - label: "Pedal/balancín/cojinete embrague y cojinete rueda trasero"
+      value: "Grasa lubricante permanente ESA-M1C75-B"
+      sourceId: "ford-training-es"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties:
+    - "Equivalencia comercial DOT del código ESA-M6C25-A pendiente de verificación documental."
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 89, end: 89 }
+      printedPages: { start: "86", end: "86", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0089"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 89
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0089-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["brake-fluid", "grease", "esa-m6c25-a", "esa-m1c75-b"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:fluid_capacity:tire-pressures-and-fuel-grade-eu-93"
+  domain: "fluid_capacity"
+  title: "Presiones de neumáticos y grado de combustible Probe 24V (pág. 3 y 35)"
+  summary: "Presiones verificadas (2,2 bares delante, 1,8 bares detrás, 4,2 bares repuesto en carga normal hasta 3 personas) y requisito de combustible Premium sin plomo 95 octanos."
+  codeOrIdentifier: "Neumáticos 2,2 / 1,8 / 4,2 bar · 95 RON"
+  componentName: "Neumáticos y combustible Probe 24V"
+  system: "Mantenimiento básico"
+  values:
+    - label: "Neumáticos delanteros (hasta 3 personas)"
+      value: "2,2"
+      unit: "bares"
+      sourceId: "ford-training-es"
+    - label: "Neumáticos traseros (hasta 3 personas)"
+      value: "1,8"
+      unit: "bares"
+      sourceId: "ford-training-es"
+    - label: "Rueda de repuesto"
+      value: "4,2"
+      unit: "bares"
+      sourceId: "ford-training-es"
+    - label: "Combustible recomendado KL-DE 24V (pág. 35)"
+      value: "Premium sin plomo, 95 octanos"
+      sourceId: "ford-training-es"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["G25M-R 5MT"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 5, end: 37 }
+      printedPages: { start: "3", end: "35", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0005", "page:ford-training-es:p0037"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 5
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0005-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["tires", "pressure", "fuel-grade", "95-octane"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:fluid_capacity:hydraulic-brake-valve-and-oil-jets-eu"
+  domain: "fluid_capacity"
+  title: "Circuito de aceite con surtidores bajo pistón KL-DE (Fig. 30) y descarga combustible"
+  summary: "Sistema de lubricación de alimentación forzada con bomba trocoidal, válvula antirretorno y surtidores bajo cabezas de pistón (Fig. 30, pág. 29) y procedimiento de descarga de presión de combustible antes de abrir circuito (03-04B-17 / 10-01-8)."
+  codeOrIdentifier: "Fig. 30 / 10-01-8"
+  componentName: "Circuito lubricación pistones y filtro combustible en depósito"
+  system: "Lubricación y alimentación"
+  values:
+    - label: "Componentes circuito aceite Fig. 30 (1..9)"
+      value: "1 Surtidor, 2 Sensor presión, 3 Enfriador, 4 Filtro, 5 Protector salpicaduras, 6 Colador, 7 Colector, 8 Bomba trocoidal, 9 Válvula antirretorno"
+      sourceId: "ford-training-es"
+  symptoms: []
+  diagnosticProcedure:
+    - "Descargar la presión residual de combustible (PA19118-A) antes de desconectar conducciones de rampa o cuerpo de mariposa."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 31, end: 31 }
+      printedPages: { start: "29", end: "29", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0031"]
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 636, end: 1017 }
+      printedPages: { start: "03-04B-17", end: "10-01-8", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0636", "page:ford-workshop-es:p1017"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 31
+      relativePath: "overrides/ford-training-es/pages/p0031.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 636
+      relativePath: "overrides/ford-workshop-es/pages/p0636.override.json"
+      publicationStatus: "public"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["oil-circuit", "oil-jets", "fuel-pressure"]

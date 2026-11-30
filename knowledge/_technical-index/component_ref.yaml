@@ -1,0 +1,249 @@
+- schemaVersion: "1.0.0"
+  recordId: "tech:component_ref:special-service-tools-engine-p88"
+  domain: "component_ref"
+  title: "Utillaje especial de mantenimiento de motor Probe 24V (Ford Capacitación pág. 88)"
+  summary: "Tabla de 16 herramientas especiales con códigos US (Txx/D88L) y europeos (21-xxx / 15-030A) para retenes cigüeñal, válvulas, bloqueo volante y soporte de motor."
+  codeOrIdentifier: "21-169 / 21-171 / 21-135 / T92C-6701-BH"
+  componentName: "Utillaje especial Ford US/Europa para motor"
+  system: "Herramientas de servicio"
+  values:
+    - label: "Montador/extractor retén cigüeñal trasero"
+      value: "T92C-6701-BH (21-169) / Extractor retén: T92C-6700-CH (21-143)"
+      sourceId: "ford-training-es"
+    - label: "Montador retén cigüeñal delantero"
+      value: "T74P-6150-A (21-171)"
+      sourceId: "ford-training-es"
+    - label: "Bloqueo volante / Extractor junta vástago"
+      value: "T74P-6375-A (21-135) / T89P-6510-D (21-142)"
+      sourceId: "ford-training-es"
+    - label: "Compresor muelle válvula y adaptador"
+      value: "T87C-6565-A (21-155) + T89P-6565-A1 (21-155-02)"
+      sourceId: "ford-training-es"
+    - label: "Grúa / barra soporte elevación motor"
+      value: "T70P-6000-A (21-068A) / D88L-6000-A (21-140)"
+      sourceId: "ford-training-es"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1993 }
+    engines: ["KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES", "US/Canada"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-training-es"
+      edition: "00/219 · CG 7488 E 09/92"
+      physicalPages: { start: 91, end: 91 }
+      printedPages: { start: "88", end: "88", confidence: "verified" }
+      pageIds: ["page:ford-training-es:p0091"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-training-es"
+      physicalPage: 91
+      relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0091-01.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["tools", "21-135", "21-169", "klde"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:component_ref:srs-step-a4-self-contradiction-p0261"
+  domain: "component_ref"
+  title: "Diagnóstico Cojín Neumático paso A4 — contradicción interna resistencia vs >10 V (01-20B-22)"
+  summary: "Ford Taller 12/93 (01-20B-22, pág. 261) instruye en el paso A4 medir resistencia en circuito 41E (BK/Y) con contacto dado pero pregunta a continuación si el voltaje supera 10 V."
+  codeOrIdentifier: "01-20B-22 / Paso A4 / 41E BK/Y"
+  componentName: "Procedimiento diagnosis SRS paso A4 (41E BK/Y)"
+  system: "Cojín neumático / SRS"
+  values:
+    - label: "Paso A4 (texto impreso contradictorio)"
+      value: "Indica medir resistencia con contacto dado y evalúa respuesta «¿Supera 10 V?»"
+      sourceId: "ford-workshop-es"
+  pinOrTerminal: "Circuito 41E (BK/Y)"
+  symptoms: []
+  diagnosticProcedure:
+    - "Nunca aplicar un óhmetro sobre un circuito energizado con contacto ON (>10 V) ni sobre detonadores SRS; medir primero tensión con voltímetro digital de alta impedancia."
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies:
+    - topic: "Magnitud de medida indicada en el paso A4 (01-20B-22)"
+      positions:
+        - sourceId: "ford-workshop-es"
+          statement: "Cabecera del paso A4 dice medir resistencia en 41E (BK/Y) con contacto dado."
+        - sourceId: "ford-workshop-es"
+          statement: "Criterio de bifurcación del mismo paso pregunta si la tensión es superior a 10 V."
+      resolutionNote: "Errata interna del manual impreso preservada; por seguridad SRS usar voltímetro (>10 MΩ) antes de cualquier prueba de resistencia."
+  uncertainties:
+    - "Pendiente confirmar la edición/errata original prevista entre medición de tensión de alimentación y resistencia a masa."
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 261, end: 261 }
+      printedPages: { start: "01-20B-22", end: "01-20B-22", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0261"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 261
+      relativePath: "overrides/ford-workshop-es/pages/p0261.override.json"
+      publicationStatus: "public"
+  verificationStatus: "disputed"
+  publicationStatus: "public"
+  tags: ["srs", "step-a4", "41e", "safety", "self-contradiction"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:component_ref:haynes-coverage-boundary-626-1998"
+  domain: "component_ref"
+  title: "Frontera documental Haynes No. 61042: Probe 1993–1997 vs Mazda 626/MX-6 1993–2002"
+  summary: "Haynes No. 61042 cubre Ford Probe (1993–1997) junto con Mazda 626 y MX-6 hasta 2002; todas las referencias marcadas «1998 and later» (p. ej. 12-25 carga, Layout F CMP, holgura mecánica 2C-2) y «Mazda 626 ≤1997» (24.12c) son referencia externa no aplicable directamente al Probe."
+  codeOrIdentifier: "Haynes No. 61042 Coverage"
+  componentName: "Límite de cobertura modelo/año en Haynes"
+  system: "Gobernanza documental"
+  values:
+    - label: "Ford Probe cubierto por Haynes No. 61042"
+      value: "1993 through 1997 (fin de producción 2G)"
+      sourceId: "haynes"
+    - label: "Ejemplos exclusivos Mazda / 1998+ identificados en corpus"
+      value: "12-25 carga (IG KEY 30A / METER 10A), Fig. 8.3b Layout F, 2C-2 valve clearance, 24.12c power window switch"
+      sourceId: "haynes"
+  symptoms: []
+  diagnosticProcedure:
+    - "No importar esquemas eléctricos ni valores de 1998+ ni tablas etiquetadas únicamente Mazda 626 sin verificación física previa en el Probe."
+  applicability:
+    make: "Mazda"
+    model: "626"
+    generation: "unknown"
+    years: { from: 1998, to: 2002 }
+    engines: ["FS-DE 2.0L I4", "KL-DE 2.5L V6"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "mazda_626_mx6_reference_only"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 274, end: 281 }
+      printedPages: { start: "12-18", end: "12-25", confidence: "verified" }
+      pageIds: ["page:haynes:p0274", "page:haynes:p0281"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 274
+      relativePath: "overrides/haynes/pages/p0274.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 281
+      relativePath: "overrides/haynes/pages/p0281.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["mazda-626", "mx-6", "1998-later", "scope-boundary"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:component_ref:fs20-service-points-and-exploded-03-01a-4"
+  domain: "component_ref"
+  title: "Despiece culata/admisión 2.0L (03-01A-4) y puntos servicio vano 2.0L"
+  summary: "Leyendas numeradas reconstruidas visualmente (tbl_ford-workshop-es_p0033-02 1–15 y tbl_ford-workshop-es_p0357-02 1–12) para mantenimiento e identificación en motor 2.0L."
+  codeOrIdentifier: "03-01A-4 / Puntos servicio 2.0L"
+  componentName: "Despiece culata 2.0L y puntos de revisión vano motor 2.0L"
+  system: "Identificación de componentes 2.0L FS"
+  values:
+    - label: "Puntos de revisión vano motor 2.0L (1–15)"
+      value: "1 Bujías, 2 Tapa aceite, 3 Depósito embrague/freno, 4 Filtro combustible, 5 Filtro aire, 6 Fusibles, 7 Batería, 8 Refrigerante, 9 Retractor faro, 10 Tapa radiador..."
+      sourceId: "ford-workshop-es"
+    - label: "Despiece culata/admisión 2.0L (03-01A-4, 1–12)"
+      value: "1 Cables bujías, 2 Tapa culata, 4 Colector admisión, 5 Cuerpo mariposa, 7 Culata, 8 Alojamiento sensor ECT, 9 Filtro aceite, 10 Enfriador aceite, 12 Junta culata"
+      sourceId: "ford-workshop-es"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 33, end: 357 }
+      printedPages: { start: "00-03-12", end: "03-01A-4", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0033", "page:ford-workshop-es:p0357"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 33
+      relativePath: "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0033-02.override.json"
+      publicationStatus: "public"
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 357
+      relativePath: "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0357-02.override.json"
+      publicationStatus: "public"
+  verificationStatus: "agent_reviewed"
+  publicationStatus: "public"
+  tags: ["components", "fsde", "2.0l", "exploded-view"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:component_ref:srs-airbag-modules-and-sensors-er9979-b"
+  domain: "component_ref"
+  title: "Referencias de componentes SRS 12/93 (14B056, 14B007, 043B13, 044A74, 14B004, 14B006)"
+  summary: "Códigos de ingeniería y resistencias nominales verificadas (ER9979-B): módulos cojín 043B13 / 044A74 (1,0 Ω), muelle en espiral (0,25–0,5 Ω), sensores 14B004 / 14B006 (1180 Ω) y sensor seguridad 14B007."
+  codeOrIdentifier: "14B056 / 14B007 / 043B13 / 044A74 / 14B004 / 14B006"
+  componentName: "Subsistema Cojín Neumático (SRS)"
+  system: "Seguridad pasiva SRS"
+  values:
+    - label: "Módulos cojín 043B13 / 044A74"
+      value: "1,0 Ω nominal"
+      sourceId: "ford-workshop-es"
+    - label: "Muelle en espiral volante"
+      value: "0,25–0,5 Ω"
+      sourceId: "ford-workshop-es"
+    - label: "Sensores impacto 14B004 / 14B006"
+      value: "1180 Ω"
+      sourceId: "ford-workshop-es"
+  symptoms: []
+  diagnosticProcedure: []
+  applicability:
+    make: "Ford"
+    model: "Probe"
+    generation: "2G (1993-1997)"
+    years: { from: 1993, to: 1994 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["Europe", "Spain/ES"]
+  variantScope: "ford_es_93_manual"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "ford-workshop-es"
+      edition: "12/93 · CG 1577/ES"
+      physicalPages: { start: 269, end: 269 }
+      printedPages: { start: "01-20B-30", end: "01-20B-30", confidence: "verified" }
+      pageIds: ["page:ford-workshop-es:p0269"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "ford-workshop-es"
+      physicalPage: 269
+      relativePath: "overrides/ford-workshop-es/pages/p0269.override.json"
+      publicationStatus: "public"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["srs", "14b056", "043b13", "resistance"]
