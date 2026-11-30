@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0156-02",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0156-02",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 156,
+  "printedPage": "01-14-7",
+  "suppress": true,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0156.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "tensiones de todos los interruptores",
+        ""
+      ],
+      [
+        "¿Las",
+        ""
+      ],
+      [
+        "e",
+        ""
+      ],
+      [
+        "especificaciones?",
+        ""
+      ],
+      [
+        "cumplen las",
+        ""
+      ],
+      [
+        "CONTINUIDAD AL RELE DE",
+        ""
+      ],
+      [
+        "VERIFICAR SI HAY",
+        ""
+      ],
+      [
+        "PL9",
+        ""
+      ],
+      [
+        "ELECTRICO DE PUERTAS",
+        ""
+      ],
+      [
+        "CIERRE",
+        ""
+      ],
+      [
+        "a",
+        ""
+      ],
+      [
+        "PASAR PL10.",
+        ""
+      ],
+      [
+        "Sí",
+        ""
+      ],
+      [
+        "Contacto quitado.",
+        ""
+      ],
+      [
+        "e",
+        ""
+      ],
+      [
+        "de cierre eléctrico de",
+        ""
+      ],
+      [
+        "Desconectar los conectores",
+        ""
+      ],
+      [
+        "e",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "columns": [],
+    "rows": [],
+    "notes": "Falso positivo: fragmentos de los pasos PL8 y PL9, no una tabla independiente."
+  },
+  "correctionReason": "Falso positivo: fragmentos de los pasos PL8 y PL9, no una tabla independiente.",
+  "pendingUncertainties": []
+}

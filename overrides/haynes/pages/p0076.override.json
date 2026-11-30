@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0076",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0076",
+  "sourceId": "haynes",
+  "physicalPage": 76,
+  "printedPage": "2B-3",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:18:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "El folio impreso es 2B-3. En la columna derecha, el paso 11 indica una vuelta completa (360-degrees) en sentido horario y el paso que comienza con «Rotate the crankshaft» está numerado 13.",
+    "timestamp": "2026-11-30T22:27:27.539Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0076.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "2B-3",
+    "ocrMeanConfidence": 92.51,
+    "notes": "OCR leyó '(60-degrees)' en lugar de '(360-degrees)' en el paso 11, '48 Rotate' en lugar de '13 Rotate', intercaló pie de foto 3.9 dentro del paso 4, y presentó errores como 'TDG', 'TOC', 'distributer', 'madeis', 'reds'."
+  },
+  "correctedContent": {
+    "printedPage": "2B-3",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "markdown": "# Chapter 2 Part B — V6 engine (Page 2B-3)\n\n## Illustrations\n\n- **3.8** Turn the crankshaft until the notch in the pulley aligns with the TDC mark (arrows) on the timing indicator\n- **3.9** Make a mark (arrow) on the distributor body directly under the number 1 plug wire terminal - when the rotor aligns with this mark and the timing marks on the pulley align, the engine is at TDC for number 1\n\nSince the cylinder heads can be removed without pulling the engine, valve component servicing can also be accomplished with the engine in the vehicle. Replacement of the camshafts, timing belt and sprockets is also possible with the engine in the vehicle.\n\nIn extreme cases caused by a lack of necessary equipment, repair or replacement of piston rings, pistons, connecting rods and rod bearings is possible with the engine in the vehicle. However, this practice is not recommended because of the cleaning and preparation work that must be done to the components involved.\n\n## 3 Top Dead Center (TDC) for number one piston - locating\n\n*Note: The following procedure is based on the assumption that the spark plug wires and distributor are correctly installed. If you are trying to locate TDC to install the distributor correctly, piston position must be determined by the method described for (distributorless) 1998 and later models.*\n\n*Refer to illustrations 3.8 and 3.9*\n\n1. Top Dead Center (TDC) is the highest point in the cylinder that each piston reaches traveling up-and-down as the crankshaft turns. Each piston reaches TDC on the compression stroke and again on the exhaust stroke, but TDC generally refers to piston position on the compression stroke.\n2. Positioning the piston(s) at TDC is an essential part of many procedures such as camshaft and timing belt/sprocket removal.\n3. Before beginning this procedure, be sure to place the transmission in Neutral and apply the parking brake or block the rear wheels. Also, disable the ignition system by detaching the primary (low voltage) wires from the ignition coil (see Chapter 5). Remove the spark plugs (see Chapter 1).\n4. In order to bring any piston to TDC, the crankshaft must be turned using one of the methods outlined below. When looking at the front of the engine, normal crankshaft rotation is clockwise.\n   - **a)** The preferred method is to turn the crankshaft with a socket and ratchet attached to the bolt threaded into the front of the crankshaft.\n   - **b)** A remote starter switch, which may save some time, can also be used. Follow the instructions included with the switch. Once the piston is close to TDC, use a socket and ratchet as described in the previous paragraph.\n   - **c)** If an assistant is available to turn the ignition switch to the Start position in short bursts, you can get the piston close to TDC without a remote starter switch. Make sure your assistant is out of the vehicle, away from the ignition switch, then use a socket and ratchet as described in Paragraph a) to complete the procedure.\n\n### 1997 and earlier models\n\n5. Note the position of the terminal for the number one spark plug wire on the distributor cap. If the terminal isn't marked, follow the plug wire from the number one cylinder spark plug to the cap.\n6. Detach the cap from the distributor and set it aside (see Chapter 1 if necessary).\n7. Mark the distributor directly under the rotor terminal for the number 1 cylinder.\n8. Turn the crankshaft clockwise (see Paragraph 3 above) until the notch on the crankshaft pulley is aligned with the TDC mark on the timing indicator (see illustration).\n9. Look at the distributor rotor - it should be pointing directly at the mark you made on the distributor body (see illustration). If the rotor is pointing at the mark, the engine is at TDC for number 1. If it isn't, go to Step 10.\n10. If the rotor is 180-degrees off, the number one piston is at TDC on the exhaust stroke.\n11. To get the piston to TDC on the compression stroke, turn the crankshaft one complete turn (360-degrees) clockwise. The rotor should now be pointing at the mark on the distributor. When the rotor is pointing at the number one spark plug wire terminal in the distributor cap and the crankshaft pulley timing marks are aligned, the number one piston is at TDC on the compression stroke.\n\n### 1998 and later models\n\n12. 1998 and later models are equipped with a distributorless ignition system (see Chapter 5). To locate TDC, remove the no. 1 cylinder spark plug and install a compression gauge in the no. 1 spark plug hole (see the cylinder numbering diagram at the beginning of this Chapter).\n13. Rotate the crankshaft (see Step 4 above). As the no. 1 piston nears TDC on the compression stroke, compression pressure will be indicated on the gauge. Continue turning the crankshaft until the notch in the crankshaft sprocket is aligned with the TDC mark on the timing indicator (see illustration 3.8). When compression is indicated, do not rotate the crankshaft any farther than necessary to align the marks.\n14. It may require at least two complete revolutions of the crankshaft to bring the no. 1 piston up on the compression stroke. If compression pressure was not indicated on the gauge during the first revolution, continue rotating the crankshaft. When compression is indicated at the no. 1 cylinder and the marks are aligned, the no. 1 piston is at TDC.\n\n### All models\n\n15. After the number one piston has been positioned at TDC on the compression stroke, TDC for any of the remaining pistons can be located by turning the crankshaft in 120-degree increments and following the firing order (i.e. 120-degrees of crankshaft rotation past no. 1 TDC will position no. 2 at TDC).\n\n## 4 Valve covers - removal and installation\n\n### Removal\n\n*Refer to illustration 4.4*\n\n1. Disconnect the negative cable from the battery. **Caution:** *If the stereo in your vehicle is equipped with an anti-theft system, make sure you have the correct activation code before disconnecting the battery.*\n2. If you're removing the rear (firewall side) valve cover, remove the intake manifold (see Section 8).\n3. Remove the spark plug wires and spark plugs from all cylinders.\n4. On the front valve cover, remove the bolt holding the PCV tube to the valve cover,"
+  },
+  "correctionReason": "Corrección del orden de lectura de 3 columnas (separando pie de foto 3.9 del paso 4) y corrección de errores numéricos y de OCR críticos: '(60-degrees)' -> '(360-degrees)' en el paso 11 y '48' -> '13' en el paso 13; folio impreso 2B-3 verificado.",
+  "pendingUncertainties": []
+}

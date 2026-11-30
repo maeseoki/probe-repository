@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0149",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0149",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 149,
+  "printedPage": "01-14-2",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:18:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0149.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "01-14-2",
+    "ocrMeanConfidence": 66.26,
+    "notes": "OCR del esquema eléctrico PA19296-D con ruido de líneas y códigos corruptos ('578 [ BK' por '57B BK', 's2F Ml w/Gn' por '82F W/GN', '335€' por '335C')."
+  },
+  "correctedContent": {
+    "printedPage": "01-14-2",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "# Manecillas, Cerraduras, Cerrojos y Mecanismos\n\n## DIAGNOSIS Y PRUEBAS\n\n### Esquema Eléctrico — Sistema de Cierre Centralizado de Puertas (`PA19296-D`)\n\n- **Alimentación**: `SIEMPRE CON CORRIENTE` — `CAJA DE FUSIBLES INTERIOR`, fusible `CERRADURA DE LA PUERTA 30A`.\n- **Circuito de alimentación (82 W/GN)**:\n  - `82 W/GN` -> `INTERRUPTOR DE CIERRE ELECTRICO DE LA PUERTA IZQUIERDA` (`CERRAR` / `ABRIR`) -> `335 G/BK`\n  - `82 W/GN` -> `INTERRUPTOR DE CIERRE CON LLAVE DE LA PUERTA DERECHA` (`CERRAR` / `ABRIR`) -> `335B GN/BK`\n  - `82B W/GN` -> `82 W/GN` -> `INTERRUPTOR DE CIERRE ELECTRICO DE LA PUERTA DERECHA` (`CERRAR` / `ABRIR`) -> `335 GN/BK`\n  - `82F W/GN` -> `INTERRUPTOR DE CIERRE CON LLAVE DE LA PUERTA DERECHA` (`CERRAR` / `ABRIR`) -> `335C GN/BK`\n  - `82 W/GN` -> alimentación directa a `RELE DE CIERRE CENTRALIZADO DE PUERTAS`\n- **Señal de mando al relé**: `335 G/BK`, `335B GN/BK`, `335 GN/BK` y `335C GN/BK` convergen en `335 GN/BK` -> `335E GN/BK` hacia `RELE DE CIERRE CENTRALIZADO DE PUERTAS` (bobinas y contactos `ABRIR` / `CERRAR`).\n- **Masa del relé**: `57B BK` a masa.\n- **Salidas a motores de cierre**:\n  - `332 GN` / `331 R` -> bifurcación `332A GN` / `331A R` -> `MOTOR DE CIERRE CENTRALIZADO DE LA PUERTA IZQUIERDA` (`M`, `CERRAR` / `ABRIR`).\n  - `332 GN` / `331 R` -> `MOTOR DE CIERRE CENTRALIZADO DE LA PUERTA DERECHA` (`M`, `CERRAR` / `ABRIR`).\n\n**NOTA:** LOS INTERRUPTORES DE CIERRE CENTRALIZADO ESTAN INTEGRADOS EN LOS INTERRUPTORES DEL ELEVALUNAS ELECTRICO.\n\n*01-14-2 — Probe — 12/93*"
+  },
+  "correctionReason": "Limpieza de ruido OCR sobre el esquema eléctrico PA19296-D y corrección de identificadores de circuito y masa (57B BK, 82F W/GN, 335C GN/BK, 331A/332A); folio impreso 01-14-2 verificado.",
+  "pendingUncertainties": []
+}

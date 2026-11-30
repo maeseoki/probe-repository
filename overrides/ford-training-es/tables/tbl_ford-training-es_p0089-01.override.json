@@ -1,0 +1,253 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:tbl-p0089-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-training-es:p0089-01",
+  "sourceId": "ford-training-es",
+  "physicalPage": 89,
+  "printedPage": "86",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0089.master.png y p0089.web.webp: folio impreso 86 (MANTENIMIENTO — «Especificaciones de refrigerantes/lubricantes», alcance explícito Probe 24V). Confirmadas íntegramente las 3 columnas y las 15 filas con sus lubricantes/viscosidades y códigos Ford (ESE-M2C153-E con API SG/CC o SC/CD y corte en −18 °C para SAE 10W30 / 5W30, 75W90 MERCON, ESW-M1C87-A, MERCON, ESA-M6C25-A, SAE 10W30 / ESE-M2C153-E, ESA-M1C172-A, ESR-M1C159-A, las 4 entradas ESA-M1C75-B y ESA-M97B44-A). La normalización ortográfica menor «direccicón» -> «dirección» no altera ningún dato técnico.",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/web/p0089.web.webp",
+    "corpus/ford-training-es/pages/p0089.master.png"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2",
+      "Columna 3"
+    ],
+    "rows": [
+      [
+        "Punto de lubricación",
+        "Lubricante/refrigerante",
+        "Especificación Ford"
+      ],
+      [
+        "Motor",
+        "Aceite del motor",
+        "ESE-M2C153-E"
+      ],
+      [
+        "en temp. superiores a",
+        "y API SG/CC o SC/CD",
+        ""
+      ],
+      [
+        "-18 *C: SAE 10W30 en temp inferiores a -18 *C:",
+        "",
+        ""
+      ],
+      [
+        "SAE 5W30",
+        "",
+        ""
+      ],
+      [
+        "Transmisión",
+        "Aceite de transmisión",
+        "MERCON"
+      ],
+      [
+        "75W90 MERCON",
+        "",
+        ""
+      ],
+      [
+        "Servodirección (mecanismo de direccicón)",
+        "Grasa de transmisión",
+        "ESW-M1C87-A"
+      ],
+      [
+        "Servodirección",
+        "Aceite de transmisión MER- MERCON",
+        ""
+      ],
+      [
+        "(depósito)",
+        "CON",
+        ""
+      ],
+      [
+        "Sistema de frenos (Bomba de frenos)",
+        "Líquido de frenos",
+        "ESA-M6C25-A"
+      ],
+      [
+        "Vástago y bujes de freno",
+        "Aceite de motor SAE",
+        "ESE-M2C153-E"
+      ],
+      [
+        "10W30",
+        "",
+        ""
+      ],
+      [
+        "Pinza de freno, clavija y aislador",
+        "Grasa lubricante",
+        "ESA-M1C172-A"
+      ],
+      [
+        "Cable del freno de mano",
+        "Grasa lubricante",
+        "ESR-M1C159-A"
+      ],
+      [
+        "Casquillo del pedal de freno Aceite de motor SAE",
+        "ESE-M2C153-E",
+        ""
+      ],
+      [
+        "10W30",
+        "",
+        ""
+      ],
+      [
+        "Casquillo del pedal de embrague",
+        "Grasa lubricante permanente ESA-M1C75-B",
+        ""
+      ],
+      [
+        "Balancín de embrague (am- Grasa lubricante permanente ESA-M1C75-B",
+        "",
+        ""
+      ],
+      [
+        "bos lados y pivote)",
+        "",
+        ""
+      ],
+      [
+        "Cuerpo del cojinete axial de Grasa lubricante permanente ESA-M1C75-B",
+        "",
+        ""
+      ],
+      [
+        "embrague",
+        "",
+        ""
+      ],
+      [
+        "Circuito de refrigeración",
+        "Refrigerante",
+        "ESA-M97B44-A"
+      ],
+      [
+        "Cojinete de rueda trasero",
+        "Grasa lubricante permanente ESA-M1C75-B",
+        ""
+      ],
+      [
+        "Cerradura del capó",
+        "Lubricante de uso general",
+        "ESR-M1C159-A"
+      ]
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "columns": [
+      "Punto de lubricación",
+      "Lubricante/refrigerante",
+      "Especificación Ford"
+    ],
+    "rows": [
+      [
+        "Motor",
+        "Aceite: por encima de −18 °C SAE 10W30; por debajo de −18 °C SAE 5W30",
+        "ESE-M2C153-E y API SG/CC o SC/CD"
+      ],
+      [
+        "Transmisión",
+        "Aceite de transmisión 75W90 MERCON",
+        "MERCON"
+      ],
+      [
+        "Servodirección (mecanismo de dirección)",
+        "Grasa de transmisión",
+        "ESW-M1C87-A"
+      ],
+      [
+        "Servodirección (depósito)",
+        "Aceite de transmisión MERCON",
+        "MERCON"
+      ],
+      [
+        "Sistema de frenos (bomba de frenos)",
+        "Líquido de frenos",
+        "ESA-M6C25-A"
+      ],
+      [
+        "Vástago y bujes de freno",
+        "Aceite de motor SAE 10W30",
+        "ESE-M2C153-E"
+      ],
+      [
+        "Pinza de freno, clavija y aislador",
+        "Grasa lubricante",
+        "ESA-M1C172-A"
+      ],
+      [
+        "Cable del freno de mano",
+        "Grasa lubricante",
+        "ESR-M1C159-A"
+      ],
+      [
+        "Casquillo del pedal de freno",
+        "Aceite de motor SAE 10W30",
+        "ESE-M2C153-E"
+      ],
+      [
+        "Casquillo del pedal de embrague",
+        "Grasa lubricante permanente",
+        "ESA-M1C75-B"
+      ],
+      [
+        "Balancín de embrague (ambos lados y pivote)",
+        "Grasa lubricante permanente",
+        "ESA-M1C75-B"
+      ],
+      [
+        "Cuerpo del cojinete axial de embrague",
+        "Grasa lubricante permanente",
+        "ESA-M1C75-B"
+      ],
+      [
+        "Circuito de refrigeración",
+        "Refrigerante",
+        "ESA-M97B44-A"
+      ],
+      [
+        "Cojinete de rueda trasero",
+        "Grasa lubricante permanente",
+        "ESA-M1C75-B"
+      ],
+      [
+        "Cerradura del capó",
+        "Lubricante de uso general",
+        "ESR-M1C159-A"
+      ]
+    ],
+    "notes": "Aplicación indicada en la página: Probe 24V. El texto no especifica qué hacer exactamente a −18 °C."
+  },
+  "correctionReason": "Aplicación indicada en la página: Probe 24V. El texto no especifica qué hacer exactamente a −18 °C.",
+  "pendingUncertainties": []
+}

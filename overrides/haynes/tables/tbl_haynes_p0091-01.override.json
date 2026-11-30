@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0091-01",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0091-01",
+  "sourceId": "haynes",
+  "physicalPage": 91,
+  "printedPage": "2C-2",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0091.master.png y p0091.web.webp: folio 2C-2, sección «Four-cylinder engine (continued) — Camshafts and lifters». Confirmados todos los valores impresos: alabeo (runout limit) 0.0012 inch, holgura de aceite de muñequilla 0.0014 to 0.0032 inch (estándar) y 0.006 inch (límite de servicio), juego axial 0.0031 to 0.0079 inch, diámetro de taqué 1.1795 to 1.1801 inches, holgura taqué-alojamiento 0.00098 to 0.00260 inch (estándar, intervalo ascendente válido en 4 cilindros) y 0.0071 inch (límite de servicio), y holgura de válvulas 0.0089 to 0.0116 inch restringida expresamente a «1998 and later models only».",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0091.web.webp",
+    "corpus/haynes/pages/p0091.master.png"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "Camshafts and lifters",
+        ""
+      ],
+      [
+        "Runout limit",
+        "0.0012 inch"
+      ],
+      [
+        "Journal oil clearance",
+        ""
+      ],
+      [
+        "Standard",
+        "0.0014 to 0.0032 inch"
+      ],
+      [
+        "Service limit",
+        "0.006 inch"
+      ],
+      [
+        "Endplay.",
+        "0.0031 to 0.0079 inch"
+      ],
+      [
+        "Lifter diameter",
+        "1.1795 to 1.1801 inches"
+      ],
+      [
+        "Lifter-to-bore clearance",
+        ""
+      ],
+      [
+        "Standard.",
+        "0.00098 to 0.00260 inch"
+      ],
+      [
+        "Service limit",
+        "0.0071 inch"
+      ],
+      [
+        "Valve clearance (1998 and later models only)",
+        "0.0089 to 0.0116 inch"
+      ]
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "Camshafts and lifters",
+        ""
+      ],
+      [
+        "Runout limit",
+        "0.0012 inch"
+      ],
+      [
+        "Journal oil clearance",
+        ""
+      ],
+      [
+        "Standard",
+        "0.0014 to 0.0032 inch"
+      ],
+      [
+        "Service limit",
+        "0.006 inch"
+      ],
+      [
+        "Endplay.",
+        "0.0031 to 0.0079 inch"
+      ],
+      [
+        "Lifter diameter",
+        "1.1795 to 1.1801 inches"
+      ],
+      [
+        "Lifter-to-bore clearance",
+        ""
+      ],
+      [
+        "Standard.",
+        "0.00098 to 0.00260 inch"
+      ],
+      [
+        "Service limit",
+        "0.0071 inch"
+      ],
+      [
+        "Valve clearance (1998 and later models only)",
+        "0.0089 to 0.0116 inch"
+      ]
+    ],
+    "notes": "Motor de cuatro cilindros, continuación; la holgura de válvulas se limita expresamente a modelos de 1998 y posteriores."
+  },
+  "correctionReason": "Motor de cuatro cilindros, continuación; la holgura de válvulas se limita expresamente a modelos de 1998 y posteriores.",
+  "pendingUncertainties": []
+}

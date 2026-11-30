@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0092",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0092",
+  "sourceId": "haynes",
+  "physicalPage": 92,
+  "printedPage": "2C-3",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T21:59:28.520Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0092.master.png: folio 2C-3 y todas las cifras V6 confirmadas (incluyendo compresión 203 psi, aceite 28 psi / 49 to 71 psi, muelle admisión 1.732 inches, muñón árbol delantero No. 1 escape 1.1802 to 1.1809 inches, holgura cojinetes No. 1 y 5 0.0016 to 0.0032 inch y límite de servicio taqué 0.0071 inch). Se confirma que el manual impreso dice literalmente «0.0098 to 0.0026 inch» en Lifter-to-bore clearance / Standard; se conserva literal y se documenta como probable errata tipográfica del impreso (0.0098 vs 0.0008, intervalo descendente superior al límite de servicio de 0.0071 inch).",
+    "timestamp": "2026-11-30T22:10:44.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/p0092.master.png"
+  ],
+  "pendingUncertainties": [
+    "Lifter-to-bore clearance / Standard imprime literalmente «0.0098 to 0.0026 inch» en el manual Haynes (pág. 2C-3); probable errata tipográfica del impreso (0.0098 frente a un valor esperado de ~0.0008 inch, al ser un intervalo descendente y superar el límite de servicio de 0.0071 inch). Conservado literal a la fuente; requiere contraste con manual de taller OEM antes de uso operativo."
+  ],
+  "originalExtractedContent": {
+    "ocr": "Chapter 2 PartC General engine overhaul procedures 20-3\n\nV6 engine\nGeneral\nBore 3.33 inches\nStroke 2.92 inches\nDisplacement 152.2 cubic inches (2.5 liters)\nCylinder compression pressure at 250 rpm\nStandard. 208 psi\nMinimum. 142 psi\nOil pressure (engine hot)\nAt 1000 rpm. 28 psi\nAt 3000 rpm. 49 to 71 psi\nCylinder head\nWarpage limit... 0.0039 inch\nValves and valve springs\nValve margin width\nIntake. 0.0355 inch\nExhaust. 0.0394 inch\n\nValve stem diameter\n0.2351 to 0.2356 inch\n0.2349 to 0.2354 inch\n\n0.0010 to 0.0023 inch\n0.0012 to 0.0025 inch\n\nValve spring\nOut-of- square limit... 0.0642 inch\nFree length\n\nIntake .... 1,782 inches\n1.847 inches\n\nExhaust...\n\nCamshatts and lifters\n\nBearing journal diameter\nRear bank\n\n1.1801 to 1.1811 inches\n1.0213 to 1.0220 inches\n1.0201 to 1.0209 inches\n41,0213 to 1.0220 inches\n\nFront bank\nNo.1\nIntake. 1,0213 to 1.0220 inches\nExhaust. 1.1802 to 7.1809 inches\nNo. 2,3 and 4.. 1.0201 to 1.0209 inches\nNo. 5, 1.0213 to 1,0220 inches\nBearing oil clearance\nNo. 1 and 5.. 0.0076 to.0,0082 inch\n\nNo, 2,3 and 4.\nLobe height (intake and exhaust)\nStandard..\n\n0.0028 to 0.0044 inch\n\n1.7145 inches\n1.7067 inches\n\n0.0020 to 0.0039 inch\n\nService limit 0.0056 inch\nRunout limit, 0.0007 inch\nLifter diamete 1.1795 to 1.1801 inches\nLiftet-to-bore clearance\nStandard... 0.0098 to 0.0026 inch\nService limit 0.0077 inch\nValve clearance {engine cold, 1998 and later only)\n\n0.0097 to 0.0124 inch\n0.0105 to 0.0131 inch\n\nintake\nExhaust.\n\nCrankshaft and connecting rods\nConnecting rod journal\nDiameter...\nTaper and out-of-round limits\nBearing oil clearance\nStandard\nService limi\n\n2.0843 to 2.0848 inches\n‘0.002 inch\n\n0.0009 to.0.0017 inch\n0.0032 inch\n\n"
+  },
+  "correctedContent": {
+    "printedPage": "2C-3",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "verifiedNotes": [
+      "Pág. impresa 2C-3; especificaciones V6 cotejadas con el master."
+    ],
+    "markdown": "# Chapter 2 Part C — General engine overhaul procedures\n\n# V6 engine\n\n## V6 engine: General and cylinder head\n\n| Item | Specification |\n| --- | --- |\n| General / Bore | 3.33 inches |\n| Stroke | 2.92 inches |\n| Displacement | 152.2 cubic inches (2.5 liters) |\n| Cylinder compression pressure at 250 rpm / Standard | 203 psi |\n| Minimum | 142 psi |\n| Oil pressure (engine hot) / At 1000 rpm | 28 psi |\n| At 3000 rpm | 49 to 71 psi |\n| Cylinder head / Warpage limit | 0.0039 inch |\n\n## V6 engine: Valves and valve springs\n\n| Item | Specification |\n| --- | --- |\n| Valve margin width / Intake | 0.0355 inch |\n| Exhaust | 0.0394 inch |\n| Valve stem diameter / Intake | 0.2351 to 0.2356 inch |\n| Exhaust | 0.2349 to 0.2354 inch |\n| Valve stem-to-guide clearance / Intake | 0.0010 to 0.0023 inch |\n| Exhaust | 0.0012 to 0.0025 inch |\n| Valve spring / Out-of-square limit | 0.0642 inch |\n| Free length / Intake | 1.732 inches |\n| Exhaust | 1.847 inches |\n\n## V6 engine: Camshafts and lifters\n\n| Item | Specification |\n| --- | --- |\n| Bearing journal diameter / Rear bank / No. 1 / Intake | 1.1801 to 1.1811 inches |\n| Rear bank / No. 1 / Exhaust | 1.0213 to 1.0220 inches |\n| Rear bank / No. 2, 3 and 4 | 1.0201 to 1.0209 inches |\n| Rear bank / No. 5 | 1.0213 to 1.0220 inches |\n| Front bank / No. 1 / Intake | 1.0213 to 1.0220 inches |\n| Front bank / No. 1 / Exhaust | 1.1802 to 1.1809 inches |\n| Front bank / No. 2, 3 and 4 | 1.0201 to 1.0209 inches |\n| Front bank / No. 5 | 1.0213 to 1.0220 inches |\n| Bearing oil clearance / No. 1 and 5 | 0.0016 to 0.0032 inch |\n| No. 2, 3 and 4 | 0.0028 to 0.0044 inch |\n| Lobe height (intake and exhaust) / Standard | 1.7145 inches |\n| Service limit | 1.7067 inches |\n| Endplay / Standard | 0.0020 to 0.0039 inch |\n| Service limit | 0.0056 inch |\n| Runout limit | 0.0007 inch |\n| Lifter diameter | 1.1795 to 1.1801 inches |\n| Lifter-to-bore clearance / Standard | 0.0098 to 0.0026 inch |\n| Service limit | 0.0071 inch |\n| Valve clearance (engine cold, 1998 and later only) / Intake | 0.0097 to 0.0124 inch |\n| Exhaust | 0.0105 to 0.0131 inch |\n| Crankshaft and connecting rods / Connecting rod journal / Diameter | 2.0843 to 2.0848 inches |\n| Taper and out-of-round limits | 0.002 inch |\n| Bearing oil clearance / Standard | 0.0009 to 0.0017 inch |\n| Service limit | 0.0032 inch |\n\n2C-3"
+  },
+  "correctionReason": "Reconstrucción visual de página completa, incluyendo datos externos a las tablas y orden de lectura."
+}

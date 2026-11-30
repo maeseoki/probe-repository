@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0636",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0636",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 636,
+  "printedPage": "03-04B-17",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:19:38.649Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/ford-workshop-es/pages/p0636.master.png y p0636.web.webp: folio 03-04B-17, edición 12/93 y encabezado «Alimentación de combustible y sistemas de control — 2,5L» confirmados. Verificados el aviso de alta presión, los 5 pasos de descarga de presión extrayendo el relé de bomba de combustible (apertura del circuito) según PA19118-A (fig:ford-workshop-es:p0636-02), la remisión al Manual de prueba de sistemas del vehículo, los 5 pasos de desmontaje y montaje del cuerpo de la mariposa con PA18506-B (fig:ford-workshop-es:p0636-01, VOL. IZQ. mostrado / similar VOL. DER.), la nota de limpieza de junta y el par de apriete de 19–25 Nm. Nota de alcance: esta página no contiene tablas de diagnóstico ni paso A4 (la discrepancia impresa en A4 entre resistencia y >10 V pertenece al folio 01-20B-22 / p0261, fuera de este archivo).",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0636.web.webp",
+    "corpus/ford-workshop-es/pages/p0636.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "03-04B-17",
+    "printedPageConfidence": "inferred",
+    "ocrTxtPath": "corpus/ford-workshop-es/raw/p0636.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "03-04B-17",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "markdown": "## Alimentación de combustible y sistemas de control del motor 2,5 L\n\n### Descarga de la presión del combustible\n\nEl sistema puede conservar la gasolina a alta presión con el motor parado. El manual indica descargar la presión antes de desconectar una conducción de combustible para reducir el riesgo de lesión o incendio.\n\nLa ilustración PA19118-A (fig:ford-workshop-es:p0636-02) sitúa el relé de la bomba de combustible (apertura del circuito) en el bloque principal de fusibles, hacia la torreta del amortiguador izquierdo y junto a la batería. La flecha apunta al relé extraído de su alojamiento.\n\nEl procedimiento retira ese relé, arranca el motor y deja que se pare por falta de combustible. A continuación se desconecta el encendido y se vuelve a colocar el relé. Para el diagnóstico de la carga de alimentación y los mandos, la página remite al Manual de prueba de sistemas del vehículo.\n\n### Desmontaje y montaje del cuerpo de la mariposa\n\nPA18506-B (fig:ford-workshop-es:p0636-01) muestra el vehículo con volante a la izquierda e indica que la disposición es similar con volante a la derecha. Identifica el colector de admisión, el cuerpo de mariposa, el cable del acelerador que llega a la palanca y el depósito del cilindro maestro de frenos como referencia visual.\n\nEl desmontaje empieza por desconectar el negativo de la batería, retirar el conducto de aire y soltar el cable de la palanca. Se desconectan los enchufes y tubos de vacío necesarios, se retiran las dos tuercas y los dos tornillos y se separa el cuerpo. Deben retirarse los restos de la junta vieja de las superficies de contacto con el colector. El montaje sigue el orden inverso. La página indica 19–25 N·m para las tuercas y los tornillos del cuerpo de mariposa."
+  },
+  "correctionReason": "Se recuperaron los rótulos, las referencias de las ilustraciones y su relación con los procedimientos del motor 2,5 L.",
+  "pendingUncertainties": []
+}

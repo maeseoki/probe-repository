@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0008",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0008",
+  "sourceId": "ford-training-es",
+  "physicalPage": 8,
+  "printedPage": "6",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:58:30Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0008.master.png",
+    "corpus/ford-training-es/pages/web/p0008.web.webp"
+  ],
+  "originalExtractedContent": {
+    "ocrMeanConfidence": 38.26,
+    "printedPage": "6",
+    "sampleErrors": [
+      "PROPUSO ... 1",
+      "INDIER ... 2",
+      "SISTEMA DE BRENOS ... 8",
+      "TRANSNMISIONEMBRAGUE ... 18",
+      "ESNTROL DEL MOTOR ... 45",
+      "STEMA DE GARGA ... 66"
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "6",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "# INDICE\n\n| Contents | Página |\n| :--- | ---: |\n| PROLOGO | 1 |\n| INDICE | 2 |\n| GENERAL | 4 |\n| RUEDAS Y NEUMATICOS | 7 |\n| SISTEMA DE FRENOS | 8 |\n| DIRECCION | 10 |\n| SUSPENSION/PUENTE DELANTERO | 12 |\n| SUSPENSION/PUENTE TRASERO | 16 |\n| TRANSMISION/EMBRAGUE | 18 |\n| MOTOR | 20 |\n| SISTEMA DE ENCENDIDO | 36 |\n| SISTEMA DE COMBUSTIBLE | 38 |\n| SISTEMA DE ENFRIAMIENTO | 40 |\n| SISTEMA DE ESCAPE | 43 |\n| SISTEMA DE ARRANQUE | 44 |\n| CONTROL DEL MOTOR | 45 |\n| SISTEMA DE CARGA | 66 |\n\n*Pie de página: 6 — Capacitación técnica*",
+    "verifiedNotes": [
+      "La página física 8 (folio impreso '6', 'Capacitación técnica') es 100% legible en p0008.master.png.",
+      "La baja confianza OCR (38.26%) se debió exclusivamente a las líneas de puntos de relleno entre cada entrada del índice y su número de página."
+    ]
+  },
+  "correctionReason": "Reconstrucción visual completa del índice general afectado por ruido OCR en líneas de puntos; folio impreso '6' confirmado.",
+  "pendingUncertainties": []
+}

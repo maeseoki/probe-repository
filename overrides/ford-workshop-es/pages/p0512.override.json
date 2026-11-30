@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0512",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0512",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 512,
+  "printedPage": "03-01B-67",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:21:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "amended",
+    "notes": "PNG y WebP del folio 03-01B-67 confirman 13–14 mm en el paso 54 y la cota A de 13,0–14,0 mm en PA18473-B. El recorte fig:ford-workshop-es:p0512-01 corresponde al dibujo inferior A16917-A. Se atribuye KL-DE al registro de la fuente y se describe la cota según la superficie indicada en el dibujo.",
+    "timestamp": "2026-11-30T22:27:45.956Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0512.master.png",
+    "corpus/ford-workshop-es/pages/web/p0512.web.webp",
+    "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0512-01.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "03-01B-67",
+    "printedPageConfidence": "inferred",
+    "ocrMeanConfidence": 93.52,
+    "tableIds": [],
+    "figureIds": [
+      "fig:ford-workshop-es:p0512-01"
+    ],
+    "ocrDefects": [
+      "Falso negativo de figura técnica: el diagrama superior PA18473-B (cota A de proyección del tapón de control de aceite: 13,0 – 14,0 mm) fue omitido por completo en figureIds (solo se recortó el diagrama inferior A16917-A como fig:ford-workshop-es:p0512-01).",
+      "El OCR degradó las leyendas del diagrama PA18473-B: 'TAPON CONTROL ACEITE' leído como 's— CONTROL ACEITE', cota '(A)' leída como '=P' y omitida en 'PROYECCION : 13,0 - 14,0mm'.",
+      "fig:ford-workshop-es:p0512-01 (correspondiente a A16917-A) tiene un pie automático truncado procedente del paso 55 ('especificaciones. Golpee el tapón nuevo en la') y su recorte excluye la referencia impresa 'A16917-A'.",
+      "Artefacto OCR 'E' sobre el pie de página '12/93 Probe 03-01B-67'."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "03-01B-67",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "anomalies": [
+      "omitted_figure"
+    ],
+    "markdown": "## Motor 2,5L — Procedimiento de montaje de culata y tapón de control de aceite *(Ford Probe · 12/93 · 03-01B-67)*\n\n> **Aplicabilidad**. El folio `03-01B-67` indica **Probe 2,5L** y **12/93**. El registro de la fuente identifica el motor como **KL-DE 2.5L V6**.\n\n54. Medir la cantidad que proyecta el tapón de control de aceite. La proyección deberá medir **13–14 mm**.\n\n- **Diagrama `PA18473-B` *(omitido en figureIds — recuperado visualmente)***:\n  - Componente señalado: **`TAPON CONTROL ACEITE`** en la culata.\n  - Cota **`(A)`**: altura que sobresale el tapón respecto de la superficie de referencia indicada en el dibujo.\n  - Especificación impresa en el recuadro: **`PROYECCION (A) : 13,0 – 14,0mm`**.\n\n55. Usar un punzón apropiado para cambiar el tapón de control de aceite si la altura no se ajusta a las especificaciones. Golpee el tapón nuevo en la culata.\n\n- **Diagrama `A16917-A` (`fig:ford-workshop-es:p0512-01`)**: Instalación del tapón de control de aceite en la culata mediante martillo y punzón cilíndrico.\n\n56. Poner las juntas tóricas nuevas en el tapón de control de aceite.\n\n> **NOTA**: Cerciorarse de que las superficies de unión del bloque y de la culata están libres de material de la junta vieja, suciedad y aceite.\n\n> **NOTA**: Las juntas de las culatas derecha e izquierda no son intercambiables.\n\n57. Montar nuevas juntas de culata con las marcas de identificación mirando arriba.\n\n*Pie de página: 12/93 · Probe · 03-01B-67*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/ford-workshop-es/pages/p0512.master.png: folio impreso '03-01B-67', encabezado 'Motor 2,5L' y pie '12/93 Probe'.",
+      "Recuperado el diagrama técnico omitido PA18473-B con sus rótulos exactos ('TAPON CONTROL ACEITE', cota 'A', 'PROYECCION (A) : 13,0 – 14,0mm').",
+      "Identificado fig:ford-workshop-es:p0512-01 como el diagrama inferior A16917-A (instalación del tapón con punzón y martillo), cuyo pie automático estaba truncado al texto del paso 55."
+    ]
+  },
+  "correctionReason": "Verificación del folio 03-01B-67 (Ford Probe Motor 2,5L, 12/93), recuperación del diagrama técnico omitido PA18473-B con la especificación dimensional PROYECCION (A): 13,0 – 14,0 mm y corrección de referencias y leyendas junto al diagrama A16917-A.",
+  "pendingUncertainties": [
+    "El diagrama superior PA18473-B aún no cuenta con un FigureRecord dedicado en corpus/ford-workshop-es/figures/, y fig:ford-workshop-es:p0512-01 (A16917-A) mantiene un pie automático truncado fuera del alcance de este page override."
+  ]
+}

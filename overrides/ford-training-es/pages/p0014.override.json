@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0014",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0014",
+  "sourceId": "ford-training-es",
+  "physicalPage": 14,
+  "printedPage": "12",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:21:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/web/p0014.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "12",
+    "ocrMeanConfidence": 95.08,
+    "notes": "OCR perdió las viñetas de la lista y unió las dos columnas de la leyenda de Fig. 5 (1-4, 2-5, 3-6) en la misma línea."
+  },
+  "correctedContent": {
+    "printedPage": "12",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "# SUSPENSION/PUENTE DELANTERO (Página 12)\n\n## General\n\nA fin de mejorar el comfort de conducción del vehículo, las piezas y geometría de la suspensión delantera han sido modificadas.\n\nEntre las modificaciones a la suspensión delantera se incluyen las siguientes:\n\n- Mayor ángulo de inclinación de la suspensión McPherson.\n- Mayor ángulo de inclinación negativo y mayor ángulo de avance del pivote de dirección.\n- La barra estabilizadora está acoplada a la barra de torsión mediante las varillas de conexión y las juntas de rótulas.\n- Aisladores de caucho de nuevo diseño en la barra de torsión.\n- El bastidor de montaje para el puente delantero del Probe GT ha sido reemplazado por un travesaño para aumentar la estabilidad de la suspensión lateral.\n- La barra transversal del puente delantero acoplada al travesaño evita el balanceo del travesaño y de la carrocería del vehículo durante frenados o virajes.\n\n## Fig. 5. Suspensión delantera\n\n1. Barra estabilizadora\n2. Travesaño\n3. Suspensión McPherson\n4. Barra de torsión\n5. Barra transversal del puente delantero\n6. Varillaje de la barra estabilizadora/barra de torsión"
+  },
+  "correctionReason": "Reconstrucción de viñetas y separación de las dos columnas de la leyenda de la Fig. 5 en orden numérico (1 a 6); folio impreso 12 verificado visualmente.",
+  "pendingUncertainties": []
+}

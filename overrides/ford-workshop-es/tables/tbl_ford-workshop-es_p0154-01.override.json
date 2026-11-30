@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0154-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0154-01",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 154,
+  "printedPage": "01-14-7",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:59:10Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "La tabla PL8 del PNG maestro confirma los cuatro pares de posiciones en GN/BK. Cada interruptor indica 12 V al cerrar y 2,6 V al abrir, incluido el cierre eléctrico de la puerta derecha. Coinciden los rangos de la nota impresa.",
+    "timestamp": "2026-11-30T22:09:02.278Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0154.master.png",
+    "corpus/ford-workshop-es/pages/web/p0154.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": ["Columna 1", "Columna 2", "Columna 3", "Columna 4"],
+    "sampleErrors": [
+      "Cierre Eléctrico de la Puerta Der. ABRIR leído como '2,0V' en lugar de '2,6V'.",
+      "Filas partidas en dos por saltos de línea y desplazamiento de columnas."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-14-7",
+    "reviewStatus": "multi_agent_cross_checked",
+    "title": "PL8 — Tensiones de interruptores de cierre eléctrico de puertas",
+    "columns": ["Interruptor", "Posición", "Cable “GN/BK”"],
+    "rows": [
+      ["Cierre Eléctrico de la Puerta Izq.", "CERRAR", "12V"],
+      ["Cierre Eléctrico de la Puerta Izq.", "ABRIR", "2,6V"],
+      ["Cierre con llave de la Puerta Izq.", "CERRAR", "12V"],
+      ["Cierre con llave de la Puerta Izq.", "ABRIR", "2,6V"],
+      ["Cierre Eléctrico de la Puerta Der.", "CERRAR", "12V"],
+      ["Cierre Eléctrico de la Puerta Der.", "ABRIR", "2,6V"],
+      ["Cierre con Llave de la Puerta Der.", "CERRAR", "12V"],
+      ["Cierre con Llave de la Puerta Der.", "ABRIR", "2,6V"]
+    ],
+    "notes": "NOTA en el original: 12V = (10–13V), 2,6V = (2–3V). Corregido '2,0V' a '2,6V' en Cierre Eléctrico de la Puerta Der. (ABRIR)."
+  },
+  "correctionReason": "Corrección crítica de valor de tensión ('2,0V' -> '2,6V') y normalización de filas/columnas de la tabla PL8.",
+  "pendingUncertainties": []
+}

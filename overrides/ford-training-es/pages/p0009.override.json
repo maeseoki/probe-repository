@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0009",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0009",
+  "sourceId": "ford-training-es",
+  "physicalPage": 9,
+  "printedPage": "7",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:18:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "ocr_fallback",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/web/p0009.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "7",
+    "ocrMeanConfidence": 58.25,
+    "notes": "OCR corrupto por perforaciones laterales y líneas de puntos: '¡LUMBRADO', 'NS SEFTE/AUTAVOCES', 'ESO', 'ARA A'."
+  },
+  "correctedContent": {
+    "printedPage": "7",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "# INDICE\n\n| Sección | Página |\n| :--- | :---: |\n| ALUMBRADO/INDICADORES INTERMITENTES/BOCINA/LIMPIAPARABRISAS | 67 |\n| ALUMBRADO INTERIOR/INSTRUMENTOS | 68 |\n| CALEFACCION/VENTILACION/AIRE ACONDICIONADO | 69 |\n| RADIO/CASSETTE/ALTAVOCES | 70 |\n| CINTURONES DE SEGURIDAD/ASIENTOS/BOLSA DE AIRE | 71 |\n| PUERTAS/CAPO/PORTON TRASERO/TECHO CORREDIZO | 79 |\n| VENTANILLAS/COMPONENTES AUTOMATICOS | 81 |\n| TAPIZADO INTERIOR Y ACABADO EXTERIOR | 82 |\n| CARROCERIA/PINTURA | 84 |\n| MANTENIMIENTO | 85 |\n| APENDICE | 93 |\n\n*Capacitación técnica — Página 7*"
+  },
+  "correctionReason": "Reconstrucción visual completa de la tabla de índice frente a OCR severamente corrupto por las perforaciones de encuadernación y líneas de puntos; folio impreso 7 verificado.",
+  "pendingUncertainties": []
+}

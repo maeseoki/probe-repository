@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p1017",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p1017",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 1017,
+  "printedPage": "10-01-8",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:00:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p1017.master.png",
+    "corpus/ford-workshop-es/pages/web/p1017.web.webp",
+    "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p1017-01.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "10-01-8",
+    "tableIds": [],
+    "ocrDefects": [
+      "El OCR fusionó ambas columnas: 'Para montar, invertir el procedimiento de desmontaje. Tubo de llenado' en la misma línea y movió 'Tubo de llenado / Desmontaje' antes de 'Filtro de combustible en el depósito (baja presión)'.",
+      "La tabla 'Ref. | Descripción' de la columna derecha (referencias 1–9 del despiece V8779-A) fue omitida por el detector de tablas (tableIds=[]) y contaminada en el OCR con las etiquetas de la ilustración izquierda V8911-A ('FILTRO DE LA TUBERIA DE RETORNO', 'FILTRO DE COMBUSTIBLE DEL DEPOSITO', 'V8911-A', 'Montaje').",
+      "La figura fig:ford-workshop-es:p1017-01 (V8779-A) heredó un título contaminado ('TUBERIA DE RETORNO Ref. Descripción') procedente de la columna izquierda y el encabezado de tabla.",
+      "La ilustración izquierda V8911-A no fue extraída como figura independiente."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "10-01-8",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "anomalies": [
+      "multi_column_layout",
+      "interleaved_figures"
+    ],
+    "markdown": "## 10–01–8 — Depósito, filtro y bomba eléctrica de combustible\n\n### Columna izquierda\n\n#### Montaje *(continuación de la página anterior)*\n\nPara montar, invertir el procedimiento de desmontaje.\n\n---\n\n#### Filtro de combustible en el depósito (baja presión)\n\n**Desmontaje**\n\n1. Desmontar el depósito de combustible. Ver el procedimiento en esta sección.\n2. Desmontar el conjunto de la bomba de combustible. Ver el procedimiento en esta sección.\n3. Desmontar la tuerca esférica del fondo de la bomba de combustible.\n4. Deslizar el filtro de combustible del depósito fuera del tubo captador.\n\n*Ilustración `V8911-A` (columna izquierda, sin recorte automático independiente)*:\n- Etiquetas visibles: `FILTRO DE LA TUBERIA DE RETORNO`, `FILTRO DE COMBUSTIBLE DEL DEPOSITO`.\n\n**Montaje**\n\nPara montar, invertir el procedimiento de desmontaje.\n\n---\n\n### Columna derecha\n\n#### Tubo de llenado\n\n**Desmontaje**\n\nLa siguiente ilustración es un despiece del tubo de llenado y sus componentes correspondientes.\n\n*Ilustración `V8779-A` (`fig:ford-workshop-es:p1017-01`)*: Despiece del tubo de llenado con referencias numeradas del `1` al `9`.\n\n| Ref. | Descripción |\n| --- | --- |\n| 1 | Conjunto del tubo de llenado |\n| 2 | Junta del tubo de llenado |\n| 3 | Soporte de montaje del tubo de llenado |\n| 4 | Tornillo de retención del tubo de llenado |\n| 5 | Tubo de expansión |\n| 6 | Tubo de llenado |\n| 7 | Tubo de vapor del depósito de combustible |\n| 8 | Tubo de vapor del depósito de combustible |\n| 9 | Tubo de vapor del filtro de carbón |\n\n1. Liberar la presión del combustible. Ver la Sección 03–04.\n2. Desconectar el cable negativo de la batería.\n\n> **AVISO**: AL VACIAR COMBUSTIBLE DEL DEPOSITO DE COMBUSTIBLE, MANTENER CHISPAS, CIGARRILLOS, Y LLAMAS DECLARADAS LEJOS DE LA ZONA DEL COMBUSTIBLE.\n\n3. Vaciar el combustible del depósito utilizando una cisterna de almacenamiento de combustible Rotunda 034–00002 o equivalente. Seguir las instrucciones explícitas del fabricante del equipo.\n\n*Pie de página: Manual de taller del Probe*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/ford-workshop-es/pages/p1017.master.png: folio impreso '10-01-8' ('Depósito, filtro y bomba eléctrica de combustible').",
+      "Separadas estrictamente columna izquierda ('Montaje' anterior + 'Filtro de combustible en el depósito (baja presión)' con ilustración V8911-A) y columna derecha ('Tubo de llenado' con despiece V8779-A, tabla 'Ref. | Descripción' 1–9 y pasos 1–3 con AVISO de seguridad).",
+      "Confirmado visualmente que las referencias 7 y 8 de la tabla 'Ref. | Descripción' llevan ambas literalmente el mismo texto ('Tubo de vapor del depósito de combustible')."
+    ]
+  },
+  "correctionReason": "Separación estricta del layout de dos columnas y reconstrucción limpia de la tabla 'Ref. | Descripción' (refs. 1–9 del despiece V8779-A) eliminando la contaminación cruzada de la columna izquierda (V8911-A y 'Montaje').",
+  "pendingUncertainties": [
+    "La ilustración izquierda V8911-A ('FILTRO DE LA TUBERIA DE RETORNO' / 'FILTRO DE COMBUSTIBLE DEL DEPOSITO') no tiene figura recortada independiente y fig:ford-workshop-es:p1017-01 (V8779-A) mantiene un título OCR contaminado hasta aplicar override de figura o regeneración."
+  ]
+}

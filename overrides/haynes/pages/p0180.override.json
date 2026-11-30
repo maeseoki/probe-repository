@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0180",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0180",
+  "sourceId": "haynes",
+  "physicalPage": 180,
+  "printedPage": "7B-2",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:58:30Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0180.master.png",
+    "corpus/haynes/pages/web/p0180.web.webp"
+  ],
+  "originalExtractedContent": {
+    "ocrMeanConfidence": 91.22,
+    "printedPage": "7B-2",
+    "ocrDefects": [
+      "Leyenda de la figura 1.2 intercalada entre columnas de texto.",
+      "Errores menores de OCR: 'cradie' -> 'cradle', 'mad-els' -> 'models', 'onto‘a' -> 'onto a', 'LA4A-BL' -> 'LA4A-EL', 'fluld' -> 'fluid', 'maifunc-tions' -> 'malfunctions', 'by @ dealer' -> 'by a dealer', 'Jems.' -> 'lems.'."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "7B-2",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "*Header: 7B-2 — Chapter 7 Part B Automatic transaxle*\n\n**1.2 An underside view of the automatic transaxle and related components (Ford Probe shown, Mazdas similar)**\n1. Transaxle cradle\n2. Splash shield\n3. Transaxle fluid pan\n4. Crossmember\n\n## 1 General information\n\n*Refer to illustration 1.2*\n\nFour-cylinder and V6 models covered by this manual are equipped with either a manual transaxle or an automatic transaxle. Information on the automatic is included in this Part of Chapter 7. Information on the manual transaxle can be found in Chapter 7, Part A. You'll also find certain procedures common to both transaxles - such as oil seal replacement - in this chapter.\n\nThe automatic transaxle is an electronically controlled, 4-speed unit (see illustration). The automatic transaxles are designated 4EAT and CD4E. All 1993 models (equipped with an automatic transaxle) use the 4EAT; while on 1994 and later models, four-cylinder models use CD4E and V6 models use the 4EAT. The transaxle model number is stamped onto a plate on the transaxle. Refer to *Vehicle identification numbers* at the front of this manual for the location of the plate. **Note:** *These transaxle designations are Ford factory letters and numbers. Mazda uses their own equivalent designations; the Ford 4EAT is the Mazda GF4A-EL and the Ford CD4E is the Mazda LA4A-EL. These conversion codes are helpful when ordering parts.*\n\nBe sure to consult with a dealer parts specialist or other qualified automotive parts representative when ordering replacement transaxle parts.\n\nThe 4EAT/GF4A-EL automatic transaxle uses a single, compact planetary gear while the CD4E/LA4A-EL uses a compound planetary gearset with chain drive and an open differential. Both types of transaxles are equipped with transaxle solenoids that are controlled by the computer. These transaxle actuators (solenoids) are mounted in the valve body.\n\nDue to the complexity of the clutches and the hydraulic control system, and because of the special tools and expertise required to perform an automatic transaxle overhaul, it should not be undertaken by the home mechanic. Therefore, the procedures in this Chapter are limited to general diagnosis, routine maintenance, adjustment and transaxle removal and installation.\n\nIf the transaxle requires major repair work, it should be left to a dealer service department or an automotive or transmission repair shop. You can, however, remove and install the transaxle yourself and save the expense, even if the repair work is done by a transmission shop (but be sure a proper diagnosis has been made before removing the transaxle).\n\n## 2 Diagnosis - general\n\n**Note:** *Automatic transaxle malfunctions may be caused by five general conditions: poor engine performance, improper adjustments, hydraulic malfunctions, mechanical malfunctions or malfunctions in the computer or its signal network. Diagnosis of these problems should always begin with a check of the easily repaired items: fluid level and condition (see Chapter 1), shift control cable adjustment and transaxle range sensor adjustment. Next, perform a road test to determine if the problem has been corrected or if more diagnosis is necessary. If the problem persists after the preliminary tests and corrections are completed, additional diagnosis should be done by a dealer service department or transmission repair shop. Refer to the Troubleshooting section at the front of this manual for information on symptoms of transaxle problems.*\n\n### Preliminary checks\n\n1. Drive the vehicle to warm the transaxle to normal operating temperature.\n2. Check the fluid level as described in Chapter 1:\n   a) If the fluid level is unusually low, add",
+    "verifiedNotes": [
+      "Folio impreso '7B-2' confirmado en la esquina superior izquierda.",
+      "Página completa y 100% legible; se restaura el orden de lectura de 3 columnas y la leyenda de la ilustración 1.2."
+    ]
+  },
+  "correctionReason": "Recuperación de falso negativo y reconstrucción de orden de lectura en 3 columnas más corrección de erratas OCR menores (p. ej. LA4A-EL, cradle, fluid).",
+  "pendingUncertainties": []
+}

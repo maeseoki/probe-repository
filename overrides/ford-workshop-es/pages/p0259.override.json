@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0259",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0259",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 259,
+  "printedPage": "01-20B-20",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:25:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "amended",
+    "notes": "Cotejo de p0259.master.png y p0259.web.webp (ER9977-B, 01-20B-20). Confirmados el fusible MOTOR de 15 A, 40K BK/W al pin 6 y 40S BK/W al pin 1 del monitor 14B056, unidos internamente. Confirmados 952 R/GN al pin 4 y 55A BK a masa desde el pin 5. La barra del conector gris del mazo une los terminales 4 y 5 mientras el conector no esté firmemente enchufado. Se precisa la posición del conector intermedio respecto al empalme con 925A en cada ramal, antes en GB y después en CE.",
+    "timestamp": "2026-11-30T22:30:17.897Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0259.master.png",
+    "corpus/ford-workshop-es/pages/web/p0259.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "01-20B-20",
+    "printedPageConfidence": "inferred",
+    "ocrMeanConfidence": 75.99,
+    "tableIds": [],
+    "figureIds": [],
+    "ocrDefects": [
+      "Falso negativo completo de esquema eléctrico diagnóstico: el diagrama 'ER9977-B' (Esquema Eléctrico — El Testigo del Cojín Neumático no se Enciende) no fue detectado en figureIds ([]).",
+      "Corrupción de fusibles, cables, pines y variantes de mercado en el OCR: 'INDIC 15A' leído como 'INDIOS 454', 'MOTOR 15A' leído como 'MOTORT isa', '40 BK/W' leído como '40 | ekw', '40S BK/W' leído como '408', '41E BK/Y' leído como '41€ | BY', 'CUADRO DE INSTRUMENTOS' leído como 'SLADRO DE INSTRUMENTOS', pin '6A' omitido y '12B' desubicado, variantes de mercado 'GB' y 'CE' completamente omitidas, y derivaciones '952 / 952A / 925A / 925 R/GN' desordenadas y corrompidas ('w/GN', 'RGN', 'bono] ys', 'UCGONECTOR').",
+      "En el texto del pie del esquema 'ER9977-B', el OCR introdujo artefactos ('a MIENTRAS') y fragmentó los dos bloques lógicos internos del Monitor de Diagnosis 14B056."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-20B-20",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "anomalies": [
+      "omitted_figure",
+      "electrical_schematic"
+    ],
+    "markdown": "## Cojín Neumático (`01-20B-20`)\n\n### Esquema Eléctrico — El Testigo del Cojín Neumático no se Enciende *(Ref. `ER9977-B` — recuperado visualmente)*\n\n> **Aplicabilidad explícita impresa**: **Ford Probe**, sistema **Cojín Neumático** (Airbag / SRS), edición de manual **12/93** (`01-20B-20`). Separa explícitamente las variantes de mercado europeas **`GB`** (Gran Bretaña) vs **`CE`** (Europa Continental) en el ramal del testigo hacia el conector de diagnóstico. No especifica distinción de motor (2,0L vs 2,5L) ni equivalencias **Mazda 626/MX-6** en esta página.\n\n#### 1. Alimentación y fusibles\n\n- **`CON CORRIENTE EN ON O ARRANQUE`** -> **`CAJA INTERIOR UNION DE FUSIBLES 14A068`**:\n  - Fusible **`INDIC 15A`** -> cable **`41E` (`BK/Y`)** -> **`CUADRO DE INSTRUMENTOS`** -> **`TESTIGO DEL COJIN NEUMATICO`**, pin **`6A`**.\n  - Fusible **`MOTOR 15A`** -> cable **`40` (`BK/W`)** -> empalme hacia:\n    - **`40K` (`BK/W`)** -> conector intermedio -> **`MONITOR DE DIAGNOSIS DEL COJIN NEUMATICO 14B056`**, pin **`6`** (alimentación a `CIRCUITO AUTOMATICO DEL TESTIGO` y `ORDENADOR`).\n    - **`40S` (`BK/W`)** -> conector intermedio -> **`MONITOR DE DIAGNOSIS DEL COJIN NEUMATICO 14B056`**, pin **`1`** (unido internamente a la línea del pin `6` hacia `CIRCUITO AUTOMATICO DEL TESTIGO`).\n\n#### 2. Tabla completa de circuitos, cables, pines y variantes `GB` vs `CE` (`ER9977-B`)\n\n| Circuito | Color | Origen | Destino | Variante / Notas |\n| --- | --- | --- | --- | --- |\n| `41E` | `BK/Y` | `CAJA INTERIOR UNION DE FUSIBLES 14A068` (fusible `INDIC 15A`, con corriente en ON o arranque) | `CUADRO DE INSTRUMENTOS` -> `TESTIGO DEL COJIN NEUMATICO`, pin **`6A`** | Alimentación de la lámpara testigo |\n| `40` | `BK/W` | `CAJA INTERIOR UNION DE FUSIBLES 14A068` (fusible `MOTOR 15A`, con corriente en ON o arranque) | Empalme hacia `40K` y `40S` | Alimentación principal del monitor `14B056` |\n| `40K` | `BK/W` | Empalme en `40` (`BK/W`) | `MONITOR DE DIAGNOSIS DEL COJIN NEUMATICO 14B056`, pin **`6`** (vía conector) | Alimentación a `CIRCUITO AUTOMATICO DEL TESTIGO` y `ORDENADOR` |\n| `40S` | `BK/W` | Empalme en `40` (`BK/W`) | `MONITOR DE DIAGNOSIS DEL COJIN NEUMATICO 14B056`, pin **`1`** (vía conector) | Alimentación a `CIRCUITO AUTOMATICO DEL TESTIGO` (unido a pin `6`) |\n| `952` | `R/GN` | `TESTIGO DEL COJIN NEUMATICO`, pin **`12B`** | Bifurcación según variante de mercado **`GB`** o **`CE`** | Salida del testigo del cuadro |\n| `952A` -> `952` | `R/GN` | Variante **`GB`** (desde `952` del testigo) | Conector intermedio -> `952A` -> empalme con `925A` -> tramo `952` hacia el conector común del pin **`4`** | **Solo variante `GB`** |\n| `925A` | `R/GN` | Empalme en `952A` (`R/GN`), variante **`GB`** | **`CONECTOR DEL ORDENADOR`** (vía conector `925A` -> `925A`) | **Solo variante `GB`** |\n| `952A` -> `952` | `R/GN` | Variante **`CE`** (desde `952` del testigo) | `952A` -> empalme con `925A` -> conector intermedio -> tramo `952` hacia el conector común del pin **`4`** | **Solo variante `CE`** |\n| `925A` -> `925` | `R/GN` | Empalme en `952A` (`R/GN`), variante **`CE`** | Conector (`925A` -> `925` `R/GN`) -> **`CONECTOR DEL ENLACE DE DATOS`** (DLC) | **Solo variante `CE`** |\n| `952` *(tramo común)* | `R/GN` | Ramal aplicable (`GB` o `CE`), a través del conector común | `MONITOR DE DIAGNOSIS DEL COJIN NEUMATICO 14B056`, pin **`4`** y **`BARRA DE CORTOCIRCUITAR`** | Línea excitada a masa para encender el testigo |\n| `55A` | `BK` | `MONITOR DE DIAGNOSIS DEL COJIN NEUMATICO 14B056`, pin **`5`** y **`BARRA DE CORTOCIRCUITAR`** | **`CLIP DE MASA DEL CONECTOR CONJUNTO`** -> masa de chasis | Retorno de masa del monitor y del puente de seguridad |\n\n#### 3. Lógica interna del `MONITOR DE DIAGNOSIS DEL COJIN NEUMATICO 14B056`\n\n- **`CIRCUITO AUTOMATICO DEL TESTIGO`**:\n  > *SI EL INTERRUPTOR DE ENCENDIDO ESTA EN ON Y NO HAY REACCION DEL ORDENADOR, ENCENDER ENTONCES CONTINUAMENTE EL ACTIVADOR DEL TESTIGO.*\n- **`ORDENADOR`**:\n  > *SI EL INTERRUPTOR DE ENCENDIDO ESTA EN ON, SE ENCIENDE ENTONCES EL CIRCUITO EXCITADOR DEL TESTIGO DURANTE SEIS SEGUNDOS LUEGO SE SEÑALAN LOS CODIGOS DE AVERIA, SI LOS HAY.*\n- **`CIRCUITO EXCITADOR DEL TESTIGO DE ESTADO SOLIDO`**: etapa conmutadora interna entre los terminales **`4`** y **`5`**, comandada tanto por el `CIRCUITO AUTOMATICO DEL TESTIGO` como por el `ORDENADOR`.\n\n#### 4. Nota diagnóstica sobre la `BARRA DE CORTOCIRCUITAR` (puente en conector gris)\n\n> *OBSERVAR EL PUENTE EN EL CONECTOR GRIS DEL MAZO DE CABLES DEL MONITOR DE DIAGNOSTICO. ESTE PUENTE INTERCONECTA LOS TERMINALES 4 Y 5 MIENTRAS EL CONECTOR NO ESTE FIRMEMENTE ENCHUFADO EN EL CONECTOR DEL MONITOR DE DIAGNOSTICO. CUANDO LOS TERMI. 4 Y 5 ESTAN INTERCONECTADOS EL TESTIGO DEL COJIN NEUMATICO, ESTARA ENCENDIDO CONTINUAMENTE.*\n\n*Pie de página: 01-20B-20 · Probe · 12/93*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/ford-workshop-es/pages/p0259.master.png (con recorte ampliado de la zona central): folio impreso '01-20B-20', encabezado 'Cojín Neumático', pie 'Probe 12/93' y referencia 'ER9977-B'.",
+      "Recuperado íntegramente el esquema eléctrico diagnóstico omitido ER9977-B: caja interior unión de fusibles 14A068 (INDIC 15A y MOTOR 15A), testigo del cuadro (pines 6A y 12B), Monitor de Diagnosis 14B056 (pines 6, 1, 4 y 5), barra de cortocircuitar entre terminales 4 y 5 y clip de masa 55A BK.",
+      "Restaurada la separación explícita de variantes de mercado 'GB' (925A R/GN -> CONECTOR DEL ORDENADOR) frente a 'CE' (925A -> 925 R/GN -> CONECTOR DEL ENLACE DE DATOS), totalmente omitida por el OCR."
+    ]
+  },
+  "correctionReason": "Verificación del folio 01-20B-20 (Ford Probe Cojín Neumático, 12/93) y recuperación íntegra del esquema eléctrico diagnóstico ER9977-B, incluidos fusibles 14A068, pines del monitor 14B056 (1, 4, 5, 6), variantes de mercado GB vs CE, lógica de autodiagnóstico de 6 segundos y nota de la barra de cortocircuitar.",
+  "pendingUncertainties": [
+    "El esquema eléctrico ER9977-B no cuenta aún con un FigureRecord dedicado en corpus/ford-workshop-es/figures/ (figureIds=[]); toda su información de circuitos, variantes GB/CE y notas diagnósticas queda estructurada en este page override."
+  ]
+}

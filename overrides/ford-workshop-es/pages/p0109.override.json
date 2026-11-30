@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0109",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0109",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 109,
+  "printedPage": "01-10-4",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:58:30Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0109.master.png",
+    "corpus/ford-workshop-es/pages/web/p0109.web.webp"
+  ],
+  "originalExtractedContent": {
+    "ocrMeanConfidence": 94.19,
+    "printedPage": "01-10-4",
+    "ocrDefects": [
+      "Orden de lectura mezclado entre pasos 2-3 (izquierda) y 4-5 (derecha).",
+      "Errores menores de OCR: 'Sise' -> 'Si se', 'Sida' -> 'Si la', 'e' por viñetas.",
+      "Tabla CUADRO DE INSPECCION VISUAL truncada y desalineada en tbl_ford-workshop-es_p0109-01.json."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-10-4",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "*Encabezado: Asientos y Guías*\n\n## Inspección del Sistema — Sistema de Apoyo Lumbar/Lateral del Respaldo\n\n1. Inspeccionar visualmente los componentes del sistema de apoyo lumbar y lateral del respaldo\n\n### CUADRO DE INSPECCION VISUAL\n\n| Mecánica | Electricidad |\n| :--- | :--- |\n| - Tuberías y tubos flexibles dañados<br>- Recorrido del tubo de aire flexible incorrecto<br>- Bolsas neumáticas de los apoyos lumbar/laterales dañadas<br>- Interruptor de control de los apoyos lumbar/laterales averiado | - Fusible fundido:<br>  — 30A CIERRE DE PUERTAS<br>- Conexiones flojas o corroídas<br>- Cableado dañado<br>- Interruptores averiados<br>- Motor dañado |\n\n2. Comprobar el cableado por si hubieran señales obvias de cortocircuitos, aberturas, malas conexiones o daños en general.\n3. Verificar que el sistema de soporte lumbar y lateral no tenga tuberías y/o tubos flexibles desconectados, torcidos o averiados. Determinar que las bolsas neumáticas del soporte lumbar y/o lateral no tengan fugas o averías.\n4. Si se descubre una causa obvia del mal funcionamiento, corregir el defecto (si es posible) antes de continuar.\n5. Si la causa no es evidente a simple vista, determinar el problema y pasar al siguiente cuadro de diagnosis.\n\n## Cuadro de Diagnosis — Sistema de los Apoyos Lumbar/Lateral del Respaldo\n\n### CUADRO DE DIAGNOSIS\n\n| ANOMALIA | CAUSA POSIBLE | MEDIDA A TOMAR |\n| :--- | :--- | :--- |\n| - El soporte lumbar/lateral no funciona | - Fusible.<br>- Circuito.<br>- Interruptor del soporte lumbar/lateral.<br>- Bomba del motor del soporte lumbar/lateral. | - PASAR a PS1. |\n| - La bolsa o bolsas neumáticas del soporte lumbar/lateral no se inflan | - Conexiones del tubo de aire flexible flojas.<br>- Tuberías o tubos de aire flexibles averiados (con fugas).<br>- Tuberías o tubos flexibles torcidos.<br>- Interruptor del soporte lumbar/lateral desgastado o averiado.<br>- Bolsas neumáticas del soporte lumbar/lateral desgastadas o averiadas (con fugas).<br>- Bomba del motor del soporte lumbar/lateral desgastada o averiada. | - APRETAR todas las conexiones del tubo de aire flexible.<br>- REPARAR O SUSTITUIR las tuberías o los tubos de aire flexibles.<br>- Corregir el recorrido de las tuberías y tubos de aire flexibles.<br>- SUSTITUIR el interruptor del soporte lumbar/lateral.<br>- SUSTITUIR la bolsa o bolsas neumáticas del soporte lumbar/lateral.<br>- SUSTITUIR la bomba del motor del soporte lumbar/lateral. |\n\n*Pie de página: 01-10-4 — Probe — 12/93*",
+    "verifiedNotes": [
+      "Folio impreso verificado visualmente en el pie izquierdo: '01-10-4' (pie central 'Probe', pie derecho '12/93').",
+      "La página es completamente legible sin zonas dañadas; se corrige el orden de lectura de los pasos 2-5 y se reconstruyen ambas tablas."
+    ]
+  },
+  "correctionReason": "Verificación visual del folio '01-10-4', corrección de orden de lectura en dos columnas (pasos 2-5) y reconstrucción íntegra de CUADRO DE INSPECCION VISUAL y CUADRO DE DIAGNOSIS.",
+  "pendingUncertainties": []
+}

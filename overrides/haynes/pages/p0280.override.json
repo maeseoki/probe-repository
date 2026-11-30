@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0280",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0280",
+  "sourceId": "haynes",
+  "physicalPage": 280,
+  "printedPage": "12-24",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:24:38.372Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0280.master.png y p0280.web.webp: folio 12-24, pie «Starting and charging systems - 1993 through 1997 models (2 of 2)» y rótulo «CHARGING CIRCUIT» confirmados. Verificados batería (+ BLK al MAIN FUSE BLOCK; - NCA a masa), MAIN FUSE 100A, IG KEY FUSE 40A (salida BLK al IGNITION SWITCH, contactos ON y START unidos a BLK/WHT), EGI INJ FUSE 30A (desde lado batería de MAIN FUSE por WHT/GRN al alternador), doble conductor BLK paralelo del nodo post-MAIN FUSE al mismo terminal del alternador, METER FUSE 8 15A en JOINT BOX, salida BLK/YEL a CHARGE INDICATOR (con diodo en serie dentro de INSTRUMENT CLUSTER) y retorno WHT/BLK al alternador con masa propia.",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0280.web.webp",
+    "corpus/haynes/pages/p0280.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "printedPageConfidence": "unknown",
+    "ocrTxtPath": "corpus/haynes/raw/p0280.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "12-24",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "figureIds": [
+      "fig:haynes:p0280-01"
+    ],
+    "markdown": "## Circuito de carga, modelos 1993–1997 (2 de 2)\n\nHaynes, capítulo 12, folio 12-24. El pie agrupa 1993, 1994 y 1995–1997 en una sola lámina. El esquema comparte ese alcance y no rotula ramas separadas por marca, cilindrada o transmisión. La lámina de 1998 en adelante tiene otro alcance.\n\n- El positivo de batería llega por BLK al bloque principal de fusibles. El negativo va a masa por la línea NCA, según el rótulo impreso. El alternador también tiene símbolo de masa.\n- En el bloque principal, MAIN FUSE de 100 A enlaza la alimentación de batería con el nodo del que salen dos conductores BLK al mismo punto del alternador y la alimentación de IG KEY FUSE de 40 A. La salida de ese último fusible llega por BLK al interruptor de encendido.\n- Desde el lado de batería de MAIN FUSE sale otra rama, a través de EGI INJ FUSE de 30 A, que llega al alternador por WHT/GRN.\n- Los contactos ON y START del interruptor salen por BLK/WHT hacia METER FUSE 8 de 15 A, en la caja de conexiones. Desde el fusible, BLK/YEL va al testigo de carga del cuadro y WHT/BLK une la salida del testigo al alternador."
+  },
+  "correctionReason": "Recuperación del folio impreso omitido y reconstrucción del circuito de carga a partir de las conexiones y rótulos de la figura.",
+  "pendingUncertainties": []
+}

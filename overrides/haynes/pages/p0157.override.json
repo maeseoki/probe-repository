@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0157",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0157",
+  "sourceId": "haynes",
+  "physicalPage": 157,
+  "printedPage": "6-3",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:19:38.649Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0157.web.webp",
+    "corpus/haynes/pages/p0157.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "6-3",
+    "printedPageConfidence": "verified",
+    "ocrTxtPath": "corpus/haynes/raw/p0157.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "6-3",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "## On-board diagnostics and trouble codes\n\n### Diagnostic tools\n\nFigures 2.1 and 2.2 (fig:haynes:p0157-01) show a digital multimeter and examples of handheld scanners (Actron Scantool and AutoXray XP240). The text calls for a high-impedance digital meter for fuel-injection and emissions circuit tests and describes a meter input resistance of 10 megohms. Scanner and cartridge selection depends on the vehicle year, make and model. OBD-II requires a compatible scanner.\n\n### OBD-I on 1995 and earlier models\n\nThe ECM stores fault codes and signals faults through the CHECK ENGINE lamp. The lamp illuminates during the key-on bulb check and normally goes out after starting. The diagnostic connector is near the battery on the driver's side inner fender. Haynes shows two connector layouts. Positions below follow the orientation of the drawings.\n\n| Illustration and applicability | STI (self-test input) | GND (self-test ground) | STO (self-test output) |\n| --- | --- | --- | --- |\n| 2.6a (fig:haynes:p0157-02), four-cylinder models with automatic transaxle, three-digit codes | Upper cavity of the separate two-position connector drawn to the right | Left cavity of the two in the upper row of the main connector | Second cavity from the left in the lower row of four |\n| 2.6b (fig:haynes:p0157-03), two-digit codes | Left cavity of the right-hand pair in the top row | Leftmost cavity of the row immediately below the top pairs | Left cavity of the left-hand pair in the top row |\n\nBoth illustrations show access to self-test by bridging STI and GND. The text gives the option of monitoring STO relative to battery ground with an analog voltmeter or 12 V test light, in addition to reading the CHECK ENGINE lamp.\n\nThe manual specifies battery voltage above 11 V, transmission in Neutral, accessories off, throttle closed and engine at normal operating temperature. For reading the codes, turn the ignition ON with the engine stopped. With no stored codes, the lamp lights briefly and goes out. For the flash pattern described on the page, long flashes indicate the leading digit and short flashes the following digit. The example is code 34, with three long flashes, a pause and four short flashes. A single-digit code uses short flashes. The following tables in the manual identify the circuits or systems associated with the codes."
+  },
+  "correctionReason": "The page images resolve the terminal positions and distinguish the three-digit and two-digit OBD-I connector illustrations.",
+  "pendingUncertainties": []
+}

@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0274-03",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0274-03",
+  "sourceId": "haynes",
+  "physicalPage": 274,
+  "printedPage": "12-18",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:00:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "Cotejadas las seis filas de tensión de 24.12b y las ocho de continuidad de 24.12c. El PNG maestro de página muestra el conector Mazda 626 con K, I, muesca, E, C y A arriba, y L, J, H, hueco, D y B abajo. Las etiquetas de variante y método concuerdan con los pies impresos.",
+    "timestamp": "2026-11-30T22:09:02.278Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0274.master.png",
+    "corpus/haynes/figures/assets/fig_haynes_p0274-03.master.png"
+  ],
+  "originalExtractedContent": {
+    "title": "SWITCH POSITION AT TERMINAL SWITCH POSITION posal oli (haynes p.PDF 274)",
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      ["Left switch, Up", "Gree/biue wire"],
+      ["Dae oven: Dow", "Red/blue wire"],
+      ["Right switch, Down ne switch,", "Red/white wire"],
+      ["--- Bloque 2 ---", ""],
+      ["Diivers, Down", "AandJ, Hand l"],
+      ["Driver's, Up", "AandL, Hand"],
+      ["Passenger's, Up", "Aand 0, B and H"],
+      ["Lane Com", "‘Aand|, Kandi"],
+      ["Left rear, Up", "‘Aand K, fand H"],
+      ["Right rear, Down", "And C, & and H"]
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "title": "Main power window switch tests — Ford Probe (24.12b) vs 1997 and earlier Mazda 626 (24.12c) [variantes separadas] (haynes p.12-18)",
+    "columns": [
+      "Variant / Figure",
+      "Test Method",
+      "Switch Position",
+      "Voltage at Terminal / Continuity Between"
+    ],
+    "rows": [
+      [
+        "Ford Probe (24.12b)",
+        "Backprobe voltage only (DO NOT use ohmmeter; solid-state switch, see 24.12a)",
+        "Left switch, Up",
+        "Green/blue wire"
+      ],
+      [
+        "Ford Probe (24.12b)",
+        "Backprobe voltage only (DO NOT use ohmmeter; solid-state switch, see 24.12a)",
+        "Left switch, Down",
+        "Red/blue wire"
+      ],
+      [
+        "Ford Probe (24.12b)",
+        "Backprobe voltage only (DO NOT use ohmmeter; solid-state switch, see 24.12a)",
+        "Left switch, One-touch, Down",
+        "Red/blue wire"
+      ],
+      [
+        "Ford Probe (24.12b)",
+        "Backprobe voltage only (DO NOT use ohmmeter; solid-state switch, see 24.12a)",
+        "Right switch, Up",
+        "Green/white wire"
+      ],
+      [
+        "Ford Probe (24.12b)",
+        "Backprobe voltage only (DO NOT use ohmmeter; solid-state switch, see 24.12a)",
+        "Right switch, Down",
+        "Red/white wire"
+      ],
+      [
+        "Ford Probe (24.12b)",
+        "Backprobe voltage only (DO NOT use ohmmeter; solid-state switch, see 24.12a)",
+        "Right switch, One-touch, Down",
+        "Red/white wire"
+      ],
+      [
+        "Mazda 626 (1997 and earlier, 24.12c) — NOT Ford Probe",
+        "Continuity with switch removed (connector top: K, I, [notch], E, C, A; bottom: L, J, H, [gap], D, B)",
+        "Driver's, Down",
+        "A and J, H and L"
+      ],
+      [
+        "Mazda 626 (1997 and earlier, 24.12c) — NOT Ford Probe",
+        "Continuity with switch removed",
+        "Driver's, Up",
+        "A and L, H and J"
+      ],
+      [
+        "Mazda 626 (1997 and earlier, 24.12c) — NOT Ford Probe",
+        "Continuity with switch removed",
+        "Passenger's, Down",
+        "A and B, D and H"
+      ],
+      [
+        "Mazda 626 (1997 and earlier, 24.12c) — NOT Ford Probe",
+        "Continuity with switch removed",
+        "Passenger's, Up",
+        "A and D, B and H"
+      ],
+      [
+        "Mazda 626 (1997 and earlier, 24.12c) — NOT Ford Probe",
+        "Continuity with switch removed",
+        "Left rear, Down",
+        "A and I, K and H"
+      ],
+      [
+        "Mazda 626 (1997 and earlier, 24.12c) — NOT Ford Probe",
+        "Continuity with switch removed",
+        "Left rear, Up",
+        "A and K, I and H"
+      ],
+      [
+        "Mazda 626 (1997 and earlier, 24.12c) — NOT Ford Probe",
+        "Continuity with switch removed",
+        "Right rear, Down",
+        "A and C, E and H"
+      ],
+      [
+        "Mazda 626 (1997 and earlier, 24.12c) — NOT Ford Probe",
+        "Continuity with switch removed",
+        "Right rear, Up",
+        "A and E, C and H"
+      ]
+    ],
+    "notes": "fig_haynes_p0274-03 abarca en un único recorte las dos tablas paralelas 24.12b (Ford Probe, tensión en terminales por backprobe) y 24.12c (Mazda 626 ≤1997, continuidad con interruptor desmontado). Cada fila incluye etiqueta explícita de variante y método para impedir mezcla entre Ford Probe y Mazda 626; ver tablas independientes en overrides/haynes/pages/p0274.override.json."
+  },
+  "correctionReason": "Reconstrucción visual completa de las dos tablas paralelas 24.12b (Ford Probe) y 24.12c (Mazda 626 ≤1997) capturadas en fig:haynes:p0274-03, con separación estricta de variantes y corrección de todas las corrupciones OCR.",
+  "pendingUncertainties": []
+}

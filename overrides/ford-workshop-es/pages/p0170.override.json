@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0170",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0170",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 170,
+  "printedPage": "01-16A-3",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:03:10.053Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0170.master.png",
+    "corpus/ford-workshop-es/pages/web/p0170.web.webp",
+    "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0170-01.master.png",
+    "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0170-02.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "01-16A-3",
+    "printedPageConfidence": "inferred",
+    "ocrTxtPath": "corpus/ford-workshop-es/raw/p0170.ocr.txt",
+    "ocrExcerpts": [
+      "204 1",
+      "71D pP BL",
+      "127 | BL/BK",
+      "126 AR",
+      "125 | BL/W"
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-16A-3",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "verifiedNotes": [
+      "El pie impreso indica 01-16A-3. La referencia del esquema completo es PA19672-A.",
+      "El fusible está rotulado 20A. Se cotejaron los códigos 71 BL, 71D BL, 127 BL/BK, 126 R y 125 BL/W en la página y los recortes de figura."
+    ],
+    "markdown": "## Diagnosis y pruebas del limpiaparabrisas delantero\n\nEsquema PA19672-A. El fusible LIMPIAPARABRISAS de 20 A está en la caja interior de fusibles y recibe corriente en ACC. o marcha.\n\n| Circuito | Color | Tramo del esquema |\n| --- | --- | --- |\n| 71 | BL | Del fusible al empalme y de ahí al interruptor de combinación |\n| 71D | BL | Derivación del empalme al contacto de reposo del motor |\n| 127 | BL/BK | Entre el relé de intervalo y el contacto de reposo del motor |\n| 126 | R | Del contacto HI al motor |\n| 125 | BL/W | Del contacto LO al motor |\n\nEl interruptor de combinación muestra las posiciones OFF, INT, LO y HI, los contactos MIST y el relé de intervalo. En el motor aparece el contacto rotulado REPOSO y los símbolos de masa. Los números de la tabla son rótulos de circuito."
+  },
+  "correctionReason": "Recuperación de la intensidad del fusible, los rótulos de conductores y el recorrido entre fusible, mando y motor en el esquema PA19672-A.",
+  "pendingUncertainties": []
+}

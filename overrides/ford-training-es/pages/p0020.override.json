@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0020",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0020",
+  "sourceId": "ford-training-es",
+  "physicalPage": 20,
+  "printedPage": "18",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:21:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "El folio impreso es 18. Las relaciones de 1ra a 5ta son 3.31 : 1, 1.83 : 1, 1.31 : 1, 1.03 : 1 y 0.80 : 1. La marcha atrás es 3.17 : 1 y la transmisión final es 4.39 : 1. Se comprobó la leyenda numerada del 1 al 19 de la Fig. 12.",
+    "timestamp": "2026-11-30T22:27:27.539Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/web/p0020.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "18",
+    "ocrMeanConfidence": 87.92,
+    "notes": "OCR corrompió la tabla de desmultiplicación ('3.31:', '1.83:', '1.31:', '1.03:' con los ': 1' separados, y 'Marcha atrás 3.1731' en lugar de '3.17 : 1'), mezcló los números de la leyenda de Fig. 12 con las etiquetas de la columna derecha y leyó 'Sta' en lugar de '5ta' en los ítems 1 y 18."
+  },
+  "correctedContent": {
+    "printedPage": "18",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "markdown": "# TRANSMISION/EMBRAGUE (Página 18)\n\n## General\n\nComo resultado del rendimiento del motor 2,5 litros V6 24V, se ha modificado la desmultiplicación de la transmisión:\n\n| Velocidad | Relación |\n| :--- | :--- |\n| 1ra. velocidad | 3.31 : 1 |\n| 2da velocidad | 1.83 : 1 |\n| 3ra velocidad | 1.31 : 1 |\n| 4ta. velocidad | 1.03 : 1 |\n| 5ta. velocidad | 0.80 : 1 |\n| Marcha atrás | 3.17 : 1 |\n| Transmisión final | 4.39 : 1 |\n\n## Fig. 12. Transmisión M5\n\n1. 5ta velocidad eje principal\n2. 4ta. velocidad árbol principal\n3. 3ra velocidad árbol principal\n4. 2da velocidad árbol principal\n5. Marcha atrás\n6. Marcha atrás intermedia\n7. 1ra velocidad árbol principal\n8. Plato de apriete del embrague\n9. Arbol primario\n10. Plato del embrague impulsado\n11. Arbol de transmisión delantero\n12. Engranaje recto del diferencial\n13. 1ra velocidad árbol intermedio\n14. Anillo selector con marcha atrás\n15. 2da velocidad árbol intermedio\n16. 3ra velocidad árbol intermedio\n17. 4ta velocidad árbol intermedio\n18. 5ta velocidad árbol intermedio\n19. Anillo selector"
+  },
+  "correctionReason": "Reconstrucción de la tabla de relaciones de transmisión (corrigiendo error numérico OCR '3.1731' -> '3.17 : 1' y reuniendo ': 1' de 1ra-4ta), separación de las dos columnas de la leyenda de Fig. 12 en orden 1-19 y corrección 'Sta' -> '5ta'; folio impreso 18 verificado.",
+  "pendingUncertainties": []
+}

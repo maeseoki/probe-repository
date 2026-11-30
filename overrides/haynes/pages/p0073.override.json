@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0073",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0073",
+  "sourceId": "haynes",
+  "physicalPage": 73,
+  "printedPage": "2A-16",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:18:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0073.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "ocrMeanConfidence": 93.37,
+    "notes": "Folio impreso figuraba como unknown; OCR mezcló pie de foto 16.19 entre pasos 20 y 21 y leyó 'illustrations 16.76 and 16.19' en lugar de '16.16 and 16.19'."
+  },
+  "correctedContent": {
+    "printedPage": "2A-16",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "# Chapter 2 Part A — Four-cylinder engine (Page 2A-16)\n\n## Illustrations\n\n- **16.16** At the top of the transaxle, remove the left mount throughbolt (A) and the bolt (B) and nut (C) at the transaxle to remove the insulator\n- **16.19** On the lower mount, remove the two nuts (A) at the crossmember, then the two bolts at the transaxle (B)\n\n## Left (driver's-side) mounts\n\n*Refer to illustrations 16.16 and 16.19*\n\n### Top mount\n\n16. The driver's-side mount is attached to the chassis and transaxle at the top of the transaxle (see illustration).\n17. With the engine supported, remove the throughbolt, then remove the bolt and nut on top of the transaxle and pull the mount out of its bracket.\n18. Installation is the reverse of removal.\n\n*Note: Tighten the bolts to Specifications only after the powertrain weight is back onto the mounts and the jack is removed. If more than one mount has been replaced, see Final tightening below.*\n\n### Bottom mount\n\n19. The bottom mount connects the transaxle to the longitudinal crossmember under the powertrain (see illustration).\n20. With the powertrain supported, remove the two bolts from the transaxle and the two nuts from the crossmember.\n\n### Final tightening, all mounts\n\n21. To ensure maximum bushing life and prevent excessive noise and vibration, the vehicle should be level and the engine weight should be on the mounts during the final tightening stage. **Note:** *Use thread locking compound on the nuts/bolts. Ensure that the bushings are not twisted or offset. All bolts should be started and hand-tightened before any are torqued to Specifcations.*"
+  },
+  "correctionReason": "Recuperación visual del folio impreso '2A-16', corrección del orden de lectura de 3 columnas y pies de foto 16.16/16.19, y corrección numérica de '16.76' a '16.16'.",
+  "pendingUncertainties": []
+}

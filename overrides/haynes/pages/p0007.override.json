@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0007",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0007",
+  "sourceId": "haynes",
+  "physicalPage": 7,
+  "printedPage": "0-7",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:25:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0007.master.png",
+    "corpus/haynes/pages/web/p0007.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "printedPageConfidence": "unknown",
+    "ocrMeanConfidence": 94.34,
+    "tableIds": [],
+    "figureIds": [],
+    "ocrDefects": [
+      "Folio impreso '0-7' (esquina superior derecha) omitido por completo en la extracción (printedPage: 'unknown').",
+      "Ruptura del orden de lectura multicolumna (3 columnas): el encabezado de sección 'Maintenance techniques, tools and working facilities' fue intercalado en medio de la frase de 'Authorized dealer parts department:' entre la columna 2 ('This is the best source for parts which are') y la columna 3 ('unique to the vehicle...').",
+      "Erratas OCR: '‘transmission' (-> 'transmission'), '\\f the vehicle' (-> 'If the vehicle'), 'var- / fous' (-> 'various'), 'tepair' (-> 'repair'), 'Screws' (-> 'screws'), '‘should' (-> 'should'), 'trying to.' (-> 'trying to'), '{fa bolt' (-> 'If a bolt'), 'new ones, Never' (-> 'new ones. Never'), 'Fer a number' (-> 'For a number'), 'boits' (-> 'bolts') y particiones con guion de fin de línea.",
+      "Verificación de falso negativo: el tercio superior en blanco de la página no contiene figuras ni tablas omitidas (solo ligera transparencia del reverso de la hoja); figureIds=[] y tableIds=[] se confirman correctos."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "0-7",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "anomalies": [
+      "multi_column_layout",
+      "missing_printed_page_in_ocr"
+    ],
+    "markdown": "## 0-7 — Buying parts / Maintenance techniques, tools and working facilities\n\n> **Nota de aplicabilidad**: Sección introductoria general aplicable a todos los modelos cubiertos por el manual Haynes (**Ford Probe**, **Mazda 626** y **MX-6**); esta página no introduce distinciones entre Probe vs Mazda 626/MX-6 ni entre años de modelo (`1993` vs `1994+`).\n\n### Buying parts\n\nReplacement parts are available from many sources, which generally fall into one of two categories - authorized dealer parts departments and independent retail auto parts stores. Our advice concerning these parts is as follows:\n\n- **Retail auto parts stores:** Good auto parts stores will stock frequently needed components which wear out relatively fast, such as clutch components, exhaust systems, brake parts, tune-up parts, etc. These stores often supply new or reconditioned parts on an exchange basis, which can save a considerable amount of money. Discount auto parts stores are often very good places to buy materials and parts needed for general vehicle maintenance such as oil, grease, filters, spark plugs, belts, touch-up paint, bulbs, etc. They also usually sell tools and general accessories, have convenient hours, charge lower prices and can often be found not far from home.\n- **Authorized dealer parts department:** This is the best source for parts which are unique to the vehicle and not generally available elsewhere (such as major engine parts, transmission parts, trim pieces, etc.).\n- **Warranty information:** If the vehicle is still covered under warranty, be sure that any replacement parts purchased - regardless of the source - do not invalidate the warranty!\n\nTo be sure of obtaining the correct parts, have engine and chassis numbers available and, if possible, take the old parts along for positive identification.\n\n---\n\n### Maintenance techniques, tools and working facilities\n\n#### Maintenance techniques\n\nThere are a number of techniques involved in maintenance and repair that will be referred to throughout this manual. Application of these techniques will enable the home mechanic to be more efficient, better organized and capable of performing the various tasks properly, which will ensure that the repair job is thorough and complete.\n\n##### Fasteners\n\nFasteners are nuts, bolts, studs and screws used to hold two or more parts together. There are a few things to keep in mind when working with fasteners. Almost all of them use a locking device of some type, either a lockwasher, locknut, locking tab or thread adhesive. All threaded fasteners should be clean and straight, with undamaged threads and undamaged corners on the hex head where the wrench fits. Develop the habit of replacing all damaged nuts and bolts with new ones. Special locknuts with nylon or fiber inserts can only be used once. If they are removed, they lose their locking ability and must be replaced with new ones.\n\nRusted nuts and bolts should be treated with a penetrating fluid to ease removal and prevent breakage. Some mechanics use turpentine in a spout-type oil can, which works quite well. After applying the rust penetrant, let it work for a few minutes before trying to loosen the nut or bolt. Badly rusted fasteners may have to be chiseled or sawed off or removed with a special nut breaker, available at tool stores.\n\nIf a bolt or stud breaks off in an assembly, it can be drilled and removed with a special tool commonly available for this purpose. Most automotive machine shops can perform this task, as well as other repair procedures, such as the repair of threaded holes that have been stripped out.\n\nFlat washers and lockwashers, when removed from an assembly, should always be replaced exactly as removed. Replace any damaged washers with new ones. Never use a lockwasher on any soft metal surface (such as aluminum), thin sheet metal or plastic.\n\n##### Fastener sizes\n\nFor a number of reasons, automobile manufacturers are making wider and wider use of metric fasteners. Therefore, it is important to be able to tell the difference between standard (sometimes called U.S. or SAE) and metric hardware, since they cannot be interchanged.\n\nAll bolts, whether standard or metric, are sized according to diameter, thread pitch and *(continúa en página 0-8)*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/haynes/pages/p0007.master.png: folio impreso '0-7' en la esquina superior derecha.",
+      "Confirmado que no existen figuras ni tablas omitidas en esta página (la zona superior en blanco solo presenta leve transparencia del reverso de la hoja).",
+      "Restaurado el orden de lectura de las dos secciones en 3 columnas ('Buying parts' completa antes de 'Maintenance techniques, tools and working facilities') y corregidas todas las erratas OCR ('\\f'->'If', 'var-fous'->'various', 'tepair'->'repair', '{fa'->'If a', 'Fer'->'For', 'boits'->'bolts')."
+    ]
+  },
+  "correctionReason": "Recuperación del folio impreso '0-7' (antes 'unknown'), corrección de la intercalación de encabezados en el diseño de 3 columnas, limpieza de erratas OCR y verificación visual de ausencia real de figuras/tablas en la página.",
+  "pendingUncertainties": []
+}

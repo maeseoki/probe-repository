@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0274",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0274",
+  "sourceId": "haynes",
+  "physicalPage": 274,
+  "printedPage": "12-18",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:00:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "El PNG maestro confirma el folio 12-18 y la separación de las pruebas. Las figuras 24.12a y 24.12b indican comprobar tensión por la parte trasera del conector del Probe con voltímetro o lámpara de pruebas y advierten contra el uso del óhmetro en el interruptor de estado sólido. La figura 24.12c asigna la prueba de continuidad con el interruptor desmontado y el conector de diez terminales al Mazda 626 de 1997 y anteriores. Coinciden las seis filas del Probe, las ocho del Mazda y el orden de los terminales.",
+    "timestamp": "2026-11-30T22:09:02.278Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0274.master.png",
+    "corpus/haynes/pages/web/p0274.web.webp",
+    "corpus/haynes/figures/assets/fig_haynes_p0274-01.master.png",
+    "corpus/haynes/figures/assets/fig_haynes_p0274-02.master.png",
+    "corpus/haynes/figures/assets/fig_haynes_p0274-03.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "ocrDefects": [
+      "Folio impreso '12-18' figuraba como 'unknown' en p0274.json.",
+      "Los pies de foto 23.25 y 24.12a estaban entremezclados en el OCR crudo y en el título de fig:haynes:p0274-01.",
+      "El OCR mezcló las dos tablas inferiores paralelas de variantes incompatibles (24.12b Ford Probe y 24.12c Mazda 626 ≤1997) en líneas entrelazadas con corrupción grave ('Gree/biue', 'Dae oven: Dow', 'posal oli', 'Diivers', 'Aand 0', 'Lane Com', 'Aand|, Kandi', 'And C, & and H').",
+      "Errores OCR menores en el cuerpo: '24.12¢ and 24,12' (-> '24.12c and 24.12d'), 'électric', 'contro!', 'fs inoperative'."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "12-18",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "anomalies": [
+      "multi_column_layout",
+      "interleaved_figures",
+      "multi_block_table"
+    ],
+    "markdown": "## 12-18 — Chapter 12 Chassis electrical system\n\n### Figuras superiores\n\n- **23.25** *(fig:haynes:p0274-01)*: Remove the clip (A), obtain 3 mm of clearance at point (B) and reinsert the clip.\n- **24.12a (Ford Probe models)** *(fig:haynes:p0274-02)*: On Probe models, the driver's power window switch contains solid state circuitry — **DO NOT use an ohmmeter** *(impreso literalmente «and ohmmeter»)* to check for continuity; instead backprobe the connector with a voltmeter or test light and check for power at the wire terminals indicated in the accompanying chart (`24.12b`) with the switch in the indicated positions.\n\n---\n\n### Cable adjustment\n\n*Refer to illustration 23.25*\n\n25. Use pliers to remove the clip from the cable at the actuator end, in the engine compartment **(see illustration)**.\n26. Pull the cable toward the actuator while observing the throttle linkage at the throttle body. Pull until any slack is just removed. Allow the cable to come back toward the actuator until there is 3 mm (0.120-inch) freeplay, then insert the clip.\n\n---\n\n### 24 Power window system - description and check\n\n*Refer to illustrations 24.12a, 24.12b, 24.12c and 24.12d*\n\n1. The power window system operates electric motors, mounted in the doors, which lower and raise the windows. The system consists of the control switches, the motors, regulators, glass mechanisms and associated wiring.\n2. The power windows can be lowered and raised from the master control switch by the driver or by remote switches located at the individual windows. Each window has a separate motor which is reversible. The position of the control switch determines the polarity and therefore the direction of operation.\n3. The circuit is protected by a fuse and a circuit breaker. Each motor is also equipped with an internal circuit breaker; this prevents one stuck window from disabling the whole system.\n4. The power window system will only operate when the ignition switch is On. In addition, many models have a window lockout switch at the master control switch which, when activated, disables the switches at the rear windows and, sometimes, the switch at the passenger's window also. Always check these items before troubleshooting a window problem.\n5. These procedures are general in nature, so if you can't find the problem using them, take the vehicle to a dealer service department or other properly equipped repair facility.\n6. If the power windows won't operate, always check the fuse and circuit breaker first.\n7. If only the rear windows are inoperative, or if the windows only operate from the master control switch, check the rear window lockout switch for continuity in the unlocked position. Replace it if it doesn't have continuity.\n8. Check the wiring between the switches and fuse panel for continuity. Repair the wiring, if necessary.\n9. If only one window is inoperative from the master control switch, try the other control switch at the window. **Note:** *This doesn't apply to the drivers door window.*\n10. If the same window works from one switch, but not the other, check the switch for continuity.\n11. If the switch tests OK, check for a short or open in the circuit between the affected switch and the window motor.\n12. If one window is inoperative from both switches, remove the trim panel from the affected door and check for voltage at the *(continúa en la página siguiente)*.\n\n---\n\n### Variante A — Ford Probe (`24.12a` y `24.12b`)\n\n> **Advertencia específica Ford Probe (`24.12a`)**: El interruptor principal del elevalunas del conductor contiene circuitería de estado sólido. **NO usar óhmetro** para comprobar continuidad; realizar medida de tensión por la parte trasera del conector (*backprobe*) con voltímetro o lámpara de pruebas según la tabla `24.12b`.\n\n#### 24.12b Main power window switch tests - Probe models *(61042-12-24.12b HAYNES)*\n\n| SWITCH POSITION | VOLTAGE AT TERMINAL |\n| --- | --- |\n| Left switch, Up | Green/blue wire |\n| Left switch, Down | Red/blue wire |\n| Left switch, One-touch, Down | Red/blue wire |\n| Right switch, Up | Green/white wire |\n| Right switch, Down | Red/white wire |\n| Right switch, One-touch, Down | Red/white wire |\n\n---\n\n### Variante B — Mazda 626 (1997 y anteriores) (`24.12c`) — NO aplicable a Ford Probe\n\n#### 24.12c Main power window switch terminal identification and continuity table - 1997 and earlier Mazda 626 models *(61042-12-24.12c HAYNES)*\n\n*Procedimiento (Mazda 626 ≤1997): remove the switch and check for continuity in the various switch positions.*\n\n**Identificación visual del conector (10 terminales, muesca superior entre `I` y `E`)**:\n- Fila superior (izquierda a derecha): `K` | `I` | *(muesca)* | `E` | `C` | `A`\n- Fila inferior (izquierda a derecha): `L` | `J` | `H` | *(hueco)* | `D` | `B`\n\n| SWITCH POSITION | CONTINUITY BETWEEN |\n| --- | --- |\n| Driver's, Down | A and J, H and L |\n| Driver's, Up | A and L, H and J |\n| Passenger's, Down | A and B, D and H |\n| Passenger's, Up | A and D, B and H |\n| Left rear, Down | A and I, K and H |\n| Left rear, Up | A and K, I and H |\n| Right rear, Down | A and C, E and H |\n| Right rear, Up | A and E, C and H |",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/haynes/pages/p0274.master.png: folio impreso '12-18' ('Chapter 12 Chassis electrical system').",
+      "Separadas explícitamente las variantes incompatibles: Ford Probe (24.12a/24.12b, interruptor con electrónica de estado sólido, prueba de tensión por backprobe — NO usar óhmetro) frente a Mazda 626 1997 y anteriores (24.12c, prueba de continuidad con interruptor desmontado, conector de 10 pines K-I-E-C-A / L-J-H-D-B).",
+      "Corregidas todas las lecturas OCR corruptas en cables ('Green/blue wire', 'Red/blue wire', 'Green/white wire', 'Red/white wire') y terminales de continuidad ('A and I, K and H', 'A and C, E and H', etc.), así como el orden de lectura de las 3 columnas y pies de foto 23.25 y 24.12a."
+    ]
+  },
+  "correctionReason": "Verificación del folio impreso 12-18, ordenación correcta del layout de 3 columnas y separación estricta de las tablas paralelas incompatibles Ford Probe (24.12a/24.12b) vs Mazda 626 ≤1997 (24.12c) con reconstrucción completa de valores y pinout.",
+  "pendingUncertainties": [
+    "El paso 12 de la sección 24 termina cortado al final de la columna derecha ('check for voltage at the') y continúa en la página siguiente (p. 275 / 12-19)."
+  ]
+}

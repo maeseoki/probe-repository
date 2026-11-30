@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0278",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0278",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 278,
+  "printedPage": "01-20B-39",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:00:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0278.master.png",
+    "corpus/ford-workshop-es/pages/web/p0278.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "01-20B-39",
+    "tableIds": [],
+    "ocrDefects": [
+      "La tabla diagnóstica superior a ancho completo (prueba paso 22–5 de 'CIRCUITO DE SALIDA DEL SENSOR DE SEGURIDAD CORTOCIRCUITADO AL VOLTAJE DE LA BATERÍA') fue omitida por el detector de tablas (tableIds=[]).",
+      "El código de paso '22–5' fue leído por el OCR como '225'.",
+      "El título del paso y las viñetas de la columna OPERACION aparecían invertidos/desordenados en el OCR ('ALIMENTACION EN EL CIRCUITO 938' antes de 'DETERMINAR SI HAY CORTOCIRCUITO CON LA', y 'en espiral. / Contacto dado / Medir... / ¿La tensión...' antes de 'Desenchufar el conector del sensor de seguridad / Desenchufar el conector del conjunto del muelle').",
+      "Ruido OCR en encabezados y pies ('e', 'Br na', 'e a')."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-20B-39",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "anomalies": [
+      "multi_column_layout"
+    ],
+    "markdown": "## 01–20B–39 — Cojín Neumático *(Probe, edición 12/93)*\n\n### CIRCUITO DE SALIDA DEL SENSOR DE SEGURIDAD CORTOCIRCUITADO AL VOLTAJE DE LA BATERÍA\n\n| Paso | OPERACION | RESULTADO | MEDIDAS A TOMAR |\n| --- | --- | --- | --- |\n| **22–5** | **DETERMINAR SI HAY CORTOCIRCUITO CON LA ALIMENTACION EN EL CIRCUITO 938**<br>• Desenchufar el conector del sensor de seguridad.<br>• Desenchufar el conector del conjunto del muelle en espiral.<br>• Contacto dado.<br>• Medir la tensión del circuito 938 (“R”) en el conector del sensor de seguridad.<br>• **¿La tensión es inferior a 1,0 voltios?** | **Sí** ▶ | LOCALIZAR y REPARAR los cortocircuitos en los circuitos 944, 944A, 994B *[sic]* y/o 944D. CONECTAR NUEVAMENTE el sistema. VERIFICAR el sistema. REACTIVAR el sistema |\n| **22–5** | *(continuación de la prueba 22–5)* | **No** ▶ | LOCALIZAR y REPARAR el cortocircuito en el circuito 938. CONECTAR NUEVAMENTE el sistema. VERIFICAR el sistema. REACTIVAR el sistema. |\n\n---\n\n### Circuito de entrada del sensor de seguridad/retorno abierto\n\n**Código de avería 23**\n\n#### Descripción del circuito *(columna izquierda)*\n\n**Funcionamiento normal**\n\nLa tensión de la batería se suministra siempre en el terminal 15 del monitor de diagnosis (circuito 951 “GN/Y”). Sin embargo, la tensión del terminal 15 puede alcanzar 19 voltios (que suministra la alimentación de reserva) cuando el interruptor de encendido está en la posición ON y la alimentación de reserva del monitor de diagnosis se encuentra cargada. El circuito 943 (“GN/BK”) está conectado con el circuito 951 (“GN/Y”) dentro del sensor de seguridad. Por consiguiente, la tensión del terminal 23 (circuito 943 [”GN/BK”]) debe ser igual que la del terminal 15 en todo momento. El monitor de diagnosis compara la tensión existente en los terminales 15 y 23. Si la tensión del terminal 23 es baja, el monitor señala el código 23 para indicar una interrupción de continuidad entre estos dos circuitos.\n\n#### Causas Posibles *(columna derecha)*\n\nLa tensión baja en el terminal 23 puede deberse a:\n\n1. **Un circuito abierto en el mazo de cables en el circuito 951 (“GN/Y”) ó 943 (“GN/BK”).**\n2. **Un circuito abierto dentro del sensor de seguridad entre los cables “GN/Y” y “GN/BK”**\n\n*Pie de página: 12/93 · Probe · 01–20B–39*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/ford-workshop-es/pages/p0278.master.png: folio '01-20B-39', sección 'Cojín Neumático', pie '12/93 | Probe | 01–20B–39'.",
+      "Recuperada íntegramente la tabla diagnóstica superior omitida (paso '22–5' — el OCR leyó '225' e invirtió el orden de las viñetas en la columna OPERACION) con sus dos ramas de decisión Sí/No y las columnas inferiores ordenadas (izquierda: Código de avería 23 / Funcionamiento normal; derecha: Causas Posibles).",
+      "Preservado literalmente '994B' tal como está impreso en la rama Sí de 22–5 ('circuitos 944, 944A, 994B y/o 944D'), señalándolo como posible errata tipográfica del manual impreso original sin alterar la fuente."
+    ]
+  },
+  "correctionReason": "Recuperación de falso negativo de la tabla diagnóstica superior (paso 22–5, corrigiendo '225' -> '22–5' y el desorden severo de líneas en OPERACION) y separación ordenada de las dos columnas inferiores del Código de avería 23.",
+  "pendingUncertainties": [
+    "En la tabla del paso 22–5 (rama Sí), el manual impreso original dice literalmente 'circuitos 944, 944A, 994B y/o 944D'; '994B' podría ser una errata tipográfica del manual de Ford por '944B' (se conserva verbatim y requiere cotejo con el esquema eléctrico de Cojín Neumático).",
+    "La tabla diagnóstica superior (paso 22–5) aún no tiene registro JSON individualizado en corpus/ford-workshop-es/tables/ (tableIds=[]); queda reconstruida íntegramente en el Markdown de este page override."
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0553",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0553",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 553,
+  "printedPage": "03-03A-6",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:21:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "amended",
+    "notes": "EQ4008-C en PNG y WebP confirma MOTOR 15 A y VENTILADOR 40 A, PCM 1T–174 R/W, 1S–173 BL/GN con derivación DLC 173A, y ECT 2Q–724 R/GN y 2D–66 BK/BL. Coinciden las tres vistas de conectores. Se precisa que el tramo inferior a masa solo lleva el rótulo 52F* y se atribuye FS-DE al registro de la fuente.",
+    "timestamp": "2026-11-30T22:27:45.956Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0553.master.png",
+    "corpus/ford-workshop-es/pages/web/p0553.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "03-03A-6",
+    "printedPageConfidence": "inferred",
+    "ocrMeanConfidence": 65.76,
+    "tableIds": [],
+    "figureIds": [],
+    "ocrDefects": [
+      "Falso negativo completo de esquema eléctrico: el diagrama 'EQ4008-C' (Esquema eléctrico — Sistema de refrigeración del motor 2,0L) y los tres diagramas de cavidades de conectores al pie no fueron detectados en figureIds ([]).",
+      "El OCR desordenó y corrompió casi todos los identificadores de cable, pines de PCM y colores: '40G' leído como '406', 'BK/W' como 'exw', 'BK/R' como 'exa', '1S' como '15', '1T' como '*T', '2Q' como '20', 'BL/Y' como 'sur' / '(8.', 'BL/GN' como 'eucn' / 'BLJÓN', 'BL/BK' como 'BUBK', 'R/W' como 'aw' / '(RM)', '8K621' como '8K621' aislado sin relación al ventilador, '50Z' como '5oz'."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "03-03A-6",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "anomalies": [
+      "omitted_figure",
+      "electrical_schematic"
+    ],
+    "markdown": "## Refrigeración del motor — 2,0L (`03-03A-6`)\n\n### DIAGNOSTICO Y PRUEBAS\n\n### Esquema eléctrico — Sistema de refrigeración del motor 2,0L *(Ref. `EQ4008-C` — recuperado visualmente)*\n\n> **Aplicabilidad**. El folio `03-03A-6` indica **Probe 2,0L** y **12/93**. El registro de la fuente identifica el motor como **FS-DE 2.0L I4**. El esquema señala la variante **`*SOLO REINO UNIDO`** en la masa del ventilador.\n\n#### 1. Alimentación y fusibles\n\n- **`CON TENSION EN ARRANQUE O MARCHA`** -> **`CAJA FUSIBLES INTERIOR`** -> fusible **`MOTOR 15A`** -> cable **`40G` (`BK/W`)** (alimentación de bobinas de ambos relés mediante empalme):\n  - Rama **`40F` (`BK/W`)** -> bobina del **`RELE VELOCIDAD BAJA VENTILADOR`**.\n  - Rama **`40G` (`BK/W`)** -> bobina del **`RELE VELOCIDAD ALTA VENTILADOR`**.\n- **`CON TENSION SIEMPRE`** -> **`CAJA FUSIBLES PRINCIPAL`** -> fusible **`VENTILADOR 40A`** -> cable **`15` (`BK/R`)** -> contacto común del **`RELE VELOCIDAD ALTA VENTILADOR`**.\n\n#### 2. Tabla completa de circuitos, cables y pines (`EQ4008-C`)\n\n| Circuito | Color | Origen | Destino | Notas / Variante |\n| --- | --- | --- | --- | --- |\n| `40G` | `BK/W` | `CAJA FUSIBLES INTERIOR` (fusible `MOTOR 15A`, con tensión en arranque o marcha) | Empalme hacia `40F` y bobina de `RELE VELOCIDAD ALTA VENTILADOR` | Alimentación de control de relés |\n| `40F` | `BK/W` | Empalme en `40G` (`BK/W`) | Bobina de `RELE VELOCIDAD BAJA VENTILADOR` | Alimentación de bobina baja velocidad |\n| `15` | `BK/R` | `CAJA FUSIBLES PRINCIPAL` (fusible `VENTILADOR 40A`, con tensión siempre) | Contacto común de `RELE VELOCIDAD ALTA VENTILADOR` | Alimentación de potencia principal |\n| `16` | `R` | Contacto normalmente cerrado (NC) de `RELE VELOCIDAD ALTA VENTILADOR` | Contacto de entrada de `RELE VELOCIDAD BAJA VENTILADOR` | Conmutación serie alta/baja velocidad |\n| `171` | `BL/BK` | Contacto normalmente abierto (NO) de `RELE VELOCIDAD ALTA VENTILADOR` | `VENTILADOR ELECTRICO` (`8K621`), terminal alta velocidad | Activo al excitar relé alta velocidad |\n| `189` | `BL/Y` | Contacto normalmente abierto (NO) de `RELE VELOCIDAD BAJA VENTILADOR` | `VENTILADOR ELECTRICO` (`8K621`), terminal baja velocidad | Activo con relé baja excitado y relé alta en reposo |\n| `174` | `R/W` | Salida de bobina de `RELE VELOCIDAD BAJA VENTILADOR` | `MODULO CONTROL MOTOR` (PCM), pin **`1T`** | Control a masa desde PCM (baja velocidad) |\n| `173` | `BL/GN` | Salida de bobina de `RELE VELOCIDAD ALTA VENTILADOR` | Empalme hacia `173A` y `MODULO CONTROL MOTOR` (PCM), pin **`1S`** | Control a masa desde PCM (alta velocidad) |\n| `173A` | `BL/GN` | Empalme en `173` (`BL/GN`) | `CONECTOR TRANSMISION DATOS` (DLC) | Derivación diagnóstica del circuito de alta velocidad |\n| `50Z` | `BK` | Terminal de masa del `VENTILADOR ELECTRICO` (`8K621`) | Punto intermedio del trazado de masa | Designación sin asterisco. El tramo inferior solo aparece rotulado como `52F* BK`. |\n| `52F*` | `BK` | Terminal de masa del `VENTILADOR ELECTRICO` (`8K621`) | Símbolo de masa, a través del punto intermedio dibujado | **`*SOLO REINO UNIDO`**. El rótulo figura a ambos lados del punto intermedio. |\n| `724` | `R/GN` | `MODULO CONTROL MOTOR` (PCM), pin **`2Q`** | `SENSOR TEMPERATURA REFRIGERANTE MOTOR` (ECT) | Señal sensor ECT (con empalme en `724 R/GN`) |\n| `66` | `BK/BL` | `SENSOR TEMPERATURA REFRIGERANTE MOTOR` (ECT) | `MODULO CONTROL MOTOR` (PCM), pin **`2D`** | Retorno de sensor ECT (con empalme en `66 BK/BL`) |\n\n> **Notas técnicas del esquema**:\n> - Ambos relés (`RELE VELOCIDAD BAJA VENTILADOR` y `RELE VELOCIDAD ALTA VENTILADOR`) llevan resistencia supresora en paralelo con la bobina.\n> - El **`RELE VELOCIDAD ALTA VENTILADOR`** es conmutador (SPDT): en reposo cierra `15 (BK/R)` con `16 (R)` para alimentar al relé de baja velocidad; al excitarse vía PCM pin `1S`, conmuta `15 (BK/R)` hacia `171 (BL/BK)` (velocidad alta del ventilador `8K621`).\n\n#### 3. Vistas de conectores y asignación de cavidades (`EQ4008-C`, franja inferior)\n\n##### `RELE VELOCIDAD ALTA VENTILADOR` *(bloque de 6 cavidades, 2 filas × 3 columnas)*\n- **Fila superior (izquierda a derecha)**: `40G (BK/W)` | `16 (R)` | `173 (BL/GN)`\n- **Fila inferior (izquierda a derecha)**: `15 (BK/R)` | *(cavidad bloqueada/sin usar)* | `171 (BL/BK)`\n\n##### `RELE VELOCIDAD BAJA VENTILADOR` *(bloque de 6 cavidades, 2 filas × 3 columnas)*\n- **Fila superior (izquierda a derecha)**: `40F (BK/W)` | `16 (R)` | `189 (BL/Y)`\n- **Fila inferior (izquierda a derecha)**: `174 (R/W)` | *(cavidad bloqueada/sin usar)* | *(cavidad bloqueada/sin usar)*\n\n##### `MOTOR VENTILADOR` *(conector de 3 cavidades, pestaña superior)*\n- **Fila superior (izquierda a derecha)**: `50Z (BK)` / `52F (BK)*` *(cavidad superior izquierda)* | `171 (BL/BK)` *(cavidad superior derecha)*\n- **Fila inferior (centro)**: `189 (BL/Y)`\n- **Nota impresa**: `*SOLO REINO UNIDO`\n\n*Pie de página: 03-03A-6 · Probe · 12/93*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/ford-workshop-es/pages/p0553.master.png (con ampliación de relés y conectores): folio impreso '03-03A-6', encabezado 'Refrigeración del motor — 2,0L', pie 'Probe 12/93' y referencia de esquema 'EQ4008-C'.",
+      "Recuperado íntegramente el esquema eléctrico omitido EQ4008-C: fusibles (MOTOR 15A interior, VENTILADOR 40A principal), relés de baja y alta velocidad, ventilador eléctrico 8K621, derivación 173A al conector de transmisión de datos, pines PCM (1T, 1S, 2Q, 2D) y sensor de temperatura de refrigerante motor (724 R/GN y 66 BK/BL).",
+      "Verificadas las tres vistas de conectores al pie del diagrama (RELE VELOCIDAD ALTA VENTILADOR, RELE VELOCIDAD BAJA VENTILADOR y MOTOR VENTILADOR), corrigiendo todas las corrupciones OCR ('406'->'40G', '15'->'1S', '*T'->'1T', '20'->'2Q', 'eucn'->'BL/GN', 'BUBK'->'BL/BK', 'RM'->'R/W') y preservando la variante '*SOLO REINO UNIDO' (52F* BK)."
+    ]
+  },
+  "correctionReason": "Verificación del folio 03-03A-6 (Ford Probe Motor 2,0L, 12/93) y recuperación íntegra del esquema eléctrico EQ4008-C del sistema de refrigeración (fusibles, relés, pines PCM 1S/1T/2Q/2D, derivación DLC 173A, sensor ECT, variante '*SOLO REINO UNIDO' y vistas de cavidades de los tres conectores).",
+  "pendingUncertainties": [
+    "El esquema eléctrico EQ4008-C no cuenta aún con un FigureRecord dedicado en corpus/ford-workshop-es/figures/ (figureIds=[]); toda su información eléctrica y de cavidades de conectores queda estructurada en este page override."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0055",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0055",
+  "sourceId": "ford-training-es",
+  "physicalPage": 55,
+  "printedPage": "53",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:19:38.649Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/web/p0055.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "53",
+    "printedPageConfidence": "verified",
+    "ocrTxtPath": "corpus/ford-training-es/raw/p0055.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "53",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "## Sensor de la mariposa (TPS) con interruptor de ralentí\n\nLa Fig. 58 (fig:ford-training-es:p0055-01) muestra el sensor montado en la mariposa, la vista de su clavija multipolar y el circuito interno. Los terminales de la vista ampliada aparecen de arriba abajo en este orden.\n\n| Terminal | Rótulo o función | Conexión interna |\n| --- | --- | --- |\n| 1 | Entrada VREF (5 V) | Extremo de alimentación de la pista resistiva |\n| 2 | Voltaje de salida TPS | Cursor del potenciómetro |\n| 3 | Interruptor de velocidad de ralentí | Contacto del interruptor que conmuta a masa |\n| 4 | Masa | Retorno común de la pista resistiva y del interruptor |\n\nLa línea discontinua vincula mecánicamente el cursor con el interruptor. El interruptor informa al módulo de que la mariposa del acelerador está cerrada."
+  },
+  "correctionReason": "Se recuperaron la disposición de los cuatro terminales y las conexiones internas de la Fig. 58 a partir de la imagen de página.",
+  "pendingUncertainties": []
+}

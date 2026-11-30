@@ -1,0 +1,169 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0033-02",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0033-02",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 33,
+  "printedPage": "00-03-12",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T21:59:07.719Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0033.master.png"
+  ],
+  "pendingUncertainties": [],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2",
+      "Columna 3",
+      "Columna 4"
+    ],
+    "rows": [
+      [
+        "Ref.",
+        "Descripción",
+        "Ref.",
+        ""
+      ],
+      [
+        "Descripción",
+        "",
+        "",
+        ""
+      ],
+      [
+        "1",
+        "Bujías",
+        "",
+        ""
+      ],
+      [
+        "8",
+        "Depósito de refrigerante del motor",
+        "",
+        ""
+      ],
+      [
+        "2",
+        "Tapa de llenado de aceite del motor",
+        "9",
+        "Retractor manual de faro"
+      ],
+      [
+        "3",
+        "Depósito de líquido embrague/freno",
+        "",
+        ""
+      ],
+      [
+        "10 (emplazado el derecho VOL.DER.) en",
+        "Tapa del radiador",
+        "",
+        ""
+      ],
+      [
+        "1",
+        "Depósito de lavaparabrisas",
+        "",
+        ""
+      ],
+      [
+        "Aros combusuble",
+        "",
+        "",
+        ""
+      ],
+      [
+        "12",
+        "Depósito de líquido de dirección asistida",
+        "",
+        ""
+      ]
+    ],
+    "warnings": [
+      "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+      "Tokens con baja confianza (<75%): Aros (31%), 12 (67%)"
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "agent_reviewed",
+    "title": "Puntos de revisión y lubricación en el compartimiento del motor — Motor 2,0L",
+    "columns": [
+      "Ref.",
+      "Descripción"
+    ],
+    "rows": [
+      [
+        "1",
+        "Bujías"
+      ],
+      [
+        "2",
+        "Tapa de llenado de aceite del motor"
+      ],
+      [
+        "3",
+        "Depósito de líquido embrague/freno (emplazado en el derecho VOL.DER.)"
+      ],
+      [
+        "4",
+        "Filtro de combustible"
+      ],
+      [
+        "5",
+        "Conjunto de filtro de aire"
+      ],
+      [
+        "6",
+        "Bloque principal de fusibles"
+      ],
+      [
+        "7",
+        "Batería"
+      ],
+      [
+        "8",
+        "Depósito de refrigerante del motor"
+      ],
+      [
+        "9",
+        "Retractor manual de faro"
+      ],
+      [
+        "10",
+        "Tapa del radiador"
+      ],
+      [
+        "11",
+        "Depósito de lavaparabrisas"
+      ],
+      [
+        "12",
+        "Depósito de líquido de dirección asistida"
+      ],
+      [
+        "13",
+        "Tirante de apoyo"
+      ],
+      [
+        "14",
+        "Varilla medidora de aceite del motor"
+      ],
+      [
+        "15",
+        "Filtro de aceite (no se muestra)"
+      ]
+    ],
+    "notes": "La leyenda está impresa en dos bloques; se ha reconstruido en orden de referencia. Se ilustra VOL.IZQ., similar VOL.DER."
+  },
+  "correctionReason": "Reconstrucción visual de los datos y sus asociaciones frente a errores y omisiones de OCR."
+}

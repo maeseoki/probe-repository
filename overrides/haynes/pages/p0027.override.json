@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0027",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0027",
+  "sourceId": "haynes",
+  "physicalPage": 27,
+  "printedPage": "0-27",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:58:30Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0027.master.png",
+    "corpus/haynes/pages/web/p0027.web.webp"
+  ],
+  "originalExtractedContent": {
+    "ocrMeanConfidence": 84.95,
+    "printedPage": "unknown",
+    "ocrDefects": [
+      "El margen izquierdo sombreado provocó pérdida de letras iniciales en la columna 1 ('it end', 'ension arm', '‘Excessive', 'jonally aligned', 'se or damaged').",
+      "Folio superior derecho '0-27' omitido por el OCR."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "0-27",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "*Header: Troubleshooting — 0-27*\n\n*(Continuation from page 0-26, item 80)*\n3. Front end alignment incorrect (excessive toe-in). Have professionally aligned.\n4. Suspension arm bent or twisted (Chapter 10).\n\n### 81 Excessive tire wear on inside edge\n\n1. Inflation pressures incorrect (Chapter 1).\n2. Front end alignment incorrect (toe-out). Have professionally aligned.\n3. Loose or damaged steering or suspension components (Chapter 10).\n\n### 82 Tire tread worn in one place\n\n1. Tires out of balance.\n2. Damaged or buckled wheel. Inspect and replace if necessary.\n3. Defective tire (Chapter 1).\n\n### 83 Excessive play or looseness in steering system\n\n1. Front hub bearing(s) worn (Chapter 10).\n2. Tie-rod end loose (Chapter 10).\n3. Steering gear loose or worn (Chapter 10).\n4. Worn or loose steering intermediate shaft (Chapter 10).\n\n### 84 Rattling or clicking noise in steering gear\n\n1. Steering gear loose (Chapter 10).\n2. Steering gear defective.",
+    "verifiedNotes": [
+      "Folio impreso verificado visualmente en la esquina superior derecha: '0-27'.",
+      "Aunque la página es más corta que el estándar (fin de la sección Troubleshooting con amplio margen blanco inferior) y la columna izquierda presenta sombra de lomo, todo el texto impreso es 100% legible en p0027.master.png."
+    ]
+  },
+  "correctionReason": "Recuperación del folio '0-27' y restauración completa de la columna izquierda afectada por sombra del margen y del orden de lectura en 3 columnas.",
+  "pendingUncertainties": []
+}

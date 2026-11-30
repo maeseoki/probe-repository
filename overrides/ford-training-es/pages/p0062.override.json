@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0062",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0062",
+  "sourceId": "ford-training-es",
+  "physicalPage": 62,
+  "printedPage": "59",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:21:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "Cotejadas las 23 filas de las cuatro columnas en PNG y WebP del folio 59. Coinciden los pares PCM–caja de diagnósticos, los colores y las funciones, incluidos 2L–28 sin uso, 3A–40/60, 3M–21A y 3N–53A. Los saltos 2N y 3K son del impreso.",
+    "timestamp": "2026-11-30T22:27:45.956Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0062.master.png",
+    "corpus/ford-training-es/pages/web/p0062.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "59",
+    "printedPageConfidence": "inferred",
+    "ocrMeanConfidence": 64.77,
+    "tableIds": [],
+    "figureIds": [],
+    "ocrDefects": [
+      "Las dos primeras columnas ('Conector PCM' y 'Conetor Caja de diagnósticos') quedaron destruidas casi por completo por las líneas de puntos guía (ej.: '2F / 47' leído como 'BE o E META E', '3A / 40/60' como 'o AO ett rie DECO', '3E / 56' como 'Es o PR', '3M / 21A' como 'A A', '3N / 53A' como 'IN o o O ad tn').",
+      "Errores OCR en colores y descripciones: 'VIOÍEÍA' (-> 'violeta'), 'rojo/fnegro' (-> 'rojo/negro'), 'DIARCO' (-> 'blanco'), 'HEMTO' (-> 'negro'), 'VOTOS' (-> 'verde'), 'AZUUPOJO' (-> 'azul/rojo'), 'cigiieñal' / 'cigijeñal' (-> 'cigüeñal').",
+      "Tabla diagnóstica de correspondencia de pines PCM <-> Caja de diagnósticos (23 filas) no detectada como tabla estructurada (tableIds=[]).",
+      "Ruido OCR superior procedente de perforaciones de carpeta ('P', 'p', '»')."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "59",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "anomalies": [
+      "multi_column_layout"
+    ],
+    "markdown": "## CONTROL DEL MOTOR\n\n### Comparación de especificaciones de conector desde módulo PCM a la caja de diagnósticos (continuación)\n\n| Conector PCM | Conector Caja de diagnósticos | Color del cable | Finalidad |\n| --- | --- | --- | --- |\n| 2F | 47 | amarillo | Sensor mariposa |\n| 2G | 50 | rojo/blanco | Sensor ventilador ECT |\n| 2H | 9 | rosado/amarillo | Interruptor alta presión |\n| 2I | 26 | violeta | Voltaje de referencia |\n| 2J | 27 | rojo/negro | Sensor de posición válvula EGR |\n| 2K | 25 | negro/rojo | Sensor de temperatura aire admisión |\n| 2L | 28 | — | Sin usar |\n| 2M | 23 | blanco | Sensor de detonación |\n| 2O | 31 | azul/negro | Purga de filtro de carbón |\n| 2P | 54 | azul/verde | Relé del ventilador de motor (alta velocidad) |\n| 3A | 40/60 | negro | Masa |\n| 3B | 20 | negro | Masa |\n| 3C | 49 | negro/rojo | Masa |\n| 3D | 46 | negro/azul | Masa |\n| 3E | 56 | verde claro/naranja | Sensor de posición del cigüeñal 1 |\n| 3F | 16 | azul | Línea de retorno posición cigüeñal |\n| 3G | 6 | azul/rosado | Sensor de identificación de cilindro |\n| 3H | 4 | verde | Sensor de posición del cigüeñal 2 |\n| 3I | 42 | blanco/verde | Solenoide inducción resonancia variable 1 |\n| 3J | 35 | azul/rojo | Solenoide inducción resonancia variable 2 |\n| 3L | 55 | rojo/blanco | Relé ventilador motor (baja velocidad) |\n| 3M | 21A | verde/negro | Control del regulador presión combustible |\n| 3N | 53A | azul/naranja | Relé ventilador condensador |\n\n> **Notas de verificación visual**:\n> - En el original impreso, el encabezado de la segunda columna presenta la errata tipográfica «Conetor Caja de diagnósticos» y existen saltos de secuencia impresos en los conectores (`2M` pasa directamente a `2O`, y `3J` pasa directamente a `3L`; `2N` y `3K` no figuran en esta tabla).\n> - La página no indica explícitamente en su encabezado año ni motorización, aunque incluye las salidas `3I` y `3J` correspondientes a los solenoides de inducción de resonancia variable 1 y 2 (VRIS), junto con `2P` y `3L` para relés del ventilador de motor (alta/baja velocidad) y `3N` para relé del ventilador del condensador.\n\n*Pie de página: Capacitación técnica · 59*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/ford-training-es/pages/p0062.master.png: folio impreso '59' ('CONTROL DEL MOTOR' / 'Capacitación técnica').",
+      "Recuperadas íntegramente las 23 filas y 4 columnas de la tabla diagnóstica de correspondencia Conector PCM (2F–2P y 3A–3N) a Caja de diagnósticos (pines 4–60, incluidos 40/60, 21A y 53A), colores de cable y finalidades, que el OCR había destruido por las líneas de puntos guía.",
+      "Eliminado el ruido OCR de perforaciones de carpeta y corregidas todas las erratas de color y ortografía (violeta, rojo/negro, blanco, negro, verde, azul/rojo, cigüeñal)."
+    ]
+  },
+  "correctionReason": "Verificación del folio 59 y recuperación completa de la tabla diagnóstica de 23 filas de correspondencia de pines entre el módulo PCM (conectores 2 y 3) y la caja de diagnósticos, cuyas dos primeras columnas habían quedado destruidas por el OCR.",
+  "pendingUncertainties": [
+    "La tabla diagnóstica recuperada aún no cuenta con un archivo TableRecord dedicado en corpus/ford-training-es/tables/ (tableIds=[]); los 23 pares PCM/Caja de diagnósticos quedan preservados en este page override."
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0009-01",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0009-01",
+  "sourceId": "haynes",
+  "physicalPage": 9,
+  "printedPage": "0-9",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T21:59:07.719Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0009.master.png"
+  ],
+  "pendingUncertainties": [],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2",
+      "Columna 3"
+    ],
+    "rows": [
+      [
+        "Metric thread sizes",
+        "Ft-lbs.",
+        "Nm"
+      ],
+      [
+        "6 tod",
+        "9to12",
+        ""
+      ],
+      [
+        "14to 21",
+        "19 to 28",
+        ""
+      ],
+      [
+        "28 to 40",
+        "38 to 54",
+        ""
+      ],
+      [
+        "50 to 71",
+        "68 to 96",
+        ""
+      ],
+      [
+        "80 to 140",
+        "109 to 154",
+        ""
+      ],
+      [
+        "Pipe thread sizes",
+        "",
+        ""
+      ],
+      [
+        "8",
+        "5to8",
+        "7to10"
+      ],
+      [
+        "1/4",
+        "12to 18",
+        "17 to 24"
+      ],
+      [
+        "3/8",
+        "22 to 33",
+        "30 to 44"
+      ],
+      [
+        "V2",
+        "25 to 36",
+        "34 to 47"
+      ],
+      [
+        "U.S. thread sizes",
+        "",
+        ""
+      ]
+    ],
+    "warnings": [
+      "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+      "Tokens con baja confianza (<75%): Ft-lbs. (39%), 6 (8%), tod (8%), 14to (52%), 21 (52%), to (68%), 71 (68%), 8 (70%), 1/4 (69%), 12to (62%)"
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "agent_reviewed",
+    "title": "Metric and pipe thread sizes",
+    "columns": [
+      "Thread size",
+      "Ft-lbs",
+      "Nm"
+    ],
+    "rows": [
+      [
+        "Metric / M-6",
+        "6 to 9",
+        "9 to 12"
+      ],
+      [
+        "Metric / M-8",
+        "14 to 21",
+        "19 to 28"
+      ],
+      [
+        "Metric / M-10",
+        "28 to 40",
+        "38 to 54"
+      ],
+      [
+        "Metric / M-12",
+        "50 to 71",
+        "68 to 96"
+      ],
+      [
+        "Metric / M-14",
+        "80 to 140",
+        "109 to 154"
+      ],
+      [
+        "Pipe / 1/8",
+        "5 to 8",
+        "7 to 10"
+      ],
+      [
+        "Pipe / 1/4",
+        "12 to 18",
+        "17 to 24"
+      ],
+      [
+        "Pipe / 3/8",
+        "22 to 33",
+        "30 to 44"
+      ],
+      [
+        "Pipe / 1/2",
+        "25 to 35",
+        "34 to 47"
+      ]
+    ],
+    "notes": "Valores aproximados para elementos Grade 2 y 3 secos, sin lubricar, roscados en acero o hierro fundido, no aluminio; usar el par específico cuando exista."
+  },
+  "correctionReason": "Reconstrucción visual de los datos y sus asociaciones frente a errores y omisiones de OCR."
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0065",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0065",
+  "sourceId": "ford-training-es",
+  "physicalPage": 65,
+  "printedPage": "62",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:19:38.649Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/web/p0065.web.webp",
+    "corpus/ford-training-es/pages/p0065.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "62",
+    "printedPageConfidence": "verified",
+    "ocrTxtPath": "corpus/ford-training-es/raw/p0065.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "62",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "## Conexión y prueba con el probador STAR\n\nLa Fig. 61 (fig:ford-training-es:p0065-01) sitúa el DLC (llamada 1, resaltado en rojo) junto a la batería (llamada 2). La Fig. 62 (fig:ford-training-es:p0065-02) muestra el DLC con la llamada 3 y las dos combinaciones de adaptador y probador.\n\n| Llamadas de la Fig. 62 | Probador | Adaptador Probe | Selector del adaptador |\n| --- | --- | --- | --- |\n| 1 y 2 | EMAT STAR 1682083 | 1682085 | ABS / PCM |\n| 5 y 4 | Loewener STAR 132082 | 0132084 | ABS / ECU |\n\n### Cavidades rotuladas en el DLC de la Fig. 62\n\nLas posiciones se cuentan de arriba abajo dentro de cada columna del bloque de tres columnas del dibujo, con el grupo separado de cavidades a su derecha.\n\n| Columna del bloque | Posición en el dibujo | Rótulo |\n| --- | --- | --- |\n| Izquierda | 1.ª | VPWR |\n| Izquierda | 2.ª | PCM STI |\n| Izquierda | 4.ª | SML |\n| Izquierda | 5.ª | PCM STO |\n| Central | 5.ª | ABS STO |\n| Central | 7.ª (inferior) | GND |\n| Derecha | 5.ª | ABS STI |\n\n### Prueba con motor parado\n\nCon el encendido apagado, se une el probador STAR al DLC mediante el adaptador y se selecciona PCM o ECU según el adaptador. Al encender el STAR, emite una señal acústica y muestra «888» durante dos segundos. Se pulsa MEM/TEST y se da contacto. Tras recibir todos los códigos, se pulsa MEM/TEST para recuperar los almacenados, se registran y se deja el probador conectado para las pruebas siguientes. Según el manual, al repetir la prueba se muestran los fallos permanentes y se borran los códigos de fallos temporales."
+  },
+  "correctionReason": "Se recuperaron los rótulos de las siete cavidades indicadas en la Fig. 62, los dos conjuntos de probador y adaptador y la ubicación del DLC.",
+  "pendingUncertainties": []
+}

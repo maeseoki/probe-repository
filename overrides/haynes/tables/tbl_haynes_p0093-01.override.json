@@ -1,0 +1,298 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0093-01",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0093-01",
+  "sourceId": "haynes",
+  "physicalPage": 93,
+  "printedPage": "2C-4",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:20:05.854Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0093.web.webp",
+    "corpus/haynes/pages/p0093.master.png"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "Diameter",
+        ""
+      ],
+      [
+        "Standard",
+        "2.4385 to 2.4392 inches"
+      ],
+      [
+        "Minimum.",
+        "2.4382 inches"
+      ],
+      [
+        "Taper arid-out",
+        "0.0002 inch"
+      ],
+      [
+        "Bearing oil clearance:",
+        ""
+      ],
+      [
+        "Standard",
+        "0.0015 to 0.0022 inch"
+      ],
+      [
+        "Service limit.",
+        "0.0025 inch"
+      ],
+      [
+        "Crankshaft endplay",
+        ""
+      ],
+      [
+        "Standard,",
+        "0.0032 to 0.0111 inch"
+      ],
+      [
+        "Service limi",
+        "0.0125 inch"
+      ],
+      [
+        "Thrust washer thickness",
+        "0.0788 to 0.0807 inch"
+      ],
+      [
+        "Engine block",
+        ""
+      ],
+      [
+        "Deck warpage limit",
+        "0.0059 inch"
+      ],
+      [
+        "Cylinder bore diameter",
+        "3.3268 to 3.3276 inches"
+      ],
+      [
+        "Pistons and rings",
+        ""
+      ],
+      [
+        "Piston diameter (standard)",
+        "3.3250 to 3.261 inches."
+      ],
+      [
+        "Piston-to-bore clearance",
+        ""
+      ],
+      [
+        "Standard",
+        "0.0012 to 0.0022 inches"
+      ],
+      [
+        "Service limi",
+        "0.0051 inch"
+      ],
+      [
+        "Piston ting end gap",
+        ""
+      ],
+      [
+        "No. 1 (top) compression ring",
+        "0.0060 to 0.0118 inch"
+      ],
+      [
+        "No. 2 (middle) compression ring",
+        "0.010 to 0.015 inch"
+      ],
+      [
+        "Oil ring",
+        "0.008 to 0.027 inch"
+      ],
+      [
+        "Piston ring groove clearance",
+        ""
+      ],
+      [
+        "No. 1 (top) compression ring",
+        "0.0008 to 0.0026 inch"
+      ],
+      [
+        "No. 2 (middle) compression ring",
+        "0,0012 to 0.0026 inch"
+      ],
+      [
+        "Maximum",
+        "0.006 inch"
+      ],
+      [
+        "Torque specifications*",
+        "Ft-Ibs (unless otherwise indicated)"
+      ],
+      [
+        "Main bearing cap assembly bolts",
+        ""
+      ],
+      [
+        "Step 1, A and B bolts.",
+        "17 to 19"
+      ],
+      [
+        "Step 2, C bolts",
+        "156 to 180 in-lbs"
+      ],
+      [
+        "Step 3, A bolts.",
+        "Tighten an additional 80-degrees"
+      ],
+      [
+        "Step 4, B bolts",
+        "Tighten an additional 70- degrees"
+      ]
+    ]
+  },
+  "correctedContent": {
+    "title": "V6 engine — specifications and torque specifications",
+    "columns": [
+      "Specification",
+      "Value"
+    ],
+    "rows": [
+      [
+        "Connecting rod side clearance, standard",
+        "0.0070 to 0.0130 inch"
+      ],
+      [
+        "Connecting rod side clearance, service limit",
+        "0.0160 inch"
+      ],
+      [
+        "Main bearing journal diameter, standard",
+        "2.4385 to 2.4392 inches"
+      ],
+      [
+        "Main bearing journal diameter, minimum",
+        "2.4382 inches"
+      ],
+      [
+        "Main bearing journal taper and out-of-round limits",
+        "0.0002 inch"
+      ],
+      [
+        "Bearing oil clearance, standard",
+        "0.0015 to 0.0022 inch"
+      ],
+      [
+        "Bearing oil clearance, service limit",
+        "0.0025 inch"
+      ],
+      [
+        "Crankshaft endplay, standard",
+        "0.0032 to 0.0111 inch"
+      ],
+      [
+        "Crankshaft endplay, service limit",
+        "0.0125 inch"
+      ],
+      [
+        "Thrust washer thickness",
+        "0.0788 to 0.0807 inch"
+      ],
+      [
+        "Deck warpage limit",
+        "0.0059 inch"
+      ],
+      [
+        "Cylinder bore diameter",
+        "3.3268 to 3.3276 inches"
+      ],
+      [
+        "Piston diameter (standard), as printed",
+        "3.3250 to 3.261 inches"
+      ],
+      [
+        "Piston-to-bore clearance, standard",
+        "0.0012 to 0.0022 inches"
+      ],
+      [
+        "Piston-to-bore clearance, service limit",
+        "0.0051 inch"
+      ],
+      [
+        "Piston ring end gap, No. 1 (top)",
+        "0.0060 to 0.0118 inch"
+      ],
+      [
+        "Piston ring end gap, No. 2 (middle)",
+        "0.010 to 0.015 inch"
+      ],
+      [
+        "Piston ring end gap, oil ring",
+        "0.008 to 0.027 inch"
+      ],
+      [
+        "Piston ring groove clearance, No. 1",
+        "0.0008 to 0.0026 inch"
+      ],
+      [
+        "Piston ring groove clearance, No. 2",
+        "0.0012 to 0.0026 inch"
+      ],
+      [
+        "Piston ring groove clearance, maximum",
+        "0.006 inch"
+      ],
+      [
+        "Main bearing cap bolts, step 1 A and B",
+        "17 to 19 ft-lbs"
+      ],
+      [
+        "Main bearing cap bolts, step 2 C",
+        "156 to 180 in-lbs"
+      ],
+      [
+        "Main bearing cap bolts, step 3 A",
+        "additional 80 degrees"
+      ],
+      [
+        "Main bearing cap bolts, step 4 B",
+        "additional 70 degrees"
+      ],
+      [
+        "Main bearing cap bolts, step 5 C",
+        "additional 60 degrees"
+      ],
+      [
+        "Main bearing cap bolts, step 6 A, B and C",
+        "Repeat steps 3, 4 and 5"
+      ],
+      [
+        "Lower block half-to-upper-half perimeter bolts",
+        "168 to 180 in-lbs"
+      ],
+      [
+        "Connecting rod cap bolts, step 1",
+        "16 to 19 ft-lbs"
+      ],
+      [
+        "Connecting rod cap bolts, step 2",
+        "additional 90 degrees"
+      ]
+    ],
+    "notes": "Perimeter bolts: tighten after main cap tightening sequence. Refer to Part B for additional torque specifications. V6 only; no model-year or model applicability inferred.",
+    "reviewStatus": "agent_reviewed"
+  },
+  "correctionReason": "Restituye filas omitidas y secuencia de apriete completa; conserva la cifra de diámetro tal como está impresa.",
+  "pendingUncertainties": [
+    "El rango impreso de diámetro de pistón 3.3250 a 3.261 pulgadas es descendente y parece inconsistente; no corregido ni validado técnicamente."
+  ]
+}

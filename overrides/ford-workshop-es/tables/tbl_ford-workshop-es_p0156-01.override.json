@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0156-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0156-01",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 156,
+  "printedPage": "01-14-7",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0156.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2",
+      "Columna 3"
+    ],
+    "rows": [
+      [
+        "el interruptor.",
+        "",
+        ""
+      ],
+      [
+        "que se mueve",
+        "",
+        ""
+      ],
+      [
+        "Posición",
+        "",
+        ""
+      ],
+      [
+        "Interruptor",
+        "",
+        ""
+      ],
+      [
+        "Cierre Eléctrico",
+        "CERRAR",
+        ""
+      ],
+      [
+        "la Puerta Izq.",
+        "ABRIR",
+        ""
+      ],
+      [
+        "Cierre con",
+        "llave",
+        "CERRAR"
+      ],
+      [
+        "la Puerta Izq.",
+        "ABRIR",
+        ""
+      ],
+      [
+        "Cierre Eléctrico",
+        "CERRAR",
+        ""
+      ],
+      [
+        "la Puerta Der.",
+        "ABRIR",
+        ""
+      ],
+      [
+        "Cierre con",
+        "Llave",
+        "CERRAR"
+      ],
+      [
+        "la Puerta Der.",
+        "ABRIR",
+        ""
+      ],
+      [
+        "2,6V",
+        "",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "columns": [
+      "Interruptor",
+      "Posición",
+      "Cable GN/BK"
+    ],
+    "rows": [
+      [
+        "Cierre eléctrico puerta izquierda",
+        "CERRAR",
+        "12 V"
+      ],
+      [
+        "Cierre eléctrico puerta izquierda",
+        "ABRIR",
+        "2,6 V"
+      ],
+      [
+        "Cierre con llave puerta izquierda",
+        "CERRAR",
+        "12 V"
+      ],
+      [
+        "Cierre con llave puerta izquierda",
+        "ABRIR",
+        "2,6 V"
+      ],
+      [
+        "Cierre eléctrico puerta derecha",
+        "CERRAR",
+        "12 V"
+      ],
+      [
+        "Cierre eléctrico puerta derecha",
+        "ABRIR",
+        "2,6 V"
+      ],
+      [
+        "Cierre con llave puerta derecha",
+        "CERRAR",
+        "12 V"
+      ],
+      [
+        "Cierre con llave puerta derecha",
+        "ABRIR",
+        "2,6 V"
+      ]
+    ],
+    "notes": "Probe, página impresa 01-14-7, 12/93. Nota impresa: 12 V = 10–13 V; 2,6 V = 2–3 V."
+  },
+  "correctionReason": "Probe, página impresa 01-14-7, 12/93. Nota impresa: 12 V = 10–13 V; 2,6 V = 2–3 V.",
+  "pendingUncertainties": []
+}

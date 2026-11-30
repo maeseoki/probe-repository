@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0011",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0011",
+  "sourceId": "ford-training-es",
+  "physicalPage": 11,
+  "printedPage": "9",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:18:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/web/p0011.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "9",
+    "ocrMeanConfidence": 93.26,
+    "notes": "OCR intercaló la Nota de la columna izquierda con la leyenda de Fig. 2 de la columna derecha y leyó 'Elindicador'."
+  },
+  "correctedContent": {
+    "printedPage": "9",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "# SISTEMA DE FRENOS\n\n- El módulo del ABS está situado ahora debajo el tablero de instrumentos, Fig. 2, y no debajo del asientos del conductor como en el Probe GT.\n- El adaptador de la conexión para diagnósticos (DLC) está instalado cerca de la batería.\n- El indicador de control ANTIBLOQUEO se ilumina en el tablero de instrumentos cuando ocurre una avería en el sistema del ABS.\n\n**Nota:** El procedimiento de diagnóstico y auto-comprobación se describe en la sección 06 del manual del taller.\n\n## Frenos delanteros\n\nLos frenos delanteros son idénticos a los del modelo anterior Probe GT.\n\n## Frenos traseros\n\nA los efectos de facilitar el mantenimiento, el disco de freno y el cubo de la rueda no están más en un único módulo.\n\n## Figuras\n\n### Fig. 2. Ubicación del módulo del ABS\n1. Tornillos de sujeción\n2. Módulo del ABS\n3. Enchufe multipolar\n\n### Fig. 3. Frenos traseros\n1. Pinzas\n2. Tuerca del eje\n3. Tapa de cierre\n4. Disco de freno\n5. Cubo de rueda\n\n*Capacitación técnica — Página 9*"
+  },
+  "correctionReason": "Separación del orden de lectura entre la columna de texto y las leyendas de Fig. 2 y Fig. 3, y corrección de erratas menores de OCR; folio impreso 9 verificado.",
+  "pendingUncertainties": []
+}

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:tbl-p0037-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-training-es:p0037-01",
+  "sourceId": "ford-training-es",
+  "physicalPage": 37,
+  "printedPage": "35",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T21:59:07.719Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0037.master.png: folio impreso 35 (MOTOR — Datos técnicos) y las 22 filas confirmadas al 100%, incluyendo 2,5 litros (DOHC) V6 24V, diámetro 84,5 mm, carrera 74,2 mm, cilindrada 2497 cc, relación de compresión 9.2 : 1 (con punto literal del impreso), presión de compresión 9,8 bar, rendimiento 120 kW (163 ps) a 5400 rpm, par 216 Nm a 4800 rpm, ralentí 650 ± 50 rpm, encendido 1–4–2–5–3–6 y 10° ± 1° antes TDC, bujías AGSP33C (1,0 mm), CO 0,5 – 1,0 %, aceite sintético APISG/CC o SG/CD (4,8 / 4,0 / 3,7 litros) y filtro FL 822.",
+    "timestamp": "2026-11-30T22:10:44.000Z"
+  },
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0037.master.png"
+  ],
+  "pendingUncertainties": [],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "0,5 1,0%",
+        ""
+      ],
+      [
+        "5 A IAS E E A TS A",
+        ""
+      ],
+      [
+        "Mobil 1 o aceite sintético solamente",
+        ""
+      ],
+      [
+        "CN MEN para cumplir con las especificaciones",
+        ""
+      ],
+      [
+        "APISG/CC o SG/CD",
+        ""
+      ],
+      [
+        "Capacidad de llenado para el aceite del motor",
+        "Capacidad de llenado inicial: 4,8 litros"
+      ],
+      [
+        "Capacidad de llenado para",
+        ""
+      ]
+    ],
+    "warnings": [
+      "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+      "Tokens con baja confianza (<75%): 5 (21%), A (24%), IAS (31%), E (22%), E (30%), A (55%), TS (30%), A (38%), CN (32%), MEN (29%)"
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "title": "Datos técnicos — motor",
+    "columns": [
+      "Concepto",
+      "Especificación"
+    ],
+    "rows": [
+      [
+        "Motor",
+        "2,5 litros (DOHC) V6 24V"
+      ],
+      [
+        "Control del motor",
+        "Módulo de control para el tren de transmisión (PCM); Módulo de encendido de película gruesa (TFI); Sistema electrónico de inyección de combustible (EFI); Control de emisiones por evaporación (EVAP); Sistema de recirculación de gases de escape (EGR)"
+      ],
+      [
+        "Norma de emisiones",
+        "83 US"
+      ],
+      [
+        "Diámetro interior",
+        "84,5 mm"
+      ],
+      [
+        "Carrera",
+        "74,2 mm"
+      ],
+      [
+        "Cilindrada",
+        "2497 cc"
+      ],
+      [
+        "Relación de compresión",
+        "9.2 : 1"
+      ],
+      [
+        "Presión de compresión",
+        "9,8 bar"
+      ],
+      [
+        "Rendimiento (DIN)",
+        "120 kW (163 ps) a 5400 rpm"
+      ],
+      [
+        "Par (DIN)",
+        "216 Nm a 4800 rpm"
+      ],
+      [
+        "Velocidad de ralentí",
+        "650 ± 50 rpm"
+      ],
+      [
+        "Clase de combustible",
+        "Premium, sin plomo, 95 octanos"
+      ],
+      [
+        "Orden de encendido",
+        "1–4–2–5–3–6"
+      ],
+      [
+        "Puesta a punto del encendido",
+        "10° ± 1° antes TDC"
+      ],
+      [
+        "Bujías",
+        "AGSP33C"
+      ],
+      [
+        "Separación entre electrodos",
+        "1,0 mm"
+      ],
+      [
+        "Contenido CO",
+        "0,5 – 1,0 %"
+      ],
+      [
+        "Especificaciones para el aceite del motor",
+        "Mobil 1 o aceite sintético solamente para cumplir con las especificaciones APISG/CC o SG/CD"
+      ],
+      [
+        "Capacidad de llenado para el aceite del motor / inicial",
+        "4,8 litros"
+      ],
+      [
+        "Mantenimiento con cambio de filtro",
+        "4,0 litros"
+      ],
+      [
+        "Mantenimiento sin cambio de filtro",
+        "3,7 litros"
+      ],
+      [
+        "Filtro de aceite",
+        "FL 822"
+      ]
+    ],
+    "notes": "Transcripción y orden cotejados con la imagen maestra."
+  },
+  "correctionReason": "Reconstrucción visual de los datos y sus asociaciones frente a errores y omisiones de OCR."
+}

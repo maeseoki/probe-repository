@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0154-03",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0154-03",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 154,
+  "printedPage": "01-14-7",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:59:10Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0154.master.png",
+    "corpus/ford-workshop-es/pages/web/p0154.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": ["Columna 1", "Columna 2", "Columna 3"],
+    "sampleErrors": [
+      "Valores '0V' leídos como 'ov'.",
+      "Desplazamiento de columnas en filas ABRIR y CERRAR."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-14-7",
+    "reviewStatus": "agent_reviewed",
+    "title": "PL10 — Tensiones en el conector del relé de cierre eléctrico de puertas (Color de Cable)",
+    "columns": ["Posición", "GN", "R"],
+    "rows": [
+      ["ABRIR", "0V", "12V"],
+      ["CERRAR", "12V", "0V"]
+    ],
+    "notes": "Corregido 'ov' -> '0V' y alineadas las columnas Posición, GN y R desde p0154.master.png."
+  },
+  "correctionReason": "Corrección de lectura OCR ('ov' -> '0V') y realineación de las columnas de la tabla de tensiones PL10.",
+  "pendingUncertainties": []
+}

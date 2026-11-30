@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0282",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0282",
+  "sourceId": "haynes",
+  "physicalPage": 282,
+  "printedPage": "12-26",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:24:38.372Z"
+  },
+  "validationStatus": "unresolved_illegible",
+  "extractionStatus": "partially_recovered",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0282.master.png (incluyendo ampliación 8x sin interpolación) y p0282.web.webp: folio 12-26 y pie «Engine control system - 1993 through 1995 four-cylinder models with automatic transaxle (1 of 2)» confirmados. Verificados todos los fusibles (ROOM FUSE 2 15A, STOP FUSE 1 20A, ENGINE FUSE 10 15A, EGI INJ FUSIBLE LINK 30A), PCM POWER RELAY, inyectores #1–#4 (WHT/RED común; RED/WHT, BLU/WHT, BLU, RED/YEL), los 6 hilos del IGNITION CONTROL MODULE, SPOUT, CAMSHAFT POSITION SENSOR (RED/BLK, WHT, RED, BLK), TRANSMISSION RANGE SWITCH, TURBINE SHAFT SPEED SENSOR, los 10 hilos de SOLENOID BODY, las derivaciones del PCM (incluida rama DRL CANADA ONLY) y las 26 líneas de continuación (1–26). En ampliación 8x sobre el conector de masa bajo PCM POWER RELAY se confirma que el carácter inicial antes de «/C-01» (análogo estructural a «J/C-03» abajo) tiene su trazo izquierdo fundido en ~6x8 px con la esquina superior derecha «┐» del recuadro discontinuo, impidiendo lectura visual inequívoca sin inferencia; asimismo se confirma la discrepancia impresa en la línea 2 («RED/BLK» en margen derecho frente a «BLK» junto a J/C X-22). Se mantiene validationStatus y reviewStatus en unresolved_illegible.",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0282.web.webp",
+    "corpus/haynes/pages/p0282.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "printedPageConfidence": "unknown",
+    "ocrTxtPath": "corpus/haynes/raw/p0282.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "12-26",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "unresolved_illegible",
+    "figureIds": [
+      "fig:haynes:p0282-01"
+    ],
+    "markdown": "## Control del motor, cuatro cilindros con transmisión automática, 1993–1995 (1 de 2)\n\nHaynes, capítulo 12, folio 12-26. El pie agrupa los años 1993, 1994 y 1995 para modelos de cuatro cilindros, equivalentes al 2.0L en el alcance del manual. La figura solo muestra transmisión automática. No rotula ramas separadas para Probe, 626 o MX-6, ni una extensión a 1996 o años posteriores. La rama DRL está marcada como exclusiva de Canadá.\n\n### Fusibles, relé e inyectores\n\n- En la caja de conexiones, ROOM FUSE 2 de 15 A y STOP FUSE 1 de 20 A tienen corriente permanente. ROOM FUSE 2 llega al PCM por BLU/RED. STOP FUSE 1 llega por YEL/RED al interruptor del freno, cuya salida WHT/GRN va a las luces de freno y al PCM.\n- En la misma caja, ENGINE FUSE 10 de 15 A tiene corriente en START u ON. Por BLK/WHT llega al lado de alimentación de la bobina del relé del PCM y se deriva hacia la bobina del relé de interrupción de arranque. El otro lado de la bobina del relé del PCM va por BLK al punto de masa rotulado con terminación /C-01.\n- En el bloque principal, EGI INJ FUSIBLE LINK de 30 A recibe corriente permanente. Su salida WHT/GRN alimenta el contacto del relé del PCM y la continuación 1. Del lado conmutado del relé salen RED/BLK y WHT/RED. La línea WHT/RED es común a un lado de los cuatro inyectores. Los conductores del otro lado, hacia el PCM, son #1 RED/WHT, #2 BLU/WHT, #3 BLU y #4 RED/YEL.\n\n### Encendido, transmisión y otras conexiones del PCM\n\n- El interruptor de encendido une ON y START en una salida BLK/WHT que se bifurca hacia la bobina de encendido y el condensador. El otro lado de la bobina llega por GRY al módulo de control de encendido. El otro lado del condensador va por BLK/RED a la unión de masa J/C-03, donde también aparece el BLK/RED del módulo.\n- El módulo de encendido tiene seis conductores rotulados, de arriba abajo en la página, WHT, YEL, YEL/RED, RED/BLK, GRY y BLK/RED. El conector de prueba SPOUT tiene GRN hacia el PCM y YEL hacia el módulo. YEL/RED une PCM y módulo. El módulo de encendido y el PCM comparten los ramales WHT y RED/BLK que llegan al sensor de posición del árbol de levas. En ese sensor se leen de izquierda a derecha RED/BLK, WHT, RED y BLK.\n- En el interruptor de gama de transmisión se leen ORG y BLK/PNK. En el sensor de velocidad del eje de turbina se leen WHT y BLK/PNK. El ORG del interruptor y el WHT del sensor regresan al PCM. La figura lleva ambos conductores BLK/PNK al conector J/C X-22.\n- En el cuerpo de solenoides se leen, de izquierda a derecha, BRN/BLU, BLK/PNK, RED/BLK, GRY/BLK, GRN/RED, RED/BLK, PNK, BRN/WHT, RED/BLK y GRY. Los tres RED/BLK de esa lista convergen en la continuación 26.\n- Los ramales rotulados del PCM van por GRY/RED al control de crucero, GRN/ORG al presostato del refrigerante, BLU/ORG al relé de ventilador 1, YEL/BLK al relé y módulo DRL (solo Canadá), VIO a la unidad central, BLU/BLK al interruptor de ventilador, BLU/GRN a los relés de ventilador 2 y 3, BRN/YEL al cuadro, GRY/GRN a los faros y GRN/WHT a la bobina del relé de A/C. El conector de diagnosis muestra BLU, LT GRN, BLK/PNK y la conexión ST por LT GRN/WHT. El PCM muestra símbolos de masa en BLK/GRN y BLK/YEL.\n\n### Continuaciones numeradas en el margen derecho\n\nLos números identifican las líneas que continúan en la segunda lámina. Los extremos del PCM y de los módulos de esta página se describen por conductor porque el dibujo no indica números de cavidad.\n\n| Continuación | Color impreso | Continuación | Color impreso |\n| --- | --- | --- | --- |\n| 1 | WHT/GRN | 14 | RED/GRN |\n| 2 | RED/BLK | 15 | BLU/YEL |\n| 3 | GRY/BLU | 16 | LT GRN/RED |\n| 4 | RED/BLK | 17 | WHT/BLU |\n| 5 | BLK/BLU | 18 | RED/BLK |\n| 6 | WHT/BLK | 19 | ORG/GRN |\n| 7 | VIO/RED | 20 | BRN/BLK |\n| 8 | BLU | 21 | LT GRN/BLK |\n| 9 | GRY/RED | 22 | YEL |\n| 10 | LT GRN | 23 | BLK/PNK |\n| 11 | RED/BLK | 24 | PNK/BLU |\n| 12 | YEL/GRN | 25 | PNK/BLK |\n| 13 | GRN/BLU | 26 | RED/BLK |\n\nEn la línea 2, el margen dice RED/BLK y el tramo junto a J/C X-22 lleva el rótulo BLK."
+  },
+  "correctionReason": "Recuperación del folio y reconstrucción de las redes legibles del esquema de control del motor, conservando las referencias de continuación y las dudas puntuales de lectura.",
+  "pendingUncertainties": [
+    "La marca inicial del punto de masa acabado en /C-01, junto al relé de alimentación del PCM, se confunde con el trazo próximo y no se distingue con seguridad en el maestro. El conductor BLK y el símbolo de masa son legibles.",
+    "En la continuación 2 se lee RED/BLK en el margen, pero BLK junto a J/C X-22 sobre la misma línea. La lámina no explica la diferencia."
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0138-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0138-01",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 138,
+  "printedPage": "01-12-1",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:59:10Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0138.master.png",
+    "corpus/ford-workshop-es/pages/web/p0138.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": ["Columna 1", "Columna 2", "Columna 3"],
+    "rowCount": 19,
+    "sampleErrors": [
+      "Ruido de líneas de puntos ('..00occcoronco', '...0occccoccccr') en filas.",
+      "Orden de filas desordenado entre las dos mitades del índice."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-12-1",
+    "reviewStatus": "agent_reviewed",
+    "title": "SECCION 01-12 Panel de Instrumentos y Consola — Indice",
+    "columns": ["MATERIA", "PAGINA"],
+    "rows": [
+      ["VEHICULO", "01-12-1"],
+      ["DESCRIPCION Y FUNCIONAMIENTO", "01-12-1"],
+      ["DIAGNOSIS Y PRUEBAS", "01-12-2"],
+      ["Inspección del Sistema — Encendedor", "01-12-3"],
+      ["Cuadro de Diagnosis — Sistema del Encendedor", "01-12-3"],
+      ["Pruebas entre terminales — Sistema del Encendedor", "01-12-3"],
+      ["DESMONTAJE Y MONTAJE", "01-12-5"],
+      ["Panel de Instrumentos", "01-12-5"],
+      ["Revestimiento Superior del Panel de Instrumentos", "01-12-6"],
+      ["Bisel de la Consola de Mandos", "01-12-7"],
+      ["Consola Central", "01-12-8"],
+      ["Consola del Techo", "01-12-8"],
+      ["Guantera", "01-12-8"],
+      ["Cenicero — Delantero", "01-12-9"],
+      ["Cenicero — Trasero", "01-12-9"],
+      ["Encendedor", "01-12-9"],
+      ["Reloj", "01-12-9"],
+      ["Bombilla de la luz del cenicero", "01-12-10"],
+      ["ESPECIFICACIONES", "01-12-10"]
+    ],
+    "notes": "Tabla reconstruida como índice limpio de dos columnas (MATERIA, PAGINA) eliminando el ruido de líneas de puntos; folio 01-12-1 confirmado."
+  },
+  "correctionReason": "Reconstrucción del índice de materias de la Sección 01-12 y eliminación de basura OCR generada por líneas de puntos.",
+  "pendingUncertainties": []
+}

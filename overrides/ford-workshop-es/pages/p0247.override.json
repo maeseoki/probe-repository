@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0247",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0247",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 247,
+  "printedPage": "01-20B-8",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:03:10.053Z"
+  },
+  "validationStatus": "unresolved_illegible",
+  "extractionStatus": "partially_recovered",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0247.master.png",
+    "corpus/ford-workshop-es/pages/web/p0247.web.webp",
+    "corpus/ford-workshop-es/figures/assets/fig_ford-workshop-es_p0247-01.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "01-20B-8",
+    "printedPageConfidence": "inferred",
+    "ocrTxtPath": "corpus/ford-workshop-es/raw/p0247.ocr.txt",
+    "ocrExcerpts": [
+      "WARNING THIS RESTRAINT MOOULE CANNOT BE REPAIRED, USE FORD",
+      "+ Groups of five beeps are heard.",
+      "R9029-A"
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-20B-8",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "verifiedNotes": [
+      "El pie impreso indica 01-20B-8 y el recuadro de etiquetas lleva la referencia R9029-A.",
+      "La página reúne etiquetas de seguridad del cojín neumático (SRS). La figura fig:ford-workshop-es:p0247-01 corresponde al aviso curvo de la parte trasera del módulo.",
+      "La visera y el forro del techo muestran tres condiciones del aviso SRS, incluidos grupos de cinco pitidos."
+    ],
+    "markdown": "## Cojín neumático — Etiquetas de aviso\n\n### Parte trasera del módulo\n\nLa etiqueta curva advierte del peligro de intoxicación y de mantener el módulo fuera del alcance de los niños. El aviso inferior indica que el módulo es irreparable. Remite a las instrucciones de diagnóstico de Ford para evaluar el módulo y prohíbe el uso de equipos de prueba con alimentación eléctrica y de sondas.\n\n### Soporte del radiador\n\nLa etiqueta advierte que manipular o desconectar el cableado del SRS puede desplegar el cojín o dejar el sistema inoperante, con riesgo de lesiones.\n\n### Visera y forro del techo\n\nLas etiquetas en inglés y francés indican que el cojín complementa el cinturón del conductor y que el testigo «AIR BAG» se enciende brevemente al dar contacto. Recogen tres indicaciones de avería.\n\n- El testigo parpadea o queda encendido.\n- El testigo no se enciende al dar contacto.\n- Se oyen grupos de cinco pitidos.\n\n### Guantera\n\nLas versiones en inglés y francés repiten las indicaciones del testigo. El aviso del pasajero identifica el cojín delantero derecho por las letras «SRS» sobre la guantera. Para una silla infantil orientada hacia delante, el aviso indica retrasar el asiento del pasajero todo lo posible. Para una silla orientada hacia atrás, indica usar únicamente el asiento trasero."
+  },
+  "correctionReason": "Reconstrucción por ubicación de las etiquetas bilingües del SRS, que el OCR intercaló, con sus advertencias legibles y las indicaciones del testigo.",
+  "pendingUncertainties": [
+    "El pequeño identificador al pie de la etiqueta del soporte del radiador está empastado y no se transcribe. R9029-A sí es legible como referencia del recuadro completo."
+  ]
+}

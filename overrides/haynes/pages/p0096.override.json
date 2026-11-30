@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0096",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0096",
+  "sourceId": "haynes",
+  "physicalPage": 96,
+  "printedPage": "2C-7",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:21:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0096.master.png",
+    "corpus/haynes/pages/web/p0096.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "2C-7",
+    "printedPageConfidence": "inferred",
+    "ocrMeanConfidence": 92.67,
+    "tableIds": [],
+    "figureIds": [],
+    "ocrDefects": [
+      "Falso negativo de figura diagnóstica: la ilustración de 7 diales '4.6 Typical vacuum gauge readings' no fue detectada en figureIds ([]).",
+      "El OCR omitió varias etiquetas y códigos de dibujo de la figura 4.6: 'Low, steady reading' (0279H), 'regular drops' (0280H), '0281H', 'Rapid vibration' (0278H), '0283H' y truncó '0284H' a '0284'.",
+      "Erratas OCR en texto de 3 columnas: 'needie' (-> 'needle'), 'throttie' (-> 'throttle'), 'untilthe' (-> 'until the'), 'siowly' (-> 'slowly'), 'isa' (-> 'is a'), 'pistor/connecting' (-> 'piston/connecting'), 'crankshaft: depends' (-> 'crankshaft depends'), 'The black,' (-> 'The block,'), 'assem-biles' (-> 'assemblies'), ',an engine block' (-> 'an engine block'), 'ether' (-> 'either'), y artefacto final '2c.' del índice marginal '2C'."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "2C-7",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "anomalies": [
+      "multi_column_layout",
+      "omitted_figure"
+    ],
+    "markdown": "## 2C-7 — Chapter 2 Part C General engine overhaul procedures\n\n### 4.6 Typical vacuum gauge readings *(figura diagnóstica de 7 diales recuperada — omitida en figureIds)*\n\nTodos los diales están graduados de `0` a `30` (in-Hg, con marcas principales cada 5 unidades: `0`, `5`, `10`, `15`, `20`, `25`, `30`).\n\n| Panel | Etiqueta impresa | Código Haynes | Lectura visual de la aguja (escala 0–30 in-Hg) |\n| --- | --- | --- | --- |\n| Fila 1, izq. | Low, steady reading | 0279H | Aguja estable y baja, alrededor de 11–12 in-Hg |\n| Fila 1, centro | Low, fluctuating needle | 0282H | Aguja baja fluctuante con oscilación entre ~11 y ~19 in-Hg |\n| Fila 1, der. | regular drops | 0280H | Aguja en ~17–18 in-Hg con caídas periódicas regulares hacia ~12–13 in-Hg |\n| Fila 2, izq. | Irregular drops | 0281H | Aguja en ~17–19 in-Hg con caídas irregulares en torno a ~16–20 in-Hg |\n| Fila 2, der. | Rapid vibration | 0278H | Vibración rápida continua de la aguja en torno a ~14–19 in-Hg |\n| Fila 3, izq. | Large fluctuation | 0284H | Oscilación amplia de la aguja entre ~10 y ~20 in-Hg |\n| Fila 3, der. | Slow Fluctuation | 0283H | Oscilación lenta de gran recorrido entre ~5 y ~20 in-Hg |\n\n---\n\n### 4 Vacuum gauge check *(continuación desde 2C-6)*\n\n8. If the needle moves slowly through a wide range, check for a clogged PCV system, incorrect idle fuel mixture, carburetor/throttle body or intake manifold gasket leaks.\n9. Check for a slow return after revving the engine by quickly snapping the throttle open until the engine reaches about 2,500 rpm and let it shut. Normally the reading should drop to near zero, rise above normal idle reading (about 5 in-Hg over) and then return to the previous idle reading. If the vacuum returns slowly and doesn't peak when the throttle is snapped shut, the rings may be worn. If there is a long delay, look for a restricted exhaust system (often the muffler or catalytic converter). An easy way to check this is to temporarily disconnect the exhaust ahead of the suspected part and redo the test.\n\n---\n\n## 5 Engine rebuilding alternatives\n\nThe do-it-yourselfer is faced with a number of options when performing an engine overhaul. The decision to replace the engine block, piston/connecting rod assemblies and crankshaft depends on a number of factors, with the number one consideration being the condition of the block. Other considerations are cost, access to machine shop facilities, parts availability, time required to complete the project and the extent of prior mechanical experience on the part of the do-it-yourselfer.\n\nSome of the rebuilding alternatives include:\n\n- **Individual parts** - If the inspection procedures reveal that the engine block and most engine components are in reusable condition, purchasing individual parts may be the most economical alternative. The block, crankshaft and piston/connecting rod assemblies should all be inspected carefully. Even if the block shows little wear, the cylinder bores should be surface-honed.\n- **Short block** - A short block consists of an engine block with a crankshaft and piston/connecting rod assemblies already installed. All new bearings are incorporated and all clearances will be correct. The existing camshaft, valve train components, cylinder head(s) and external parts can be bolted to the short block with little or no machine shop work necessary.\n- **Long block** - A long block consists of a short block plus an oil pump, oil pan, cylinder head(s), valve cover(s), camshaft and valve train components, timing sprockets and chain or gears and timing cover. All components are installed with new bearings, seals and gaskets incorporated throughout. The installation of manifolds and external parts is all that's necessary.\n- **Used engine assembly** - While overhaul provides the best assurance of a like-new engine, used engines available from wrecking yards and importers are often a very simple and economical solution. Many used engines come with warranties, but always give any engine a thorough diagnostic check-out before purchase. Check compression, vacuum and also for signs of oil leakage. If possible, have the seller run the engine, either in the vehicle or on a test stand so you can be sure it runs smoothly with no knocking or other noises.\n\nGive careful thought to which alternative is best for you and discuss the situation with local automotive machine shops, auto parts dealers and experienced rebuilders before ordering or purchasing replacement parts.\n\n---\n\n## 6 Engine removal - methods and precautions\n\nIf you've decided that an engine must be removed for overhaul or major repair work, several preliminary steps should be taken.\n\nLocating a suitable place to work is extremely important. Adequate work space, along with storage space for the vehicle, will be needed. If a shop or garage isn't available, at the very least a flat, level, clean work surface made of concrete or asphalt is required.\n\nCleaning the engine compartment and engine before beginning the removal procedure will help keep tools clean and organized.\n\nAn engine hoist or A-frame will also be necessary. Make sure the equipment is rated in excess of the combined weight of the engine and transaxle. Safety is of primary importance, considering the potential hazards involved in lifting the engine out of the vehicle.\n\nIf the engine is being removed by a novice, a helper should be available. Advice and aid from someone more experienced would also be helpful. There are many instances when one person cannot simultaneously perform all of the operations required when lifting the engine out of the vehicle.\n\nPlan the operation ahead of time. Arrange for or obtain all of the tools and equipment you'll need prior to beginning the job. Some of the equipment necessary to perform engine removal and installation safely and with relative ease are (in addition to an engine hoist) a heavy duty floor jack, complete sets of wrenches and sockets as described in the front of this manual, wooden blocks and plenty of rags and cleaning solvent for mopping up spilled oil, coolant and gasoline. If the hoist must be rented, make sure that you arrange for it in advance and perform all of the operations possible without it beforehand. This will save you money and time.\n\nPlan for the vehicle to be out of use for *(continúa en página 2C-8)*\n\n> **Nota de aplicabilidad**: Procedimientos generales de reacondicionamiento aplicables a los modelos cubiertos por el manual Haynes (Ford Probe y Mazda 626/MX-6; sin distinción de variante de año o motor en esta página).",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/haynes/pages/p0096.master.png: folio impreso '2C-7' ('Chapter 2 Part C General engine overhaul procedures', pestaña marginal '2C').",
+      "Recuperada la ilustración diagnóstica omitida '4.6 Typical vacuum gauge readings' con sus 7 diales y códigos exactos: 0279H ('Low, steady reading'), 0282H ('Low, fluctuating needle'), 0280H ('regular drops'), 0281H ('Irregular drops'), 0278H ('Rapid vibration'), 0284H ('Large fluctuation') y 0283H ('Slow Fluctuation').",
+      "Restaurado el flujo continuo de las 3 columnas (pasos 8–9 de prueba de vacío, sección 5 Engine rebuilding alternatives y sección 6 Engine removal - methods and precautions) y corregidas todas las erratas OCR."
+    ]
+  },
+  "correctionReason": "Verificación del folio 2C-7, recuperación del falso negativo de la figura diagnóstica de 7 diales '4.6 Typical vacuum gauge readings' (0278H–0284H) y limpieza del texto en 3 columnas con corrección de erratas OCR.",
+  "pendingUncertainties": [
+    "La ilustración '4.6 Typical vacuum gauge readings' (paneles 0278H–0284H) no dispone aún de un FigureRecord dedicado en corpus/haynes/figures/ (figureIds=[]); su descripción estructurada queda registrada en este page override."
+  ]
+}

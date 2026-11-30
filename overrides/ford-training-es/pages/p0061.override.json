@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0061",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0061",
+  "sourceId": "ford-training-es",
+  "physicalPage": 61,
+  "printedPage": "58",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:03:10.053Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0061.master.png: folio impreso 58 y las 23 filas (1A a 2E) de correspondencia Conector PCM -> Conector Caja de diagnóstico -> Color del cable -> Finalidad confirmadas al 100% (incluyendo 1B->37/57, 1F->17 STO verde claro/rojo, 1I->48 STI con errata impresa «rojo/blaco» preservada). Esta página no contiene columna de tensiones. Nota estilística menor: el original omite preposiciones «de» en varias descripciones e imprime «par» en 1D, normalizado sin alterar el sentido técnico.",
+    "timestamp": "2026-11-30T22:10:44.000Z"
+  },
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0061.master.png",
+    "corpus/ford-training-es/pages/web/p0061.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "58",
+    "printedPageConfidence": "inferred",
+    "ocrTxtPath": "corpus/ford-training-es/raw/p0061.ocr.txt",
+    "ocrExcerpts": [
+      "VA o Das e AZUVLOJO 2: e: Alimentación voltaje a la memoria KAM",
+      "LE Vr 4 o aa verde claro/rojo . Salida autocomprobación (STO)",
+      "¡LA A eco aa a nia rojo/blaco ...... Entrada de autocomprobación (STI)"
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "58",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "verifiedNotes": [
+      "El pie impreso indica 58. Se cotejaron las 23 filas de las columnas PCM, caja de diagnóstico, color y finalidad.",
+      "La caja de diagnóstico indica 17 para STO (PCM 1F) y 48 para STI (PCM 1I). La doble referencia 37/57 pertenece a la fila PCM 1B.",
+      "En la fila 1I se conserva la errata impresa «rojo/blaco». La Fig. 60 de la misma fuente rotula esa señal STI como R/W."
+    ],
+    "markdown": "## Comparación de conectores del PCM y de la caja de diagnóstico\n\n| Conector PCM | Conector de la caja de diagnóstico | Color del cable | Finalidad |\n| --- | --- | --- | --- |\n| 1A | 1 | azul/rojo | Alimentación de voltaje a la memoria KAM |\n| 1B | 37/57 | rojo/negro | Alimentación de voltaje para encendido «abierto» |\n| 1C | 5 | negro/rojo | Alimentación de voltaje para arranque |\n| 1D | 38 | blanco/rojo | Interruptor de intermitente para supervisión funcional |\n| 1E | 51 | azul | Intermitente de averías |\n| 1F | 17 | verde claro/rojo | Salida de autocomprobación (STO) |\n| 1G | 36 | azul/naranja | Módulo de encendido |\n| 1H | 32 | blanco | Conmutador de faros |\n| 1I | 48 | rojo/blaco (sic) | Entrada de autocomprobación (STI) |\n| 1J | 34 | rosado | Interruptor de ventanilla térmica trasera |\n| 1L | 10 | verde/negro | Relé de aire acondicionado |\n| 1M | 3 | verde/rojo | Sensor de velocidad |\n| 1N | 24 | azul/amarillo | Interruptor de presión de servodirección |\n| 1O | 41 | rosado/negro | Interruptor de presión de embrague |\n| 1P | 22 | naranja/negro | Interruptor de ventilador de calefactor |\n| 1Q | 2 | blanco/verde | Interruptor de frenos |\n| 1R | 30 | verde claro/negro | Interruptor de posición de pedal de embrague |\n| 1T | 18 | marrón | Interruptor de velocidad de ralentí |\n| 1U | 39 | negro | Masa |\n| 2B | 44 | rojo | Núcleo de medición para medidor de caudal de aire |\n| 2C | 29 | negro/amarillo | Sensor HEGO derecho |\n| 2D | 43 | azul/blanco | Sensor HEGO izquierdo |\n| 2E | 7 | rojo/verde | Sensor de temperatura de refrigerante |\n\nLos números de la segunda columna corresponden a la caja de diagnóstico descrita en la página. El original imprime «rojo/blaco» en STI. En la Fig. 60 (página impresa 57) el color de STI figura como R/W."
+  },
+  "correctionReason": "Restitución de las correspondencias y los números de conector que el OCR perdió al combinar las cuatro columnas.",
+  "pendingUncertainties": []
+}

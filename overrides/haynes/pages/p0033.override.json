@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0033",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0033",
+  "sourceId": "haynes",
+  "physicalPage": 33,
+  "printedPage": "1-6",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:25:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0033.master.png",
+    "corpus/haynes/pages/web/p0033.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "1-6",
+    "printedPageConfidence": "inferred",
+    "ocrMeanConfidence": 94.81,
+    "tableIds": [],
+    "figureIds": [],
+    "ocrDefects": [
+      "Falso negativo de tabla/programa estructurado: la página completa es el programa de mantenimiento periódico ('1 Ford Probe, Mazda 626 and MX-6 Maintenance schedule'), sin detección en tableIds ([]).",
+      "Ruptura grave del orden de lectura en 2 columnas: el texto introductorio de la columna derecha ('low speeds for extended periods... at no cost to the owner.') fue intercalado en medio del bloque 'Every 30,000 miles or 24 months' entre '(Section 19)' y 'Inspect and replace, if necessary, the spark plug wires...'.",
+      "Omisión del número de sección grande '1' a la izquierda del título 'Ford Probe, Mazda 626 and MX-6 Maintenance schedule'.",
+      "Corrupción crítica de las llamadas a notas de servicio severo ('*' y '**'): '(Section 18)*' leído como '(Section 18)\"', '(Section 26)*' leído como '(Section 26)\"', '(Section 27)**' leído como '(Section 27)\"' (borrando la diferencia entre '*' = 7500 mi/6 meses y '**' = 15,000 mi ATF), '*This item' leído como '“This item' y '**If operated' leído como '“Hf operated'.",
+      "Erratas menores de puntuación/OCR: 'doing the work, These' (-> 'doing the work. These') y artefacto 's' tras 'recommended.'."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "1-6",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "anomalies": [
+      "multi_column_layout",
+      "omitted_table"
+    ],
+    "markdown": "## 1-6 — 1 Ford Probe, Mazda 626 and MX-6 Maintenance schedule\n\n> **Separación explícita de variantes y aplicabilidad impresa**:\n> - **Modelos cubiertos**: El encabezado cubre conjuntamente **Ford Probe, Mazda 626 and MX-6** (manual Haynes multi-modelo; la página no separa explícitamente filas por marca/modelo, si bien el intervalo de reglaje de válvulas **`1998 and later models only`** corresponde únicamente a modelos posteriores a 1997).\n> - **Años de modelo**:\n>   - **`1997 and earlier models only`**: ajuste de ralentí (`Section 22`) y avance de encendido (`Section 23`) cada 30,000 millas / 24 meses *(incluye 1993 y 1994–1997 sin sub-separación 1993 vs 1994+ en esta página)*.\n>   - **`1998 and later models only`**: comprobación/ajuste de holgura de válvulas (`Section 31`) cada 60,000 millas / 48 meses.\n> - **Motorizaciones**:\n>   - **`four-cylinder models`** (4 cilindros): sustitución de bujías (`Section 19`) cada **30,000 millas / 24 meses**.\n>   - **`V6 models`**: sustitución de bujías (`Section 19`) cada **60,000 millas / 48 meses**.\n> - **Transmisiones**:\n>   - **Automatic transaxle**: nivel cada 3,000 mi / 3 meses (`Section 7`); cambio de fluido cada 30,000 mi / 24 meses (`Section 27`)`**` (o cada **15,000 millas** bajo condiciones `**`).\n>   - **Manual transaxle**: nivel de lubricante cada 15,000 mi / 12 meses (`Section 17`)`*` (o cada **7,500 millas / 6 meses** bajo condiciones severas `*`); cambio de lubricante cada 30,000 mi / 24 meses (`Section 28`).\n\n### Introducción\n\nThe maintenance intervals in this manual are provided with the assumption that you, not the dealer, will be doing the work. These are the minimum maintenance intervals recommended by the factory for vehicles that are driven daily. If you wish to keep your vehicle in peak condition at all times, you may wish to perform some of these procedures even more often. Because frequent maintenance enhances the efficiency, performance and resale value of your car, we encourage you to do so. If you drive in dusty areas, tow a trailer, idle or drive at low speeds for extended periods or drive for short distances (less than four miles) in below freezing temperatures, shorter intervals are also recommended.\n\nWhen your vehicle is new, follow the maintenance schedule to the letter, record the maintenance performed in your owners manual and keep all receipts to protect the new vehicle warranty. In many cases, the initial maintenance check is done at no cost to the owner.\n\n---\n\n### Programa de mantenimiento estructurado\n\n| Intervalo | Operación de mantenimiento | Referencia | Variante / Condición |\n| --- | --- | --- | --- |\n| **Every 250 miles or weekly**, whichever comes first | Check the engine oil level | Section 4 | Todos |\n| Every 250 miles or weekly | Check the engine coolant level | Section 4 | Todos |\n| Every 250 miles or weekly | Check the windshield washer fluid level | Section 4 | Todos |\n| Every 250 miles or weekly | Check the brake and clutch fluid level | Section 4 | Todos |\n| Every 250 miles or weekly | Check the tires and tire pressures | Section 5 | Todos |\n| **Every 3000 miles or 3 months**, whichever comes first *(All items listed above plus)* | Check the power steering fluid level | Section 6 | Todos |\n| Every 3000 miles or 3 months | Check the automatic transaxle fluid level | Section 7 | Automatic transaxle |\n| Every 3000 miles or 3 months | Change the engine oil and oil filter | Section 8 | Todos |\n| **Every 7500 miles or 6 months**, whichever comes first *(All items listed above plus)* | Seat belt check | Section 9 | Todos |\n| Every 7500 miles or 6 months | Inspect and replace, if necessary, the windshield wiper blades | Section 10 | Todos |\n| Every 7500 miles or 6 months | Check and service the battery | Section 11 | Todos |\n| Every 7500 miles or 6 months | Check and adjust, if necessary, the engine drivebelts | Section 12 | Todos |\n| Every 7500 miles or 6 months | Inspect and replace, if necessary, all underhood hoses | Section 13 | Todos |\n| Every 7500 miles or 6 months | Check the cooling system | Section 14 | Todos |\n| Every 7500 miles or 6 months | Rotate the tires | Section 15 | Todos |\n| **Every 15,000 miles or 12 months**, whichever comes first *(All items listed above plus)* | Inspect the brake system`*` | Section 16 | Servicio severo `*`: 7500 mi / 6 mo |\n| Every 15,000 miles or 12 months | Check the manual transaxle lubricant level`*` | Section 17 | Manual transaxle; servicio severo `*`: 7500 mi / 6 mo |\n| **Every 30,000 miles or 24 months**, whichever comes first *(All items listed above plus)* | Replace the air filter`*` | Section 18 | Servicio severo `*`: 7500 mi / 6 mo |\n| Every 30,000 miles or 24 months | Replace the spark plugs (four-cylinder models) | Section 19 | **Four-cylinder models** |\n| Every 30,000 miles or 24 months | Inspect and replace, if necessary, the spark plug wires, distributor cap and rotor | Section 20 | Todos |\n| Every 30,000 miles or 24 months | Check and, if necessary, replace the PCV valve | Section 21 | Todos |\n| Every 30,000 miles or 24 months | Check and adjust, if necessary, the engine idle speed (1997 and earlier models only) | Section 22 | **1997 and earlier models only** |\n| Every 30,000 miles or 24 months | Check and, if necessary, adjust the ignition timing (1997 and earlier models only) | Section 23 | **1997 and earlier models only** |\n| Every 30,000 miles or 24 months | Service the cooling system (drain, flush and refill) | Section 24 | Todos |\n| Every 30,000 miles or 24 months | Replace the brake fluid | Section 25 | Todos |\n| Every 30,000 miles or 24 months | Inspect the suspension, steering components and driveaxle boots`*` | Section 26 | Servicio severo `*`: 7500 mi / 6 mo |\n| Every 30,000 miles or 24 months | Change the automatic transaxle fluid`**` | Section 27 | Automatic transaxle; servicio severo `**`: 15,000 mi |\n| Every 30,000 miles or 24 months | Change the manual transaxle lubricant | Section 28 | Manual transaxle |\n| Every 30,000 miles or 24 months | Exhaust system check | Section 29 | Todos |\n| Every 30,000 miles or 24 months | Inspect the fuel system | Section 30 | Todos |\n| **Every 60,000 miles or 48 months**, whichever comes first | Check and adjust if necessary, the valve clearance (1998 and later models only) | Section 31 | **1998 and later models only** |\n| Every 60,000 miles or 48 months | Replace the fuel filter | Section 32 | Todos |\n| Every 60,000 miles or 48 months | Replace the spark plugs, V6 models | Section 19 | **V6 models** |\n| Every 60,000 miles or 48 months | Replace the timing belt | Chapter 2A and 2B | Todos |\n\n---\n\n### Notas de servicio severo (`*` y `**`)\n\n- **`*`** *This item is affected by \"severe\" operating conditions as described below. If your vehicle is operated under \"severe\" conditions, perform all maintenance indicated with a `*` at 7500 mile/6 month intervals. Severe conditions are indicated if you mainly operate your vehicle under one or more of the following conditions:*\n  - Operating in dusty areas\n  - Towing a trailer\n  - Idling for extended periods and/or low speed operation\n  - Operating when outside temperatures remain below freezing and when most trips are less than five miles\n- **`**`** *If operated under one or more of the following conditions, change the automatic transaxle fluid every 15,000 miles:*\n  - In heavy city traffic where the outside temperature regularly reaches 90-degrees F (32-degrees C) or higher\n  - In hilly or mountainous terrain\n  - Operating in dusty areas\n  - Towing a trailer\n  - Idling for extended periods and/or low speed operation\n  - Operating when outside temperatures remain below freezing and when most trips are less than five miles\n  - In heavy city traffic or where the outside temperature regularly reaches 90-degrees F (32-degrees C) or higher *(Nota editorial: esta última línea aparece duplicada con leve variación en el original impreso Haynes y se conserva fielmente)*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/haynes/pages/p0033.master.png: folio impreso '1-6', título de sección '1 Ford Probe, Mazda 626 and MX-6 Maintenance schedule'.",
+      "Restaurado el orden de lectura de 2 columnas (párrafo introductorio completo antes de los intervalos periódicos, sin interrumpir el bloque de 30,000 millas / 24 meses).",
+      "Recuperados todos los marcadores de notas de servicio severo ('*' en secciones 16, 17, 18 y 26; '**' en sección 27) y las notas al pie '*This item...' y '**If operated...' que el OCR había corrompido a comillas y '“Hf'.",
+      "Documentada la separación explícita de variantes impresas: 1997 and earlier vs 1998 and later, four-cylinder vs V6, y automatic vs manual transaxle."
+    ]
+  },
+  "correctionReason": "Verificación del folio 1-6, recuperación de la tabla/programa de mantenimiento periódico (tableIds=[]), corrección del orden de lectura en 2 columnas y restauración crítica de los marcadores de servicio severo '*' y '**' y variantes de año/motor/transmisión.",
+  "pendingUncertainties": [
+    "El programa de mantenimiento de esta página no dispone aún de un TableRecord dedicado en corpus/haynes/tables/ (tableIds=[]); su tabla estructurada completa queda registrada en este page override."
+  ]
+}

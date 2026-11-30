@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0077",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0077",
+  "sourceId": "haynes",
+  "physicalPage": 77,
+  "printedPage": "2B-4",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:21:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "amended",
+    "notes": "El folio impreso es 2B-4. En la sección 4, la columna izquierda muestra el paso 5 y la central muestra el paso 10. Se añadió una línea en blanco antes del paso 5 para conservar la lista numerada al renderizar el Markdown.",
+    "timestamp": "2026-11-30T22:27:27.539Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0077.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "ocrMeanConfidence": 93.13,
+    "notes": "Folio impreso '2B-4' no detectado ('unknown'). OCR leyó '§ Remove' en lugar de '5 Remove', '140 Reinstall' en lugar de '10 Reinstall', intercaló el pie de foto 5.4 dentro de Note 2, y presentó errores menores ('PartB', 'iitustrations', 'ail', 'piug')."
+  },
+  "correctedContent": {
+    "printedPage": "2B-4",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "markdown": "# Chapter 2 Part B — V6 engine (Page 2B-4)\n\n## Illustrations\n\n- **4.4** Remove the screws retaining the wiring harness (A) to the front valve cover, disconnect the PCV valve (B), remove the bolts (arrows) and sealing washers and remove the valve cover\n- **4.8a** Apply RTV sealant to the areas indicated (arrows) on the cylinder head\n- **4.8b** Press a new gasket firmly into the groove in the valve cover and install the valve cover\n- **5.4** You'll need an air hose adapter long enough to reach down into the spark plug holes - they're commonly available at auto parts stores\n\n*(continued from previous page)*\n\nor disconnect the rubber hose and leave the tube bolted to the cover (see illustration).\n\n5. Remove the upper two timing belt cover bolts at each valve cover.\n6. Remove the retaining bolts and sealing washers, then detach the valve cover(s). If the cover is stuck to the head, bump the end with a wood block and a hammer to jar it loose. If that doesn't work, try to slip a flexible putty knife between the cylinder head and valve cover to break the seal. **Caution:** *Don't pry at the cover-to-head joint or damage to the sealing surfaces may occur, leading to oil leaks after the cover is reinstalled.*\n\n### Installation\n\n*Refer to illustrations 4.8a and 4.8b*\n\n7. The mating surfaces of the cylinder head and valve cover must be clean when the cover is installed. Use a gasket scraper to remove all traces of sealant and old gasket material, then clean the mating surfaces with lacquer thinner or acetone. If there's residue or oil on the mating surfaces when the cover is installed, oil leaks may develop.\n8. Apply RTV sealant to the gasket/seal joints at the indicated areas and install the valve cover with a new gasket (see illustrations).\n9. Tighten the nuts to the torque listed in this Chapter's Specifications in three or four equal steps. Tighten the timing belt cover bolts after the valve cover bolts have been tightened.\n10. Reinstall the remaining parts, run the engine and check for oil leaks.\n\n## 5 Valve springs, retainers and seals - replacement\n\n*Refer to illustrations 5.4, 5.7, 5.8, 5.10 and 5.12*\n\n*Note 1: Broken valve springs and defective valve stem seals can be replaced without removing the cylinder head. Several special tools and a compressed air source are normally required to perform this operation, so read through this Section carefully and rent or buy the tools before beginning the job.*\n\n*Note 2: On 1998 and later models, check the valve clearance (see Chapter 1) before beginning this procedure. Any valves in need of adjustment can be corrected during this procedure.*\n\n1. Refer to Section 7 and remove the camshaft(s). Remove the valve lifters from the defective valves. Store the lifters in an organized manner so they may be reinstalled in their original location.\n2. Remove the spark plug from the cylinder which has the defective component. If all of the valve stem seals are being replaced, all of the spark plugs should be removed.\n3. Turn the crankshaft until the piston in the affected cylinder is at Top Dead Center (TDC) on the compression stroke (refer to Section 3). If you are replacing all of the valve stem seals, begin with cylinder number one and work on the valves for one cylinder at a time. Move from cylinder-to-cylinder following the firing order sequence (see this Chapter's Specifications).\n4. Thread a long adapter into the spark plug hole and connect an air hose from a compressed air source to it (see illustration). Most auto parts stores can supply the air hose adapter. *Note: Because of the length of the spark plug holes, it will be necessary to*"
+  },
+  "correctionReason": "Recuperación del folio impreso '2B-4', separación de pies de foto (4.4, 4.8a, 4.8b, 5.4) del flujo de 3 columnas y corrección de errores OCR críticos ('§' -> '5' en paso 5 y '140' -> '10' en paso 10).",
+  "pendingUncertainties": []
+}

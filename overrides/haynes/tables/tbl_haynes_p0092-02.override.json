@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0092-02",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0092-02",
+  "sourceId": "haynes",
+  "physicalPage": 92,
+  "printedPage": "2C-3",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T21:59:07.719Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0092.master.png: folio 2C-3 y las 9 filas de Valves and valve springs confirmadas exactamente (margen 0.0355 / 0.0394 in, vástago 0.2351–0.2356 / 0.2349–0.2354 in, holgura guía 0.0010–0.0023 / 0.0012–0.0025 in, escuadra 0.0642 in y longitud libre 1.732 in admisión / 1.847 in escape). La nota sobre la probable errata de Lifter-to-bore clearance corresponde a tbl:haynes:p0092-03 y page:haynes:p0092, no a esta tabla.",
+    "timestamp": "2026-11-30T22:10:44.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/p0092.master.png"
+  ],
+  "pendingUncertainties": [],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "0.0012 to 0.0025",
+        ""
+      ],
+      [
+        "Valve spring",
+        ""
+      ],
+      [
+        "Out-of- square",
+        ""
+      ],
+      [
+        "limit",
+        "0.0642 inch"
+      ],
+      [
+        "Free length",
+        ""
+      ],
+      [
+        "Intake",
+        "1,782 inches"
+      ],
+      [
+        "Exhaust",
+        "1.847 inches"
+      ],
+      [
+        "Camshatts and lifters",
+        ""
+      ]
+    ],
+    "warnings": [
+      "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+      "Tokens con baja confianza (<75%): limit (56%)"
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "title": "V6 engine: Valves and valve springs",
+    "columns": [
+      "Concepto",
+      "Especificación"
+    ],
+    "rows": [
+      [
+        "Valve margin width / Intake",
+        "0.0355 inch"
+      ],
+      [
+        "Exhaust",
+        "0.0394 inch"
+      ],
+      [
+        "Valve stem diameter / Intake",
+        "0.2351 to 0.2356 inch"
+      ],
+      [
+        "Exhaust",
+        "0.2349 to 0.2354 inch"
+      ],
+      [
+        "Valve stem-to-guide clearance / Intake",
+        "0.0010 to 0.0023 inch"
+      ],
+      [
+        "Exhaust",
+        "0.0012 to 0.0025 inch"
+      ],
+      [
+        "Valve spring / Out-of-square limit",
+        "0.0642 inch"
+      ],
+      [
+        "Free length / Intake",
+        "1.732 inches"
+      ],
+      [
+        "Exhaust",
+        "1.847 inches"
+      ]
+    ],
+    "notes": "Transcripción y orden cotejados con la imagen maestra."
+  },
+  "correctionReason": "Reconstrucción visual de los datos y sus asociaciones frente a errores y omisiones de OCR."
+}

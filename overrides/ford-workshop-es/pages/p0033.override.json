@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0033",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0033",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 33,
+  "printedPage": "00-03-12",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T21:59:28.520Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/ford-workshop-es/pages/p0033.master.png: folio impreso 00–03–12 (Probe 12/93), nota DR/PR, figura EY4980-A, pasos 3–4 (sección 01–16A o 01–16B), título «Puntos de revisión y lubricación en el compartimiento del motor / Se ilustra VOL.IZQ., similar VOL.DER. / Motor 2,0L», figura EY4981-A y las 15 referencias de la tabla (1 Bujías a 15 Filtro de aceite (no se muestra)) confirmadas al 100% sin discrepancias.",
+    "timestamp": "2026-11-30T22:10:44.000Z"
+  },
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0033.master.png"
+  ],
+  "pendingUncertainties": [],
+  "originalExtractedContent": {
+    "ocr": "Mantenimiento y lubricación\n\nNOTA: El brazo del lado del conductor está\nmarcado con una “DR”. El del lado del\npasajero con “PR”.\n\n| | | b PR | ) PASAJERO\n\nLADO\nCONDUCTOR\n\nE on O)” EY4980-A\n\n3. Ajustar el conjunto de brazo y escobilla. Véase la\nsección 01-16A o 01-16B.\n\n4. Instalar y apretar el sombrerete de retención.\n\nPuntos de revisión y lubricación en el compartimiento del motor\nSe ilustra VOL.IZO., similar VOL.DER.\n\nMotor 2,0L\n14 O > 3 4\nY ” NS -\n0 PS 1)\n/A eS [2 ;\nE AUN > 7\n—__— EAS\n1 IA\n\nO Fo! |\nlo\nSi\ngn\nHule\no\n\n10\nEY4981-A\nRef. Descripción Ref. Descripción\n1 Bujías 8 Depósito de refrigerante del motor\n2 Tapa de llenado de aceite del motor 9 Retractor manual de faro\n3 Depósito de líquido embrague/freno 10 Tapa del radiador\n(emplazado en el derecho VOL.DER.) 1 Depósito de lavaparabrisas\nAros combusuble 12 | Depósito de líquido de dirección asistida\n5 Conjunto de filtro de aire 13 Tirante de apoyo\n6 Bloque principal-de MUsibles 14 Varilla medidora de aceite del motor\nA patera 15 Filtro de aceite (no se muestra)\n\nPPP\n00-03-12 Probe 12/93\n\n"
+  },
+  "correctedContent": {
+    "printedPage": "00-03-12",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "verifiedNotes": [
+      "Pág. impresa 00-03-12; leyenda 1–15 y textos de figuras cotejados con el master."
+    ],
+    "markdown": "# Mantenimiento y lubricación\n\nNOTA: El brazo del lado del conductor está marcado con una “DR”. El del lado del pasajero con “PR”.\n\n[Figura EY4980-A: brazos del lado pasajero PR y conductor DR.]\n\n3. Ajustar el conjunto de brazo y escobilla. Véase la sección 01–16A o 01–16B.\n4. Instalar y apretar el sombrerete de retención.\n\n## Puntos de revisión y lubricación en el compartimiento del motor\n\nSe ilustra VOL.IZQ., similar VOL.DER. Motor 2,0L.\n\n[Figura EY4981-A: compartimiento del motor con referencias 1–15.]\n\n| Ref. | Descripción |\n| --- | --- |\n| 1 | Bujías |\n| 2 | Tapa de llenado de aceite del motor |\n| 3 | Depósito de líquido embrague/freno (emplazado en el derecho VOL.DER.) |\n| 4 | Filtro de combustible |\n| 5 | Conjunto de filtro de aire |\n| 6 | Bloque principal de fusibles |\n| 7 | Batería |\n| 8 | Depósito de refrigerante del motor |\n| 9 | Retractor manual de faro |\n| 10 | Tapa del radiador |\n| 11 | Depósito de lavaparabrisas |\n| 12 | Depósito de líquido de dirección asistida |\n| 13 | Tirante de apoyo |\n| 14 | Varilla medidora de aceite del motor |\n| 15 | Filtro de aceite (no se muestra) |\n\n00–03–12 — Probe — 12/93"
+  },
+  "correctionReason": "Reconstrucción visual de página completa, incluyendo datos externos a las tablas y orden de lectura."
+}

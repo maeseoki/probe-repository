@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0092-01",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0092-01",
+  "sourceId": "haynes",
+  "physicalPage": 92,
+  "printedPage": "2C-3",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T21:59:07.719Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0092.master.png: folio 2C-3 y las 8 filas de General y Cylinder head confirmadas exactamente (diámetro 3.33 in, carrera 2.92 in, cilindrada 152.2 cu in / 2.5 L, compresión 203 psi estándar / 142 psi mín., presión aceite 28 psi a 1000 rpm y 49 to 71 psi a 3000 rpm, alabeo culata 0.0039 in). La nota sobre la probable errata de Lifter-to-bore clearance corresponde a tbl:haynes:p0092-03 y page:haynes:p0092, no a esta tabla.",
+    "timestamp": "2026-11-30T22:10:44.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/p0092.master.png"
+  ],
+  "pendingUncertainties": [],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "General",
+        ""
+      ],
+      [
+        "Bore",
+        "3.33 inches"
+      ],
+      [
+        "Stroke",
+        "2.92 inches"
+      ],
+      [
+        "Displacement",
+        "152.2 cubic inches (2.5 liters)"
+      ],
+      [
+        "Cylinder compression pressure at 250 rpm",
+        ""
+      ],
+      [
+        "Standard.",
+        ""
+      ],
+      [
+        "208 psi",
+        ""
+      ],
+      [
+        "Minimum.",
+        ""
+      ],
+      [
+        "142 psi",
+        ""
+      ],
+      [
+        "Oil pressure (engine hot)",
+        ""
+      ],
+      [
+        "At 1000 rpm.",
+        "28 psi"
+      ],
+      [
+        "At 3000 rpm.",
+        "49 to 71 psi"
+      ],
+      [
+        "Cylinder head",
+        ""
+      ],
+      [
+        "Warpage limit",
+        "0.0039 inch"
+      ],
+      [
+        "Valves and valve springs",
+        ""
+      ]
+    ],
+    "warnings": [
+      "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
+      "Tokens con baja confianza (<75%): Displacement (57%), (2.5 (72%), Standard. (53%), At (74%), 1000 (74%), to (61%), 71 (61%), limit (60%)"
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "title": "V6 engine: General and cylinder head",
+    "columns": [
+      "Concepto",
+      "Especificación"
+    ],
+    "rows": [
+      [
+        "General / Bore",
+        "3.33 inches"
+      ],
+      [
+        "Stroke",
+        "2.92 inches"
+      ],
+      [
+        "Displacement",
+        "152.2 cubic inches (2.5 liters)"
+      ],
+      [
+        "Cylinder compression pressure at 250 rpm / Standard",
+        "203 psi"
+      ],
+      [
+        "Minimum",
+        "142 psi"
+      ],
+      [
+        "Oil pressure (engine hot) / At 1000 rpm",
+        "28 psi"
+      ],
+      [
+        "At 3000 rpm",
+        "49 to 71 psi"
+      ],
+      [
+        "Cylinder head / Warpage limit",
+        "0.0039 inch"
+      ]
+    ],
+    "notes": "Transcripción y orden cotejados con la imagen maestra."
+  },
+  "correctionReason": "Reconstrucción visual de los datos y sus asociaciones frente a errores y omisiones de OCR."
+}

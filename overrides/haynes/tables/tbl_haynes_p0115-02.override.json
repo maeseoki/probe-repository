@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0115-02",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0115-02",
+  "sourceId": "haynes",
+  "physicalPage": 115,
+  "printedPage": "3-1",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:20:05.855Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0115.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "Torque specifications",
+        "Ft-Ibs (unless otherwise indicated)"
+      ],
+      [
+        "Thermostat housing bolts",
+        "14 to 18"
+      ],
+      [
+        "Water pump-to-block bolts",
+        "14 to 18"
+      ],
+      [
+        "Water pump pulley bolts.",
+        "71 to 88 in-lbs"
+      ],
+      [
+        "Inlet pipe bolts",
+        "14 to 18"
+      ]
+    ]
+  },
+  "correctedContent": {
+    "title": "Torque specifications",
+    "columns": [
+      "Fastener",
+      "Torque"
+    ],
+    "rows": [
+      [
+        "Thermostat housing bolts",
+        "14 to 18 ft-lbs"
+      ],
+      [
+        "Water pump-to-block bolts",
+        "14 to 18 ft-lbs"
+      ],
+      [
+        "Water pump pulley bolts",
+        "71 to 88 in-lbs"
+      ],
+      [
+        "Inlet pipe bolts",
+        "14 to 18 ft-lbs"
+      ]
+    ],
+    "notes": "La cabecera indica ft-lbs salvo indicación distinta; no se infiere modelo ni motor.",
+    "reviewStatus": "agent_reviewed"
+  },
+  "correctionReason": "Verificación visual y explicitación de las unidades indicadas por la cabecera.",
+  "pendingUncertainties": []
+}

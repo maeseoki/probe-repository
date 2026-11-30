@@ -1,0 +1,2680 @@
+{
+  "generatedAt": "2026-11-30T22:48:14.311Z",
+  "totalOverrideFiles": 93,
+  "bySource": {
+    "ford-training-es": 22,
+    "ford-workshop-es": 31,
+    "haynes": 40
+  },
+  "byTargetKind": {
+    "page": 57,
+    "table": 36
+  },
+  "byValidationStatus": {
+    "multi_agent_cross_checked": 41,
+    "agent_reviewed": 48,
+    "unresolved_illegible": 4
+  },
+  "humanVerifiedCount": 0,
+  "suppressedCount": 3,
+  "byReviewer": {
+    "terra (gpt-6.1-terra)": 31,
+    "hydrogen (gemini-4-hydrogen)": 22,
+    "sol (gpt-6.2-sol)": 21,
+    "neon (gemini-4-neon)": 19
+  },
+  "withCrossCheckCount": 44,
+  "byCrossChecker": {
+    "neon (gemini-4-neon)": 13,
+    "sol (gpt-6.2-sol)": 17,
+    "carbon (gemini-4-carbon)": 13,
+    "carbon (n/a)": 1
+  },
+  "byCrossCheckAgreement": {
+    "agreed": 37,
+    "amended": 7
+  },
+  "unresolvedIllegible": [
+    {
+      "overrideId": "ovr:ford-training-es:p0060",
+      "file": "overrides/ford-training-es/pages/p0060.override.json",
+      "sourceId": "ford-training-es",
+      "physicalPage": 60,
+      "printedPage": "57",
+      "reason": "Reconstrucción de las columnas de pin, señal y color que el OCR fusionó o alteró. La figura preserva la geometría y los trazos.",
+      "uncertainties": [
+        "La última letra del pin de IAC junto a LG/BK se confunde con O/Q en el microtexto. La fila conserva la señal y el color.",
+        "La última letra del pin de FPR junto a LG se confunde con I/T en el microtexto. La fila conserva la señal y el color.",
+        "Algunos rótulos de cavidad en las vistas de conectores del margen izquierdo están borrosos. La tabla recoge los rótulos lineales legibles."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0247",
+      "file": "overrides/ford-workshop-es/pages/p0247.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 247,
+      "printedPage": "01-20B-8",
+      "reason": "Reconstrucción por ubicación de las etiquetas bilingües del SRS, que el OCR intercaló, con sus advertencias legibles y las indicaciones del testigo.",
+      "uncertainties": [
+        "El pequeño identificador al pie de la etiqueta del soporte del radiador está empastado y no se transcribe. R9029-A sí es legible como referencia del recuadro completo."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:p0189",
+      "file": "overrides/haynes/pages/p0189.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 189,
+      "printedPage": "8-2",
+      "reason": "Documentar corrupción de banda gris en el tercio inferior del PDF original (irrecuperable por OCR) y corregir fracción superior verificada visualmente.",
+      "uncertainties": [
+        "Las últimas líneas de las tres columnas de '1 General information' en el tercio inferior están cubiertas por una banda gris plana en el PDF original."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:p0282",
+      "file": "overrides/haynes/pages/p0282.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 282,
+      "printedPage": "12-26",
+      "reason": "Recuperación del folio y reconstrucción de las redes legibles del esquema de control del motor, conservando las referencias de continuación y las dudas puntuales de lectura.",
+      "uncertainties": [
+        "La marca inicial del punto de masa acabado en /C-01, junto al relé de alimentación del PCM, se confunde con el trazo próximo y no se distingue con seguridad en el maestro. El conductor BLK y el símbolo de masa son legibles.",
+        "En la continuación 2 se lee RED/BLK en el margen, pero BLK junto a J/C X-22 sobre la misma línea. La lámina no explica la diferencia."
+      ]
+    }
+  ],
+  "disputed": [],
+  "withPendingUncertainties": [
+    {
+      "overrideId": "ovr:ford-training-es:p0050",
+      "file": "overrides/ford-training-es/pages/p0050.override.json",
+      "sourceId": "ford-training-es",
+      "physicalPage": 50,
+      "printedPage": "48",
+      "validationStatus": "agent_reviewed",
+      "pendingUncertainties": [
+        "La ilustración recuadrada 'Fig. 53. Solenoide del VRIS' (columna derecha superior de p0050.master.png) aún no tiene recorte individualizado en corpus/ford-training-es/figures/ (figureIds=[]); usar p0050.master.png como evidencia visual hasta regenerar recortes."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0060",
+      "file": "overrides/ford-training-es/pages/p0060.override.json",
+      "sourceId": "ford-training-es",
+      "physicalPage": 60,
+      "printedPage": "57",
+      "validationStatus": "unresolved_illegible",
+      "pendingUncertainties": [
+        "La última letra del pin de IAC junto a LG/BK se confunde con O/Q en el microtexto. La fila conserva la señal y el color.",
+        "La última letra del pin de FPR junto a LG se confunde con I/T en el microtexto. La fila conserva la señal y el color.",
+        "Algunos rótulos de cavidad en las vistas de conectores del margen izquierdo están borrosos. La tabla recoge los rótulos lineales legibles."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0062",
+      "file": "overrides/ford-training-es/pages/p0062.override.json",
+      "sourceId": "ford-training-es",
+      "physicalPage": 62,
+      "printedPage": "59",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "La tabla diagnóstica recuperada aún no cuenta con un archivo TableRecord dedicado en corpus/ford-training-es/tables/ (tableIds=[]); los 23 pares PCM/Caja de diagnósticos quedan preservados en este page override."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0078",
+      "file": "overrides/ford-training-es/pages/p0078.override.json",
+      "sourceId": "ford-training-es",
+      "physicalPage": 78,
+      "printedPage": "75",
+      "validationStatus": "agent_reviewed",
+      "pendingUncertainties": [
+        "La figura 'Fig. 77. Condiciones normales de conducción' aún no dispone de un FigureRecord dedicado en corpus/ford-training-es/figures/, y el recorte de fig:ford-training-es:p0078-01 (Fig. 78) corta ligeramente el extremo derecho del cilindro del sensor."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0247",
+      "file": "overrides/ford-workshop-es/pages/p0247.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 247,
+      "printedPage": "01-20B-8",
+      "validationStatus": "unresolved_illegible",
+      "pendingUncertainties": [
+        "El pequeño identificador al pie de la etiqueta del soporte del radiador está empastado y no se transcribe. R9029-A sí es legible como referencia del recuadro completo."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0259",
+      "file": "overrides/ford-workshop-es/pages/p0259.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 259,
+      "printedPage": "01-20B-20",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "El esquema eléctrico ER9977-B no cuenta aún con un FigureRecord dedicado en corpus/ford-workshop-es/figures/ (figureIds=[]); toda su información de circuitos, variantes GB/CE y notas diagnósticas queda estructurada en este page override."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0261",
+      "file": "overrides/ford-workshop-es/pages/p0261.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 261,
+      "printedPage": "01-20B-22",
+      "validationStatus": "agent_reviewed",
+      "pendingUncertainties": [
+        "A4 indica medir resistencia en el circuito 41E (BK/Y) con el contacto dado y pregunta si el voltaje supera 10 V. La página contiene ambas expresiones y queda pendiente determinar cuál era la magnitud prevista por el manual."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0269",
+      "file": "overrides/ford-workshop-es/pages/p0269.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 269,
+      "printedPage": "01-20B-30",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "Discrepancia documental del fusible F/P INJ en la caja 14A067. Esta figura imprime 30 A y ER9981-B, folio 01-20B-37, imprime 36 A. El esquema no identifica una variante que explique la diferencia."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0276",
+      "file": "overrides/ford-workshop-es/pages/p0276.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 276,
+      "printedPage": "01-20B-37",
+      "validationStatus": "agent_reviewed",
+      "pendingUncertainties": [
+        "Discrepancia documental del fusible F/P INJ. Esta figura imprime 36 A y ER9979-B, folio 01-20B-30, imprime 30 A en la misma caja 14A067. La diferencia no está atribuida a una variante en las láminas."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0278",
+      "file": "overrides/ford-workshop-es/pages/p0278.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 278,
+      "printedPage": "01-20B-39",
+      "validationStatus": "agent_reviewed",
+      "pendingUncertainties": [
+        "En la tabla del paso 22–5 (rama Sí), el manual impreso original dice literalmente 'circuitos 944, 944A, 994B y/o 944D'; '994B' podría ser una errata tipográfica del manual de Ford por '944B' (se conserva verbatim y requiere cotejo con el esquema eléctrico de Cojín Neumático).",
+        "La tabla diagnóstica superior (paso 22–5) aún no tiene registro JSON individualizado en corpus/ford-workshop-es/tables/ (tableIds=[]); queda reconstruida íntegramente en el Markdown de este page override."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0512",
+      "file": "overrides/ford-workshop-es/pages/p0512.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 512,
+      "printedPage": "03-01B-67",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "El diagrama superior PA18473-B aún no cuenta con un FigureRecord dedicado en corpus/ford-workshop-es/figures/, y fig:ford-workshop-es:p0512-01 (A16917-A) mantiene un pie automático truncado fuera del alcance de este page override."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0553",
+      "file": "overrides/ford-workshop-es/pages/p0553.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 553,
+      "printedPage": "03-03A-6",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "El esquema eléctrico EQ4008-C no cuenta aún con un FigureRecord dedicado en corpus/ford-workshop-es/figures/ (figureIds=[]); toda su información eléctrica y de cavidades de conectores queda estructurada en este page override."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0574",
+      "file": "overrides/ford-workshop-es/pages/p0574.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 574,
+      "printedPage": "03-03B-7",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "El esquema eléctrico PA18480-D no dispone aún de un FigureRecord dedicado en corpus/ford-workshop-es/figures/ (figureIds=[]); toda su información eléctrica y de conectores queda registrada en este page override.",
+        "El cable 724 hacia el pin 2E del PCM está rotulado «RIGN» en PA18480-D. Su interpretación como «R/GN» queda sin confirmar para este esquema de 2,5L.",
+        "El asterisco '*' junto a '52F*' y '52F (BK)*' no incluye una nota al pie explícita impresa en esta página, aunque acompaña visualmente a las cajas discontinuas 'UK ONLY' / 'SOLO UK'."
+      ]
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p1017",
+      "file": "overrides/ford-workshop-es/pages/p1017.override.json",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1017,
+      "printedPage": "10-01-8",
+      "validationStatus": "agent_reviewed",
+      "pendingUncertainties": [
+        "La ilustración izquierda V8911-A ('FILTRO DE LA TUBERIA DE RETORNO' / 'FILTRO DE COMBUSTIBLE DEL DEPOSITO') no tiene figura recortada independiente y fig:ford-workshop-es:p1017-01 (V8779-A) mantiene un título OCR contaminado hasta aplicar override de figura o regeneración."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:p0033",
+      "file": "overrides/haynes/pages/p0033.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 33,
+      "printedPage": "1-6",
+      "validationStatus": "agent_reviewed",
+      "pendingUncertainties": [
+        "El programa de mantenimiento de esta página no dispone aún de un TableRecord dedicado en corpus/haynes/tables/ (tableIds=[]); su tabla estructurada completa queda registrada en este page override."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:p0092",
+      "file": "overrides/haynes/pages/p0092.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 92,
+      "printedPage": "2C-3",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "Lifter-to-bore clearance / Standard imprime literalmente «0.0098 to 0.0026 inch» en el manual Haynes (pág. 2C-3); probable errata tipográfica del impreso (0.0098 frente a un valor esperado de ~0.0008 inch, al ser un intervalo descendente y superar el límite de servicio de 0.0071 inch). Conservado literal a la fuente; requiere contraste con manual de taller OEM antes de uso operativo."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:p0096",
+      "file": "overrides/haynes/pages/p0096.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 96,
+      "printedPage": "2C-7",
+      "validationStatus": "agent_reviewed",
+      "pendingUncertainties": [
+        "La ilustración '4.6 Typical vacuum gauge readings' (paneles 0278H–0284H) no dispone aún de un FigureRecord dedicado en corpus/haynes/figures/ (figureIds=[]); su descripción estructurada queda registrada en este page override."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:p0122",
+      "file": "overrides/haynes/pages/p0122.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 122,
+      "printedPage": "3-8",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "La tabla sombreada '10.9 Blower motor resistor tests' y su diagrama de terminales (1-4) aún no tienen figura/tabla JSON dedicada en corpus/haynes/ (tableIds=[]); los datos verificados quedan incorporados en este page override."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:p0150",
+      "file": "overrides/haynes/pages/p0150.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 150,
+      "printedPage": "5-7",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "El archivo fig:haynes:p0150-01 mantiene aún el título/pie genérico de respaldo ('Figura detectada haynes PDF 150 (5-7)') en corpus/haynes/figures/; su pie real verificado ('7.15 Coil pack mounting bolts (four-cylinder engine shown, V6 similar)') queda documentado en este page override."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:p0189",
+      "file": "overrides/haynes/pages/p0189.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 189,
+      "printedPage": "8-2",
+      "validationStatus": "unresolved_illegible",
+      "pendingUncertainties": [
+        "Las últimas líneas de las tres columnas de '1 General information' en el tercio inferior están cubiertas por una banda gris plana en el PDF original."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:p0274",
+      "file": "overrides/haynes/pages/p0274.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 274,
+      "printedPage": "12-18",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "El paso 12 de la sección 24 termina cortado al final de la columna derecha ('check for voltage at the') y continúa en la página siguiente (p. 275 / 12-19)."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:p0282",
+      "file": "overrides/haynes/pages/p0282.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 282,
+      "printedPage": "12-26",
+      "validationStatus": "unresolved_illegible",
+      "pendingUncertainties": [
+        "La marca inicial del punto de masa acabado en /C-01, junto al relé de alimentación del PCM, se confunde con el trazo próximo y no se distingue con seguridad en el maestro. El conductor BLK y el símbolo de masa son legibles.",
+        "En la continuación 2 se lee RED/BLK en el margen, pero BLK junto a J/C X-22 sobre la misma línea. La lámina no explica la diferencia."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0092-03",
+      "file": "overrides/haynes/tables/tbl_haynes_p0092-03.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 92,
+      "printedPage": "2C-3",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "Lifter-to-bore clearance / Standard imprime literalmente «0.0098 to 0.0026 inch» en el manual Haynes (pág. 2C-3); probable errata tipográfica del impreso (0.0098 frente a un valor esperado de ~0.0008 inch, al ser un intervalo descendente y superar el límite de servicio de 0.0071 inch). Conservado literal a la fuente; requiere contraste con manual de taller OEM antes de uso operativo."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0093-01",
+      "file": "overrides/haynes/tables/tbl_haynes_p0093-01.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 93,
+      "printedPage": "2C-4",
+      "validationStatus": "agent_reviewed",
+      "pendingUncertainties": [
+        "El rango impreso de diámetro de pistón 3.3250 a 3.261 pulgadas es descendente y parece inconsistente; no corregido ni validado técnicamente."
+      ]
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0161-01",
+      "file": "overrides/haynes/tables/tbl_haynes_p0161-01.override.json",
+      "sourceId": "haynes",
+      "physicalPage": 161,
+      "printedPage": "6-7",
+      "validationStatus": "multi_agent_cross_checked",
+      "pendingUncertainties": [
+        "La página presenta la continuación de una tabla de códigos P; el encabezado de origen y su aplicabilidad precisa no son visibles en esta página. La referencia OBD-I and II corresponde a la prosa inferior, no al encabezado de la tabla."
+      ]
+    }
+  ],
+  "corpusManifestSummary": {
+    "totalRecordedPages": 1935,
+    "totalExpectedPages": 1935,
+    "totalsByReviewStatus": {
+      "auto_extracted": 1764,
+      "partially_recovered": 73,
+      "multi_agent_cross_checked": 23,
+      "agent_reviewed": 31,
+      "unresolved_illegible": 2,
+      "illegible_or_damaged": 42
+    },
+    "totalsByExtractionStatus": {
+      "ocr_fallback": 485,
+      "layout_reconstructed": 1279,
+      "partially_recovered": 76,
+      "blank_or_divider": 52,
+      "illegible_or_damaged": 42,
+      "auto_extracted": 1
+    },
+    "totalsByVerificationStatus": {
+      "unverified": 1878,
+      "multi_agent_cross_checked": 23,
+      "agent_reviewed": 30,
+      "unresolved_illegible": 4
+    },
+    "sources": [
+      {
+        "sourceId": "ford-training-es",
+        "expectedPageCount": 99,
+        "recordedPageCount": 99,
+        "missingPhysicalPages": [],
+        "blankOrDividerPages": 0,
+        "pagesWithMasterImage": 99,
+        "pagesWithWebImage": 99,
+        "pagesWithOcrText": 99,
+        "sectionCount": 7,
+        "figureCount": 104,
+        "tableCount": 7,
+        "reviewQueueCount": 36,
+        "byContentType": {
+          "scanned_text": 88,
+          "diagram": 6,
+          "table": 3,
+          "schematic": 2
+        },
+        "byReviewStatus": {
+          "auto_extracted": 82,
+          "partially_recovered": 2,
+          "multi_agent_cross_checked": 5,
+          "agent_reviewed": 9,
+          "unresolved_illegible": 1
+        },
+        "byExtractionStatus": {
+          "ocr_fallback": 19,
+          "layout_reconstructed": 77,
+          "partially_recovered": 3
+        },
+        "byVerificationStatus": {
+          "unverified": 84,
+          "multi_agent_cross_checked": 5,
+          "agent_reviewed": 9,
+          "unresolved_illegible": 1
+        },
+        "storageBytesByArtifact": {
+          "originals": 18616543,
+          "segments": 30065579,
+          "pageMasters": 113115704,
+          "pageWeb": 20030074,
+          "figures": 54458093,
+          "rawOcr": 1211855,
+          "markdown": 191347,
+          "metadata": 314495,
+          "checkpoints": 141065,
+          "caches": 0,
+          "exports": 0
+        }
+      },
+      {
+        "sourceId": "ford-workshop-es",
+        "expectedPageCount": 1493,
+        "recordedPageCount": 1493,
+        "missingPhysicalPages": [],
+        "blankOrDividerPages": 52,
+        "pagesWithMasterImage": 1493,
+        "pagesWithWebImage": 1493,
+        "pagesWithOcrText": 1441,
+        "sectionCount": 100,
+        "figureCount": 2060,
+        "tableCount": 238,
+        "reviewQueueCount": 1313,
+        "byContentType": {
+          "scanned_text": 1433,
+          "blank_or_divider": 52,
+          "diagram": 4,
+          "table": 4
+        },
+        "byReviewStatus": {
+          "auto_extracted": 1426,
+          "multi_agent_cross_checked": 8,
+          "partially_recovered": 48,
+          "agent_reviewed": 11
+        },
+        "byExtractionStatus": {
+          "ocr_fallback": 442,
+          "layout_reconstructed": 950,
+          "blank_or_divider": 52,
+          "partially_recovered": 49
+        },
+        "byVerificationStatus": {
+          "unverified": 1474,
+          "multi_agent_cross_checked": 8,
+          "agent_reviewed": 10,
+          "unresolved_illegible": 1
+        },
+        "storageBytesByArtifact": {
+          "originals": 457126854,
+          "segments": 963176006,
+          "pageMasters": 300885420,
+          "pageWeb": 672707818,
+          "figures": 184707383,
+          "rawOcr": 32836730,
+          "markdown": 4005631,
+          "metadata": 5536014,
+          "checkpoints": 2206070,
+          "caches": 0,
+          "exports": 0
+        }
+      },
+      {
+        "sourceId": "haynes",
+        "expectedPageCount": 343,
+        "recordedPageCount": 343,
+        "missingPhysicalPages": [],
+        "blankOrDividerPages": 0,
+        "pagesWithMasterImage": 343,
+        "pagesWithWebImage": 343,
+        "pagesWithOcrText": 343,
+        "sectionCount": 19,
+        "figureCount": 741,
+        "tableCount": 53,
+        "reviewQueueCount": 485,
+        "byContentType": {
+          "scanned_text": 279,
+          "photograph": 4,
+          "table": 3,
+          "schematic": 57
+        },
+        "byReviewStatus": {
+          "auto_extracted": 256,
+          "agent_reviewed": 11,
+          "illegible_or_damaged": 42,
+          "partially_recovered": 23,
+          "multi_agent_cross_checked": 10,
+          "unresolved_illegible": 1
+        },
+        "byExtractionStatus": {
+          "layout_reconstructed": 252,
+          "ocr_fallback": 24,
+          "illegible_or_damaged": 42,
+          "auto_extracted": 1,
+          "partially_recovered": 24
+        },
+        "byVerificationStatus": {
+          "unverified": 320,
+          "agent_reviewed": 11,
+          "multi_agent_cross_checked": 10,
+          "unresolved_illegible": 2
+        },
+        "storageBytesByArtifact": {
+          "originals": 137042234,
+          "segments": 136993774,
+          "pageMasters": 737839305,
+          "pageWeb": 191689590,
+          "figures": 384217258,
+          "rawOcr": 11640817,
+          "markdown": 1383726,
+          "metadata": 1676365,
+          "checkpoints": 508613,
+          "caches": 0,
+          "exports": 0
+        }
+      }
+    ]
+  },
+  "reviewQueueDelta": {
+    "preWave2Items": 1885,
+    "postPilotItems": 1868,
+    "postWave2Items": 1834,
+    "netReduction": 51
+  },
+  "overrides": [
+    {
+      "overrideId": "ovr:ford-training-es:p0005",
+      "file": "overrides/ford-training-es/pages/p0005.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0005",
+      "sourceId": "ford-training-es",
+      "physicalPage": 5,
+      "printedPage": "3",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:28.520Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0005.master.png: folio impreso 3 (RUEDAS Y NEUMATICOS) y todas las especificaciones confirmadas exactamente: neumáticos estándar P225/50 VR16, rueda de repuesto T135/70 D15, presiones 2,2 / 1,8 / 4,2 bares, par de apriete 88 – 118 Nm (el original imprime errata «aperiete», corregida a «apriete» sin alterar los valores) y cadenas para nieve Matic RUD tramo 46182 con 205/55 R15 en llantas 15x6 JJ ET 40.",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0008",
+      "file": "overrides/ford-training-es/pages/p0008.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0008",
+      "sourceId": "ford-training-es",
+      "physicalPage": 8,
+      "printedPage": "6",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:58:30Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0009",
+      "file": "overrides/ford-training-es/pages/p0009.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0009",
+      "sourceId": "ford-training-es",
+      "physicalPage": 9,
+      "printedPage": "7",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:18:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0011",
+      "file": "overrides/ford-training-es/pages/p0011.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0011",
+      "sourceId": "ford-training-es",
+      "physicalPage": 11,
+      "printedPage": "9",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:18:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0014",
+      "file": "overrides/ford-training-es/pages/p0014.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0014",
+      "sourceId": "ford-training-es",
+      "physicalPage": 14,
+      "printedPage": "12",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0020",
+      "file": "overrides/ford-training-es/pages/p0020.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0020",
+      "sourceId": "ford-training-es",
+      "physicalPage": 20,
+      "printedPage": "18",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "El folio impreso es 18. Las relaciones de 1ra a 5ta son 3.31 : 1, 1.83 : 1, 1.31 : 1, 1.03 : 1 y 0.80 : 1. La marcha atrás es 3.17 : 1 y la transmisión final es 4.39 : 1. Se comprobó la leyenda numerada del 1 al 19 de la Fig. 12.",
+        "timestamp": "2026-11-30T22:27:27.539Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0031",
+      "file": "overrides/ford-training-es/pages/p0031.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0031",
+      "sourceId": "ford-training-es",
+      "physicalPage": 31,
+      "printedPage": "29",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:03:10.053Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0050",
+      "file": "overrides/ford-training-es/pages/p0050.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0050",
+      "sourceId": "ford-training-es",
+      "physicalPage": 50,
+      "printedPage": "48",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:00:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0055",
+      "file": "overrides/ford-training-es/pages/p0055.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0055",
+      "sourceId": "ford-training-es",
+      "physicalPage": 55,
+      "printedPage": "53",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:19:38.649Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0058",
+      "file": "overrides/ford-training-es/pages/p0058.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0058",
+      "sourceId": "ford-training-es",
+      "physicalPage": 58,
+      "printedPage": "56",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:00:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "El PNG maestro del folio 56 muestra tres columnas y siete condiciones. Ralentí y deceleración comparten la primera celda impresa. La expansión conserva el alcance de las celdas compartidas y asigna el intervalo de +55 °C a +60 °C del refrigerante a calentamiento. Coinciden también el umbral de más de 5500 rpm y los guiones.",
+        "timestamp": "2026-11-30T22:09:02.278Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0060",
+      "file": "overrides/ford-training-es/pages/p0060.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0060",
+      "sourceId": "ford-training-es",
+      "physicalPage": 60,
+      "printedPage": "57",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:03:10.053Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0060.master.png y fig_ford-training-es_p0060-01.master.png con ampliación 5x sin interpolación de la columna de microtexto: folio 57 y los 54 pines PCM legibles con sus señales y colores (incluyendo 1F STO LG/R, 1I STI R/W, 3V INJ2 BL/W, 3Y INJ5 W, 1A KAPWR BL/R, 1E MIL BL y 3M FPRC GN/BK) coinciden al 100%. Se confirma que los pines de IAC (LG/BK, segundo carácter fundido con la línea horizontal entre O/Q en ~5x7 px) y FPR (LG, segundo carácter degradado entre I/T/1 en ~4x7 px) siguen siendo genuinamente ilegibles/ambiguos en el escaneo original; se mantiene Pendiente y validationStatus: unresolved_illegible sin inferir de memoria.",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "unresolved_illegible",
+      "uncertaintiesCount": 3
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0061",
+      "file": "overrides/ford-training-es/pages/p0061.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0061",
+      "sourceId": "ford-training-es",
+      "physicalPage": 61,
+      "printedPage": "58",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:03:10.053Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0061.master.png: folio impreso 58 y las 23 filas (1A a 2E) de correspondencia Conector PCM -> Conector Caja de diagnóstico -> Color del cable -> Finalidad confirmadas al 100% (incluyendo 1B->37/57, 1F->17 STO verde claro/rojo, 1I->48 STI con errata impresa «rojo/blaco» preservada). Esta página no contiene columna de tensiones. Nota estilística menor: el original omite preposiciones «de» en varias descripciones e imprime «par» en 1D, normalizado sin alterar el sentido técnico.",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0062",
+      "file": "overrides/ford-training-es/pages/p0062.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0062",
+      "sourceId": "ford-training-es",
+      "physicalPage": 62,
+      "printedPage": "59",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "Cotejadas las 23 filas de las cuatro columnas en PNG y WebP del folio 59. Coinciden los pares PCM–caja de diagnósticos, los colores y las funciones, incluidos 2L–28 sin uso, 3A–40/60, 3M–21A y 3N–53A. Los saltos 2N y 3K son del impreso.",
+        "timestamp": "2026-11-30T22:27:45.956Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0065",
+      "file": "overrides/ford-training-es/pages/p0065.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0065",
+      "sourceId": "ford-training-es",
+      "physicalPage": 65,
+      "printedPage": "62",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:19:38.649Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:p0078",
+      "file": "overrides/ford-training-es/pages/p0078.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-training-es:p0078",
+      "sourceId": "ford-training-es",
+      "physicalPage": 78,
+      "printedPage": "75",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-training-es:tbl-p0004-01",
+      "file": "overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-training-es:p0004-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 4,
+      "printedPage": "2",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "visual-auditor",
+        "timestamp": "2026-11-30T10:00:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:tbl-p0005-01",
+      "file": "overrides/ford-training-es/tables/tbl_ford-training-es_p0005-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-training-es:p0005-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 5,
+      "printedPage": "3",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:07.719Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0005.master.png: folio impreso 3 (sección RUEDAS Y NEUMATICOS; las especificaciones de motor 24V corresponden a p0037). Las 3 filas de presión de inflado con carga normal hasta 3 personas (Delanteros 2,2 bares, Traseros 1,8 bares, Rueda de repuesto 4,2 bares) coinciden exactamente con el master.",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:tbl-p0028-01",
+      "file": "overrides/ford-training-es/tables/tbl_ford-training-es_p0028-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-training-es:p0028-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 28,
+      "printedPage": "26",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0028.master.png y p0028.web.webp: folio impreso 26 (MOTOR, Capacitación técnica) y «Fig. 23. Pernos del bloque motor» confirmados. Verificados los tres tamaños de perno que unen bloque superior e inferior: A (diámetro 8.05–8.15 mm, longitud 135.7–136.3 mm, marca de cabeza «4»), B (diámetro 7.45–7.55 mm, longitud 135.7–136.3 mm, marca de cabeza «1») y C (diámetro 9.75–10.00 mm, longitud 119.7–120.3 mm), así como la nota que exige renovar todos los pernos al montar excepto los dos pernos «C» empleados para separar el bloque.",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:tbl-p0037-01",
+      "file": "overrides/ford-training-es/tables/tbl_ford-training-es_p0037-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-training-es:p0037-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 37,
+      "printedPage": "35",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:07.719Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0037.master.png: folio impreso 35 (MOTOR — Datos técnicos) y las 22 filas confirmadas al 100%, incluyendo 2,5 litros (DOHC) V6 24V, diámetro 84,5 mm, carrera 74,2 mm, cilindrada 2497 cc, relación de compresión 9.2 : 1 (con punto literal del impreso), presión de compresión 9,8 bar, rendimiento 120 kW (163 ps) a 5400 rpm, par 216 Nm a 4800 rpm, ralentí 650 ± 50 rpm, encendido 1–4–2–5–3–6 y 10° ± 1° antes TDC, bujías AGSP33C (1,0 mm), CO 0,5 – 1,0 %, aceite sintético APISG/CC o SG/CD (4,8 / 4,0 / 3,7 litros) y filtro FL 822.",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:tbl-p0058-01",
+      "file": "overrides/ford-training-es/tables/tbl_ford-training-es_p0058-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-training-es:p0058-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 58,
+      "printedPage": "56",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:00:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "El PNG maestro confirma las tres columnas y las siete filas resultantes de desglosar las condiciones. La tabla asigna más de 5500 rpm a alta velocidad y +55 °C a +60 °C del refrigerante a calentamiento. Las celdas compartidas se han expandido conforme a sus límites impresos. El recorte de figura muestra las tres cabeceras y se corta al inicio de la segunda condición.",
+        "timestamp": "2026-11-30T22:09:02.278Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:tbl-p0089-01",
+      "file": "overrides/ford-training-es/tables/tbl_ford-training-es_p0089-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-training-es:p0089-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 89,
+      "printedPage": "86",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0089.master.png y p0089.web.webp: folio impreso 86 (MANTENIMIENTO — «Especificaciones de refrigerantes/lubricantes», alcance explícito Probe 24V). Confirmadas íntegramente las 3 columnas y las 15 filas con sus lubricantes/viscosidades y códigos Ford (ESE-M2C153-E con API SG/CC o SC/CD y corte en −18 °C para SAE 10W30 / 5W30, 75W90 MERCON, ESW-M1C87-A, MERCON, ESA-M6C25-A, SAE 10W30 / ESE-M2C153-E, ESA-M1C172-A, ESR-M1C159-A, las 4 entradas ESA-M1C75-B y ESA-M97B44-A). La normalización ortográfica menor «direccicón» -> «dirección» no altera ningún dato técnico.",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-training-es:tbl-p0091-01",
+      "file": "overrides/ford-training-es/tables/tbl_ford-training-es_p0091-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-training-es:p0091-01",
+      "sourceId": "ford-training-es",
+      "physicalPage": 91,
+      "printedPage": "88",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:20:05.851Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0091.master.png y p0091.web.webp: folio impreso 88 (MANTENIMIENTO — «Herramientas especiales para mantenimiento», subbloque «Motor»). Confirmadas las 4 columnas y las 16 filas completas con todas las referencias US y europeas exactas (T92C-6701-BH / 21-169, T74P-6150-A / 21-171, T89P-6510-D / 21-142, T87C-6565-A / 21-155, T89P-6565-A1 / 21-155-02, no disponible / 15-030A, 21-107, 21-161, ambas entradas 21-170 para soporte y placa de montaje, T89P-6510-B / 21-130A, T74P-6375-A / 21-135, T70P-6000-A / 21-068A, D88L-6000-A / 21-140, no disponible / 21-140-01 y T92C-6700-CH / 21-143).",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0033",
+      "file": "overrides/ford-workshop-es/pages/p0033.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0033",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 33,
+      "printedPage": "00-03-12",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:28.520Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-workshop-es/pages/p0033.master.png: folio impreso 00–03–12 (Probe 12/93), nota DR/PR, figura EY4980-A, pasos 3–4 (sección 01–16A o 01–16B), título «Puntos de revisión y lubricación en el compartimiento del motor / Se ilustra VOL.IZQ., similar VOL.DER. / Motor 2,0L», figura EY4981-A y las 15 referencias de la tabla (1 Bujías a 15 Filtro de aceite (no se muestra)) confirmadas al 100% sin discrepancias.",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0109",
+      "file": "overrides/ford-workshop-es/pages/p0109.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0109",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 109,
+      "printedPage": "01-10-4",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:58:30Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0138",
+      "file": "overrides/ford-workshop-es/pages/p0138.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0138",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 138,
+      "printedPage": "01-12-1",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:58:30Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0149",
+      "file": "overrides/ford-workshop-es/pages/p0149.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0149",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 149,
+      "printedPage": "01-14-2",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:18:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0154",
+      "file": "overrides/ford-workshop-es/pages/p0154.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0154",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 154,
+      "printedPage": "01-14-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:58:30Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "El PNG maestro confirma el folio 01-14-7. En PL8, los cuatro interruptores muestran 2,6 V al abrir y 12 V al cerrar en GN/BK, con rangos de 2–3 V y 10–13 V respectivamente. En PL10, GN y R muestran respectivamente 0 V y 12 V al abrir, y 12 V y 0 V al cerrar.",
+        "timestamp": "2026-11-30T22:09:02.278Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0155",
+      "file": "overrides/ford-workshop-es/pages/p0155.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0155",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 155,
+      "printedPage": "01-14-8",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:18:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0157",
+      "file": "overrides/ford-workshop-es/pages/p0157.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0157",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 157,
+      "printedPage": "01-14-8",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0170",
+      "file": "overrides/ford-workshop-es/pages/p0170.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0170",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 170,
+      "printedPage": "01-16A-3",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:03:10.053Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0247",
+      "file": "overrides/ford-workshop-es/pages/p0247.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0247",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 247,
+      "printedPage": "01-20B-8",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:03:10.053Z"
+      },
+      "validationStatus": "unresolved_illegible",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0259",
+      "file": "overrides/ford-workshop-es/pages/p0259.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0259",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 259,
+      "printedPage": "01-20B-20",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:25:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "amended",
+        "notes": "Cotejo de p0259.master.png y p0259.web.webp (ER9977-B, 01-20B-20). Confirmados el fusible MOTOR de 15 A, 40K BK/W al pin 6 y 40S BK/W al pin 1 del monitor 14B056, unidos internamente. Confirmados 952 R/GN al pin 4 y 55A BK a masa desde el pin 5. La barra del conector gris del mazo une los terminales 4 y 5 mientras el conector no esté firmemente enchufado. Se precisa la posición del conector intermedio respecto al empalme con 925A en cada ramal, antes en GB y después en CE.",
+        "timestamp": "2026-11-30T22:30:17.897Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0261",
+      "file": "overrides/ford-workshop-es/pages/p0261.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0261",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 261,
+      "printedPage": "01-20B-22",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:19:38.649Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0269",
+      "file": "overrides/ford-workshop-es/pages/p0269.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0269",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 269,
+      "printedPage": "01-20B-30",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:24:38.372Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-workshop-es/pages/p0269.master.png y contraste cruzado con p0276.master.png: folio 01-20B-30, edición 12/93, modelo Probe y código de esquema ER9979-B confirmados. Verificados todos los terminales del monitor 14B056 (1, 3, 9–13, 15–23), reserva interna 16–19 V, fusible térmico y condición de código 13 por caída de tensión en terminal 11, sensor de seguridad 14B007, conector combinado (944, 944A, 944B y 944D sin empalme en el cruce 944A/938), muelle en espiral (0,25–0,5 Ω por terminal), módulos 043B13 y 044A74 (1,0 Ω), sensores delanteros 14B004/14B006 (1180 Ω) y marcas *Sólo GB (9* W/GN y BK*). Se confirma visualmente la discrepancia documental impresa del fusible F/P INJ en la caja principal 14A067: esta lámina (ER9979-B, 01-20B-30) imprime literalmente «30A», mientras que ER9981-B (01-20B-37, p0276) imprime «36A», quedando correctamente preservada en el texto y en pendingUncertainties.",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0276",
+      "file": "overrides/ford-workshop-es/pages/p0276.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0276",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 276,
+      "printedPage": "01-20B-37",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:24:38.372Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0278",
+      "file": "overrides/ford-workshop-es/pages/p0278.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0278",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 278,
+      "printedPage": "01-20B-39",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:00:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 2
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0512",
+      "file": "overrides/ford-workshop-es/pages/p0512.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0512",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 512,
+      "printedPage": "03-01B-67",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "amended",
+        "notes": "PNG y WebP del folio 03-01B-67 confirman 13–14 mm en el paso 54 y la cota A de 13,0–14,0 mm en PA18473-B. El recorte fig:ford-workshop-es:p0512-01 corresponde al dibujo inferior A16917-A. Se atribuye KL-DE al registro de la fuente y se describe la cota según la superficie indicada en el dibujo.",
+        "timestamp": "2026-11-30T22:27:45.956Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0553",
+      "file": "overrides/ford-workshop-es/pages/p0553.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0553",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 553,
+      "printedPage": "03-03A-6",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "amended",
+        "notes": "EQ4008-C en PNG y WebP confirma MOTOR 15 A y VENTILADOR 40 A, PCM 1T–174 R/W, 1S–173 BL/GN con derivación DLC 173A, y ECT 2Q–724 R/GN y 2D–66 BK/BL. Coinciden las tres vistas de conectores. Se precisa que el tramo inferior a masa solo lleva el rótulo 52F* y se atribuye FS-DE al registro de la fuente.",
+        "timestamp": "2026-11-30T22:27:45.956Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0574",
+      "file": "overrides/ford-workshop-es/pages/p0574.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0574",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 574,
+      "printedPage": "03-03B-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:25:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "amended",
+        "notes": "Cotejo de p0574.master.png y p0574.web.webp (PA18480-D, 03-03B-7). Confirmados 3N–197 BL/O, 3L–174 R/W, 2P–173 BL/GN con derivación al DLC y unión a 173C, 2E–724 al ECT y 2H–185 P/Y. Confirmados los fusibles principales ACOND. AIRE y VENTILADOR REFRIGERACION de 40 A, y los interiores ACOND. AIRE y MOTOR de 15 A. El 724 lleva el rótulo literal RIGN. Se precisan los puntos de unión UK dibujados en los retornos de ambos ventiladores y la función del circuito 16.",
+        "timestamp": "2026-11-30T22:30:17.897Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 3
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p0636",
+      "file": "overrides/ford-workshop-es/pages/p0636.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p0636",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 636,
+      "printedPage": "03-04B-17",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:19:38.649Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/ford-workshop-es/pages/p0636.master.png y p0636.web.webp: folio 03-04B-17, edición 12/93 y encabezado «Alimentación de combustible y sistemas de control — 2,5L» confirmados. Verificados el aviso de alta presión, los 5 pasos de descarga de presión extrayendo el relé de bomba de combustible (apertura del circuito) según PA19118-A (fig:ford-workshop-es:p0636-02), la remisión al Manual de prueba de sistemas del vehículo, los 5 pasos de desmontaje y montaje del cuerpo de la mariposa con PA18506-B (fig:ford-workshop-es:p0636-01, VOL. IZQ. mostrado / similar VOL. DER.), la nota de limpieza de junta y el par de apriete de 19–25 Nm. Nota de alcance: esta página no contiene tablas de diagnóstico ni paso A4 (la discrepancia impresa en A4 entre resistencia y >10 V pertenece al folio 01-20B-22 / p0261, fuera de este archivo).",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:p1017",
+      "file": "overrides/ford-workshop-es/pages/p1017.override.json",
+      "targetKind": "page",
+      "targetId": "page:ford-workshop-es:p1017",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 1017,
+      "printedPage": "10-01-8",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:00:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0033-02",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0033-02.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0033-02",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 33,
+      "printedPage": "00-03-12",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:07.719Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0109-01",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0109-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0109-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 109,
+      "printedPage": "01-10-4",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:59:10Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0138-01",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0138-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0138-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 138,
+      "printedPage": "01-12-1",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:59:10Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0150-01",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0150-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0150-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 150,
+      "printedPage": "01-14-3",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0154-01",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0154-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0154-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 154,
+      "printedPage": "01-14-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:59:10Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "La tabla PL8 del PNG maestro confirma los cuatro pares de posiciones en GN/BK. Cada interruptor indica 12 V al cerrar y 2,6 V al abrir, incluido el cierre eléctrico de la puerta derecha. Coinciden los rangos de la nota impresa.",
+        "timestamp": "2026-11-30T22:09:02.278Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0154-02",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0154-02.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0154-02",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 154,
+      "printedPage": "01-14-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:59:10Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0154-03",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0154-03.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0154-03",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 154,
+      "printedPage": "01-14-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:59:10Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0156-01",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0156-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0156-01",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 156,
+      "printedPage": "01-14-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0156-02",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0156-02.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0156-02",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 156,
+      "printedPage": "01-14-7",
+      "suppress": true,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0156-03",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0156-03.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0156-03",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 156,
+      "printedPage": "01-14-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0344-02",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0344-02.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0344-02",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 344,
+      "printedPage": "03-00-1",
+      "suppress": true,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:20:05.855Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:ford-workshop-es:tbl-p0357-02",
+      "file": "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0357-02.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:ford-workshop-es:p0357-02",
+      "sourceId": "ford-workshop-es",
+      "physicalPage": 357,
+      "printedPage": "03-01A-4",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:20:05.855Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0007",
+      "file": "overrides/haynes/pages/p0007.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0007",
+      "sourceId": "haynes",
+      "physicalPage": 7,
+      "printedPage": "0-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:25:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0009",
+      "file": "overrides/haynes/pages/p0009.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0009",
+      "sourceId": "haynes",
+      "physicalPage": 9,
+      "printedPage": "0-9",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:47.452Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0027",
+      "file": "overrides/haynes/pages/p0027.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0027",
+      "sourceId": "haynes",
+      "physicalPage": 27,
+      "printedPage": "0-27",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:58:30Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0033",
+      "file": "overrides/haynes/pages/p0033.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0033",
+      "sourceId": "haynes",
+      "physicalPage": 33,
+      "printedPage": "1-6",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:25:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:haynes:p0073",
+      "file": "overrides/haynes/pages/p0073.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0073",
+      "sourceId": "haynes",
+      "physicalPage": 73,
+      "printedPage": "2A-16",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:18:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0074",
+      "file": "overrides/haynes/pages/p0074.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0074",
+      "sourceId": "haynes",
+      "physicalPage": 74,
+      "printedPage": "2B-1",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "visual-auditor",
+        "timestamp": "2026-11-30T10:00:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0076",
+      "file": "overrides/haynes/pages/p0076.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0076",
+      "sourceId": "haynes",
+      "physicalPage": 76,
+      "printedPage": "2B-3",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:18:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "El folio impreso es 2B-3. En la columna derecha, el paso 11 indica una vuelta completa (360-degrees) en sentido horario y el paso que comienza con «Rotate the crankshaft» está numerado 13.",
+        "timestamp": "2026-11-30T22:27:27.539Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0077",
+      "file": "overrides/haynes/pages/p0077.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0077",
+      "sourceId": "haynes",
+      "physicalPage": 77,
+      "printedPage": "2B-4",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "amended",
+        "notes": "El folio impreso es 2B-4. En la sección 4, la columna izquierda muestra el paso 5 y la central muestra el paso 10. Se añadió una línea en blanco antes del paso 5 para conservar la lista numerada al renderizar el Markdown.",
+        "timestamp": "2026-11-30T22:27:27.539Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0078",
+      "file": "overrides/haynes/pages/p0078.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0078",
+      "sourceId": "haynes",
+      "physicalPage": 78,
+      "printedPage": "2B-5",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "amended",
+        "notes": "El folio impreso es 2B-5. Se lee TDC tanto en el aviso del paso 5 de la sección 5 como en el paso 3 de la sección 6. La lista de ilustraciones incluye 6.16c. Se añadió una línea en blanco antes del paso 5 para conservar la lista numerada al renderizar el Markdown.",
+        "timestamp": "2026-11-30T22:27:27.539Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0092",
+      "file": "overrides/haynes/pages/p0092.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0092",
+      "sourceId": "haynes",
+      "physicalPage": 92,
+      "printedPage": "2C-3",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:28.520Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0092.master.png: folio 2C-3 y todas las cifras V6 confirmadas (incluyendo compresión 203 psi, aceite 28 psi / 49 to 71 psi, muelle admisión 1.732 inches, muñón árbol delantero No. 1 escape 1.1802 to 1.1809 inches, holgura cojinetes No. 1 y 5 0.0016 to 0.0032 inch y límite de servicio taqué 0.0071 inch). Se confirma que el manual impreso dice literalmente «0.0098 to 0.0026 inch» en Lifter-to-bore clearance / Standard; se conserva literal y se documenta como probable errata tipográfica del impreso (0.0098 vs 0.0008, intervalo descendente superior al límite de servicio de 0.0071 inch).",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:haynes:p0096",
+      "file": "overrides/haynes/pages/p0096.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0096",
+      "sourceId": "haynes",
+      "physicalPage": 96,
+      "printedPage": "2C-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:haynes:p0122",
+      "file": "overrides/haynes/pages/p0122.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0122",
+      "sourceId": "haynes",
+      "physicalPage": 122,
+      "printedPage": "3-8",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:00:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "En el PNG maestro se lee el folio 3-8. La figura 10.9 muestra 0,38 Ω entre 3 y 4, 0,69 Ω entre 3 y 2, 1,69 Ω entre 1 y 2 y 2,76 Ω entre 1 y 4. Con el resalte arriba, el dibujo coloca 2 y 1 en la fila superior y 4 y 3 en la inferior, de izquierda a derecha.",
+        "timestamp": "2026-11-30T22:09:02.278Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:haynes:p0150",
+      "file": "overrides/haynes/pages/p0150.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0150",
+      "sourceId": "haynes",
+      "physicalPage": 150,
+      "printedPage": "5-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:21:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "El PNG y el WebP confirman el folio 5-7, los pasos 12–16 del DIS y la continuidad del paso 14 entre columnas. El pie y la remisión del paso 15 identifican la figura 7.15, con cuatro cilindros en la foto y V6 similar. El recorte coincide con la foto. La página distingue bobina interna, externa y DIS, e ICM separado o integrado, sin asignar esas variantes por modelo o año.",
+        "timestamp": "2026-11-30T22:27:45.956Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:haynes:p0157",
+      "file": "overrides/haynes/pages/p0157.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0157",
+      "sourceId": "haynes",
+      "physicalPage": 157,
+      "printedPage": "6-3",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:19:38.649Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0165",
+      "file": "overrides/haynes/pages/p0165.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0165",
+      "sourceId": "haynes",
+      "physicalPage": 165,
+      "printedPage": "6-11",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:19:38.649Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0180",
+      "file": "overrides/haynes/pages/p0180.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0180",
+      "sourceId": "haynes",
+      "physicalPage": 180,
+      "printedPage": "7B-2",
+      "suppress": false,
+      "reviewer": {
+        "id": "hydrogen",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-hydrogen",
+        "role": "damaged-scans-and-folios-reviewer",
+        "timestamp": "2026-11-30T22:58:30Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0189",
+      "file": "overrides/haynes/pages/p0189.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0189",
+      "sourceId": "haynes",
+      "physicalPage": 189,
+      "printedPage": "8-2",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "visual-auditor",
+        "timestamp": "2026-11-30T10:00:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "agreement": "agreed",
+        "notes": "Banda gris horizontal confirmada en PNG master y WebP.",
+        "timestamp": "2026-11-30T10:00:00Z"
+      },
+      "validationStatus": "unresolved_illegible",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:haynes:p0239",
+      "file": "overrides/haynes/pages/p0239.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0239",
+      "sourceId": "haynes",
+      "physicalPage": 239,
+      "printedPage": "11-2",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:25:00Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0274",
+      "file": "overrides/haynes/pages/p0274.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0274",
+      "sourceId": "haynes",
+      "physicalPage": 274,
+      "printedPage": "12-18",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:00:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "El PNG maestro confirma el folio 12-18 y la separación de las pruebas. Las figuras 24.12a y 24.12b indican comprobar tensión por la parte trasera del conector del Probe con voltímetro o lámpara de pruebas y advierten contra el uso del óhmetro en el interruptor de estado sólido. La figura 24.12c asigna la prueba de continuidad con el interruptor desmontado y el conector de diez terminales al Mazda 626 de 1997 y anteriores. Coinciden las seis filas del Probe, las ocho del Mazda y el orden de los terminales.",
+        "timestamp": "2026-11-30T22:09:02.278Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:haynes:p0279",
+      "file": "overrides/haynes/pages/p0279.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0279",
+      "sourceId": "haynes",
+      "physicalPage": 279,
+      "printedPage": "12-23",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:03:10.053Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0279.master.png y fig_haynes_p0279-01.master.png: folio 12-23, pie «Starting and charging systems - 1993 through 1997 models (1 of 2)», título STARTING CIRCUIT, fusibles (MAIN FUSE 100A, IG KEY FUSE 40A, ENGINE FUSE 15A), STARTER CUT RELAY, interruptores (IGNITION SWITCH, PARK/NEUTRAL SWITCH P-R-N-D-2-L, CLUTCH SWITCH) y todos los colores de cable confirmados exactamente (incluyendo LT GRN/YEL al CPU, BLK/WHT con dos J/C, ramas W/ y W/O ANTI-THEFT, nodo común con salida GRN a CRUISE CONTROL UNIT y doble salida GRN paralela a POWERTRAIN CONTROL MODULE, BLK/YEL (OR GRN) hacia A/T y M/T, y BLK/BLU con ramal GRN tras conector hacia INSTRUMENT CLUSTERS SYSTEM).",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0280",
+      "file": "overrides/haynes/pages/p0280.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0280",
+      "sourceId": "haynes",
+      "physicalPage": 280,
+      "printedPage": "12-24",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:24:38.372Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0280.master.png y p0280.web.webp: folio 12-24, pie «Starting and charging systems - 1993 through 1997 models (2 of 2)» y rótulo «CHARGING CIRCUIT» confirmados. Verificados batería (+ BLK al MAIN FUSE BLOCK; - NCA a masa), MAIN FUSE 100A, IG KEY FUSE 40A (salida BLK al IGNITION SWITCH, contactos ON y START unidos a BLK/WHT), EGI INJ FUSE 30A (desde lado batería de MAIN FUSE por WHT/GRN al alternador), doble conductor BLK paralelo del nodo post-MAIN FUSE al mismo terminal del alternador, METER FUSE 8 15A en JOINT BOX, salida BLK/YEL a CHARGE INDICATOR (con diodo en serie dentro de INSTRUMENT CLUSTER) y retorno WHT/BLK al alternador con masa propia.",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0281",
+      "file": "overrides/haynes/pages/p0281.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0281",
+      "sourceId": "haynes",
+      "physicalPage": 281,
+      "printedPage": "12-25",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:24:38.372Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0281.master.png y p0281.web.webp: folio 12-25 y pie «Starting and charging systems - 1998 and later models» confirmados (alcance Mazda 626 1998+, con bifurcación explícita A/T vs M/T y sin distinción por cilindrada). Verificados batería (+ BLK a STARTER y MAIN FUSE BLOCK; - NCA a masa), MAIN FUSE 100A, IG KEY FUSE 30A (salida BLK bifurcada a las dos secciones de IGNITION SWITCH), EGI INJ FUSE 30A (WHT/GRN al GENERATOR), doble BLK al punto central del GENERATOR, rama START en GRN con derivaciones a CRUISE CONTROL SYSTEM y ENGINE CONTROLS SYSTEM hacia TRANSAXLE RANGE SWITCH (P/N unidos en A/T) o CLUTCH SWITCH (M/T) con salida BLK/BLU a STARTER e INSTRUMENT CLUSTER SYSTEM, y rama RUN/START por BLK/WHT a METER FUSE 8 10A (JOINT BOX), YEL/RED a CHARGE INDICATOR y WHT/BLK al GENERATOR.",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:p0282",
+      "file": "overrides/haynes/pages/p0282.override.json",
+      "targetKind": "page",
+      "targetId": "page:haynes:p0282",
+      "sourceId": "haynes",
+      "physicalPage": 282,
+      "printedPage": "12-26",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "electrical-diagnostics-reviewer",
+        "timestamp": "2026-11-30T22:24:38.372Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0282.master.png (incluyendo ampliación 8x sin interpolación) y p0282.web.webp: folio 12-26 y pie «Engine control system - 1993 through 1995 four-cylinder models with automatic transaxle (1 of 2)» confirmados. Verificados todos los fusibles (ROOM FUSE 2 15A, STOP FUSE 1 20A, ENGINE FUSE 10 15A, EGI INJ FUSIBLE LINK 30A), PCM POWER RELAY, inyectores #1–#4 (WHT/RED común; RED/WHT, BLU/WHT, BLU, RED/YEL), los 6 hilos del IGNITION CONTROL MODULE, SPOUT, CAMSHAFT POSITION SENSOR (RED/BLK, WHT, RED, BLK), TRANSMISSION RANGE SWITCH, TURBINE SHAFT SPEED SENSOR, los 10 hilos de SOLENOID BODY, las derivaciones del PCM (incluida rama DRL CANADA ONLY) y las 26 líneas de continuación (1–26). En ampliación 8x sobre el conector de masa bajo PCM POWER RELAY se confirma que el carácter inicial antes de «/C-01» (análogo estructural a «J/C-03» abajo) tiene su trazo izquierdo fundido en ~6x8 px con la esquina superior derecha «┐» del recuadro discontinuo, impidiendo lectura visual inequívoca sin inferencia; asimismo se confirma la discrepancia impresa en la línea 2 («RED/BLK» en margen derecho frente a «BLK» junto a J/C X-22). Se mantiene validationStatus y reviewStatus en unresolved_illegible.",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "unresolved_illegible",
+      "uncertaintiesCount": 2
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0009-01",
+      "file": "overrides/haynes/tables/tbl_haynes_p0009-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0009-01",
+      "sourceId": "haynes",
+      "physicalPage": 9,
+      "printedPage": "0-9",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:07.719Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0009-02",
+      "file": "overrides/haynes/tables/tbl_haynes_p0009-02.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0009-02",
+      "sourceId": "haynes",
+      "physicalPage": 9,
+      "printedPage": "0-9",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:07.719Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0075-01",
+      "file": "overrides/haynes/tables/tbl_haynes_p0075-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0075-01",
+      "sourceId": "haynes",
+      "physicalPage": 75,
+      "printedPage": "2B-2",
+      "suppress": false,
+      "reviewer": {
+        "id": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "role": "visual-auditor",
+        "timestamp": "2026-11-30T10:00:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejado contra p0075.master.png.",
+        "timestamp": "2026-11-30T10:00:00Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0090-01",
+      "file": "overrides/haynes/tables/tbl_haynes_p0090-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0090-01",
+      "sourceId": "haynes",
+      "physicalPage": 90,
+      "printedPage": "2C-1",
+      "suppress": true,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0090.master.png y p0090.web.webp: folio 2C-1 (Chapter 2 Part C General engine overhaul procedures). Se confirma que la región detectada como tbl:haynes:p0090-01 corresponde al bloque superior «Contents» a dos columnas con números de sección y no a una tabla técnica de especificaciones; la supresión declarativa (suppress: true) es exacta.",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0090-02",
+      "file": "overrides/haynes/tables/tbl_haynes_p0090-02.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0090-02",
+      "sourceId": "haynes",
+      "physicalPage": 90,
+      "printedPage": "2C-1",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0090.master.png y p0090.web.webp: folio 2C-1, sección «Four-cylinder engine» (General y Cylinder head). Confirmadas las 8 filas y todas las cifras frente al maestro: diámetro 3.27 inches, carrera 3.62 inches, cilindrada 121.5 cubic inches (2.0 liters), compresión estándar 171 psi (corrigiendo error OCR 471 psi), mínima 119 psi (corrigiendo error OCR 419 psi), variación máxima 15 psi, presión de aceite en caliente a 3000 rpm 57 to 71 psi y límite de alabeo de culata 0.002 inch (corrigiendo coma OCR 0,002), con atribución estricta al motor de cuatro cilindros 2.0L.",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0090-03",
+      "file": "overrides/haynes/tables/tbl_haynes_p0090-03.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0090-03",
+      "sourceId": "haynes",
+      "physicalPage": 90,
+      "printedPage": "2C-1",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0091-01",
+      "file": "overrides/haynes/tables/tbl_haynes_p0091-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0091-01",
+      "sourceId": "haynes",
+      "physicalPage": 91,
+      "printedPage": "2C-2",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0091.master.png y p0091.web.webp: folio 2C-2, sección «Four-cylinder engine (continued) — Camshafts and lifters». Confirmados todos los valores impresos: alabeo (runout limit) 0.0012 inch, holgura de aceite de muñequilla 0.0014 to 0.0032 inch (estándar) y 0.006 inch (límite de servicio), juego axial 0.0031 to 0.0079 inch, diámetro de taqué 1.1795 to 1.1801 inches, holgura taqué-alojamiento 0.00098 to 0.00260 inch (estándar, intervalo ascendente válido en 4 cilindros) y 0.0071 inch (límite de servicio), y holgura de válvulas 0.0089 to 0.0116 inch restringida expresamente a «1998 and later models only».",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0091-02",
+      "file": "overrides/haynes/tables/tbl_haynes_p0091-02.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0091-02",
+      "sourceId": "haynes",
+      "physicalPage": 91,
+      "printedPage": "2C-2",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "amended",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0091.master.png y p0091.web.webp: folio 2C-2, sección «Four-cylinder engine (continued) — Crankshaft and connecting rods / Engine block / Pistons and rings». Confirmados al 100% todos los valores numéricos, incluyendo diámetro de muñequilla de biela 1.8874 to 1.8880 in, muñequilla de bancada 2.2022 to 2.2029 in (con corrección OCR 9.0001 -> 0.0001 in en out-of-round), diámetro de cilindro 3.2677 to 3.2685 in (corrigiendo 8.2677 de OCR), diámetro de pistón 3.2659 to 3.2667 in (rango ascendente y consistente con la holgura pistón-cilindro de 0.0015 to 0.0020 in en el motor 4 cilindros; la errata de rango descendente 3.3250 to 3.261 in pertenece al V6 en folio 2C-4 / p0093, fuera de este archivo) y las holguras de puntas de segmentos recuperadas (compresión 0.006 to 0.012 / 0.020 in; aceite 0.008 to 0.028 / 0.035 in). Se enmendó únicamente el rótulo truncado por OCR «Service lim» -> «Service limit» en la fila del límite de holgura de aceite de bancada (0.0026 inch).",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0091-03",
+      "file": "overrides/haynes/tables/tbl_haynes_p0091-03.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0091-03",
+      "sourceId": "haynes",
+      "physicalPage": 91,
+      "printedPage": "2C-2",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:18:20.966Z"
+      },
+      "crossCheck": {
+        "checkedBy": "carbon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-carbon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0091.master.png y p0091.web.webp: folio 2C-2, sección «Four-cylinder engine (continued)». Confirmados holgura de ranura de segmentos de compresión (estándar 0.0014 to 0.0026 inch; máximo 0.0033 inch, corrigiendo 0,0033 de OCR) y todos los pares de apriete en ft-lbs: pernos de tapas de bancada (Step 1: 13 to 16; Step 2: Tighten an additional 90-degrees), tuercas de tapas de biela (Step 1: 16 to 19; Step 2: Tighten an additional 90-degrees), pernos de refuerzo inferior del bloque (14 to 18) y la nota al pie que remite a Part A.",
+        "timestamp": "2026-11-30T22:36:00.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0092-01",
+      "file": "overrides/haynes/tables/tbl_haynes_p0092-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0092-01",
+      "sourceId": "haynes",
+      "physicalPage": 92,
+      "printedPage": "2C-3",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:07.719Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0092.master.png: folio 2C-3 y las 8 filas de General y Cylinder head confirmadas exactamente (diámetro 3.33 in, carrera 2.92 in, cilindrada 152.2 cu in / 2.5 L, compresión 203 psi estándar / 142 psi mín., presión aceite 28 psi a 1000 rpm y 49 to 71 psi a 3000 rpm, alabeo culata 0.0039 in). La nota sobre la probable errata de Lifter-to-bore clearance corresponde a tbl:haynes:p0092-03 y page:haynes:p0092, no a esta tabla.",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0092-02",
+      "file": "overrides/haynes/tables/tbl_haynes_p0092-02.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0092-02",
+      "sourceId": "haynes",
+      "physicalPage": 92,
+      "printedPage": "2C-3",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:07.719Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0092.master.png: folio 2C-3 y las 9 filas de Valves and valve springs confirmadas exactamente (margen 0.0355 / 0.0394 in, vástago 0.2351–0.2356 / 0.2349–0.2354 in, holgura guía 0.0010–0.0023 / 0.0012–0.0025 in, escuadra 0.0642 in y longitud libre 1.732 in admisión / 1.847 in escape). La nota sobre la probable errata de Lifter-to-bore clearance corresponde a tbl:haynes:p0092-03 y page:haynes:p0092, no a esta tabla.",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0092-03",
+      "file": "overrides/haynes/tables/tbl_haynes_p0092-03.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0092-03",
+      "sourceId": "haynes",
+      "physicalPage": 92,
+      "printedPage": "2C-3",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:07.719Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0092.master.png: folio 2C-3 y las 24 filas de Camshafts and lifters + Crankshaft and connecting rods confirmadas exactamente (incluyendo Front bank No. 1 Exhaust 1.1802 to 1.1809 inches, Bearing oil clearance No. 1 and 5 0.0016 to 0.0032 inch y Lifter-to-bore Service limit 0.0071 inch). Se confirma que el manual impreso dice literalmente «0.0098 to 0.0026 inch» en Lifter-to-bore clearance / Standard; se conserva literal y se documenta como probable errata tipográfica del impreso (0.0098 vs 0.0008, intervalo descendente superior al límite de servicio de 0.0071 inch).",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0093-01",
+      "file": "overrides/haynes/tables/tbl_haynes_p0093-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0093-01",
+      "sourceId": "haynes",
+      "physicalPage": 93,
+      "printedPage": "2C-4",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:20:05.854Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0115-01",
+      "file": "overrides/haynes/tables/tbl_haynes_p0115-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0115-01",
+      "sourceId": "haynes",
+      "physicalPage": 115,
+      "printedPage": "3-1",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:20:05.855Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0115-02",
+      "file": "overrides/haynes/tables/tbl_haynes_p0115-02.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0115-02",
+      "sourceId": "haynes",
+      "physicalPage": 115,
+      "printedPage": "3-1",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T22:20:05.855Z"
+      },
+      "validationStatus": "agent_reviewed",
+      "uncertaintiesCount": 0
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0161-01",
+      "file": "overrides/haynes/tables/tbl_haynes_p0161-01.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0161-01",
+      "sourceId": "haynes",
+      "physicalPage": 161,
+      "printedPage": "6-7",
+      "suppress": false,
+      "reviewer": {
+        "id": "terra",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.1-terra",
+        "role": "tables-and-specs-reviewer",
+        "timestamp": "2026-11-30T21:59:07.719Z"
+      },
+      "crossCheck": {
+        "checkedBy": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "agreement": "agreed",
+        "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0161.master.png: folio 6-7, encabezados (Trouble code | Circuit or system) y las 7 filas de códigos P (P0552, P0553; P0603; P0605; P0703; P0704; P0705; P0710 thru P0760) confirmados literalmente sin discrepancias frente al master. Se confirma que el rótulo «OBD-I and II systems» pertenece a la sección inferior de prosa y no al encabezado de esta tabla de continuación.",
+        "timestamp": "2026-11-30T22:10:44.000Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 1
+    },
+    {
+      "overrideId": "ovr:haynes:tbl-p0274-03",
+      "file": "overrides/haynes/tables/tbl_haynes_p0274-03.override.json",
+      "targetKind": "table",
+      "targetId": "tbl:haynes:p0274-03",
+      "sourceId": "haynes",
+      "physicalPage": 274,
+      "printedPage": "12-18",
+      "suppress": false,
+      "reviewer": {
+        "id": "neon",
+        "reviewerType": "multimodal_agent",
+        "model": "gemini-4-neon",
+        "role": "layout-and-recovery-reviewer",
+        "timestamp": "2026-11-30T22:00:00Z"
+      },
+      "crossCheck": {
+        "checkedBy": "sol",
+        "reviewerType": "multimodal_agent",
+        "model": "gpt-6.2-sol",
+        "agreement": "agreed",
+        "notes": "Cotejadas las seis filas de tensión de 24.12b y las ocho de continuidad de 24.12c. El PNG maestro de página muestra el conector Mazda 626 con K, I, muesca, E, C y A arriba, y L, J, H, hueco, D y B abajo. Las etiquetas de variante y método concuerdan con los pies impresos.",
+        "timestamp": "2026-11-30T22:09:02.278Z"
+      },
+      "validationStatus": "multi_agent_cross_checked",
+      "uncertaintiesCount": 0
+    }
+  ]
+}

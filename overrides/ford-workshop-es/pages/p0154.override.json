@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0154",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0154",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 154,
+  "printedPage": "01-14-7",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:58:30Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "El PNG maestro confirma el folio 01-14-7. En PL8, los cuatro interruptores muestran 2,6 V al abrir y 12 V al cerrar en GN/BK, con rangos de 2–3 V y 10–13 V respectivamente. En PL10, GN y R muestran respectivamente 0 V y 12 V al abrir, y 12 V y 0 V al cerrar.",
+    "timestamp": "2026-11-30T22:09:02.278Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0154.master.png",
+    "corpus/ford-workshop-es/pages/web/p0154.web.webp"
+  ],
+  "originalExtractedContent": {
+    "ocrMeanConfidence": 92.45,
+    "printedPage": "unknown",
+    "ocrPrintedPage": "01-147",
+    "ocrDefects": [
+      "Folio impreso leído por OCR como '01-147' en lugar de '01-14-7'.",
+      "En tabla de PL8, 'Cierre Eléctrico de la Puerta Der. ABRIR' leído como '2,0V' en lugar de '2,6V'.",
+      "En tabla de PL10, '0V' leído como 'ov'."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-14-7",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "markdown": "*Encabezado: Manecillas, Cerraduras, Cerrojos y Mecanismos*\n\n### PL8 — VERIFICAR LOS INTERRUPTORES DE CIERRE ELECTRICO DE LAS PUERTAS\n\n- Contacto quitado.\n- Volver a conectar el relé de cierre eléctrico de las puertas.\n- Desmontar los interruptores de cierre eléctrico de las puertas izquierda y derecha y los interruptores de cierre con llave de las puertas izquierda y derecha. Dejar los conectores enchufados.\n- Verificar la tensión en cada interruptor, tal como se indica en la tabla a continuación, al mismo tiempo que se mueve el interruptor.\n\n| Interruptor | Posición | Cable “GN/BK” |\n| :--- | :--- | :--- |\n| Cierre Eléctrico de la Puerta Izq. | CERRAR / ABRIR | 12V / 2,6V |\n| Cierre con llave de la Puerta Izq. | CERRAR / ABRIR | 12V / 2,6V |\n| Cierre Eléctrico de la Puerta Der. | CERRAR / ABRIR | 12V / 2,6V |\n| Cierre con Llave de la Puerta Der. | CERRAR / ABRIR | 12V / 2,6V |\n\nNOTA: 12V = (10–13V), 2,6V = (2–3V)\n\n- **¿Las tensiones de todos los interruptores cumplen las especificaciones?**\n  - **Sí** → PASAR a *PL9*.\n  - **No** → SUSTITUIR el interruptor en cuestión.\n\n### PL9 — VERIFICAR SI HAY CONTINUIDAD AL RELE DE CIERRE ELECTRICO DE PUERTAS\n\n- Contacto quitado.\n- Desconectar los conectores de cierre eléctrico de las puertas izquierda y derecha, los conectores múltiples de cierre con llave de las puertas izquierda y derecha, los conectores del motor de cierre eléctrico de las mismas, y el conector del relé de cierre centralizado.\n- Medir la resistencia del cable “GN/BK” entre el conector del relé de cierre eléctrico de puertas y todos los conectores de los interruptores de cierre.\n- Medir la resistencia de los cables “GN” y “R” entre el conector del relé de cierre centralizado de puertas y los conectores del motor de cierre centralizado.\n- **¿Las resistencias son inferiores a 5 ohmios?**\n  - **Sí** → PASAR a *PL10*.\n  - **No** → REPARAR el cable(s) correspondientes.\n\n### PL10 — COMPROBAR EL RELE DE CIERRE CENTRALIZADO DE PUERTAS\n\n- Contacto quitado.\n- Localizar el relé de cierre eléctrico de puertas. Dejar el conector enchufado.\n- Verificar la tensión en el conector del relé de cierre eléctrico de puertas, tal como se indica en la tabla siguiente, al mismo tiempo que se mueve el interruptor.\n\n| Posición | Color de Cable GN | Color de Cable R |\n| :--- | :--- | :--- |\n| ABRIR | 0V | 12V |\n| CERRAR | 12V | 0V |\n\n- **¿Las tensiones de cada posición del interruptor cumplen las especificaciones?**\n  - **Sí** → SUSTITUIR el conjunto del motor de cierre eléctrico que no funciona.\n  - **No** → SUSTITUIR el relé de cierre eléctrico de puertas.\n\n*Pie de página: 12/93 — Probe — 01-14-7*",
+    "verifiedNotes": [
+      "Folio impreso verificado visualmente en el pie derecho: '01-14-7' (el OCR leyó '01-147').",
+      "En PL8, los cuatro interruptores marcan '2,6V' en ABRIR (el OCR leyó erróneamente '2,0V' en la tercera fila).",
+      "En PL10, los valores de tensión son '0V' y '12V' (el OCR leyó 'ov')."
+    ]
+  },
+  "correctionReason": "Recuperación del folio '01-14-7', corrección crítica de tensión '2,0V' -> '2,6V' en PL8 y 'ov' -> '0V' en PL10, más reconstrucción completa de los bloques PL8–PL10.",
+  "pendingUncertainties": []
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0005",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0005",
+  "sourceId": "ford-training-es",
+  "physicalPage": 5,
+  "printedPage": "3",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T21:59:28.520Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0005.master.png: folio impreso 3 (RUEDAS Y NEUMATICOS) y todas las especificaciones confirmadas exactamente: neumáticos estándar P225/50 VR16, rueda de repuesto T135/70 D15, presiones 2,2 / 1,8 / 4,2 bares, par de apriete 88 – 118 Nm (el original imprime errata «aperiete», corregida a «apriete» sin alterar los valores) y cadenas para nieve Matic RUD tramo 46182 con 205/55 R15 en llantas 15x6 JJ ET 40.",
+    "timestamp": "2026-11-30T22:10:44.000Z"
+  },
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0005.master.png"
+  ],
+  "pendingUncertainties": [],
+  "originalExtractedContent": {
+    "ocr": "RUEDAS Y NEUMATICOS\n\nTamaño de los neumáticos\n\nSe proveen neumáticos estándar P225/50 VR16 con llantas de aleación ligera de 5 radios.\n\nRueda de repuesto\n\nLa rueda de repuesto, también conocida como rueda de repuesto economizadora de-espacio,\ntamaño T135/70 D1S está situada bajo la tapa del maletero.\n\nPresión de inflado de los neumáticos\n\nCarga normal hasta 3 personas\n\nDelanteros 2,2 bares\nTraseros 1,8 bares\nRueda de repuesto 4,2 bares\n\nPar de aperiete de las ruedas: 88 - 118 Nm\n\nCadenas para nieve\n\nLas cadenas para nieve de estructura fina (por ej. cadenas Matic RUD, tramo 46182) sólo se\npermiten en las ruedas motrices (tren delantero) provistas con neumáticos 205/55 R15 en\nllantas 15x6 JJ ET 40.\n\nCapacitación técnica 3\n\n"
+  },
+  "correctedContent": {
+    "printedPage": "3",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "verifiedNotes": [
+      "Pág. impresa 3; T135/70 D15 y par 88–118 Nm verificados visualmente."
+    ],
+    "markdown": "# RUEDAS Y NEUMATICOS\n\n## Tamaño de los neumáticos\n\nSe proveen neumáticos estándar P225/50 VR16 con llantas de aleación ligera de 5 radios.\n\n## Rueda de repuesto\n\nLa rueda de repuesto, también conocida como rueda de repuesto economizadora de-espacio, tamaño T135/70 D15 está situada bajo la tapa del maletero.\n\n## Presión de inflado de los neumáticos\n\nCarga normal hasta 3 personas\n\n| Posición | Presión |\n| --- | --- |\n| Delanteros | 2,2 bares |\n| Traseros | 1,8 bares |\n| Rueda de repuesto | 4,2 bares |\n\n**Par de apriete de las ruedas: 88 – 118 Nm**\n\n## Cadenas para nieve\n\nLas cadenas para nieve de estructura fina (por ej. cadenas Matic RUD, tramo 46182) sólo se permiten en las ruedas motrices (tren delantero) provistas con neumáticos 205/55 R15 en llantas 15x6 JJ ET 40.\n\nCapacitación técnica — 3"
+  },
+  "correctionReason": "Reconstrucción visual de página completa, incluyendo datos externos a las tablas y orden de lectura."
+}

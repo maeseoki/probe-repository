@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0279",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0279",
+  "sourceId": "haynes",
+  "physicalPage": 279,
+  "printedPage": "12-23",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:03:10.053Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0279.master.png y fig_haynes_p0279-01.master.png: folio 12-23, pie «Starting and charging systems - 1993 through 1997 models (1 of 2)», título STARTING CIRCUIT, fusibles (MAIN FUSE 100A, IG KEY FUSE 40A, ENGINE FUSE 15A), STARTER CUT RELAY, interruptores (IGNITION SWITCH, PARK/NEUTRAL SWITCH P-R-N-D-2-L, CLUTCH SWITCH) y todos los colores de cable confirmados exactamente (incluyendo LT GRN/YEL al CPU, BLK/WHT con dos J/C, ramas W/ y W/O ANTI-THEFT, nodo común con salida GRN a CRUISE CONTROL UNIT y doble salida GRN paralela a POWERTRAIN CONTROL MODULE, BLK/YEL (OR GRN) hacia A/T y M/T, y BLK/BLU con ramal GRN tras conector hacia INSTRUMENT CLUSTERS SYSTEM).",
+    "timestamp": "2026-11-30T22:10:44.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/p0279.master.png",
+    "corpus/haynes/pages/web/p0279.web.webp",
+    "corpus/haynes/figures/assets/fig_haynes_p0279-01.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "printedPageConfidence": "unknown",
+    "ocrTxtPath": "corpus/haynes/raw/p0279.ocr.txt",
+    "ocrExcerpts": [
+      "LT ORN/YEL",
+      "STARTER CUT ig + GRN, POWER-",
+      "STARTIN.",
+      "Starting and charging systems - 1993 through 1997 models (1 of 2)"
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "12-23",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "verifiedNotes": [
+      "El encabezado de Chapter 12 Chassis electrical system muestra 12-23 en la esquina superior derecha.",
+      "El pie delimita los modelos 1993–1997 y marca la lámina como 1 of 2. El esquema está rotulado STARTING CIRCUIT.",
+      "Se verificaron los tres fusibles de 100 A, 40 A y 15 A y el conductor LT GRN/YEL, leído como LT ORN/YEL por el OCR."
+    ],
+    "markdown": "## Starting circuit — modelos 1993–1997 (1 de 2)\n\n### Alimentaciones\n\n- En el MAIN FUSE BLOCK figuran MAIN FUSE 100 A e IG KEY FUSE 40 A. El dibujo muestra BLK desde la batería al bloque y BLK/BLU desde el bloque al IGNITION SWITCH.\n- En el JOINT BOX figura ENGINE FUSE 15 A con la leyenda HOT IN RUN OR START. Su conductor BLK/WHT atraviesa dos puntos J/C hasta la bobina del STARTER CUT RELAY.\n\n### Ramas con y sin sistema antirrobo\n\n- La salida START del interruptor de encendido está rotulada BLK/YEL. La rama W/ ANTI-THEFT pasa por el STARTER CUT RELAY, cuyo contacto de salida está rotulado GRN. Su bobina también conecta por LT GRN/YEL a la CENTRAL PROCESSING UNIT.\n- La rama W/O ANTI-THEFT está rotulada BLK/YEL. El tramo común está rotulado GRN (OR BLK/YEL). Del nodo común salen conductores GRN hacia la CRUISE CONTROL UNIT y el POWERTRAIN CONTROL MODULE.\n\n### Ramas según transmisión\n\n- A/T (automática) muestra el PARK/NEUTRAL SWITCH con posiciones P, R, N, D, 2 y L. La rama M/T (manual) muestra el CLUTCH SWITCH. El conductor que baja del nodo común hacia ambas ramas está rotulado BLK/YEL (OR GRN).\n- Aguas abajo de ambos interruptores, el conductor BLK/BLU llega al STARTER y tiene ramales al POWERTRAIN CONTROL MODULE, al BLOWER MOTOR RELAY y al INSTRUMENT CLUSTERS SYSTEM. En este último ramal aparece GRN al otro lado del conector dibujado.\n- El motor de arranque recibe también un cable BLK directo de batería. El negativo de la batería tiene un conductor BLK/YEL hacia masa."
+  },
+  "correctionReason": "Recuperación de la página impresa omitida por el OCR y reorganización de las alimentaciones y ramas de la lámina fig:haynes:p0279-01.",
+  "pendingUncertainties": []
+}

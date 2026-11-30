@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0156-03",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0156-03",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 156,
+  "printedPage": "01-14-7",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0156.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2",
+      "Columna 3"
+    ],
+    "rows": [
+      [
+        "Posición",
+        "GN",
+        "R"
+      ],
+      [
+        "ov",
+        "12V",
+        ""
+      ],
+      [
+        "ABRIR",
+        "",
+        ""
+      ],
+      [
+        "12V",
+        "ov",
+        ""
+      ],
+      [
+        "CERRAR",
+        "",
+        ""
+      ],
+      [
+        "¿Las tensiones de cada posición del",
+        "",
+        ""
+      ],
+      [
+        "e",
+        "",
+        ""
+      ],
+      [
+        "interruptor cumplen las especificaciones?",
+        "",
+        ""
+      ],
+      [
+        "eE",
+        "a",
+        ""
+      ],
+      [
+        "01-14—7",
+        "",
+        ""
+      ],
+      [
+        "Probe",
+        "",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "columns": [
+      "Posición",
+      "GN",
+      "R"
+    ],
+    "rows": [
+      [
+        "ABRIR",
+        "0 V",
+        "12 V"
+      ],
+      [
+        "CERRAR",
+        "12 V",
+        "0 V"
+      ]
+    ],
+    "notes": "Probe, comprobación PL10 del relé de cierre centralizado; página 01-14-7, 12/93."
+  },
+  "correctionReason": "Probe, comprobación PL10 del relé de cierre centralizado; página 01-14-7, 12/93.",
+  "pendingUncertainties": []
+}

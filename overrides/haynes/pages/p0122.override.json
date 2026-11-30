@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0122",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0122",
+  "sourceId": "haynes",
+  "physicalPage": 122,
+  "printedPage": "3-8",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:00:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "En el PNG maestro se lee el folio 3-8. La figura 10.9 muestra 0,38 Ω entre 3 y 4, 0,69 Ω entre 3 y 2, 1,69 Ω entre 1 y 2 y 2,76 Ω entre 1 y 4. Con el resalte arriba, el dibujo coloca 2 y 1 en la fila superior y 4 y 3 en la inferior, de izquierda a derecha.",
+    "timestamp": "2026-11-30T22:09:02.278Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0122.master.png",
+    "corpus/haynes/pages/web/p0122.web.webp",
+    "corpus/haynes/figures/assets/fig_haynes_p0122-01.master.png",
+    "corpus/haynes/figures/assets/fig_haynes_p0122-02.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "tableIds": [],
+    "ocrDefects": [
+      "Folio impreso '3-8' figuraba como 'unknown' en p0122.json.",
+      "La tabla sombreada '10.9 Blower motor resistor tests' fue omitida por el detector de tablas (tableIds=[]) y severamente corrompida por el OCR: '0.38 ohms: Sand4', '0.69 ohms: Sand2', 'i. 1.60 ome 1 end2' (error numérico crítico: 1.60 en vez de 1.69 ohms), '2.76 ohms tand4'.",
+      "El paso 2 de la sección 10 quedó partido por la inserción en medio de la leyenda de 10.4 y la tabla 10.9.",
+      "Errores OCR menores: 'Aefer to illustration 9.3' (-> 'Refer'), '10.106' (-> '10.10b'), 'interior fuse pane!' (-> 'panel'), 'Ground' (-> 'ground'), '‘the terminals' (-> 'the terminals')."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "3-8",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "anomalies": [
+      "multi_column_layout",
+      "interleaved_figures"
+    ],
+    "markdown": "## 3-8 — Chapter 3 Cooling, heating and air conditioning systems\n\n### Figuras superiores\n\n- **9.3** *(fig:haynes:p0122-01)*: Remove the bolt at the top of the housing retaining the heat shield (A), then disconnect the two cooler hoses (B) — remove the oil filter and the large nut that holds the cooler to the oil filter adapter.\n- **10.4 Blower motor housing components - Probe models** *(fig:haynes:p0122-02)*:\n  - **A**: Blower motor\n  - **B**: Blower motor resistor\n  - **C**: Blower motor electrical connector\n  - **D**: High-speed blower relay\n\n---\n\n### 9 Engine oil cooler (V6 models) - removal and installation\n\n*Refer to illustration 9.3*\n\n1. The engine oil cooler on V6 engines is mounted between the oil filter and the oil filter adapter. Coolant flows through the cooler via two hoses connected to the cooling system.\n2. To replace the oil cooler, remove the oil filter and drain the cooling system (see Chapter 1).\n3. Disconnect the hose clamps and two coolant hoses from the oil cooler **(see illustration)**.\n4. Use a deep socket to remove the nut holding the oil cooler housing to the oil filter adapter on the engine. Remove the oil cooler.\n5. Installation is the reverse of removal. Make sure the block mounting surface is clean and install a new, lightly-oiled seal between the cooler and the oil filter adapter.\n\n---\n\n### 10 Blower motor circuit - check\n\n*Refer to illustrations 10.4, 10.9, 10.10a and 10.10b*\n\n1. If the blower motor doesn't operate, first check all connections in the circuit for looseness and corrosion. Make sure the battery is fully charged. Check the 15-amp Engine and 15-amp Meter fuses in the interior fuse panel and the 40-amp Heater fuse in the underhood fuse/relay panel.\n2. Locate the blower motor relay.\n   - **Mazda models**: The blower relay is located at the right front corner of the engine compartment.\n   - **Ford Probe models** *(use two relays)*:\n     - **1993 Ford Probe**: The low-speed blower relay is mounted just in front of the radiator on the right side.\n     - **Later Ford Probe models (1994+)**: The low-speed blower relay is mounted in the left rear corner of the engine compartment, between the shock tower and the firewall.\n     - **All Ford Probe models**: The high-speed blower relay is mounted in the blower housing under the right side of the dashboard **(see illustration 10.4)**.\n   Remove the relays and test them for proper operation (see Chapter 12). If a relay fails the test, replace it.\n3. With the transaxle in Park, the parking brake securely set, turn the ignition switch to the ON position. It isn't necessary to start the vehicle.\n4. The blower motor is located under the glove compartment area of the dash, near the firewall **(see illustration)**.\n5. Switch the heater controls to FLOOR and the blower speed to HI. Listen at the ducts to hear if the blower is operating. If it is, then switch the blower speed to LO and listen again. Try all the speeds.\n6. If the blower didn't operate, and you have checked the fuses and relays, test the blower. Locate the electrical connector at the blower motor **(see illustration 10.4)**. Backprobe the **blue/red (Mazda)** or **white (Ford)** wire terminal; there should be at least 10 volts with the mode switch in any position other than Off and the ignition switch On. If not, there is a problem in the circuit from the fuse panel to the blower motor, including the blower relay (Mazda) or low speed blower relay (Ford).\n7. If there is voltage at the feed wire, but the blower does not operate, backprobe the **blue/white (Mazda)** or **black/orange (Ford)** wire and connect it to a known good chassis ground with a jumper wire. If it still doesn't operate, replace the blower motor. If the blower now operates there is a problem in the circuit from the blower motor through the blower resistor and speed switch to ground.\n8. If the blower operates, but not at all speeds, check the blower resistor. It's located on the blower housing under the right side of the dash **(see illustration 10.4)**. There are resistor elements mounted on the resistor board to provide different blower speeds.\n9. With the resistor removed from the vehicle, visually check the resistor for damage, indicated by the material melting out between the contacts. Check the resistor block with an ohmmeter **(see illustration 10.9)**. If the resistance is not as specified, replace the blower resistor.\n10. If the blower operates, but not at all speeds and you have already checked the blower resistor, refer to Section 12 and remove the heater/air conditioning control panel.\n    - **Ford Probe models**: Disconnect the electrical connector from the back of the blower speed switch and test the terminals for continuity.\n    - **Mazda models**: Do not disconnect the electrical connector. Backprobe the terminals with a voltmeter or test light and check for battery power at the indicated terminals.\n    If the switch fails any of the tests, replace the blower speed switch **(see illustrations)**.\n\n---\n\n### 10.9 Blower motor resistor tests *(61042-3-10.9 HAYNES — tabla sombreada recuperada)*\n\n**Identificación visual del conector del bloque de resistencias (4 terminales, pestaña de bloqueo superior)**:\n- Fila superior (izquierda a derecha): `2` | `1`\n- Fila inferior (izquierda a derecha): `4` | `3`\n\n| RESISTANCE | BETWEEN TERMINALS |\n| --- | --- |\n| 0.38 ohms | 3 and 4 |\n| 0.69 ohms | 3 and 2 |\n| 1.69 ohms | 1 and 2 |\n| 2.76 ohms | 1 and 4 |\n\n> **Nota de aplicabilidad**: El pie de figura `10.9 Blower motor resistor tests` no distingue subvariantes de año o modelo en la propia tabla (a diferencia de la figura `10.4` marcada «Probe models» y de los pasos 2, 6, 7 y 10 donde se separan explícitamente Ford Probe 1993 / Ford Probe posteriores / Mazda).",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/haynes/pages/p0122.master.png: folio impreso '3-8' ('Chapter 3 Cooling, heating and air conditioning systems').",
+      "Recuperada la tabla sombreada omitida '10.9 Blower motor resistor tests' (61042-3-10.9 HAYNES) con el pinout del conector (fila superior 2, 1; fila inferior 4, 3) y valores verificados: 0.38 ohms (3 and 4), 0.69 ohms (3 and 2), 1.69 ohms (1 and 2 — OCR leyó erróneamente '1.60 ome 1 end2') y 2.76 ohms (1 and 4).",
+      "Reordenado el layout de 3 columnas sin partir el paso 2, manteniendo separación explícita de variantes Ford Probe (1993 vs posteriores) y Mazda en los pasos 2, 6, 7 y 10."
+    ]
+  },
+  "correctionReason": "Verificación del folio 3-8, corrección del orden de lectura en 3 columnas y recuperación íntegra de la tabla sombreada omitida '10.9 Blower motor resistor tests' corrigiendo el error numérico OCR 1.60 -> 1.69 ohms y los pares de terminales.",
+  "pendingUncertainties": [
+    "La tabla sombreada '10.9 Blower motor resistor tests' y su diagrama de terminales (1-4) aún no tienen figura/tabla JSON dedicada en corpus/haynes/ (tableIds=[]); los datos verificados quedan incorporados en este page override."
+  ]
+}

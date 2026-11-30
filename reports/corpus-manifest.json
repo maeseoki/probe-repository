@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-11-30T21:56:03.624Z",
+  "generatedAt": "2026-11-30T22:47:37.242Z",
   "totalExpectedPages": 1935,
   "totalRecordedPages": 1935,
   "complete": true,
@@ -17,7 +17,7 @@
       "sectionCount": 7,
       "figureCount": 104,
       "tableCount": 7,
-      "reviewQueueCount": 49,
+      "reviewQueueCount": 36,
       "byContentType": {
         "scanned_text": 88,
         "diagram": 6,
@@ -25,18 +25,22 @@
         "schematic": 2
       },
       "byReviewStatus": {
-        "auto_extracted": 90,
-        "partially_recovered": 8,
-        "illegible_or_damaged": 1
+        "auto_extracted": 82,
+        "partially_recovered": 2,
+        "multi_agent_cross_checked": 5,
+        "agent_reviewed": 9,
+        "unresolved_illegible": 1
       },
       "byExtractionStatus": {
         "ocr_fallback": 19,
-        "layout_reconstructed": 71,
-        "partially_recovered": 8,
-        "illegible_or_damaged": 1
+        "layout_reconstructed": 77,
+        "partially_recovered": 3
       },
       "byVerificationStatus": {
-        "unverified": 99
+        "unverified": 84,
+        "multi_agent_cross_checked": 5,
+        "agent_reviewed": 9,
+        "unresolved_illegible": 1
       },
       "storageBytesByArtifact": {
         "originals": 18616543,
@@ -45,8 +49,8 @@
         "pageWeb": 20030074,
         "figures": 54458093,
         "rawOcr": 1211855,
-        "markdown": 182559,
-        "metadata": 309589,
+        "markdown": 191347,
+        "metadata": 314495,
         "checkpoints": 141065,
         "caches": 0,
         "exports": 0
@@ -63,8 +67,8 @@
       "pagesWithOcrText": 1441,
       "sectionCount": 100,
       "figureCount": 2060,
-      "tableCount": 240,
-      "reviewQueueCount": 1329,
+      "tableCount": 238,
+      "reviewQueueCount": 1313,
       "byContentType": {
         "scanned_text": 1433,
         "blank_or_divider": 52,
@@ -72,17 +76,22 @@
         "table": 4
       },
       "byReviewStatus": {
-        "auto_extracted": 1440,
-        "partially_recovered": 53
+        "auto_extracted": 1426,
+        "multi_agent_cross_checked": 8,
+        "partially_recovered": 48,
+        "agent_reviewed": 11
       },
       "byExtractionStatus": {
-        "ocr_fallback": 444,
-        "layout_reconstructed": 944,
+        "ocr_fallback": 442,
+        "layout_reconstructed": 950,
         "blank_or_divider": 52,
-        "partially_recovered": 53
+        "partially_recovered": 49
       },
       "byVerificationStatus": {
-        "unverified": 1493
+        "unverified": 1474,
+        "multi_agent_cross_checked": 8,
+        "agent_reviewed": 10,
+        "unresolved_illegible": 1
       },
       "storageBytesByArtifact": {
         "originals": 457126854,
@@ -91,9 +100,9 @@
         "pageWeb": 672707818,
         "figures": 184707383,
         "rawOcr": 32836730,
-        "markdown": 3983347,
-        "metadata": 5534818,
-        "checkpoints": 2206224,
+        "markdown": 4005631,
+        "metadata": 5536014,
+        "checkpoints": 2206070,
         "caches": 0,
         "exports": 0
       }
@@ -109,8 +118,8 @@
       "pagesWithOcrText": 343,
       "sectionCount": 19,
       "figureCount": 741,
-      "tableCount": 54,
-      "reviewQueueCount": 507,
+      "tableCount": 53,
+      "reviewQueueCount": 485,
       "byContentType": {
         "scanned_text": 279,
         "photograph": 4,
@@ -118,22 +127,25 @@
         "schematic": 57
       },
       "byReviewStatus": {
-        "auto_extracted": 271,
-        "illegible_or_damaged": 45,
-        "agent_reviewed": 1,
-        "partially_recovered": 26
+        "auto_extracted": 256,
+        "agent_reviewed": 11,
+        "illegible_or_damaged": 42,
+        "partially_recovered": 23,
+        "multi_agent_cross_checked": 10,
+        "unresolved_illegible": 1
       },
       "byExtractionStatus": {
-        "layout_reconstructed": 243,
-        "ocr_fallback": 28,
-        "illegible_or_damaged": 45,
+        "layout_reconstructed": 252,
+        "ocr_fallback": 24,
+        "illegible_or_damaged": 42,
         "auto_extracted": 1,
-        "partially_recovered": 26
+        "partially_recovered": 24
       },
       "byVerificationStatus": {
-        "unverified": 341,
-        "agent_reviewed": 1,
-        "unresolved_illegible": 1
+        "unverified": 320,
+        "agent_reviewed": 11,
+        "multi_agent_cross_checked": 10,
+        "unresolved_illegible": 2
       },
       "storageBytesByArtifact": {
         "originals": 137042234,
@@ -142,32 +154,35 @@
         "pageWeb": 191689590,
         "figures": 384217258,
         "rawOcr": 11640817,
-        "markdown": 1358758,
-        "metadata": 1670716,
-        "checkpoints": 508670,
+        "markdown": 1383726,
+        "metadata": 1676365,
+        "checkpoints": 508613,
         "caches": 0,
         "exports": 0
       }
     }
   ],
   "totalsByReviewStatus": {
-    "auto_extracted": 1801,
-    "partially_recovered": 87,
-    "illegible_or_damaged": 46,
-    "agent_reviewed": 1
+    "auto_extracted": 1764,
+    "partially_recovered": 73,
+    "multi_agent_cross_checked": 23,
+    "agent_reviewed": 31,
+    "unresolved_illegible": 2,
+    "illegible_or_damaged": 42
   },
   "totalsByExtractionStatus": {
-    "ocr_fallback": 491,
-    "layout_reconstructed": 1258,
-    "partially_recovered": 87,
-    "illegible_or_damaged": 46,
+    "ocr_fallback": 485,
+    "layout_reconstructed": 1279,
+    "partially_recovered": 76,
     "blank_or_divider": 52,
+    "illegible_or_damaged": 42,
     "auto_extracted": 1
   },
   "totalsByVerificationStatus": {
-    "unverified": 1933,
-    "agent_reviewed": 1,
-    "unresolved_illegible": 1
+    "unverified": 1878,
+    "multi_agent_cross_checked": 23,
+    "agent_reviewed": 30,
+    "unresolved_illegible": 4
   },
   "totalsByContentType": {
     "scanned_text": 1800,
@@ -178,9 +193,9 @@
     "photograph": 4
   },
   "totalFigures": 2905,
-  "totalTables": 301,
+  "totalTables": 298,
   "totalSections": 126,
-  "totalReviewQueueItems": 1885,
+  "totalReviewQueueItems": 1834,
   "storageBytes": {
     "originals": 612785631,
     "segments": 1130235359,
@@ -188,10 +203,10 @@
     "pageWeb": 884427482,
     "figures": 623382734,
     "rawOcr": 45689402,
-    "markdown": 5577068,
-    "metadata": 7515123,
-    "checkpoints": 2855959,
-    "caches": 211870417,
+    "markdown": 5633108,
+    "metadata": 7526874,
+    "checkpoints": 2855748,
+    "caches": 211902973,
     "exports": 2683754688
   }
 }

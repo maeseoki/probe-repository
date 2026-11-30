@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0109-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0109-01",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 109,
+  "printedPage": "01-10-4",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:59:10Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0109.master.png",
+    "corpus/ford-workshop-es/pages/web/p0109.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": ["Columna 1", "Columna 2"],
+    "rowCount": 10,
+    "sampleErrors": [
+      "Encabezados 'Mecánica' y 'Electricidad' colocados como filas en Columna 1.",
+      "Tabla truncada en 'Conexiones' omitiendo el resto de ítems de ambas columnas."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-10-4",
+    "reviewStatus": "agent_reviewed",
+    "title": "CUADRO DE INSPECCION VISUAL",
+    "columns": ["Mecánica", "Electricidad"],
+    "rows": [
+      ["Tuberías y tubos flexibles dañados", "Fusible fundido: — 30A CIERRE DE PUERTAS"],
+      ["Recorrido del tubo de aire flexible incorrecto", "Conexiones flojas o corroídas"],
+      ["Bolsas neumáticas de los apoyos lumbar/laterales dañadas", "Cableado dañado"],
+      ["Interruptor de control de los apoyos lumbar/laterales averiado", "Interruptores averiados"],
+      ["", "Motor dañado"]
+    ],
+    "notes": "Reconstrucción íntegra de CUADRO DE INSPECCION VISUAL frente a p0109.master.png (folio 01-10-4)."
+  },
+  "correctionReason": "La extracción OCR TSV mezcló las columnas de Mecánica y Electricidad y truncó la tabla; reconstruida por completo desde p0109.master.png.",
+  "pendingUncertainties": []
+}

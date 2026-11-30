@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0165",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0165",
+  "sourceId": "haynes",
+  "physicalPage": 165,
+  "printedPage": "6-11",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:19:38.649Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0165.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "printedPageConfidence": "unknown",
+    "ocrTxtPath": "corpus/haynes/raw/p0165.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "6-11",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "## Crankshaft and camshaft position sensor connectors\n\nFigure 8.3b shows six CKP/CMP connector layouts. The terminal labels below run left to right with the locating tab at the top, as drawn. Haynes specifies selecting the layout that matches the vehicle.\n\n| Layout | Terminals from left to right | Connector shown |\n| --- | --- | --- |\n| A | IGN +, IGN GRD, CMP, CKP1, B+, GRD | Six-terminal layout |\n| B | IGN +, IGN GRD, CMP, NOT USED, B+, GRD | Six-terminal layout |\n| C | CMP, NOT USED, B+, GRD | Four-terminal layout |\n| D | CMP, CKP1, B+, GRD | Four-terminal layout |\n| E | (A), (B), (C) | Crankshaft-mounted CKP sensor |\n| F | BLU, PK | 1998 Mazda CMP sensor |\n\n### Engine-mounted CKP sensor No. 2\n\nThe arrow in Fig. 8.5 (fig:haynes:p0165-01) locates the sensor. The preceding test on the page ends with a six-pulse expectation for the V6 and specifies no minimum rotation speed. For the No. 2 sensor, the manual specifies a nonadjustable gap of 0.020–0.059 in between the sensor and its trigger wheel. If the gap is out of range, the manual calls for replacing the sensor or the bracket on models with a detachable bracket. With the sensor connector disconnected, resistance across terminals A and B is approximately 550 Ω (520–580 Ω).\n\nReplacement calls for disconnecting the battery negative cable, unplugging the sensor, freeing the harness and unbolting the sensor. Installation reverses removal and includes checking the gap. If the stereo has an anti-theft system, the manual calls for obtaining its activation code before disconnecting the battery.\n\n### CMP on 1993–1997 models\n\nThe distributor houses the CMP sensor, which supplies the cylinder-position information used for sequential injection. With the ignition on and the engine stopped, the larger distributor connector's B+ terminal should show battery voltage relative to the negative battery post.\n\nFor the pulse test the larger connector is reconnected to the removed distributor. The manual warns to leave the three-pin connector and the injector harness connectors unplugged to prevent spark generation and injector operation during the test. The procedure calls the test point CID, while Fig. 8.3b labels the sensor signal CMP. With an AC voltmeter set to 0–5 V, hand rotation of the distributor should produce one pulse per full shaft revolution. The manual specifies replacing the distributor if the test fails because the CMP sensor is integral to its housing.\n\n### CMP on 1998 and later models\n\nThe manual locates the CMP connector behind the camshaft pulley. It specifies 950–1250 Ω across the disconnected sensor terminals on four-cylinder models and approximately 550 Ω on V6 models. The four-cylinder removal procedure begins on this page and refers to Fig. 9.8."
+  },
+  "correctionReason": "The page header establishes the printed folio. Figure 8.3b resolves all six connector layouts, including the two wire color abbreviations on layout F.",
+  "pendingUncertainties": []
+}

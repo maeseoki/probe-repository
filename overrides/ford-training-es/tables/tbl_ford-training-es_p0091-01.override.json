@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:tbl-p0091-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-training-es:p0091-01",
+  "sourceId": "ford-training-es",
+  "physicalPage": 91,
+  "printedPage": "88",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:20:05.851Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0091.master.png y p0091.web.webp: folio impreso 88 (MANTENIMIENTO — «Herramientas especiales para mantenimiento», subbloque «Motor»). Confirmadas las 4 columnas y las 16 filas completas con todas las referencias US y europeas exactas (T92C-6701-BH / 21-169, T74P-6150-A / 21-171, T89P-6510-D / 21-142, T87C-6565-A / 21-155, T89P-6565-A1 / 21-155-02, no disponible / 15-030A, 21-107, 21-161, ambas entradas 21-170 para soporte y placa de montaje, T89P-6510-B / 21-130A, T74P-6375-A / 21-135, T70P-6000-A / 21-068A, D88L-6000-A / 21-140, no disponible / 21-140-01 y T92C-6700-CH / 21-143).",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/web/p0091.web.webp",
+    "corpus/ford-training-es/pages/p0091.master.png"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2",
+      "Columna 3"
+    ],
+    "rows": [
+      [
+        "Herramientas especiales para mantenimiento",
+        "",
+        ""
+      ],
+      [
+        "Herramienta de",
+        "",
+        ""
+      ],
+      [
+        "Herramienta de",
+        "mantenimiento",
+        ""
+      ],
+      [
+        "Nombre",
+        "Aplicación",
+        "mantenimiento US"
+      ],
+      [
+        "[europea",
+        "",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "title": "Herramientas especiales para mantenimiento — Motor",
+    "columns": [
+      "Nombre",
+      "Aplicación",
+      "Herramienta de mantenimiento US",
+      "Herramienta de mantenimiento europea"
+    ],
+    "rows": [
+      [
+        "Herramienta para montar",
+        "Retén aceite radial cigüeñal trasero",
+        "T92C-6701-BH",
+        "21-169"
+      ],
+      [
+        "Herramienta para montar",
+        "Retén aceite radial cigüeñal delantero",
+        "T74P-6150-A",
+        "21-171"
+      ],
+      [
+        "Extractor",
+        "Junta vástago de válvula",
+        "T89P-6510-D",
+        "21-142"
+      ],
+      [
+        "Compresor muelle de válvula",
+        "",
+        "T87C-6565-A",
+        "21-155"
+      ],
+      [
+        "Adaptador",
+        "para 21-155",
+        "T89P-6565-A1",
+        "21-155-02"
+      ],
+      [
+        "Llave de sujeción de brida universal",
+        "",
+        "no disponible",
+        "15-030A"
+      ],
+      [
+        "Alicates",
+        "Ajuste de válvulas",
+        "no disponible",
+        "21-107"
+      ],
+      [
+        "Herramienta para montar",
+        "Chaveta de válvulas",
+        "no disponible",
+        "21-161"
+      ],
+      [
+        "Soporte de montaje",
+        "",
+        "no disponible",
+        "21-170"
+      ],
+      [
+        "Placa de montaje",
+        "",
+        "no disponible",
+        "21-170"
+      ],
+      [
+        "Herramienta para montar",
+        "Junta vástago de válvula",
+        "T89P-6510-B",
+        "21-130A"
+      ],
+      [
+        "Herramienta de bloqueo",
+        "Volante",
+        "T74P-6375-A",
+        "21-135"
+      ],
+      [
+        "Grúa",
+        "Extracción e instalación del motor",
+        "T70P-6000-A",
+        "21-068A"
+      ],
+      [
+        "Barra de soporte",
+        "Elevamiento del motor",
+        "D88L-6000-A",
+        "21-140"
+      ],
+      [
+        "Adaptador",
+        "para 21-140",
+        "no disponible",
+        "21-140-01"
+      ],
+      [
+        "Extractor",
+        "Retén radial de aceite cigüeñal",
+        "T92C-6700-CH",
+        "21-143"
+      ]
+    ],
+    "reviewStatus": "multi_agent_cross_checked"
+  },
+  "correctionReason": "Reconstrucción de las cuatro columnas y filas omitidas por el OCR.",
+  "pendingUncertainties": []
+}

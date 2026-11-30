@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0058",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0058",
+  "sourceId": "ford-training-es",
+  "physicalPage": 58,
+  "printedPage": "56",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:00:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "El PNG maestro del folio 56 muestra tres columnas y siete condiciones. Ralentí y deceleración comparten la primera celda impresa. La expansión conserva el alcance de las celdas compartidas y asigna el intervalo de +55 °C a +60 °C del refrigerante a calentamiento. Coinciden también el umbral de más de 5500 rpm y los guiones.",
+    "timestamp": "2026-11-30T22:09:02.278Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0058.master.png",
+    "corpus/ford-training-es/pages/web/p0058.web.webp",
+    "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0058-01.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "56",
+    "ocrDefects": [
+      "Las tres columnas de la tabla fueron aplanadas y desordenadas en texto plano por el OCR.",
+      "El símbolo de grado fue leído como asterisco: 'entre +55 *C y +60 *C' en lugar de 'entre +55 °C y +60 °C'.",
+      "Los guiones de celda vacía ('—') de la columna 'Requisitos' fueron omitidos.",
+      "Ruido OCR al pie de página ('nx A A E 50 naaa Dn a xx ÓN', 'a ¿').",
+      "La tabla automática tbl:ford-training-es:p0058-01 quedó truncada a 2 columnas y 6 filas incompletas por recorte insuficiente (height: 245 px)."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "56",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "anomalies": [
+      "multi_column_layout"
+    ],
+    "markdown": "## CONTROL DEL MOTOR\n\n### Funcionamiento del EGR en el motor caliente\n\n| Condiciones de funcionamiento del motor | Funcionamiento EGR | Requisitos |\n| --- | --- | --- |\n| Mariposa cerrada (Velocidad de ralentí) | No funciona | Interruptor velocidad ralentí Abierto |\n| Mariposa cerrada (Deceleración) | No funciona | Interruptor velocidad ralentí Abierto |\n| Alta velocidad | No funciona | más de 5500 rpm |\n| Mariposa completamente abierta (WOT) | No funciona | — |\n| Marcha a medios gases | Caudal de escape reducido | — |\n| Calentamiento | Caudal de escape reducido | Temperatura del refrigerante entre +55 °C y +60 °C |\n| Otras condiciones de funcionamiento | El caudal de escape se controla con la ayuda de señales desde el sensor de posición de la válvula EGR | — |\n\n> **Nota de estructura visual**: En el manual impreso, la celda «No funciona» abarca verticalmente las cuatro primeras condiciones, la celda «Interruptor velocidad ralentí Abierto» abarca «Mariposa cerrada (Velocidad de ralentí)» y «Mariposa cerrada (Deceleración)», y «Caudal de escape reducido» abarca «Marcha a medios gases» y «Calentamiento». Los valores combinados se han repetido explícitamente por fila para eliminar ambigüedad.\n\n*Pie de página: 56 · Capacitación técnica*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/ford-training-es/pages/p0058.master.png: página impresa 56 ('CONTROL DEL MOTOR' / 'Capacitación técnica').",
+      "Reconstruida la tabla completa de 3 columnas y 7 filas 'Funcionamiento del EGR en el motor caliente', corrigiendo '+55 °C y +60 °C' (OCR: '+55 *C y +60 *C'), restaurando los guiones '—' y eliminando el ruido OCR del borde inferior."
+    ]
+  },
+  "correctionReason": "Reconstrucción íntegra de la tabla de 3 columnas 'Funcionamiento del EGR en el motor caliente' con desagregación explícita de celdas combinadas verticales, corrección del símbolo '°C' y eliminación de ruido OCR.",
+  "pendingUncertainties": []
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0078",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0078",
+  "sourceId": "ford-training-es",
+  "physicalPage": 78,
+  "printedPage": "75",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:21:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0078.master.png",
+    "corpus/ford-training-es/pages/web/p0078.web.webp",
+    "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0078-01.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "75",
+    "printedPageConfidence": "inferred",
+    "ocrMeanConfidence": 94.67,
+    "tableIds": [],
+    "figureIds": [
+      "fig:ford-training-es:p0078-01"
+    ],
+    "ocrDefects": [
+      "Falso negativo de figura técnica: 'Fig. 77. Condiciones normales de conducción' (parte superior derecha) fue omitida por completo en figureIds (solo se recortó Fig. 78 como fig:ford-training-es:p0078-01).",
+      "En la leyenda de 'Fig. 78. Durante el impacto', el OCR perdió los números de referencia (1, 2, 3, 4) y emitió ruido garabateado ('bb Un') al pie de la lista.",
+      "El recorte automático de fig:ford-training-es:p0078-01 corta parcialmente el borde derecho del cuerpo cilíndrico del sensor y concatena texto de la leyenda en su título ('Fig. 78. Durante el impacto Contactos eléctricos Fuerza resultante')."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "75",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "anomalies": [
+      "multi_column_layout",
+      "omitted_figure"
+    ],
+    "markdown": "## CINTURONES DE SEGURIDAD/ASIENTOS/BOLSA DE AIRE\n\n### Funcionamiento del sensor de colisiones de la bolsa de aire (SRS)\n\nDurante las condiciones de conducción normales, el magneto conserva la bola de metal (cuerpo del sensor) en posición y ambos contactos eléctricos permanecen abiertos, Fig. 77.\n\nEn caso de impacto, el magneto suelta la bola de metal para que ruede a través del cilindro contra los contactos eléctricos a fin de activar el circuito de alimentación que infla la bolsa de aire, Fig. 76.\n\n> **Nota editorial de verificación visual**: El texto impreso original cita literalmente «Fig. 76.» en el párrafo anterior, aunque el diagrama de impacto impreso en esta misma página está numerado como **Fig. 78. Durante el impacto**. Se conserva «Fig. 76.» fiel al original sin alterarlo silenciosamente.\n\nLa bolsa de aire se infla sólo cuando el sensor Safing y de colisiones están conectados simultáneamente.\n\nDespués de soltarse, la bola de metal (cuerpo del sensor) retorna a su posición original a menos que el sensor de colisiones se haya dañado en el accidente.\n\n---\n\n### Figuras técnicas de la columna derecha\n\n#### Fig. 77. Condiciones normales de conducción *(omitida en figureIds — recuperada visualmente)*\n\nDiagrama en corte del sensor de colisiones con la bola metálica retenida a la derecha por el magneto pretensionado y los contactos eléctricos abiertos a la izquierda:\n\n1. Contactos eléctricos\n2. Magneto pretensionado\n3. Fuerza de pretensionado\n4. Bola de metal (cuerpo del sensor)\n\n#### Fig. 78. Durante el impacto *(`fig:ford-training-es:p0078-01`)*\n\nDiagrama en corte del sensor durante una desaceleración de impacto: la fuerza de inercia (hacia la izquierda) supera a la fuerza de pretensionado (hacia la derecha), generando una fuerza resultante hacia la izquierda que desplaza la bola metálica contra los contactos eléctricos cerrando el circuito:\n\n1. Contactos eléctricos\n2. Fuerza resultante\n3. Fuerza de pretensionado\n4. Fuerza de inercia\n\n*Pie de página: Capacitación técnica · 75*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/ford-training-es/pages/p0078.master.png: folio impreso '75' ('CINTURONES DE SEGURIDAD/ASIENTOS/BOLSA DE AIRE' / 'Capacitación técnica').",
+      "Recuperada la figura omitida 'Fig. 77. Condiciones normales de conducción' con sus 4 referencias (1–4) y restaurada la numeración 1–4 de 'Fig. 78. Durante el impacto' (eliminando el ruido OCR 'bb Un').",
+      "Documentada explícitamente la errata editorial del manual impreso donde el segundo párrafo referencia 'Fig. 76.' mientras que el diagrama de impacto de la página es 'Fig. 78.'."
+    ]
+  },
+  "correctionReason": "Verificación del folio 75, recuperación de la figura omitida Fig. 77 (Condiciones normales de conducción), restauración de las claves numeradas 1–4 de Fig. 78 (eliminando el artefacto OCR 'bb Un') y documentación de la referencia cruzada impresa 'Fig. 76.' vs 'Fig. 78.'.",
+  "pendingUncertainties": [
+    "La figura 'Fig. 77. Condiciones normales de conducción' aún no dispone de un FigureRecord dedicado en corpus/ford-training-es/figures/, y el recorte de fig:ford-training-es:p0078-01 (Fig. 78) corta ligeramente el extremo derecho del cilindro del sensor."
+  ]
+}

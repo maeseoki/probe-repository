@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0150",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0150",
+  "sourceId": "haynes",
+  "physicalPage": 150,
+  "printedPage": "5-7",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:21:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "El PNG y el WebP confirman el folio 5-7, los pasos 12–16 del DIS y la continuidad del paso 14 entre columnas. El pie y la remisión del paso 15 identifican la figura 7.15, con cuatro cilindros en la foto y V6 similar. El recorte coincide con la foto. La página distingue bobina interna, externa y DIS, e ICM separado o integrado, sin asignar esas variantes por modelo o año.",
+    "timestamp": "2026-11-30T22:27:45.956Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0150.master.png",
+    "corpus/haynes/pages/web/p0150.web.webp",
+    "corpus/haynes/figures/assets/fig_haynes_p0150-01.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "5-7",
+    "printedPageConfidence": "inferred",
+    "ocrMeanConfidence": 92.14,
+    "tableIds": [],
+    "figureIds": [
+      "fig:haynes:p0150-01"
+    ],
+    "ocrDefects": [
+      "Corrupción numérica en pasos y referencias cruzadas: paso '13' leído como '18', paso '8' de la sección 8 leído como '&', referencia 'Chapter 2A or 2B' leída como 'Chapter 2A or 28', referencia '7.13' leída como '7,13' y pie de fotografía '7.15 Coil pack mounting bolts' leído como '7.45 Coil pack mounting bolts'.",
+      "fig:haynes:p0150-01 conserva un título/pie genérico de respaldo ('Figura detectada haynes PDF 150 (5-7)') en lugar del pie real '7.15 Coil pack mounting bolts (four-cylinder engine shown, V6 similar)'.",
+      "Erratas OCR menores en el cuerpo de 3 columnas: 'ignition coi)' (-> 'ignition coil'), 'contro!' (-> 'control'), '‘switch' (-> 'switch'), 'circult' (-> 'circuit'), 'mod» ule' (-> 'module'), 'ignition coll' (-> 'ignition coil'), '/f' (-> 'If'), puntuación de fin de frase (comas en lugar de puntos)."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "5-7",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "anomalies": [
+      "multi_column_layout"
+    ],
+    "markdown": "## 5-7 — Chapter 5 Engine electrical systems\n\n### 7 Ignition coil - check and replacement *(continuación desde 5-6)*\n\n#### Conventional / distributor ignition — Check *(continuación)*\n\n2. **Vehicle with ignition coil mounted inside the distributor**: Remove the distributor (see Section 9).\n3. **Vehicle with externally mounted ignition coil**: Detach the electrical connectors from the ignition coil primary terminals.\n4. Using an ohmmeter, touch the probes to the primary terminals of the coil, measure the primary resistance and compare your reading to the value listed in this Chapter's Specifications **(see illustration)**.\n5. Touch the probes to the secondary terminal and the positive primary terminal (C), measure the secondary resistance and compare your reading to the resistance value listed in this Chapter's Specifications **(see illustration)**.\n6. The figures in the specifications will vary somewhat with the temperature of the coil. The specified resistance values are for a coil temperature of about 70-degrees F.\n7. If the coil fails either check, replace it with a new part.\n\n#### Replacement\n\n8. Detach the cable from the negative terminal of the battery. **Caution:** *If the radio in your vehicle is equipped with an anti-theft system, make sure you have the correct activation code before disconnecting the battery.*\n9. **Vehicle with ignition coil mounted inside the distributor**: The manufacturer specifies that the coil must be replaced as a unit with the distributor. Before taking this step, however, check with parts stores to see if the coil is available separately.\n10. **Vehicle with externally mounted ignition coil**: Remove the electrical connectors from the ignition coil primary terminals and disconnect the secondary wire. Remove the coil mounting nuts and lift the coil out.\n11. Installation is the reverse of removal.\n\n#### Distributorless ignition\n\n##### Check\n*Refer to illustrations 7.12 and 7.13*\n\n12. Disconnect the primary connector at the coil **(see illustration)**. Measure the resistance between the coil's ground terminal and each of the primary power terminals. If it's not within the range listed in this Chapter's Specifications, replace the coil.\n13. Label the spark plug wires and their terminals at the coil so they don't get mixed up. Disconnect the plug wires from the coil, then measure resistance between each pair of coil terminals with an ohmmeter **(see illustration)**. Compare the readings with the secondary resistance values listed in this Chapter's Specifications and replace the coil if any reading is incorrect.\n\n##### Replacement\n*Refer to illustration 7.15*\n\n14. Label the spark plug wires and their terminals at the coil so they don't get mixed up. Disconnect the plug wires and primary connector from the coil.\n15. Remove the coil mounting bolts and take it off the engine **(see illustration)**.\n16. Installation is the reverse of removal.\n\n- **7.15 Coil pack mounting bolts (four-cylinder engine shown, V6 similar)** *(`fig:haynes:p0150-01`)*: Fotografía del conjunto de bobinas de encendido sin distribuidor (Motorcraft) mostrando con cuatro flechas los cuatro tornillos de fijación del bloque de bobinas.\n\n---\n\n## 8 Ignition Control Module (ICM) - check and replacement\n\n### Check\n\n1. The ignition control module acts as a switch that cuts off the ignition coil ground circuit, triggering the production of spark in the coil.\n2. There's no specific test for the ignition control module; it's checked by process of elimination. If the circuit is good (both power and ground), and there's no spark, the module may be at fault. However, electrical parts usually can't be returned once bought. On some models, it's an integral part of the distributor, and the manufacturer specifies replacing the distributor and ICM as a unit. Before buying an expensive part that you may not need and can't return, it's a good idea to have the ICM tested by a qualified electrical shop.\n3. Check for battery voltage to the ignition module. Disconnect the harness connector from the ICM unit. With the ignition key turned ON (engine not running), check for voltage at the ICM power terminal (use the wiring diagrams at the end of the book to identify it).\n4. If there is no voltage to the ignition module, check the circuit from the ignition module to the ignition switch. First check the ignition switch fuses in the underhood fuse/relay box. Follow the circuit carefully and make sure the ignition switch delivers battery voltage to the ICM with the key ON. Refer to the wiring diagrams at the end of Chapter 12 for additional information.\n5. If the ignition coil and circuits are good and there is still no spark, the ICM may be at fault. Have it tested by a dealer service department or other qualified electrical shop.\n\n### Replacement\n\n6. **Separate ICM models**: This section applies to vehicles equipped with separate ICMs. **Integral ICM models**: If the ICM is integral with the distributor, the distributor must be replaced (see Section 9).\n7. Disconnect the negative battery cable from the battery terminal. **Caution:** *If the radio in your vehicle is equipped with an anti-theft system, make sure you have the correct activation code before disconnecting the battery.*\n8. Remove all the electrical connectors from the ICM unit (it's mounted next to the battery or on the left front shock tower in the engine compartment).\n9. Remove the mounting screws or nuts and lift the ICM out.\n10. Installation is the reverse of removal.\n\n---\n\n## 9 Distributor - removal and installation\n\n### Removal\n*Refer to illustrations 9.5a and 9.5b*\n\n1. Detach the cable from the negative battery terminal. **Caution:** *If the radio in your vehicle is equipped with an anti-theft system, make sure you have the correct activation code before disconnecting the battery.*\n2. Detach any clamps and electrical connectors on the distributor. Mark the wires and hoses so they can be returned to their original locations.\n3. Look for a raised number or letter on the distributor cap. This marks the location for the number-one cylinder spark plug wire terminal. If the cap does not have a mark for the number-one terminal, locate the number-one spark plug and trace the wire back to the terminal on the cap.\n4. Remove the distributor cap (see Chapter 1) and turn the engine over until the rotor is pointing toward the number-one spark plug terminal (see the TDC locating procedure in Chapter 2A or 2B).\n5. Make a mark on the edge of the distributor base directly below the rotor tip (see *(continúa en página 5-8)*\n\n> **Nota de separación de variantes**: Esta página del manual Haynes no discrimina por año explícito (`1993` vs `1994+`) ni entre **Ford Probe** y **Mazda 626/MX-6**, pero separa explícitamente las arquitecturas de encendido cubiertas por el manual: (a) bobina integrada dentro del distribuidor vs bobina externa; (b) encendido sin distribuidor (DIS / coil pack, figura `7.15` con indicación *four-cylinder engine shown, V6 similar*); y (c) módulo ICM integrado en el distribuidor vs módulo ICM externo independiente.",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/haynes/pages/p0150.master.png: folio impreso '5-7' ('Chapter 5 Engine electrical systems', pestaña marginal '5').",
+      "Corregidas corrupciones críticas de numeración y referencias cruzadas OCR: paso '18' -> '13', paso '&' -> '8', 'Chapter 2A or 28' -> 'Chapter 2A or 2B', '7,13' -> '7.13' y pie de foto '7.45' -> '7.15 Coil pack mounting bolts (four-cylinder engine shown, V6 similar)'.",
+      "Restaurado el flujo continuo de 3 columnas (incluyendo el paso 14 partido entre columnas 1 y 2) y la separación explícita entre arquitecturas de encendido (bobina interna, bobina externa, DIS; ICM interno vs externo)."
+    ]
+  },
+  "correctionReason": "Verificación del folio 5-7, corrección de numeraciones y referencias cruzadas corrompidas por el OCR (pasos 13 y 8, Chapter 2A or 2B, ilustración 7.15) y reconstrucción íntegra del flujo en 3 columnas con separación de variantes de encendido.",
+  "pendingUncertainties": [
+    "El archivo fig:haynes:p0150-01 mantiene aún el título/pie genérico de respaldo ('Figura detectada haynes PDF 150 (5-7)') en corpus/haynes/figures/; su pie real verificado ('7.15 Coil pack mounting bolts (four-cylinder engine shown, V6 similar)') queda documentado en este page override."
+  ]
+}

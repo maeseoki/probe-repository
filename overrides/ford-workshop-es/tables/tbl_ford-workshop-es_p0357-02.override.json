@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0357-02",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0357-02",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 357,
+  "printedPage": "03-01A-4",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:20:05.855Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0357.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "Ref.",
+        ""
+      ],
+      [
+        "Descripción",
+        ""
+      ],
+      [
+        "Ref.",
+        ""
+      ],
+      [
+        "Descripción",
+        ""
+      ],
+      [
+        "1",
+        "Cables de las bujías"
+      ],
+      [
+        "7",
+        "Culata"
+      ],
+      [
+        "2",
+        "Tapa de la culata"
+      ],
+      [
+        "8 sensor temperatura refrigerante",
+        "Alojamiento"
+      ],
+      [
+        "3",
+        "Junta de tapa de culata"
+      ],
+      [
+        "9",
+        "Filtro aceite"
+      ],
+      [
+        "4",
+        "Colector de admisión"
+      ],
+      [
+        "10",
+        "Enfriador aceite"
+      ],
+      [
+        "5",
+        "Cuerpo de la mariposa"
+      ],
+      [
+        "11",
+        "Manga superior radiador"
+      ],
+      [
+        "6",
+        "Junta del colector de admisión"
+      ],
+      [
+        "12",
+        "Junta culata"
+      ],
+      [
+        "reee",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "title": "Componentes externos — despiece, motor 2,0 L",
+    "columns": [
+      "Ref.",
+      "Descripción"
+    ],
+    "rows": [
+      [
+        "1",
+        "Cables de las bujías"
+      ],
+      [
+        "2",
+        "Tapa de la culata"
+      ],
+      [
+        "3",
+        "Junta de tapa de culata"
+      ],
+      [
+        "4",
+        "Colector de admisión"
+      ],
+      [
+        "5",
+        "Cuerpo de la mariposa"
+      ],
+      [
+        "6",
+        "Junta del colector de admisión"
+      ],
+      [
+        "7",
+        "Culata"
+      ],
+      [
+        "8",
+        "Alojamiento sensor temperatura refrigerante"
+      ],
+      [
+        "9",
+        "Filtro aceite"
+      ],
+      [
+        "10",
+        "Enfriador aceite"
+      ],
+      [
+        "11",
+        "Manga superior radiador"
+      ],
+      [
+        "12",
+        "Junta culata"
+      ]
+    ],
+    "tableCategory": "other",
+    "notes": "Leyenda de despiece del Probe con motor 2,0 L; no contiene capacidades ni pares.",
+    "reviewStatus": "agent_reviewed"
+  },
+  "correctionReason": "Corrige la referencia 8 y reconstruye la leyenda de componentes; no es tabla de capacidades.",
+  "pendingUncertainties": []
+}

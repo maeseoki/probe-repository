@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0031",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0031",
+  "sourceId": "ford-training-es",
+  "physicalPage": 31,
+  "printedPage": "29",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:03:10.053Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0031.master.png",
+    "corpus/ford-training-es/pages/web/p0031.web.webp",
+    "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0031-01.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "29",
+    "printedPageConfidence": "inferred",
+    "ocrTxtPath": "corpus/ford-training-es/raw/p0031.ocr.txt",
+    "ocrExcerpts": [
+      "| a 2 Sensor de presión 7 Colector",
+      ") 3  Enfriador 8 Bomba",
+      "Sistema de lubricación h",
+      "y los puntos de lubricación en el cigiieñal y árboles de levas. Desde el sistema de lubricación"
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "29",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "verifiedNotes": [
+      "El pie impreso indica 29. La Fig. 30 muestra el circuito mecánico de aceite del motor y contiene nueve llamadas numeradas.",
+      "La imagen de página completa preserva las llamadas cortadas en el recorte fig:ford-training-es:p0031-01 y sus dos columnas de leyenda."
+    ],
+    "markdown": "## Circuito de aceite del motor — Fig. 30\n\n1. Surtidor\n2. Sensor de presión\n3. Enfriador\n4. Filtro\n5. Protector contra salpicaduras\n6. Colador\n7. Colector\n8. Bomba\n9. Válvula antirretorno\n\n### Sistema de lubricación\n\nEl sistema de alimentación forzada emplea una bomba de rueda trocoidal. La bomba aspira aceite del colector a través del colador. El aceite a presión pasa por el refrigerante y sigue hacia el bloque motor, el cigüeñal y los árboles de levas. Los surtidores rocían las cabezas de pistón por debajo para enfriarlas."
+  },
+  "correctionReason": "Reordenación de las dos columnas de la leyenda y corrección de los caracteres espurios del OCR a partir de la figura mecánica y el texto de página.",
+  "pendingUncertainties": []
+}

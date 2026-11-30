@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0276",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0276",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 276,
+  "printedPage": "01-20B-37",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:24:38.372Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0276.web.webp",
+    "corpus/ford-workshop-es/pages/p0276.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "01-20B-37",
+    "printedPageConfidence": "inferred",
+    "ocrTxtPath": "corpus/ford-workshop-es/raw/p0276.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "01-20B-37",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "figureIds": [
+      "fig:ford-workshop-es:p0276-01"
+    ],
+    "markdown": "## SRS Probe — salida del sensor de seguridad en corto a tensión de batería\n\nManual de taller Ford, edición impresa 12/93, folio 01-20B-37, esquema ER9981-B. La página identifica al Probe y señala las variantes exclusivas de GB con asterisco. La lámina no discrimina entre 2.0L y 2.5L ni por año de modelo.\n\n### Alimentación y monitor de diagnosis 14B056\n\n- El terminal 13 recibe alimentación permanente por 9C W/GN desde el fusible F/P INJ, rotulado 36 A en la caja principal 14A067. El tramo identificado para GB lleva el rótulo 9X* W/GN. El terminal 1 recibe alimentación en ON por 40S BK/W. El terminal 3 conecta con la masa del conector combinado por 55 BK/GN, o BK* para GB.\n- El sensor de seguridad 14B007 reúne 951 GN/Y (terminal 15) y 943 GN/BK (terminal 23) a un lado del contacto. Su masa se conecta a 940 GN (terminal 16). El dibujo representa el fusible térmico interno en el ramal del terminal 15 y la alimentación de reserva rotulada 16–19 V.\n- El otro lado del contacto une 944 GN/W y 938 R. A través del conector combinado, 944 GN/W queda unido a 944B GN/W hacia el terminal 12, a 944A GN/W hacia el terminal 11 y a 944D GN/W hacia el módulo del acompañante. El cruce dibujado entre 944A y 938 no representa un empalme.\n\n### Ramas de los cojines y código 22\n\n- El módulo del conductor 043B13 está rotulado 1,0 Ω. Entre el módulo y las líneas 938 R y 937 GY (terminal 10) se dibujan dos devanados de muelle en espiral, rotulados 0,25–0,5 Ω por terminal. La lámina muestra un puente en el conector del muelle y otro en el del cojín.\n- El módulo del acompañante 044A74, rotulado 1,0 Ω, queda entre 944D GN/W y 939 GN/R (terminal 9). También aparece el puente de cortocircuito del cojín. Los terminales 9 y 10 están señalados hacia las resistencias de los cojines.\n- El recuadro del monitor indica que una tensión superior a 5 V en el terminal 11 hace destellar el código 22. Los trazos gruesos identifican los circuitos cuyo contacto con otro de mayor tensión puede elevar la lectura.\n\nEl esquema ER9979-B (01-20B-30) imprime 30 A para F/P INJ en la misma caja 14A067. Los dos valores son lecturas de las respectivas láminas."
+  },
+  "correctionReason": "Confirmación del folio y recuperación de la topología, los terminales y la condición de diagnóstico de ER9981-B, conservando el rótulo de fusible de esta figura.",
+  "pendingUncertainties": [
+    "Discrepancia documental del fusible F/P INJ. Esta figura imprime 36 A y ER9979-B, folio 01-20B-30, imprime 30 A en la misma caja 14A067. La diferencia no está atribuida a una variante en las láminas."
+  ]
+}

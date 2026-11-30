@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0150-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0150-01",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 150,
+  "printedPage": "01-14-3",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0150.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2",
+      "Columna 3",
+      "Columna 4"
+    ],
+    "rows": [
+      [
+        "3314 (R)",
+        "905 (BR/Y)",
+        "331 (R)",
+        "910 (Y)"
+      ],
+      [
+        "331A (R)",
+        "331 (R)",
+        "",
+        ""
+      ],
+      [
+        "—",
+        "",
+        "",
+        ""
+      ],
+      [
+        "332A (GN)",
+        "332 (GN)",
+        "",
+        ""
+      ],
+      [
+        "332A (GN)",
+        "56K (BK)",
+        "332 (GN)",
+        "56P (BK)"
+      ]
+    ]
+  },
+  "correctedContent": {
+    "columns": [
+      "Terminal",
+      "Circuito",
+      "Función del circuito"
+    ],
+    "rows": [
+      [
+        "A",
+        "82 (W/GN)",
+        "Alimentación del interruptor de cierre eléctrico"
+      ],
+      [
+        "B",
+        "438 (BK/R)",
+        "Alimentación del interruptor principal del elevalunas eléctrico"
+      ],
+      [
+        "C",
+        "317 (R/BL)",
+        "Ventanilla izquierda: ida/retorno"
+      ],
+      [
+        "D",
+        "318 (GN/BL)",
+        "Ventanilla izquierda: ida/retorno"
+      ],
+      [
+        "F",
+        "58 (BK)",
+        "Masa"
+      ],
+      [
+        "H",
+        "335 (GN/BK)",
+        "Salida del interruptor de cierre eléctrico de puertas"
+      ],
+      [
+        "I",
+        "315 (R/W)",
+        "Ventanilla derecha: ida/retorno"
+      ],
+      [
+        "I",
+        "317 (R/BL)",
+        "Ventanilla izquierda: ida/retorno (sólo GB)"
+      ],
+      [
+        "J",
+        "316 (GN/W)",
+        "Ventanilla derecha: ida/retorno"
+      ],
+      [
+        "J",
+        "318 (GN/BL)",
+        "Ventanilla izquierda: ida/retorno (sólo GB)"
+      ],
+      [
+        "K",
+        "41T (BK/Y)",
+        "Bombilla"
+      ],
+      [
+        "L",
+        "—",
+        "No se utiliza"
+      ]
+    ],
+    "notes": "Tabla del interruptor de cierre eléctrico de la puerta del conductor, Probe, edición impresa 12/93. El registro original capturó en cambio fragmentos de dibujos de conectores."
+  },
+  "correctionReason": "Tabla del interruptor de cierre eléctrico de la puerta del conductor, Probe, edición impresa 12/93. El registro original capturó en cambio fragmentos de dibujos de conectores.",
+  "pendingUncertainties": []
+}

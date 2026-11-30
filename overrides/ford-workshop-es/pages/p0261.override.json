@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0261",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0261",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 261,
+  "printedPage": "01-20B-22",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:19:38.649Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0261.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "01-20B-22",
+    "printedPageConfidence": "inferred",
+    "ocrTxtPath": "corpus/ford-workshop-es/raw/p0261.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "01-20B-22",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "## Cojín neumático — Testigo apagado\n\nR9971-A (fig:ford-workshop-es:p0261-01) identifica el conector de 16 terminales en la parte superior del cuadro de instrumentos y el de 14 terminales que aparece desenchufado abajo a la izquierda.\n\n### Comprobación que continúa en la parte superior de la página\n\nEl texto indica localizar y desconectar el conector de 14 terminales del cuadro. Para el circuito 41E (BK/Y) da como puntos de medida el conector de 16 terminales de la caja interior de fusibles y masa. El umbral impreso es resistencia inferior a 5 Ω. En la columna de resultados, la rama visible «No» remite a sustituir el fusible METER de 15 A y después reconectar, verificar y reactivar el sistema.\n\n### A4 — Alimentación del cuadro de instrumentos\n\nEl cuadro de diagnóstico identifica el circuito 41E (BK/Y), el conector de 14 terminales de la caja interior de fusibles y masa. Menciona la desconexión del conector de 14 terminales del cuadro de instrumentos y el contacto dado. Hay una discrepancia impresa en el tipo de medida. La operación dice «medir la resistencia» y la pregunta final dice «¿El voltaje es superior a 10 voltios?». Para el criterio de la pregunta, la rama «Sí» lleva a A5 y la rama «No» remite a localizar y reparar una interrupción en 41E, seguida de reconexión, verificación y reactivación.\n\n### A5 — Circuito de masa del testigo\n\nEl manual indica desconectar el cable de masa de la batería, el conector de 16 terminales del cuadro y el conector gris del monitor de diagnosis. La comprobación de resistencia del circuito 952A (R/GN) se hace entre el conector de 16 terminales del cuadro y masa. El criterio impreso es resistencia inferior a 5 Ω. La rama «Sí» remite a sustituir la bombilla del testigo. La rama «No» remite a localizar y reparar una interrupción en 952A, 952 o 55A, según corresponda. Ambas ramas terminan con reconexión, verificación y reactivación del sistema."
+  },
+  "correctionReason": "Se reconstruyeron las referencias del cuadro de instrumentos, el fusible METER, los rótulos de circuito y las ramas A4 y A5. Se conserva la discrepancia interna de A4.",
+  "pendingUncertainties": [
+    "A4 indica medir resistencia en el circuito 41E (BK/Y) con el contacto dado y pregunta si el voltaje supera 10 V. La página contiene ambas expresiones y queda pendiente determinar cuál era la magnitud prevista por el manual."
+  ]
+}

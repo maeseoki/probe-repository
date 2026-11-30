@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0078",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0078",
+  "sourceId": "haynes",
+  "physicalPage": 78,
+  "printedPage": "2B-5",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:21:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "amended",
+    "notes": "El folio impreso es 2B-5. Se lee TDC tanto en el aviso del paso 5 de la sección 5 como en el paso 3 de la sección 6. La lista de ilustraciones incluye 6.16c. Se añadió una línea en blanco antes del paso 5 para conservar la lista numerada al renderizar el Markdown.",
+    "timestamp": "2026-11-30T22:27:27.539Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0078.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "ocrMeanConfidence": 91.85,
+    "notes": "Folio impreso '2B-5' no detectado ('unknown'). OCR intercaló pies de foto 5.8, 5.10 y 5.12 dentro de las columnas de texto, omitió la 'c' de '6.16c' ('6.16'), y presentó errores menores ('PartB', 'vaive', 'jong', 'tum', 'remave', 'oll', 'Gom-press', 'gil', 'Pasition', 'TOC', 'oli')."
+  },
+  "correctedContent": {
+    "printedPage": "2B-5",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "markdown": "# Chapter 2 Part B — V6 engine (Page 2B-5)\n\n## Illustrations\n\n- **5.7** A special valve spring compressor, that bolts to each end of the cylinder head, is needed to compress the springs - remove the valve stem locks (arrow) from the valve stem with a magnet or small needle-nose pliers\n- **5.8** Remove the valve guide oil seal with an oil seal removal tool or a pair of pliers\n- **5.10** Gently tap the seal into place with a hammer and a seal installer or deep socket\n- **5.12** Apply a small dab of grease to each valve stem lock as shown here before installation - it'll hold them in place on the valve stem as the spring is released\n\n*(continued from previous page)*\n\nuse a long spark plug adapter with a length of hose attached (as used on many cylinder compression gauges) utilizing a quick-disconnect fitting to hook to your air source.\n\n5. Apply compressed air to the cylinder. **Warning:** *The piston may be forced down by compressed air, causing the crankshaft to turn suddenly. If the wrench used when positioning the number one piston at TDC is still attached to the bolt in the crankshaft pulley end, damage or injury could occur if the crankshaft moves.*\n6. The valves should now be held in place by the air pressure.\n7. Stuff clean shop rags into any cylinder head holes around the valves to prevent parts and tools from falling into the engine, then use a valve spring compressor to compress the spring. Remove the valve stem locks with small needle-nose pliers or a magnet (**see illustration**). *Note: A special valve spring compressor capable of compressing the valve springs with the cylinder head in place will be needed. Because the valves are recessed into the cylinder head, a special adapter is also necessary.*\n8. Remove the spring retainer, valve spring and the lower spring seat. Measure and record the installed depth of the valve seal. Use needle-nose pliers to remove the old oil seal, twisting the seal around the valve guide until it loosens and can be withdrawn (**see illustration**). *Note: If using air pressure fails to hold the valve in the closed position during this operation, the valve face and/or seat is probably damaged. If so, the cylinder head will have to be removed.*\n9. Inspect the valve spring for cracks or damage and check that the free length is as listed in the Specifications for Chapter 2, Part C.\n10. Lubricate the valve stem with engine oil and install a new oil seal using an oil seal installer tool or deep socket (**see illustration**), measuring the installed depth as necessary. Install the oil seal to the same depth as the original.\n11. Install the lower spring seat, then place the spring in position over the valve. Be sure the spring is installed with the end of the spring with the closely wound coils toward the cylinder head.\n12. Install the valve spring retainer. Compress the valve spring and carefully position the valve stem locks in the groove. Apply a small dab of grease to the inside of each valve stem lock to hold it in place if necessary (**see illustration**).\n13. Remove the pressure from the spring tool and make sure the valve stem locks are seated.\n14. Disconnect the compressed air hose and remove the adapter from the spark plug hole.\n15. Refer to Section 7 and install the lifters and camshafts.\n16. Install the remainder of the components in the reverse order of the removal procedure.\n17. Start and run the engine, then check for oil leaks and unusual sounds coming from the valve cover area. *Note: On 1997 and earlier models, there may be some initial noise from the hydraulic lifters until full oiling is achieved.*\n\n## 6 Timing belt and sprockets - removal, inspection and installation\n\n### Removal\n\n*Refer to illustrations 6.9, 6.13, 6.14a, 6.14b, 6.15, 6.16a, 6.16b, 6.16c, 6.17, 6.19, and 6.20*\n\n1. Disconnect the negative cable from the battery. **Caution:** *If the stereo in your vehicle is equipped with an anti-theft system, make sure you have the correct activation code before disconnecting the battery.*\n2. Loosen the water pump pulley bolts, then remove the drivebelts from the alternator and power steering pump (see Chapter 1). Remove the water pump pulley (see Chapter 3).\n3. Position the number one cylinder at TDC (see Section 3).\n4. Loosen the lug nuts on the right front wheel, but don't remove them.\n5. Apply the parking brake and block the rear wheels. Raise the front of the vehicle and support it securely on jackstands. Remove the right front wheel.\n6. Remove the right front inner fender splash panel (see Chapter 11).\n7. Support the engine with a jack from underneath. Use a wood block on the jack head to protect the oil pan and do not place the jack directly under the oil pan drain plug. Raise the engine just enough to support the weight and remove the right-hand engine mount (see Section 16). **Caution:** *The engine must remain supported during the remainder of this procedure. Use the proper equipment and make sure the engine is securely supported.*\n8. Remove the spark plugs (see Chapter 1)."
+  },
+  "correctionReason": "Recuperación del folio impreso '2B-5', separación de pies de foto (5.7, 5.8, 5.10, 5.12) del flujo de 3 columnas y corrección de errores OCR menores ('6.16' -> '6.16c', 'TOC' -> 'TDC', etc.).",
+  "pendingUncertainties": []
+}

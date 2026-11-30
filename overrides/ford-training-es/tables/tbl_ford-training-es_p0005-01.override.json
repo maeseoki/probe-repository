@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:tbl-p0005-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-training-es:p0005-01",
+  "sourceId": "ford-training-es",
+  "physicalPage": 5,
+  "printedPage": "3",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T21:59:07.719Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0005.master.png: folio impreso 3 (sección RUEDAS Y NEUMATICOS; las especificaciones de motor 24V corresponden a p0037). Las 3 filas de presión de inflado con carga normal hasta 3 personas (Delanteros 2,2 bares, Traseros 1,8 bares, Rueda de repuesto 4,2 bares) coinciden exactamente con el master.",
+    "timestamp": "2026-11-30T22:10:44.000Z"
+  },
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0005.master.png"
+  ],
+  "pendingUncertainties": [],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "RUEDAS Y NEUMATICOS",
+        ""
+      ],
+      [
+        "Tamaño de los neumáticos",
+        ""
+      ],
+      [
+        "Se proveen neumáticos estándar P225/50 VR16 con llantas de aleación ligera de 5 radios.",
+        ""
+      ],
+      [
+        "Rueda de repuesto",
+        ""
+      ],
+      [
+        "La rueda de repuesto, también conocida como rueda de repuesto economizadora de-espacio,",
+        ""
+      ],
+      [
+        "tamaño T135/70 D1S está situada bajo la tapa del maletero.",
+        ""
+      ],
+      [
+        "Presión de inflado de los neumáticos",
+        ""
+      ],
+      [
+        "Carga normal hasta 3 personas",
+        ""
+      ],
+      [
+        "Delanteros",
+        "2,2 bares"
+      ],
+      [
+        "Traseros",
+        "1,8 bares"
+      ],
+      [
+        "Rueda de repuesto",
+        "4,2 bares"
+      ],
+      [
+        "Par de aperiete de las ruedas: 88 118 Nm",
+        ""
+      ],
+      [
+        "Cadenas para nieve",
+        ""
+      ],
+      [
+        "Las cadenas para nieve de estructura fina (por ej. cadenas Matic RUD, tramo 46182) sólo se",
+        ""
+      ],
+      [
+        "permiten en las ruedas motrices (tren delantero) provistas con neumáticos 205/55 R15 en",
+        ""
+      ],
+      [
+        "llantas 15x6 JJ ET 40.",
+        ""
+      ],
+      [
+        "Capacitación técnica",
+        "3"
+      ]
+    ],
+    "warnings": [
+      "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original."
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "title": "Presión de inflado de los neumáticos — carga normal hasta 3 personas",
+    "columns": [
+      "Concepto",
+      "Especificación"
+    ],
+    "rows": [
+      [
+        "Delanteros",
+        "2,2 bares"
+      ],
+      [
+        "Traseros",
+        "1,8 bares"
+      ],
+      [
+        "Rueda de repuesto",
+        "4,2 bares"
+      ]
+    ],
+    "notes": "El par de apriete de las ruedas y el texto de neumáticos figuran fuera de la tabla de presión."
+  },
+  "correctionReason": "Reconstrucción visual de los datos y sus asociaciones frente a errores y omisiones de OCR."
+}

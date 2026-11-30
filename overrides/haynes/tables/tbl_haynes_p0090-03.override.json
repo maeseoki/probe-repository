@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0090-03",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0090-03",
+  "sourceId": "haynes",
+  "physicalPage": 90,
+  "printedPage": "2C-1",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0090.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "Valve stem-to-guide clearance",
+        ""
+      ],
+      [
+        "Intake",
+        "0.0010 to 0.0024 inch"
+      ],
+      [
+        "Exhaust.",
+        "0.0030 to 0.0065 inch"
+      ],
+      [
+        "Valve spring",
+        ""
+      ],
+      [
+        "Out-of-square limit",
+        "0.061 inch"
+      ],
+      [
+        "Free length",
+        "1.437 to 1.732 inches"
+      ],
+      [
+        "Camshafts and lifters",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "columns": [
+      "Four-cylinder engine: specification",
+      "Value"
+    ],
+    "rows": [
+      [
+        "Valve margin width: intake",
+        "0.0433 inch"
+      ],
+      [
+        "Valve margin width: exhaust",
+        "0.0472 inch"
+      ],
+      [
+        "Valve stem diameter: intake",
+        "0.2350 to 0.2356 inch"
+      ],
+      [
+        "Valve stem diameter: exhaust",
+        "0.2348 to 0.2354 inch"
+      ],
+      [
+        "Valve stem-to-guide clearance: intake",
+        "0.0010 to 0.0024 inch"
+      ],
+      [
+        "Valve stem-to-guide clearance: exhaust",
+        "0.0030 to 0.0065 inch"
+      ],
+      [
+        "Valve spring out-of-square limit",
+        "0.061 inch"
+      ],
+      [
+        "Valve spring free length",
+        "1.437 to 1.732 inches"
+      ],
+      [
+        "Camshaft lobe height: intake",
+        "1.6918 inches"
+      ],
+      [
+        "Camshaft lobe height: exhaust",
+        "1.7062 inches"
+      ],
+      [
+        "Allowable lobe loss",
+        "0.006 inch"
+      ],
+      [
+        "Camshaft journal diameter",
+        "1.0213 to 1.0222 inches"
+      ],
+      [
+        "Camshaft out-of-round limit",
+        "0.00012 inch"
+      ]
+    ],
+    "notes": "Especificaciones del motor de cuatro cilindros de 2.0 litros; recupera filas omitidas por OCR."
+  },
+  "correctionReason": "Especificaciones del motor de cuatro cilindros de 2.0 litros; recupera filas omitidas por OCR.",
+  "pendingUncertainties": []
+}

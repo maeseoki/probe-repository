@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0269",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0269",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 269,
+  "printedPage": "01-20B-30",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:24:38.372Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/ford-workshop-es/pages/p0269.master.png y contraste cruzado con p0276.master.png: folio 01-20B-30, edición 12/93, modelo Probe y código de esquema ER9979-B confirmados. Verificados todos los terminales del monitor 14B056 (1, 3, 9–13, 15–23), reserva interna 16–19 V, fusible térmico y condición de código 13 por caída de tensión en terminal 11, sensor de seguridad 14B007, conector combinado (944, 944A, 944B y 944D sin empalme en el cruce 944A/938), muelle en espiral (0,25–0,5 Ω por terminal), módulos 043B13 y 044A74 (1,0 Ω), sensores delanteros 14B004/14B006 (1180 Ω) y marcas *Sólo GB (9* W/GN y BK*). Se confirma visualmente la discrepancia documental impresa del fusible F/P INJ en la caja principal 14A067: esta lámina (ER9979-B, 01-20B-30) imprime literalmente «30A», mientras que ER9981-B (01-20B-37, p0276) imprime «36A», quedando correctamente preservada en el texto y en pendingUncertainties.",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0269.web.webp",
+    "corpus/ford-workshop-es/pages/p0269.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "01-20B-30",
+    "printedPageConfidence": "inferred",
+    "ocrTxtPath": "corpus/ford-workshop-es/raw/p0269.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "01-20B-30",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "figureIds": [
+      "fig:ford-workshop-es:p0269-01",
+      "fig:ford-workshop-es:p0269-02"
+    ],
+    "markdown": "## SRS Probe — circuito del cojín neumático o de un sensor conectado a masa\n\nManual de taller Ford, edición impresa 12/93, folio 01-20B-30, esquema ER9979-B. La fecha corresponde al pie editorial. La página identifica al Probe y señala las variantes exclusivas de GB con asterisco. La lámina no discrimina entre 2.0L y 2.5L ni por año de modelo.\n\n### Monitor de diagnosis 14B056 y sensor de seguridad 14B007\n\n- El terminal 13 recibe alimentación permanente por 9C W/GN desde F/P INJ, rotulado 30 A en la caja principal 14A067. En el tramo del conector para GB, la lámina rotula 9* W/GN. El terminal 1 recibe alimentación con el contacto en ON por 40S BK/W. El terminal 3 va a masa del conector por 55 BK/GN, o BK* para GB.\n- Los terminales 15 (951 GN/Y) y 23 (943 GN/BK) convergen a un lado del contacto del sensor de seguridad. El terminal 16 (940 GN) llega al punto de masa de ese sensor. El monitor dibuja el fusible térmico en el ramal del terminal 15 y una alimentación interna de reserva rotulada 16–19 V.\n- Al otro lado del contacto del sensor se unen 944 GN/W y 938 R. El conector combinado reúne 944 con 944B GN/W (terminal 12 del monitor), 944A GN/W (terminal 11) y 944D GN/W (rama hacia el módulo del acompañante). El cruce dibujado entre 944A y 938 no representa un empalme.\n\n### Módulos y sensores delanteros\n\n- Conductor, módulo 043B13 de 1,0 Ω. El circuito 938 R y el circuito 937 GY (terminal 10) llegan a los lados opuestos del módulo a través de los dos devanados del muelle en espiral, con 0,25–0,5 Ω por terminal según el dibujo. La figura representa un puente en el lado del muelle y otro en el del módulo.\n- Acompañante, módulo 044A74 de 1,0 Ω. Queda entre 944D GN/W y 939 GN/R (terminal 9). La figura también representa un puente en el módulo.\n- Sensor delantero izquierdo 14B004: terminal 19 por 931 BR/BK y terminal 22 por 934 BR. Sensor central 14B006: terminal 18 por 932 BR/R y terminal 21 por 935 BR/W. Sensor delantero derecho 14B004: terminal 17 por 933 BR/GN y terminal 20 por 936 BR/Y. Cada sensor tiene una resistencia de 1180 Ω en paralelo con el contacto y un punto de masa en el lado de retorno.\n- El monitor representa los terminales 17, 18 y 19 en un nodo interno común, conectado a los terminales 9 y 10 a través de diodos. La leyenda indica que una conexión a masa en cualquiera de los trazos gruesos representados reduce la tensión del terminal 11. Si baja demasiado, el monitor funde el fusible térmico y destella el código 13.\n\nEl esquema ER9981-B (01-20B-37) imprime 36 A para F/P INJ en la misma caja 14A067. Los dos valores son lecturas de las respectivas láminas."
+  },
+  "correctionReason": "Confirmación del folio y reconstrucción del esquema ER9979-B, incluyendo los circuitos resaltados, el pinout del monitor y la variante GB.",
+  "pendingUncertainties": [
+    "Discrepancia documental del fusible F/P INJ en la caja 14A067. Esta figura imprime 30 A y ER9981-B, folio 01-20B-37, imprime 36 A. El esquema no identifica una variante que explique la diferencia."
+  ]
+}

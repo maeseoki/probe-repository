@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:tbl-p0058-01",
+  "targetKind": "table",
+  "targetId": "tbl:ford-training-es:p0058-01",
+  "sourceId": "ford-training-es",
+  "physicalPage": 58,
+  "printedPage": "56",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:00:00Z"
+  },
+  "crossCheck": {
+    "checkedBy": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "agreement": "agreed",
+    "notes": "El PNG maestro confirma las tres columnas y las siete filas resultantes de desglosar las condiciones. La tabla asigna más de 5500 rpm a alta velocidad y +55 °C a +60 °C del refrigerante a calentamiento. Las celdas compartidas se han expandido conforme a sus límites impresos. El recorte de figura muestra las tres cabeceras y se corta al inicio de la segunda condición.",
+    "timestamp": "2026-11-30T22:09:02.278Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0058.master.png",
+    "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0058-01.master.png"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      ["Funcionamiento del EGR en el motor caliente", ""],
+      ["Condiciones de", ""],
+      ["funcionamiento del motor Funcionamiento EGR", "Requisitos"],
+      ["Mariposa cerrada", "Interruptor velocidad ralentí"],
+      ["(Velocidad de ralentí)", "Abierto"],
+      ["Mariposa cerrada", ""]
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "title": "Funcionamiento del EGR en el motor caliente (ford-training-es p.56)",
+    "columns": [
+      "Condiciones de funcionamiento del motor",
+      "Funcionamiento EGR",
+      "Requisitos"
+    ],
+    "rows": [
+      [
+        "Mariposa cerrada (Velocidad de ralentí)",
+        "No funciona",
+        "Interruptor velocidad ralentí Abierto"
+      ],
+      [
+        "Mariposa cerrada (Deceleración)",
+        "No funciona",
+        "Interruptor velocidad ralentí Abierto"
+      ],
+      [
+        "Alta velocidad",
+        "No funciona",
+        "más de 5500 rpm"
+      ],
+      [
+        "Mariposa completamente abierta (WOT)",
+        "No funciona",
+        "—"
+      ],
+      [
+        "Marcha a medios gases",
+        "Caudal de escape reducido",
+        "—"
+      ],
+      [
+        "Calentamiento",
+        "Caudal de escape reducido",
+        "Temperatura del refrigerante entre +55 °C y +60 °C"
+      ],
+      [
+        "Otras condiciones de funcionamiento",
+        "El caudal de escape se controla con la ayuda de señales desde el sensor de posición de la válvula EGR",
+        "—"
+      ]
+    ],
+    "notes": "Reconstrucción visual completa desde corpus/ford-training-es/pages/p0058.master.png (el recorte automático fig_ford-training-es_p0058-01 incluye las tres cabeceras y se corta al inicio de la condición de deceleración. El OCR agrupó el contenido del recorte en dos columnas). Las celdas verticales combinadas ('No funciona', 'Interruptor velocidad ralentí Abierto' y 'Caudal de escape reducido') se expanden explícitamente en cada fila."
+  },
+  "correctionReason": "Reconstrucción visual de la tabla completa de 3 columnas y 7 filas 'Funcionamiento del EGR en el motor caliente', recuperando las condiciones que faltaban en el recorte automático y corrigiendo '+55 °C y +60 °C'.",
+  "pendingUncertainties": []
+}

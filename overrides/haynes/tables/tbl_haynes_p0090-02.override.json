@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0090-02",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0090-02",
+  "sourceId": "haynes",
+  "physicalPage": 90,
+  "printedPage": "2C-1",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0090.master.png y p0090.web.webp: folio 2C-1, sección «Four-cylinder engine» (General y Cylinder head). Confirmadas las 8 filas y todas las cifras frente al maestro: diámetro 3.27 inches, carrera 3.62 inches, cilindrada 121.5 cubic inches (2.0 liters), compresión estándar 171 psi (corrigiendo error OCR 471 psi), mínima 119 psi (corrigiendo error OCR 419 psi), variación máxima 15 psi, presión de aceite en caliente a 3000 rpm 57 to 71 psi y límite de alabeo de culata 0.002 inch (corrigiendo coma OCR 0,002), con atribución estricta al motor de cuatro cilindros 2.0L.",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0090.web.webp",
+    "corpus/haynes/pages/p0090.master.png"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "General",
+        ""
+      ],
+      [
+        "Bore",
+        "3.27 inches"
+      ],
+      [
+        "Stroke.",
+        "3.62 inches"
+      ],
+      [
+        "Displacement.",
+        "121.5 cubic inches (2.0 liters)"
+      ],
+      [
+        "Cylinder compression pressure",
+        ""
+      ],
+      [
+        "Standard",
+        "471 psi"
+      ],
+      [
+        "Minimum.",
+        "419 psi"
+      ],
+      [
+        "Maximum variation between cylinders.",
+        "15 psi"
+      ],
+      [
+        "Oil pressure (engine warm) at 3000 rpm.",
+        "57 to 71 psi"
+      ],
+      [
+        "Cylinder head",
+        ""
+      ],
+      [
+        "Warpage limit",
+        "0,002 inch"
+      ],
+      [
+        "Valves and valve springs",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "columns": [
+      "Four-cylinder engine: specification",
+      "Value"
+    ],
+    "rows": [
+      [
+        "Bore",
+        "3.27 inches"
+      ],
+      [
+        "Stroke",
+        "3.62 inches"
+      ],
+      [
+        "Displacement",
+        "121.5 cubic inches (2.0 liters)"
+      ],
+      [
+        "Cylinder compression pressure: standard",
+        "171 psi"
+      ],
+      [
+        "Cylinder compression pressure: minimum",
+        "119 psi"
+      ],
+      [
+        "Cylinder compression pressure: maximum variation between cylinders",
+        "15 psi"
+      ],
+      [
+        "Oil pressure (engine warm) at 3000 rpm",
+        "57 to 71 psi"
+      ],
+      [
+        "Cylinder head warpage limit",
+        "0.002 inch"
+      ]
+    ],
+    "notes": "Las especificaciones pertenecen al motor de cuatro cilindros de 2.0 litros; no se atribuyen a otras variantes."
+  },
+  "correctionReason": "Las especificaciones pertenecen al motor de cuatro cilindros de 2.0 litros; no se atribuyen a otras variantes.",
+  "pendingUncertainties": []
+}

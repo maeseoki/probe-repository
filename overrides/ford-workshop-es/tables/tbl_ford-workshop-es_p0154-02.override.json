@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0154-02",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0154-02",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 154,
+  "printedPage": "01-14-7",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:59:10Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0154.master.png",
+    "corpus/ford-workshop-es/pages/web/p0154.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": ["Columna 1", "Columna 2"],
+    "sampleErrors": [
+      "Captura parcial y fragmentada del bloque PL9 de la tabla de diagnóstico."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-14-7",
+    "reviewStatus": "agent_reviewed",
+    "title": "PL9 — VERIFICAR SI HAY CONTINUIDAD AL RELE DE CIERRE ELECTRICO DE PUERTAS",
+    "columns": ["OPERACION", "RESULTADO", "MEDIDAS A TOMAR"],
+    "rows": [
+      [
+        "Contacto quitado. Desconectar los conectores de cierre eléctrico de las puertas izquierda y derecha, los conectores múltiples de cierre con llave de las puertas izquierda y derecha, los conectores del motor de cierre eléctrico de las mismas, y el conector del relé de cierre centralizado. Medir la resistencia del cable “GN/BK” entre el conector del relé de cierre eléctrico de puertas y todos los conectores de los interruptores de cierre. Medir la resistencia de los cables “GN” y “R” entre el conector del relé de cierre centralizado de puertas y los conectores del motor de cierre centralizado. ¿Las resistencias son inferiores a 5 ohmios?",
+        "Sí",
+        "PASAR a PL10."
+      ],
+      [
+        "",
+        "No",
+        "REPARAR el cable(s) correspondientes."
+      ]
+    ],
+    "notes": "Reconstrucción del bloque PL9 completo de la tabla de diagnóstico (OPERACION / RESULTADO / MEDIDAS A TOMAR)."
+  },
+  "correctionReason": "Reconstrucción del bloque de diagnóstico PL9 fragmentado por el extractor OCR TSV.",
+  "pendingUncertainties": []
+}

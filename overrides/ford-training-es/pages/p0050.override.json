@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0050",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0050",
+  "sourceId": "ford-training-es",
+  "physicalPage": 50,
+  "printedPage": "48",
+  "suppress": false,
+  "reviewer": {
+    "id": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "role": "layout-and-recovery-reviewer",
+    "timestamp": "2026-11-30T22:00:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0050.master.png",
+    "corpus/ford-training-es/pages/web/p0050.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "48",
+    "figureIds": [],
+    "ocrDefects": [
+      "Encabezado corrompido: 'Nueyos sensores/accionadores' en lugar de 'Nuevos sensores/accionadores'.",
+      "Viñeta leída como '+. Solenoide inducción de resonancia variable (VRIS)'.",
+      "Comilla de apertura omitida en 'sección Motor”' (impreso: 'sección ”Motor”').",
+      "La ilustración recuadrada 'Fig. 53. Solenoide del VRIS' no fue extraída por el detector de figuras (falso negativo, figureIds vacío).",
+      "Los índices numéricos 1 a 5 de la leyenda de la Fig. 53 fueron destruidos por el OCR ('a', 'Nh YN'), dejando los cinco rótulos sin numeración asociada."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "48",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "anomalies": [
+      "multi_column_layout",
+      "interleaved_figures"
+    ],
+    "markdown": "## CONTROL DEL MOTOR\n\n### Nuevos sensores/accionadores\n\n- **Solenoide inducción de resonancia variable (VRIS)**\n\nLos solenoides de inducción de resonancia variable (VRIS) ubicados en la parte anterior del compartimiento del motor sirven para mejorar la relación de llenado del cilindro. Esto se consigue mediante la utilización de la onda de presión generada en el colector de admisión como se describe abajo.\n\nLa reacción de la columna de aire en el colector de admisión depende de la velocidad del motor debido a que las válvulas de resonancia (ver sistema de admisión en la sección \"Motor\" de este folleto) se abren y cierran de acuerdo a dicha velocidad y al ángulo de apertura de la válvula de la mariposa. Las funciones de abrir y cerrar se controlan por el módulo PCM – este último activa las bobinas de campo de los solenoides VRIS, Fig. 53, que sirven para conmutarlos.\n\nEsto lleva el vacío a la unidad del mismo, desde donde pasa a la llave de paso que entonces se abre. Si el solenoide del VRIS permanece inactivo, no se produce el accionamiento de la llave de paso.\n\n---\n\n### Fig. 53. Solenoide del VRIS *(figura recuadrada en columna derecha; falso negativo de extracción automática de figura)*\n\n**Descripción visual del esquema**: Diagrama funcional en bloque del conjunto electroválvula/solenoide VRIS. Por la parte superior entra la toma de vacío **(1)** hacia el paso interno conmutado por un inducido/émbolo accionado mecánicamente (línea discontinua) por la bobina del solenoide **(3)**; de los extremos superior e inferior de la bobina salen dos conexiones eléctricas con flecha **(2)** hacia el módulo PCM. En la parte inferior, la unidad de vacío con muelle **(4)** comunica con el conducto de salida **(5)** hacia la válvula de resonancia.\n\n| Ref. | Descripción (Fig. 53) |\n| --- | --- |\n| 1 | Vacío desde el colector de admisión |\n| 2 | Al módulo PCM |\n| 3 | Solenoide del VRIS |\n| 4 | Unidad de vacío |\n| 5 | A la válvula de resonancia |\n\n*Pie de página: 48 · Capacitación técnica*",
+    "verifiedNotes": [
+      "Verificado visualmente en corpus/ford-training-es/pages/p0050.master.png: página impresa 48 ('CONTROL DEL MOTOR' / 'Capacitación técnica').",
+      "Corregidos errores OCR ('Nueyos' -> 'Nuevos', '+.' -> viñeta, comillas de 'Motor', eliminación de ruido 'a' y 'Nh YN').",
+      "Recuperada íntegramente la descripción visual y la leyenda numerada 1–5 de 'Fig. 53. Solenoide del VRIS' (falso negativo de detección de figuras; figureIds=[] en el registro actual)."
+    ]
+  },
+  "correctionReason": "Recuperación de falso negativo de la figura 'Fig. 53. Solenoide del VRIS' con su descripción funcional y leyenda completa numerada 1–5, y corrección de errores OCR en el texto de la columna izquierda.",
+  "pendingUncertainties": [
+    "La ilustración recuadrada 'Fig. 53. Solenoide del VRIS' (columna derecha superior de p0050.master.png) aún no tiene recorte individualizado en corpus/ford-training-es/figures/ (figureIds=[]); usar p0050.master.png como evidencia visual hasta regenerar recortes."
+  ]
+}

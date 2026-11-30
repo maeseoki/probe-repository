@@ -1,0 +1,225 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0115-01",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0115-01",
+  "sourceId": "haynes",
+  "physicalPage": 115,
+  "printedPage": "3-1",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:20:05.855Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0115.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2",
+      "Columna 3",
+      "Columna 4"
+    ],
+    "rows": [
+      [
+        "Section",
+        "Section",
+        "",
+        ""
+      ],
+      [
+        "Air conditioning and heating system check and maintenance 14 Cooling system check",
+        "See Chapter 1",
+        "",
+        ""
+      ],
+      [
+        "Air conditioning compressor clutch circult check",
+        "15 Gooling system servicing (draining, flushing",
+        "",
+        ""
+      ],
+      [
+        "Air conditioning compressor removal and installatio:",
+        "17",
+        "and refilling)",
+        "See Chapter 1"
+      ],
+      [
+        "Air conditioning condenser removal and installation",
+        "18 Drivebelt check, adjustment and replacement",
+        "See Chapter 1",
+        ""
+      ],
+      [
+        ",",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Air conditioning accumulator/drier",
+        "Engine cooling fan and circuit check and replacement.",
+        "4",
+        ""
+      ],
+      [
+        "removal and installation",
+        "16 Engine oil cooler (V6 models) removal and installation",
+        "9",
+        ""
+      ],
+      [
+        "Air conditioning evaporator removal and installation",
+        "19 General information",
+        "1",
+        ""
+      ],
+      [
+        "Air conditioning expansion (orifice) tube",
+        "Heater and air conditioning control assembly removal and",
+        "",
+        ""
+      ],
+      [
+        "removal and installation",
+        "20",
+        "installation, cable adjustment and electrical checks",
+        "12"
+      ],
+      [
+        "Antifreeze general information",
+        "2 Heater core replacement.",
+        "13",
+        ""
+      ],
+      [
+        "Blower motor circuit check.",
+        "10 Radiator and coolant reservoir removal and installation",
+        "5",
+        ""
+      ],
+      [
+        "Blower motor removal and installation",
+        "an) Thermostat check and replacement",
+        "3",
+        ""
+      ],
+      [
+        "Coolant level check",
+        "See Chapter 1 Underhood hose check and replacement",
+        "See Chapter 1",
+        ""
+      ],
+      [
+        ".,",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Coolant temperature gauge sending unit ~ check",
+        "Water pump check",
+        "6",
+        ""
+      ],
+      [
+        "and replacement",
+        "8 Water pump replacement",
+        "7",
+        ""
+      ],
+      [
+        "Specifications",
+        "",
+        "",
+        ""
+      ],
+      [
+        "General",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Radiator cap pressure tating",
+        "13.5 to 17.8 psi",
+        "",
+        ""
+      ],
+      [
+        "Thermostat rating",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Opening temperature",
+        "176 to 183 degrees F",
+        "",
+        ""
+      ],
+      [
+        "Fully open temperature",
+        "203 degrees F",
+        "",
+        ""
+      ],
+      [
+        "Refrigerant type",
+        "",
+        "",
+        ""
+      ],
+      [
+        "R12",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "title": "Cooling, heating and air conditioning — general specifications",
+    "columns": [
+      "Specification",
+      "Value"
+    ],
+    "rows": [
+      [
+        "Radiator cap pressure rating",
+        "13.5 to 17.8 psi"
+      ],
+      [
+        "Thermostat opening temperature",
+        "176 to 183 degrees F"
+      ],
+      [
+        "Thermostat fully open temperature",
+        "203 degrees F"
+      ],
+      [
+        "Refrigerant type, 1993",
+        "R-12"
+      ],
+      [
+        "Refrigerant type, 1994 and later",
+        "R-134a"
+      ],
+      [
+        "Refrigerant capacity",
+        "28.2 ounces"
+      ]
+    ],
+    "notes": "El año se aplica a la fila de tipo de refrigerante tal como se imprime; no se infiere modelo ni motor.",
+    "reviewStatus": "agent_reviewed"
+  },
+  "correctionReason": "Separa las especificaciones del índice y recupera las filas de refrigerante.",
+  "pendingUncertainties": []
+}

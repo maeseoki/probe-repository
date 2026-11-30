@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-training-es:p0060",
+  "targetKind": "page",
+  "targetId": "page:ford-training-es:p0060",
+  "sourceId": "ford-training-es",
+  "physicalPage": 60,
+  "printedPage": "57",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:03:10.053Z"
+  },
+  "validationStatus": "unresolved_illegible",
+  "extractionStatus": "partially_recovered",
+  "crossCheck": {
+    "checkedBy": "neon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-neon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/ford-training-es/pages/p0060.master.png y fig_ford-training-es_p0060-01.master.png con ampliación 5x sin interpolación de la columna de microtexto: folio 57 y los 54 pines PCM legibles con sus señales y colores (incluyendo 1F STO LG/R, 1I STI R/W, 3V INJ2 BL/W, 3Y INJ5 W, 1A KAPWR BL/R, 1E MIL BL y 3M FPRC GN/BK) coinciden al 100%. Se confirma que los pines de IAC (LG/BK, segundo carácter fundido con la línea horizontal entre O/Q en ~5x7 px) y FPR (LG, segundo carácter degradado entre I/T/1 en ~4x7 px) siguen siendo genuinamente ilegibles/ambiguos en el escaneo original; se mantiene Pendiente y validationStatus: unresolved_illegible sin inferir de memoria.",
+    "timestamp": "2026-11-30T22:10:44.000Z"
+  },
+  "visualEvidence": [
+    "corpus/ford-training-es/pages/p0060.master.png",
+    "corpus/ford-training-es/pages/web/p0060.web.webp",
+    "corpus/ford-training-es/figures/assets/fig_ford-training-es_p0060-01.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "57",
+    "printedPageConfidence": "verified",
+    "ocrTxtPath": "corpus/ford-training-es/raw/p0060.ocr.txt",
+    "ocrExcerpts": [
+      "3Y_  INy2 BLW",
+      "JA__KAPWR__S8LA__ =]",
+      "1E Mit BL a",
+      "3M FPAC GN/8K"
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "57",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "unresolved_illegible",
+    "verifiedNotes": [
+      "El pie impreso indica 57 y el epígrafe identifica la Fig. 60 como diagrama del circuito de control del motor.",
+      "Los trazos de 1F STO (LG/R) y 1I STI (R/W) llegan al conjunto señalado con la llamada 6.",
+      "El diagrama distingue 3V INJ2 (BL/W), 3Y INJ5 (W), 1A KAPWR (BL/R), 1E MIL (BL) y 3M FPRC (GN/BK)."
+    ],
+    "markdown": "## Control del motor — Fig. 60\n\nDiagrama del circuito de control del motor (fig:ford-training-es:p0060-01). Los rótulos de señal y color conservan las abreviaturas del dibujo.\n\n| Pin PCM | Señal | Color |\n| --- | --- | --- |\n| 1Q | BOO | W/GN |\n| 1R | PNP/CPP | LG/BK |\n| 1N | PSP | BL/Y |\n| 2L | NOT USED | — |\n| 2E | ECT | R/GN |\n| 1D | SML | W/R |\n| 1F | STO | LG/R |\n| 1I | STI | R/W |\n| 2G | ECTF | R/W |\n| 2D | LHO2S | BL/W |\n| 2C | RHO2S | BK/Y |\n| 2B | MC-VAF | R |\n| 2I | VREF | P |\n| 2K | IAT | BK/R |\n| 2F | TP | Y |\n| 1T | IDL | BR |\n| 3U | INJ1 | R/LG |\n| 3W | INJ3 | BR |\n| 3Y | INJ5 | W |\n| 3V | INJ2 | BL/W |\n| 3X | INJ4 | R/Y |\n| 3Z | INJ6 | W/BK |\n| 1B | VPWR | R/BK |\n| 3A | GND | BK |\n| 3B | GND | BK |\n| 3C | GND | BK/R |\n| 3D | GND | BK/BL |\n| 1U | GND | BK |\n| 1A | KAPWR | BL/R |\n| 1E | MIL | BL |\n| 1M | VSS | GN/R |\n| 1C | VST | BK/R |\n| 3E | CKP1 | LG/O |\n| 3G | CID | BL/PK |\n| 1G | ICM | BL/O |\n| 3F | CKPRTN | BL |\n| 3H | CKP2 | GN |\n| 2J | EVP | R/BK |\n| 3O | EGRV | W/BL |\n| 3P | EGRC | GN/W |\n| 2P | HFAN | BL/GN |\n| 3L | LFAN | R/W |\n| 2O | CANP | BL/BK |\n| 3M | FPRC | GN/BK |\n| 3I | VRIS1 | W/GN |\n| 3J | VRIS2 | BL/R |\n| Pendiente | IAC | LG/BK |\n| Pendiente | FPR | LG |\n| 1J | DEF | P |\n| 1P | BLMT | O/BK |\n| 1H | HDLP | W |\n| 1L | ACR | GN/BK |\n| 1O | CCPS | PK/BK |\n| 2M | KS | W |\n| 2H | HPS | PK/Y |\n| 3N | CFAN | BL/O |\n\nLa llamada 6 señala el conjunto de conectores al que llegan SML, STO y STI. Los números circulados 1–38 identifican llamadas del dibujo. La geometría de las cavidades se conserva en la imagen."
+  },
+  "correctionReason": "Reconstrucción de las columnas de pin, señal y color que el OCR fusionó o alteró. La figura preserva la geometría y los trazos.",
+  "pendingUncertainties": [
+    "La última letra del pin de IAC junto a LG/BK se confunde con O/Q en el microtexto. La fila conserva la señal y el color.",
+    "La última letra del pin de FPR junto a LG se confunde con I/T en el microtexto. La fila conserva la señal y el color.",
+    "Algunos rótulos de cavidad en las vistas de conectores del margen izquierdo están borrosos. La tabla recoge los rótulos lineales legibles."
+  ]
+}

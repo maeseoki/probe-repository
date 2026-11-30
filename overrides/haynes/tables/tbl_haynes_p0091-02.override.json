@@ -1,0 +1,315 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0091-02",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0091-02",
+  "sourceId": "haynes",
+  "physicalPage": 91,
+  "printedPage": "2C-2",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "amended",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0091.master.png y p0091.web.webp: folio 2C-2, sección «Four-cylinder engine (continued) — Crankshaft and connecting rods / Engine block / Pistons and rings». Confirmados al 100% todos los valores numéricos, incluyendo diámetro de muñequilla de biela 1.8874 to 1.8880 in, muñequilla de bancada 2.2022 to 2.2029 in (con corrección OCR 9.0001 -> 0.0001 in en out-of-round), diámetro de cilindro 3.2677 to 3.2685 in (corrigiendo 8.2677 de OCR), diámetro de pistón 3.2659 to 3.2667 in (rango ascendente y consistente con la holgura pistón-cilindro de 0.0015 to 0.0020 in en el motor 4 cilindros; la errata de rango descendente 3.3250 to 3.261 in pertenece al V6 en folio 2C-4 / p0093, fuera de este archivo) y las holguras de puntas de segmentos recuperadas (compresión 0.006 to 0.012 / 0.020 in; aceite 0.008 to 0.028 / 0.035 in). Se enmendó únicamente el rótulo truncado por OCR «Service lim» -> «Service limit» en la fila del límite de holgura de aceite de bancada (0.0026 inch).",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0091.web.webp",
+    "corpus/haynes/pages/p0091.master.png"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "Connecting rod journal",
+        ""
+      ],
+      [
+        "Diameter.",
+        "1.8874 to 1.8880 inches"
+      ],
+      [
+        "Taper limit",
+        "0.0002 inch"
+      ],
+      [
+        "Out-of-round limit",
+        "0.0001 inch"
+      ],
+      [
+        "Bearing oil clearance (standard)",
+        "0.0005 to 0.0015 inch"
+      ],
+      [
+        "Connecting rod side clearance (endplay)",
+        ""
+      ],
+      [
+        "Standard.",
+        "0.0043 to 0.0103 inch"
+      ],
+      [
+        "Service limit",
+        "0.012 inch"
+      ],
+      [
+        "Main bearing journal",
+        ""
+      ],
+      [
+        "Diameter",
+        "2.2022 to 2.2029 inches"
+      ],
+      [
+        "Taper limit",
+        "0.0002 inch"
+      ],
+      [
+        "Out-of-round limit",
+        "9.0001 inch"
+      ],
+      [
+        "Runout limit",
+        "0.0012 inch"
+      ],
+      [
+        "Bearing oil clearance (standard)",
+        ""
+      ],
+      [
+        "No. 3 (center) main.",
+        "0.0012 to 0.0022 inch"
+      ],
+      [
+        "All others",
+        "0.0009 to 0.0020 inch"
+      ],
+      [
+        "Service lim",
+        "0.0026 inch"
+      ],
+      [
+        "Crankshaft endplay",
+        ""
+      ],
+      [
+        "Standard.",
+        "0.0031 to 0.0111 inch"
+      ],
+      [
+        "Service limit",
+        "0.0118 inch"
+      ],
+      [
+        "Engine block",
+        ""
+      ],
+      [
+        "Deck warpage limit",
+        "0.0020 inch"
+      ],
+      [
+        "Cylinder bore diameter",
+        ""
+      ],
+      [
+        "Standard",
+        "8.2677to 3.2685 inches"
+      ],
+      [
+        "Taper and out-of-round limits",
+        "0.0004 inch"
+      ],
+      [
+        "Pistons and rings",
+        ""
+      ],
+      [
+        "Piston diameter",
+        "3.2659 to 3.2667 inches"
+      ],
+      [
+        "Piston-to-bore clearance",
+        ""
+      ],
+      [
+        "Standard.",
+        "0.0015 to 0.0020 inch"
+      ],
+      [
+        "Service limit",
+        "0.006 inch"
+      ],
+      [
+        "Piston ring end gap",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "Connecting rod journal",
+        ""
+      ],
+      [
+        "Diameter.",
+        "1.8874 to 1.8880 inches"
+      ],
+      [
+        "Taper limit",
+        "0.0002 inch"
+      ],
+      [
+        "Out-of-round limit",
+        "0.0001 inch"
+      ],
+      [
+        "Bearing oil clearance (standard)",
+        "0.0005 to 0.0015 inch"
+      ],
+      [
+        "Connecting rod side clearance (endplay)",
+        ""
+      ],
+      [
+        "Standard.",
+        "0.0043 to 0.0103 inch"
+      ],
+      [
+        "Service limit",
+        "0.012 inch"
+      ],
+      [
+        "Main bearing journal",
+        ""
+      ],
+      [
+        "Diameter",
+        "2.2022 to 2.2029 inches"
+      ],
+      [
+        "Taper limit",
+        "0.0002 inch"
+      ],
+      [
+        "Out-of-round limit",
+        "0.0001 inch"
+      ],
+      [
+        "Runout limit",
+        "0.0012 inch"
+      ],
+      [
+        "Bearing oil clearance (standard)",
+        ""
+      ],
+      [
+        "No. 3 (center) main.",
+        "0.0012 to 0.0022 inch"
+      ],
+      [
+        "All others",
+        "0.0009 to 0.0020 inch"
+      ],
+      [
+        "Service limit",
+        "0.0026 inch"
+      ],
+      [
+        "Crankshaft endplay",
+        ""
+      ],
+      [
+        "Standard.",
+        "0.0031 to 0.0111 inch"
+      ],
+      [
+        "Service limit",
+        "0.0118 inch"
+      ],
+      [
+        "Engine block",
+        ""
+      ],
+      [
+        "Deck warpage limit",
+        "0.0020 inch"
+      ],
+      [
+        "Cylinder bore diameter",
+        ""
+      ],
+      [
+        "Standard",
+        "3.2677 to 3.2685 inches"
+      ],
+      [
+        "Taper and out-of-round limits",
+        "0.0004 inch"
+      ],
+      [
+        "Pistons and rings",
+        ""
+      ],
+      [
+        "Piston diameter",
+        "3.2659 to 3.2667 inches"
+      ],
+      [
+        "Piston-to-bore clearance",
+        ""
+      ],
+      [
+        "Standard.",
+        "0.0015 to 0.0020 inch"
+      ],
+      [
+        "Service limit",
+        "0.006 inch"
+      ],
+      [
+        "Piston ring end gap",
+        ""
+      ],
+      [
+        "Compression ring end gap: standard",
+        "0.006 to 0.012 inch"
+      ],
+      [
+        "Compression ring end gap: service limit",
+        "0.020 inch"
+      ],
+      [
+        "Oil ring end gap: standard",
+        "0.008 to 0.028 inch"
+      ],
+      [
+        "Oil ring end gap: service limit",
+        "0.035 inch"
+      ]
+    ],
+    "notes": "Motor de cuatro cilindros; corregidos errores de OCR y recuperadas holguras de segmentos."
+  },
+  "correctionReason": "Motor de cuatro cilindros; corregidos errores de OCR y recuperadas holguras de segmentos.",
+  "pendingUncertainties": []
+}

@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0091-03",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0091-03",
+  "sourceId": "haynes",
+  "physicalPage": 91,
+  "printedPage": "2C-2",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0091.master.png y p0091.web.webp: folio 2C-2, sección «Four-cylinder engine (continued)». Confirmados holgura de ranura de segmentos de compresión (estándar 0.0014 to 0.0026 inch; máximo 0.0033 inch, corrigiendo 0,0033 de OCR) y todos los pares de apriete en ft-lbs: pernos de tapas de bancada (Step 1: 13 to 16; Step 2: Tighten an additional 90-degrees), tuercas de tapas de biela (Step 1: 16 to 19; Step 2: Tighten an additional 90-degrees), pernos de refuerzo inferior del bloque (14 to 18) y la nota al pie que remite a Part A.",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0091.web.webp",
+    "corpus/haynes/pages/p0091.master.png"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "Piston ring groove clearance (compression rings only)",
+        ""
+      ],
+      [
+        "Standard,",
+        "0.0014 to 0.0026 inch"
+      ],
+      [
+        "Maximum.",
+        "0,0033 inch"
+      ],
+      [
+        "Torque specifications*",
+        "Ft-lbs (unless otherwise indicated)"
+      ],
+      [
+        "Main bearing cap bolts",
+        ""
+      ],
+      [
+        "Step 1",
+        "13 to 16"
+      ],
+      [
+        "Step 2",
+        "Tighten an additional 90-degrees"
+      ],
+      [
+        "Connecting rod cap nuts",
+        ""
+      ],
+      [
+        "Step 1",
+        "16 to 19"
+      ],
+      [
+        "Step 2",
+        "Tighten an additional 90-degrees"
+      ],
+      [
+        "Lower block reinforcement bolts",
+        "14 to 18"
+      ],
+      [
+        "*Note: Refer to Part A for adaltional torque specifications.",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "columns": [
+      "Columna 1",
+      "Columna 2"
+    ],
+    "rows": [
+      [
+        "Piston ring groove clearance (compression rings only)",
+        ""
+      ],
+      [
+        "Standard,",
+        "0.0014 to 0.0026 inch"
+      ],
+      [
+        "Maximum.",
+        "0.0033 inch"
+      ],
+      [
+        "Torque specifications*",
+        "Ft-lbs (unless otherwise indicated)"
+      ],
+      [
+        "Main bearing cap bolts",
+        ""
+      ],
+      [
+        "Step 1",
+        "13 to 16"
+      ],
+      [
+        "Step 2",
+        "Tighten an additional 90-degrees"
+      ],
+      [
+        "Connecting rod cap nuts",
+        ""
+      ],
+      [
+        "Step 1",
+        "16 to 19"
+      ],
+      [
+        "Step 2",
+        "Tighten an additional 90-degrees"
+      ],
+      [
+        "Lower block reinforcement bolts",
+        "14 to 18"
+      ],
+      [
+        "*Note: Refer to Part A for additional torque specifications.",
+        ""
+      ]
+    ],
+    "notes": "Pares del motor de cuatro cilindros, en ft-lb salvo indicación: los segundos pasos son giros adicionales de 90 grados. Consultar parte A para pares adicionales."
+  },
+  "correctionReason": "Pares del motor de cuatro cilindros, en ft-lb salvo indicación: los segundos pasos son giros adicionales de 90 grados. Consultar parte A para pares adicionales.",
+  "pendingUncertainties": []
+}

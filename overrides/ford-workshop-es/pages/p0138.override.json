@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0138",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0138",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 138,
+  "printedPage": "01-12-1",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:58:30Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/p0138.master.png",
+    "corpus/ford-workshop-es/pages/web/p0138.web.webp"
+  ],
+  "originalExtractedContent": {
+    "ocrMeanConfidence": 84.24,
+    "printedPage": "unknown",
+    "ocrPrintedPage": "01-121",
+    "ocrDefects": [
+      "Folio impreso leído por OCR como '01-121' en lugar de '01-12-1'.",
+      "Tabla de índice de sección a dos columnas con líneas de puntos corrompida por OCR."
+    ]
+  },
+  "correctedContent": {
+    "printedPage": "01-12-1",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "*Encabezado: Panel de Instrumentos y Consola*\n\n# SECCION 01–12 Panel de Instrumentos y Consola\n\n| MATERIA | PAGINA | MATERIA | PAGINA |\n| :--- | :--- | :--- | :--- |\n| VEHICULO | 01–12–1 | Bisel de la Consola de Mandos | 01–12–7 |\n| DESCRIPCION Y FUNCIONAMIENTO | 01–12–1 | Consola Central | 01–12–8 |\n| DIAGNOSIS Y PRUEBAS | 01–12–2 | Consola del Techo | 01–12–8 |\n| Inspección del Sistema — Encendedor | 01–12–3 | Guantera | 01–12–8 |\n| Cuadro de Diagnosis — Sistema del Encendedor | 01–12–3 | Cenicero — Delantero | 01–12–9 |\n| Pruebas entre terminales — Sistema del Encendedor | 01–12–3 | Cenicero — Trasero | 01–12–9 |\n| DESMONTAJE Y MONTAJE | 01–12–5 | Encendedor | 01–12–9 |\n| Panel de Instrumentos | 01–12–5 | Reloj | 01–12–9 |\n| Revestimiento Superior del Panel de Instrumentos | 01–12–6 | Bombilla de la luz del cenicero | 01–12–10 |\n| | | ESPECIFICACIONES | 01–12–10 |\n\n## VEHICULO\n\nProbe\n\n## DESCRIPCION Y FUNCIONAMIENTO\n\nEl panel de instrumentos contiene los mandos de la mayoría de los sistemas eléctricos y de parte de los sistemas mecánicos del vehículo. La guantera se encuentra en el lateral inferior del lado del acompañante del panel de instrumentos. En el centro del panel de instrumentos se alojan los sistemas de audio, el reloj en los Veh. con Vol Der. y el aire acondicionado y calefacción. En el lado del conductor del panel se alojan el cuadro de instrumentos y la columna de la dirección. Ver la descripción del cuadro de instrumentos en la Sección 13–01. Los conductos de ventilación pasan por la parte superior, los laterales, el centro y la parte inferior del panel del instrumentos.\n\n*Pie de página: 12/93 — Probe — 01-12-1*",
+    "verifiedNotes": [
+      "Folio impreso verificado visualmente en el pie derecho: '01-12-1' (el OCR omitió el segundo guion y leyó '01-121').",
+      "Página 100% legible; la tabla superior corresponde al índice de materias de la Sección 01–12."
+    ]
+  },
+  "correctionReason": "Recuperación del folio impreso '01-12-1' y reconstrucción limpia del índice de la Sección 01–12 afectado por líneas de puntos.",
+  "pendingUncertainties": []
+}

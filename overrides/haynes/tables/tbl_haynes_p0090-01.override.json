@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:tbl-p0090-01",
+  "targetKind": "table",
+  "targetId": "tbl:haynes:p0090-01",
+  "sourceId": "haynes",
+  "physicalPage": 90,
+  "printedPage": "2C-1",
+  "suppress": true,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:18:20.966Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0090.master.png y p0090.web.webp: folio 2C-1 (Chapter 2 Part C General engine overhaul procedures). Se confirma que la región detectada como tbl:haynes:p0090-01 corresponde al bloque superior «Contents» a dos columnas con números de sección y no a una tabla técnica de especificaciones; la supresión declarativa (suppress: true) es exacta.",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0090.web.webp",
+    "corpus/haynes/pages/p0090.master.png"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2",
+      "Columna 3"
+    ],
+    "rows": [
+      [
+        "pressure",
+        "",
+        ""
+      ],
+      [
+        "Cylinder head cleaning and inspection.",
+        "10 Main and connecting red bearings inspection and selection.",
+        ""
+      ],
+      [
+        "Cylinder head disassembly.",
+        "9 Pistons/connecting rods inspectior",
+        ""
+      ],
+      [
+        "Cylinder head reassembly",
+        "12 Pistons/connecting rods installation and rod bearing",
+        ""
+      ],
+      [
+        "Cylinder compression check",
+        "3",
+        "gil clearance check"
+      ],
+      [
+        "Cylinder honing",
+        "7 Pistons/connecting rods removal",
+        ""
+      ],
+      [
+        "Engine block cleanin.",
+        "15 Piston rings installation",
+        ""
+      ],
+      [
+        "Engine block inspectior",
+        "16 Rear main oll seal installation.",
+        ""
+      ],
+      [
+        "Engine overhaul disassembly sequence.",
+        "8 Vacuum gauge diagnostic checks",
+        ""
+      ],
+      [
+        "Engine overhaul reassembly sequence",
+        "22 Valves servicing",
+        ""
+      ],
+      [
+        "Specifications",
+        "",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "reviewStatus": "multi_agent_cross_checked",
+    "columns": [],
+    "rows": [],
+    "notes": "Falso positivo: fragmento del índice de contenidos, no tabla de especificaciones."
+  },
+  "correctionReason": "Falso positivo: fragmento del índice de contenidos, no tabla de especificaciones.",
+  "pendingUncertainties": []
+}

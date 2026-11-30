@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0281",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0281",
+  "sourceId": "haynes",
+  "physicalPage": 281,
+  "printedPage": "12-25",
+  "suppress": false,
+  "reviewer": {
+    "id": "sol",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.2-sol",
+    "role": "electrical-diagnostics-reviewer",
+    "timestamp": "2026-11-30T22:24:38.372Z"
+  },
+  "validationStatus": "multi_agent_cross_checked",
+  "extractionStatus": "layout_reconstructed",
+  "crossCheck": {
+    "checkedBy": "carbon",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-carbon",
+    "agreement": "agreed",
+    "notes": "Cotejo visual independiente sobre corpus/haynes/pages/p0281.master.png y p0281.web.webp: folio 12-25 y pie «Starting and charging systems - 1998 and later models» confirmados (alcance Mazda 626 1998+, con bifurcación explícita A/T vs M/T y sin distinción por cilindrada). Verificados batería (+ BLK a STARTER y MAIN FUSE BLOCK; - NCA a masa), MAIN FUSE 100A, IG KEY FUSE 30A (salida BLK bifurcada a las dos secciones de IGNITION SWITCH), EGI INJ FUSE 30A (WHT/GRN al GENERATOR), doble BLK al punto central del GENERATOR, rama START en GRN con derivaciones a CRUISE CONTROL SYSTEM y ENGINE CONTROLS SYSTEM hacia TRANSAXLE RANGE SWITCH (P/N unidos en A/T) o CLUTCH SWITCH (M/T) con salida BLK/BLU a STARTER e INSTRUMENT CLUSTER SYSTEM, y rama RUN/START por BLK/WHT a METER FUSE 8 10A (JOINT BOX), YEL/RED a CHARGE INDICATOR y WHT/BLK al GENERATOR.",
+    "timestamp": "2026-11-30T22:36:00.000Z"
+  },
+  "visualEvidence": [
+    "corpus/haynes/pages/web/p0281.web.webp",
+    "corpus/haynes/pages/p0281.master.png"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "unknown",
+    "printedPageConfidence": "unknown",
+    "ocrTxtPath": "corpus/haynes/raw/p0281.ocr.txt"
+  },
+  "correctedContent": {
+    "printedPage": "12-25",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "multi_agent_cross_checked",
+    "figureIds": [
+      "fig:haynes:p0281-01"
+    ],
+    "markdown": "## Sistemas de arranque y carga, modelos de 1998 en adelante\n\nHaynes, capítulo 12, folio 12-25. En la cobertura de este manual, 1998 en adelante corresponde al Mazda 626. El registro de la fuente sitúa al Ford Probe y al Mazda MX-6 entre 1993 y 1997. El dibujo distingue transmisión automática y manual y no rotula ramas por cilindrada.\n\n### Alimentación y arranque\n\n- Desde el positivo de batería salen conductores BLK al motor de arranque y al bloque principal de fusibles. El negativo lleva a masa por la línea NCA, según el rótulo. El motor de arranque tiene su propia masa dibujada.\n- El bloque principal representa MAIN FUSE de 100 A e IG KEY FUSE de 30 A. La salida BLK de IG KEY FUSE se bifurca hacia las dos secciones dibujadas del interruptor de encendido.\n- La salida START de la sección de arranque es GRN y tiene ramales GRN a los sistemas de control de crucero y de motor. El tramo GRN continúa hacia el interruptor de gama de la transmisión en A/T (P, R, N, D, 2 y L, con P y N cableadas a la salida común) o hacia el interruptor del embrague en M/T.\n- La salida BLK/BLU de esas dos ramas llega al mando del motor de arranque. Un ramal BLK/BLU va al sistema del cuadro de instrumentos.\n\n### Carga\n\n- Del nodo del bloque principal entre MAIN FUSE e IG KEY FUSE salen dos conductores BLK al mismo punto del generador. Desde el lado de batería de MAIN FUSE, EGI INJ FUSE de 30 A alimenta otro punto del generador por WHT/GRN. El generador tiene masa dibujada.\n- La otra sección del interruptor reúne RUN y START en una salida BLK/WHT hacia METER FUSE 8 de 10 A en la caja de conexiones. Del fusible sale YEL/RED al testigo de carga del cuadro. Del testigo sale WHT/BLK al generador."
+  },
+  "correctionReason": "Recuperación del folio omitido y reconstrucción de los ramales de arranque y de carga y sus protecciones específicas de esta lámina.",
+  "pendingUncertainties": []
+}

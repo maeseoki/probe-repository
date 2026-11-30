@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:tbl-p0344-02",
+  "targetKind": "table",
+  "targetId": "tbl:ford-workshop-es:p0344-02",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 344,
+  "printedPage": "03-00-1",
+  "suppress": true,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T22:20:05.855Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0344.web.webp"
+  ],
+  "originalExtractedContent": {
+    "columns": [
+      "Columna 1",
+      "Columna 2",
+      "Columna 3",
+      "Columna 4"
+    ],
+    "rows": [
+      [
+        "MATERIA",
+        "PAGINA MATERIA",
+        "PAGINA",
+        ""
+      ],
+      [
+        "....0occoococcccnrn",
+        "03-00-1",
+        "Interpretación de los valores de compresión",
+        "03-00-6"
+      ],
+      [
+        "VEHICULO o",
+        "",
+        "",
+        ""
+      ],
+      [
+        "DESCRIPCIÓN en",
+        "03-001",
+        "Detector de fugas cilindros",
+        "03-00—7"
+      ],
+      [
+        "...00cococooco",
+        "",
+        "",
+        ""
+      ],
+      [
+        "DIAGNOSTICO Y PRUEBAS en",
+        "03-00-2",
+        "Comprobación de fugas de aceite el motor",
+        "03-00-7"
+      ],
+      [
+        ".....oooccococcocnn",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Comprobación del vacío el colector de en",
+        "Comprobaciones del sistema de recirculación",
+        "",
+        ""
+      ],
+      [
+        "03-007",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  "correctedContent": {
+    "notes": "Índice de materias de la sección 03-00 del Probe; no es una tabla de capacidades.",
+    "reviewStatus": "agent_reviewed"
+  },
+  "correctionReason": "Falso positivo: el contenido es un índice, no especificaciones de capacidad.",
+  "pendingUncertainties": []
+}

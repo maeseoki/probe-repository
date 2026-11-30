@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:ford-workshop-es:p0155",
+  "targetKind": "page",
+  "targetId": "page:ford-workshop-es:p0155",
+  "sourceId": "ford-workshop-es",
+  "physicalPage": 155,
+  "printedPage": "01-14-8",
+  "suppress": false,
+  "reviewer": {
+    "id": "hydrogen",
+    "reviewerType": "multimodal_agent",
+    "model": "gemini-4-hydrogen",
+    "role": "damaged-scans-and-folios-reviewer",
+    "timestamp": "2026-11-30T22:18:00Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/ford-workshop-es/pages/web/p0155.web.webp"
+  ],
+  "originalExtractedContent": {
+    "printedPage": "01-14-8",
+    "ocrMeanConfidence": 80.99,
+    "notes": "OCR intercaló etiquetas de las figuras PA19704-A, N9991-A y N9992-A entre los pasos numerados y leyó 'Nggg2-A' en lugar de 'N9992-A'."
+  },
+  "correctedContent": {
+    "printedPage": "01-14-8",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "markdown": "# Manecillas, Cerraduras, Cerrojos y Mecanismos\n\n## DESMONTAJE Y MONTAJE\n\n### Cerrojo del Capó\n\n#### Desmontaje\n\n**NOTA:** El procedimiento siguiente corresponde a los veh. con Vol. a la Izq. El procedimiento para veh. con Vol. a la Der. es similar\n\n1. Quitar los 5 tornillos del protector de paso de aire y desmontar dicho protector.\n2. Marcar el soporte del radiador alrededor del cerrojo del capó para garantizar su correcta instalación.\n3. Quitar los dos tornillos y la tuerca del cerrojo del capó.\n4. Retirar el clip del cable de desenganche del capó.\n\n### Etiquetas de ilustraciones\n\n- **PA19704-A**: `PROTECTOR DEL PASO DE AIRE`, `TORNILLOS DEL PROTECTOR DEL PASO DE AIRE (5)`\n- **N9991-A**: `CERROJO DEL CAPO`, `TUERCA`, `TORNILLOS (2)`\n- **N9992-A**: `CLIP`, `CABLE DE DESENGANCHE DEL CAPO`\n\n*01-14-8 — Probe — 12/93*"
+  },
+  "correctionReason": "Separación de pasos numerados 1–4 respecto a las etiquetas de las ilustraciones PA19704-A, N9991-A y N9992-A, eliminando ruido OCR y corrigiendo 'Nggg2-A' a 'N9992-A'; folio impreso 01-14-8 verificado.",
+  "pendingUncertainties": []
+}

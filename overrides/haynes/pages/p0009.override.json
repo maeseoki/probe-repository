@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "overrideId": "ovr:haynes:p0009",
+  "targetKind": "page",
+  "targetId": "page:haynes:p0009",
+  "sourceId": "haynes",
+  "physicalPage": 9,
+  "printedPage": "0-9",
+  "suppress": false,
+  "reviewer": {
+    "id": "terra",
+    "reviewerType": "multimodal_agent",
+    "model": "gpt-6.1-terra",
+    "role": "tables-and-specs-reviewer",
+    "timestamp": "2026-11-30T21:59:47.452Z"
+  },
+  "validationStatus": "agent_reviewed",
+  "extractionStatus": "layout_reconstructed",
+  "visualEvidence": [
+    "corpus/haynes/pages/p0009.master.png"
+  ],
+  "pendingUncertainties": [],
+  "originalExtractedContent": {
+    "ocr": "Maintenance techniques, tools and working facilities\n\n0-9\n\nSince fasteners of the same size (both\nstandard and metric) may have different\nstrength ratings, be sure to reinstall any bolts,\n‘studs or nuts removed from your vehicle in\ntheir original locations. Also, when replacing\na fastener with a new one, make sure that the\nnew one has a strength rating equal to or\ngreater than the original.\n\nTightening sequences and\nprocedures\n\nMost threaded fasteners should be\ntightened to a specific torque value (torque is\nthe twisting force applied to a threaded com-\n\nponent such as a nut or bolt). Overtightening\nthe fastener can weaken it and cause it to\nbreak, while undertightening can cause it to\neventually come loose. Bolts, screws and\nstuds, depending on the material they are\nmade of and their thread diameters, have\nspecific torque values, many of which are\nnoted in the Specifications at the beginning\nof each Chapter. Be sure to follow the torque\nrecommendations closely. For fasteners not\nassigned a specific torque, a general torque\nvalue chart is presented here as a guide.\n‘These torque values are for dry (unlubricated)\nfasteners threaded into steel or cast iron (not\n\naluminum). As was previously mentionéd, the\nsize and grade of a fastener determine the\namount of torque that can safely be applied\nto it. The figures listed here are approximate\nfor Grade 2 and Grade 3 fasteners. Higher\ngrades can tolerate higher torque values.\n\nFasteners laid out in a pattern, such as\ncylinder head bolts, oi! pan bolts, differential\ncover bolts, etc., must be loosened or tight-\nened in sequence to avoid warping the com-\nponent. This sequence will normally be\nshown in the appropriate Chapter. If a spe-\ncific pattern is not given, the following proce-\ndures can be used to prevent warping.\n\nMetric thread sizes\n\nFt-lbs.\n\n6 tod\n14to 21\n28 to 40\n50 to 71\n80 to 140\n\nPipe thread sizes\n\n8\n1/4\n3/8\nV2\n\n5to8\n\n12to 18\n22 to 33\n25 to 36\n\nU.S. thread sizes\n\n5/16 - 24\n3/8-1\n\nTAG - 14\n7/16 ~ 20\nW2-4\n\n6tog\n\n12 to 18\n14 to 20\n22 to. 32\n27 to 38\n40 to 55\n40 to 60\n55 to 80\n\nNm\n9to12\n\n19 to 28\n38 to 54\n68 to 96\n109 to 154\n\n7to10\n17 to 24\n30 to 44\n34 to 47\n\n9to 12\n17 to 24\n19 to 27\n30 to 43\n37 to 51\n55 to 74\n55 to.81\n75 to 108\n\nStandard (SAE and USS) bolt dimensions/grade marks\n\nG Grade marks (bolt strength)\nL Length (in inches)\n\nT Thread pitch (number of threads per inch)\n\nD Nominal diameter (in inches)\n\nCare\n\nDiameter\n\n(00-2 HAYNES:\n\nMetric bolt dimensions/grade marks\n\nProperty class (bolt strength)\nLength (in millimeters)\nThread pitch (distance between threads in millimeters)\n\n"
+  },
+  "correctedContent": {
+    "printedPage": "0-9",
+    "printedPageConfidence": "verified",
+    "reviewStatus": "agent_reviewed",
+    "verifiedNotes": [
+      "Página impresa 0-9; contexto, secuencia de columnas y valores cotejados con el master."
+    ],
+    "markdown": "# Maintenance techniques, tools and working facilities\n\nSince fasteners of the same size (both standard and metric) may have different strength ratings, be sure to reinstall any bolts, studs or nuts removed from your vehicle in their original locations. Also, when replacing a fastener with a new one, make sure that the new one has a strength rating equal to or greater than the original.\n\n## Tightening sequences and procedures\n\nMost threaded fasteners should be tightened to a specific torque value (torque is the twisting force applied to a threaded component such as a nut or bolt). Overtightening the fastener can weaken it and cause it to break, while undertightening can cause it to eventually come loose. Bolts, screws and studs, depending on the material they are made of and their thread diameters, have specific torque values, many of which are noted in the Specifications at the beginning of each Chapter. Be sure to follow the torque recommendations closely. For fasteners not assigned a specific torque, a general torque value chart is presented here as a guide. These torque values are for dry (unlubricated) fasteners threaded into steel or cast iron (not aluminum). As was previously mentioned, the size and grade of a fastener determine the amount of torque that can safely be applied to it. The figures listed here are approximate for Grade 2 and Grade 3 fasteners. Higher grades can tolerate higher torque values.\n\nFasteners laid out in a pattern, such as cylinder head bolts, oil pan bolts, differential cover bolts, etc., must be loosened or tightened in sequence to avoid warping the component. This sequence will normally be shown in the appropriate Chapter. If a specific pattern is not given, the following procedures can be used to prevent warping.\n\n### Metric and pipe thread sizes\n\n| Thread size | Ft-lbs | Nm |\n| --- | --- | --- |\n| Metric / M-6 | 6 to 9 | 9 to 12 |\n| Metric / M-8 | 14 to 21 | 19 to 28 |\n| Metric / M-10 | 28 to 40 | 38 to 54 |\n| Metric / M-12 | 50 to 71 | 68 to 96 |\n| Metric / M-14 | 80 to 140 | 109 to 154 |\n| Pipe / 1/8 | 5 to 8 | 7 to 10 |\n| Pipe / 1/4 | 12 to 18 | 17 to 24 |\n| Pipe / 3/8 | 22 to 33 | 30 to 44 |\n| Pipe / 1/2 | 25 to 35 | 34 to 47 |\n\n### U.S. thread sizes\n\n| Thread size | Ft-lbs | Nm |\n| --- | --- | --- |\n| 1/4 - 20 | 6 to 9 | 9 to 12 |\n| 5/16 - 18 | 12 to 18 | 17 to 24 |\n| 5/16 - 24 | 14 to 20 | 19 to 27 |\n| 3/8 - 16 | 22 to 32 | 30 to 43 |\n| 3/8 - 24 | 27 to 38 | 37 to 51 |\n| 7/16 - 14 | 40 to 55 | 55 to 74 |\n| 7/16 - 20 | 40 to 60 | 55 to 81 |\n| 1/2 - 13 | 55 to 80 | 75 to 108 |\n\n[Illustration 00-2 HAYNES: standard and metric bolt dimensions and grade marks.]\n\n### Standard (SAE and USS) bolt dimensions/grade marks\n\nG — Grade marks (bolt strength)  \nL — Length (in inches)  \nT — Thread pitch (number of threads per inch)  \nD — Nominal diameter (in inches)\n\n### Metric bolt dimensions/grade marks\n\nP — Property class (bolt strength)  \nL — Length (in millimeters)  \nT — Thread pitch (distance between threads in millimeters)  \nD — Diameter\n\n0-9"
+  },
+  "correctionReason": "Reconstrucción visual de página completa, contexto de uso y tablas de pares en orden."
+}
