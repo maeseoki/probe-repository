@@ -1,0 +1,165 @@
+---
+import { UI_STRINGS } from '../config/ui-strings';
+
+interface Props {
+  extractionStatus?: string;
+  verificationStatus?: string;
+  reviewStatus?: string;
+  compact?: boolean;
+  showDetailsLink?: boolean;
+  variantScope?: string;
+  unknownApplicability?: boolean;
+}
+
+interface StatusMeta {
+  label: string;
+  short: string;
+  tone: string;
+  explanation: string;
+}
+
+const {
+  extractionStatus,
+  verificationStatus,
+  reviewStatus,
+  compact = false,
+  showDetailsLink = true,
+  variantScope,
+  unknownApplicability = false,
+} = Astro.props;
+
+const extractionMap = UI_STRINGS.es.extraction as Record<string, StatusMeta>;
+const verificationMap = UI_STRINGS.es.verification as Record<string, StatusMeta>;
+
+const extractionMeta: StatusMeta | null = extractionStatus
+  ? (extractionMap[extractionStatus] ?? {
+      label: extractionStatus,
+      short: extractionStatus,
+      tone: 'muted',
+      explanation: extractionMap.unknown.explanation,
+    })
+  : null;
+
+const resolvedVerificationKey = verificationStatus || reviewStatus;
+const verificationMeta: StatusMeta | null = resolvedVerificationKey
+  ? (verificationMap[resolvedVerificationKey] ?? {
+      label: resolvedVerificationKey,
+      short: resolvedVerificationKey,
+      tone: 'neutral',
+      explanation: 'Estado de verificación registrado en los metadatos documentales.',
+    })
+  : null;
+
+const badgeToneClass = (tone: string): string => {
+  switch (tone) {
+    case 'info':
+    case 'warning':
+    case 'danger':
+    case 'success':
+    case 'muted':
+      return `probe-badge--${tone}`;
+    default:
+      return 'probe-badge--neutral';
+  }
+};
+---
+
+<span class:list={['probe-quality-badges', { 'probe-quality-badges--compact': compact }]}>
+  {
+    extractionMeta && (
+      <span
+        class:list={['probe-badge', badgeToneClass(extractionMeta.tone)]}
+        title={`Extracción: ${extractionMeta.label} — ${extractionMeta.explanation}`}
+      >
+        {!compact && <span class="probe-qb-prefix">Extracción:</span>}
+        <span>{compact ? extractionMeta.short : extractionMeta.label}</span>
+      </span>
+    )
+  }
+  {
+    verificationMeta && (
+      <span
+        class:list={['probe-badge', badgeToneClass(verificationMeta.tone)]}
+        title={`Verificación: ${verificationMeta.label} — ${verificationMeta.explanation}`}
+      >
+        {!compact && <span class="probe-qb-prefix">Verificación:</span>}
+        <span>{compact ? verificationMeta.short : verificationMeta.label}</span>
+      </span>
+    )
+  }
+  {
+    variantScope && (
+      <span
+        class="probe-badge probe-badge--muted"
+        title={`Alcance de variante: ${variantScope}`}
+      >
+        {compact ? variantScope : `Variante: ${variantScope}`}
+      </span>
+    )
+  }
+  {
+    unknownApplicability && (
+      <span
+        class="probe-badge probe-badge--warning"
+        title={UI_STRINGS.es.labels.unknownApplicability}
+      >
+        Aplicabilidad N/D
+      </span>
+    )
+  }
+  {
+    showDetailsLink !== false && (
+      <a
+        class="probe-qb-help"
+        href="/about/methodology/#estados"
+        aria-label="Cómo se interpretan estos estados"
+        title="Cómo se interpretan estos estados"
+      >
+        ?
+      </a>
+    )
+  }
+</span>
+
+<style>
+  .probe-quality-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+
+  .probe-quality-badges--compact {
+    gap: 0.25rem;
+  }
+
+  .probe-qb-prefix {
+    opacity: 0.78;
+    font-weight: 400;
+  }
+
+  .probe-qb-help {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1px solid var(--probe-border);
+    border-radius: 999px;
+    background: var(--probe-surface);
+    color: var(--probe-text-muted);
+    font-family: var(--probe-font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .probe-qb-help:hover {
+    border-color: var(--probe-accent);
+    color: var(--probe-text);
+  }
+</style>

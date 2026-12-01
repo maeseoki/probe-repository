@@ -1,0 +1,57 @@
+---
+import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
+import { SITE_BRAND } from '../../config/site-config';
+import ZoomLightbox from '../ZoomLightbox.astro';
+---
+
+<DefaultFooter {...Astro.props} />
+
+<aside class="probe-footer-band" aria-label="Información del archivo técnico">
+  <p class="probe-footer-notice">{SITE_BRAND.copyrightNotice}</p>
+  <nav class="probe-footer-links" aria-label="Enlaces institucionales y acceso técnico">
+    <a href="/about/">Archivo y metodología</a>
+    <a href="/about/methodology/">Estados y verificación</a>
+    <a href="/llms/">Acceso LLMs</a>
+    <a href="/llms.txt">llms.txt</a>
+  </nav>
+</aside>
+
+<ZoomLightbox />
+
+<style>
+  .probe-footer-band {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--probe-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--probe-text-muted);
+  }
+
+  .probe-footer-notice {
+    margin: 0;
+    max-width: 48rem;
+    line-height: 1.45;
+  }
+
+  .probe-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .probe-footer-links a {
+    color: var(--probe-text-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+  }
+
+  .probe-footer-links a:hover {
+    color: var(--sl-color-text-accent);
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import DefaultSearch from '@astrojs/starlight/components/Search.astro';
+---
+
+<div class="probe-search-host" data-probe-search-host>
+  <DefaultSearch {...Astro.props} />
+  <template data-probe-search-footer-tpl>
+    <div class="probe-search-modal-footer">
+      <a href="/search/">Abrir buscador avanzado con filtros por manual, sistema, motor y año →</a>
+    </div>
+  </template>
+</div>
+
+<script>
+  function mountSearchModalFooter(): void {
+    const hosts = document.querySelectorAll<HTMLElement>('[data-probe-search-host]');
+    for (const host of hosts) {
+      const dialogFrame = host.querySelector<HTMLElement>('dialog .dialog-frame');
+      const tpl = host.querySelector<HTMLTemplateElement>('template[data-probe-search-footer-tpl]');
+      if (!dialogFrame || !tpl) continue;
+      if (dialogFrame.querySelector('.probe-search-modal-footer')) continue;
+      dialogFrame.appendChild(tpl.content.cloneNode(true));
+    }
+  }
+
+  mountSearchModalFooter();
+  document.addEventListener('astro:page-load', mountSearchModalFooter);
+</script>
+
+<style>
+  .probe-search-host {
+    display: contents;
+  }
+
+  .probe-search-host :global(.probe-search-modal-footer) {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--probe-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8125rem;
+  }
+
+  .probe-search-host :global(.probe-search-modal-footer a) {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .probe-search-host :global(.probe-search-modal-footer a:hover) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

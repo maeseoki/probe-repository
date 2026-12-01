@@ -6,8 +6,11 @@
   "scripts": {
     "prepare:content": "tsx scripts/prepare-content.ts",
     "dev": "astro dev",
+    "dev:private": "PROBE_PROFILE=private pnpm prepare:content && PROBE_PROFILE=private astro dev",
     "prebuild": "pnpm prepare:content",
     "build": "astro build",
+    "build:public": "PROBE_PROFILE=public pnpm prepare:content && PROBE_PROFILE=public astro build",
+    "build:private": "PROBE_PROFILE=private pnpm prepare:content && PROBE_PROFILE=private astro build",
     "preview": "astro preview",
     "typecheck": "tsc --noEmit",
     "predev": "pnpm prepare:content"
