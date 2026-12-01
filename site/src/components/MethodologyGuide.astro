@@ -1,0 +1,262 @@
+---
+import { UI_STRINGS } from '../config/ui-strings';
+
+interface Props {
+  profile?: string;
+  reviewQueueCount?: number;
+  overridesCount?: number;
+  pagesCount?: number;
+  figuresCount?: number;
+  tablesCount?: number;
+  technicalRecordsCount?: number;
+  discrepancyCount?: number;
+  humanVerifiedCount?: number;
+  verificationCounts?: Record<string, number>;
+  extractionCounts?: Record<string, number>;
+}
+
+const {
+  profile = 'public',
+  reviewQueueCount = 0,
+  overridesCount = 0,
+  pagesCount = 0,
+  figuresCount = 0,
+  tablesCount = 0,
+  technicalRecordsCount = 0,
+  discrepancyCount = 0,
+  humanVerifiedCount = 0,
+  verificationCounts,
+  extractionCounts,
+} = Astro.props;
+
+const extractionOrder = [
+  'auto_extracted',
+  'ocr_fallback',
+  'layout_reconstructed',
+  'partially_recovered',
+  'visual_only',
+  'illegible_or_damaged',
+  'blank_or_divider',
+] as const;
+
+const verificationOrder = [
+  'unverified',
+  'agent_reviewed',
+  'multi_agent_cross_checked',
+  'disputed',
+  'unresolved_illegible',
+  'human_verified',
+] as const;
+
+const extractionDict = UI_STRINGS.es.extraction as Record<
+  string,
+  { label: string; short: string; tone: string; explanation: string }
+>;
+const verificationDict = UI_STRINGS.es.verification as Record<
+  string,
+  { label: string; short: string; tone: string; explanation: string }
+>;
+---
+
+<div class="probe-methodology">
+  <section class="probe-method-card" aria-labelledby="method-pipeline-heading">
+    <h2 id="method-pipeline-heading">Pipeline determinista y arquitectura sin base de datos</h2>
+    <p>
+      Todo el procesamiento documental se ejecuta con herramientas nativas locales (<code>qpdf</code>,
+      <code>poppler-utils</code>, <code>tesseract-ocr</code>, <code>sharp</code>) y TypeScript estricto validado
+      mediante Zod + JSON Schema, sin bases de datos ni servicios residentes:
+    </p>
+    <p class="probe-pipeline-flow">
+      <code>inventory</code> → <code>segment</code> → <code>extract / ocr / figures</code> → <code>convert</code> →
+      <code>validate</code> → <code>chunk</code> → <code>index</code> → <code>export</code>
+    </p>
+    <p>
+      Los PDFs originales permanecen inmutables bajo <code>sources/originals/</code> (<code>chmod 0444</code>) con
+      su digest <strong>SHA-256</strong> verificado mediante <code>pnpm probe validate --verify-originals</code>.
+    </p>
+  </section>
+
+  <section id="estados" class="probe-method-estados" aria-labelledby="method-states-heading">
+    <h2 id="method-states-heading">Separación estricta entre extracción y verificación (<code>#estados</code>)</h2>
+
+    <div class="probe-method-warning" role="note">
+      <strong>Regla de rigor técnico:</strong> ninguna revisión automática ni multimodal asistida por IA
+      (<code>agent_reviewed</code> o <code>multi_agent_cross_checked</code>) equivale a certificación técnica
+      humana (<code>human_verified</code>). Está prohibido que un agente promueva registros a
+      <code>human_verified</code>; <code>pnpm probe validate</code> rechaza cualquier estado
+      <code>"human_verified"</code> que carezca de firma humana explícita (<code>reviewerType: "human"</code>).
+    </div>
+
+    <h3>1. Estados de extracción (<code>extractionStatus</code>)</h3>
+    <p>Describen <em>cómo</em> se obtuvo el texto o la tabla desde el PDF o escaneo original:</p>
+    <div class="probe-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Estado</th>
+            <th scope="col">Etiqueta</th>
+            <th scope="col">Significado operativo</th>
+            {extractionCounts && <th scope="col">Páginas</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {extractionOrder.map((key) => {
+            const info = extractionDict[key];
+            return (
+              <tr>
+                <td><code>{key}</code></td>
+                <td><span class={`probe-badge probe-badge--${info?.tone ?? 'neutral'}`}>{info?.label ?? key}</span></td>
+                <td>{info?.explanation ?? ''}</td>
+                {extractionCounts && <td class="probe-num-cell">{(extractionCounts[key] ?? 0).toLocaleString('es-ES')}</td>}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2. Estados de verificación (<code>verificationStatus</code>)</h3>
+    <p>Describen <em>quién</em> ha cotejado la fidelidad técnica frente a la evidencia visual original:</p>
+    <div class="probe-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Estado</th>
+            <th scope="col">Etiqueta</th>
+            <th scope="col">Significado y alcance</th>
+            {verificationCounts && <th scope="col">Páginas</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {verificationOrder.map((key) => {
+            const info = verificationDict[key];
+            return (
+              <tr>
+                <td><code>{key}</code></td>
+                <td><span class={`probe-badge probe-badge--${info?.tone ?? 'neutral'}`}>{info?.label ?? key}</span></td>
+                <td>{info?.explanation ?? ''}</td>
+                {verificationCounts && <td class="probe-num-cell">{(verificationCounts[key] ?? 0).toLocaleString('es-ES')}</td>}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="probe-method-grid" aria-label="Trazabilidad y sistema de overrides">
+    <article class="probe-method-card">
+      <h2>Trazabilidad obligatoria hasta el original</h2>
+      <ul>
+        <li><strong>Página física del PDF:</strong> <code>physicalPages: &#123; start, end &#125;</code> e identificador único <code>PageId</code>.</li>
+        <li><strong>Folio impreso del manual:</strong> <code>printedPages</code>, conservado explícitamente como <code>"unknown"</code> cuando no ha sido verificado visualmente.</li>
+        <li><strong>Evidencia visual:</strong> vinculación directa a <code>FigureId</code> / <code>TableId</code> y masters PNG sin pérdida para esquemas y tablas.</li>
+        <li><strong>Integridad SHA-256:</strong> hash criptográfico sobre PDFs originales, maestros de página, contenidos Markdown y digests de overrides.</li>
+      </ul>
+    </article>
+
+    <article class="probe-method-card">
+      <h2>Sistema versionado <code>overrides/</code></h2>
+      <p>
+        Las correcciones sobre OCR, orden de lectura, tablas o notas de discrepancia no editan manualmente
+        <code>corpus/</code>. Se declaran en archivos JSON ligeros versionados en Git bajo
+        <code>overrides/&lt;sourceId&gt;/&#123;pages,tables&#125;/*.override.json</code> conforme a
+        <code>DeclarativeOverrideSchema</code>:
+      </p>
+      <ul>
+        <li>Exigen evidencia visual vinculada (<code>visualEvidence</code>) y preservan <code>originalExtractedContent</code>.</li>
+        <li>Registran agente primario y revisión cruzada independiente (<code>agreed</code> / <code>amended</code> / <code>disputed</code>).</li>
+        <li>Calculan un digest <strong>SHA-256 por página</strong> para invalidar y regenerar solo las unidades afectadas sin usar <code>--force</code>.</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="probe-method-transparency" aria-labelledby="method-status-heading">
+    <h2 id="method-status-heading">Estado transparente actual del archivo (perfil <code>{profile}</code>)</h2>
+    <p>
+      El archivo mantiene actualmente <strong>{pagesCount.toLocaleString('es-ES')} páginas físicas</strong>
+      ({figuresCount.toLocaleString('es-ES')} figuras, {tablesCount.toLocaleString('es-ES')} tablas y{' '}
+      {technicalRecordsCount} registros técnicos con {discrepancyCount} discrepancias preservadas) y{' '}
+      <strong>{overridesCount} overrides declarativos</strong> versionados en Git.
+    </p>
+    <p>
+      Permanecen abiertas <strong>{reviewQueueCount.toLocaleString('es-ES')} incidencias</strong> en la cola
+      priorizada (<code>reports/review-queue.jsonl</code>) y el conteo de verificación humana certificada es
+      explícitamente <strong><code>human_verified: {humanVerifiedCount}</code></strong>. No falsificamos ni damos por
+      cerradas automáticamente las incidencias de orden multi-columna, tablas complejas o esquemas de baja
+      resolución: cada página y registro conserva su estado real hasta recibir comprobación visual humana directa.
+    </p>
+  </section>
+</div>
+
+<style is:global>
+  .probe-methodology {
+    display: flex;
+    flex-direction: column;
+    gap: 1.45rem;
+  }
+
+  .probe-method-card,
+  .probe-method-transparency {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    padding: 0.95rem 1.05rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-method-card h2,
+  .probe-method-transparency h2 {
+    margin: 0 0 0.45rem;
+    font-size: 1.08rem;
+  }
+
+  .probe-method-card p,
+  .probe-method-transparency p {
+    margin: 0.35rem 0;
+  }
+
+  .probe-pipeline-flow {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.35rem;
+    background: var(--sl-color-bg);
+    overflow-x: auto;
+  }
+
+  .probe-method-estados {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .probe-method-estados h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .probe-method-estados h3 {
+    margin: 0.45rem 0 0;
+    font-size: 1rem;
+  }
+
+  .probe-method-warning {
+    border: 1px solid var(--sl-color-gray-5);
+    border-left: 4px solid var(--sl-color-orange, #d97706);
+    border-radius: 0.35rem;
+    padding: 0.75rem 0.95rem;
+    background: var(--sl-color-bg-nav);
+    font-size: 0.92rem;
+  }
+
+  .probe-num-cell {
+    font-family: var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .probe-method-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 0.9rem;
+  }
+</style>

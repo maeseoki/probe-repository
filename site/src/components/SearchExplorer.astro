@@ -1,0 +1,1294 @@
+---
+import { PRIORITY_SEARCH_QUERIES, VEHICLE_SYSTEMS } from '../config/site-config';
+import { UI_STRINGS } from '../config/ui-strings';
+
+interface Props {
+  profile?: string;
+  includeCorpusManuals?: boolean;
+}
+
+const { profile = 'public', includeCorpusManuals = false } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL ?? '/';
+const verificationLabelsJson = JSON.stringify(
+  Object.fromEntries(
+    Object.entries(UI_STRINGS.es.verification).map(([k, v]) => [k, v.label]),
+  ),
+);
+const systemLabelsJson = JSON.stringify(
+  VEHICLE_SYSTEMS.map((s) => ({ slug: s.slug, title: s.title, domains: s.technicalDomains })),
+);
+---
+
+<div
+  class="probe-search-explorer not-content"
+  data-pagefind-ignore
+  data-base-url={baseUrl}
+  data-profile={profile}
+  data-include-corpus={includeCorpusManuals ? 'true' : 'false'}
+  data-verification-labels={verificationLabelsJson}
+  data-systems={systemLabelsJson}
+>
+  <form class="probe-search-form" id="probe-search-form" role="search" aria-label="Buscador técnico de Probe Archive">
+    <div class="probe-search-bar">
+      <label class="probe-sr-only" for="probe-search-input">Consulta técnica</label>
+      <input
+        id="probe-search-input"
+        name="q"
+        type="search"
+        autocomplete="off"
+        placeholder="Código DTC (16, 09, 67), pin PCM (2P, 1F), par de apriete, EGR, ECTF, 14A067..."
+      />
+      <button type="submit" id="probe-search-submit">Buscar</button>
+      <button type="button" id="probe-search-reset" class="probe-btn-secondary">Limpiar</button>
+    </div>
+
+    <div class="probe-priority-bar" aria-label="Consultas rápidas prioritarias">
+      <span class="probe-priority-label">Consultas prioritarias:</span>
+      {PRIORITY_SEARCH_QUERIES.map((pq) => (
+        <button
+          type="button"
+          class="probe-preset-btn"
+          data-preset-query={pq.query}
+          title={pq.note}
+        >
+          {pq.label}
+        </button>
+      ))}
+    </div>
+
+    <fieldset class="probe-filters-grid">
+      <legend class="probe-sr-only">Filtros de búsqueda</legend>
+
+      <label class="probe-filter-field">
+        <span>Manual / fuente</span>
+        <select id="probe-filter-fuente" name="fuente">
+          <option value="">Todas las fuentes</option>
+          <option value="ford-training-es">Ford Capacitación 24V (ed. 09/92 · MY 1993)</option>
+          <option value="ford-workshop-es">Manual de Taller Ford (12/93)</option>
+          <option value="haynes">Haynes Probe / MX-6 / 626</option>
+          <option value="curated">Síntesis curada / proyectos</option>
+        </select>
+      </label>
+
+      <label class="probe-filter-field">
+        <span>Sistema</span>
+        <select id="probe-filter-sistema" name="sistema">
+          <option value="">Todos los sistemas</option>
+          {VEHICLE_SYSTEMS.map((sys) => (
+            <option value={sys.slug}>{sys.title}</option>
+          ))}
+        </select>
+      </label>
+
+      <label class="probe-filter-field">
+        <span>Año / generación</span>
+        <select id="probe-filter-anio" name="anio">
+          <option value="">Todos los años</option>
+          <option value="2G (1993-1997)">2G (1993–1997)</option>
+          <option value="1993">1993</option>
+          <option value="1994">1994</option>
+          <option value="1995">1995</option>
+          <option value="1996">1996</option>
+          <option value="1997">1997</option>
+          <option value="1998-2001">1998–2001 (Mazda 626)</option>
+          <option value="1G (1988-1992)">1G (1988–1992)</option>
+        </select>
+      </label>
+
+      <label class="probe-filter-field">
+        <span>Motor</span>
+        <select id="probe-filter-motor" name="motor">
+          <option value="">Todos los motores</option>
+          <option value="KL-DE 2.5L V6">2.5L V6 KL-DE</option>
+          <option value="FS-DE 2.0L I4">2.0L I4 FS-DE</option>
+          <option value="KL-ZE 2.5L V6">2.5L V6 KL-ZE</option>
+          <option value="F2 2.2L I4">2.2L I4 F2 (1G)</option>
+          <option value="F2T 2.2L Turbo I4">2.2L Turbo F2T (1G)</option>
+          <option value="3.0L Vulcan V6">3.0L Vulcan V6 (1G)</option>
+        </select>
+      </label>
+
+      <label class="probe-filter-field">
+        <span>Idioma</span>
+        <select id="probe-filter-idioma" name="idioma">
+          <option value="">Todos</option>
+          <option value="es">Español (es)</option>
+          <option value="en">Inglés (en)</option>
+        </select>
+      </label>
+
+      <label class="probe-filter-field">
+        <span>Tipo de contenido</span>
+        <select id="probe-filter-tipo" name="tipo">
+          <option value="">Todos los tipos</option>
+          <option value="Sección de manual">Sección de manual</option>
+          <option value="Registro técnico">Registro técnico</option>
+          <option value="Conocimiento">Conocimiento</option>
+          <option value="Proyecto">Proyecto</option>
+          <option value="Tabla">Tabla</option>
+          <option value="Figura">Figura</option>
+        </select>
+      </label>
+
+      <label class="probe-unknown-toggle">
+        <input type="checkbox" id="probe-filter-unknown" name="unknown" checked />
+        <span>Incluir documentación con aplicabilidad sin especificar (<code>unknown</code>)</span>
+      </label>
+    </fieldset>
+  </form>
+
+  <div class="probe-search-status" id="probe-search-status" role="status" aria-live="polite">
+    Introduce un término de búsqueda, pulsa una consulta prioritaria o selecciona un filtro para consultar el catálogo estructurado y el índice estático.
+  </div>
+
+  <div class="probe-search-notice" id="probe-pagefind-notice" hidden></div>
+
+  <div class="probe-search-results" id="probe-search-results"></div>
+</div>
+
+<script>
+  interface CatalogRecordLike {
+    id?: string;
+    recordId?: string;
+    chunkId?: string;
+    sourceId?: string;
+    sourceIds?: string[];
+    title?: string;
+    sectionTitle?: string;
+    componentName?: string;
+    codeOrIdentifier?: string;
+    pinOrTerminal?: string;
+    locationText?: string;
+    system?: string;
+    domain?: string;
+    kind?: string;
+    type?: string;
+    contentType?: string;
+    language?: string;
+    webUrl?: string;
+    url?: string;
+    htmlUrl?: string;
+    markdownUrl?: string;
+    summary?: string;
+    excerpt?: string;
+    hierarchy?: string[];
+    tags?: string[];
+    keywords?: string[];
+    verificationStatus?: string;
+    reviewStatus?: string;
+    extractionStatus?: string;
+    variantScope?: string;
+    hasFigures?: boolean;
+    figureCount?: number;
+    hasTables?: boolean;
+    tableCount?: number;
+    physicalPages?: { start: number; end: number };
+    printedPages?: { start: string; end: string; confidence?: string } | string | string[];
+    physicalPage?: number;
+    printedPage?: string;
+    years?: { from: number; to: number } | string;
+    generation?: string;
+    engines?: string[];
+    markets?: string[];
+    unknownApplicability?: boolean;
+    applicability?: {
+      make?: string;
+      model?: string;
+      generation?: string;
+      years?: { from: number; to: number } | string;
+      engines?: string[];
+      transmissions?: string[];
+      markets?: string[];
+    };
+    provenance?: Array<{
+      sourceId?: string;
+      physicalPages?: { start: number; end: number };
+      printedPages?: { start: string; end: string } | string;
+    }>;
+    values?: Array<{ label?: string; value?: string; unit?: string; sourceId?: string }>;
+  }
+
+  interface NormalizedItem {
+    id: string;
+    title: string;
+    url: string;
+    markdownUrl: string;
+    contentType: 'Sección de manual' | 'Registro técnico' | 'Conocimiento' | 'Proyecto' | 'Tabla' | 'Figura';
+    sourceIds: string[];
+    primarySource: string;
+    domain: string;
+    systemKey: string;
+    systemLabel: string;
+    sectionLabel: string;
+    pagesLabel: string;
+    yearsFrom: number | null;
+    yearsTo: number | null;
+    generation: string;
+    engines: string[];
+    language: string;
+    unknownApplicability: boolean;
+    yearsUnknown: boolean;
+    enginesUnknown: boolean;
+    sourceUnknown: boolean;
+    applicabilityText: string;
+    verificationStatus: string;
+    excerpt: string;
+    searchBlob: string;
+    isTechRecord: boolean;
+    hasFigures: boolean;
+    hasTables: boolean;
+  }
+
+  interface DisplayResult {
+    id: string;
+    title: string;
+    url: string;
+    markdownUrl: string;
+    contentType: string;
+    primarySource: string;
+    sectionLabel: string;
+    pagesLabel: string;
+    excerptHtml: string;
+    applicabilityText: string;
+    unknownApplicability: boolean;
+    verificationStatus: string;
+    score: number;
+  }
+
+  interface PagefindSearchResultData {
+    url: string;
+    content?: string;
+    excerpt?: string;
+    meta?: Record<string, string>;
+    filters?: Record<string, string[]>;
+  }
+
+  interface PagefindModule {
+    init?: () => Promise<void>;
+    filters?: () => Promise<Record<string, Record<string, number>>>;
+    search: (
+      term: string | null,
+      options?: { filters?: Record<string, unknown> },
+    ) => Promise<{
+      results: Array<{
+        id: string;
+        score?: number;
+        data: () => Promise<PagefindSearchResultData>;
+      }>;
+    }>;
+  }
+
+  const root = document.querySelector<HTMLElement>('.probe-search-explorer');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('#probe-search-form');
+    const inputEl = root.querySelector<HTMLInputElement>('#probe-search-input');
+    const resetBtn = root.querySelector<HTMLButtonElement>('#probe-search-reset');
+    const fuenteEl = root.querySelector<HTMLSelectElement>('#probe-filter-fuente');
+    const sistemaEl = root.querySelector<HTMLSelectElement>('#probe-filter-sistema');
+    const anioEl = root.querySelector<HTMLSelectElement>('#probe-filter-anio');
+    const motorEl = root.querySelector<HTMLSelectElement>('#probe-filter-motor');
+    const idiomaEl = root.querySelector<HTMLSelectElement>('#probe-filter-idioma');
+    const tipoEl = root.querySelector<HTMLSelectElement>('#probe-filter-tipo');
+    const unknownEl = root.querySelector<HTMLInputElement>('#probe-filter-unknown');
+    const statusEl = root.querySelector<HTMLElement>('#probe-search-status');
+    const noticeEl = root.querySelector<HTMLElement>('#probe-pagefind-notice');
+    const resultsEl = root.querySelector<HTMLElement>('#probe-search-results');
+
+    const baseUrl = (root.dataset.baseUrl || '/').replace(/\/?$/, '/');
+    const verificationLabels: Record<string, string> = JSON.parse(
+      root.dataset.verificationLabels || '{}',
+    );
+    const systemsMeta: Array<{ slug: string; title: string; domains: string[] }> = JSON.parse(
+      root.dataset.systems || '[]',
+    );
+
+    const domainToSystem: Record<string, string> = {
+      obd1_dtc: 'diagnostics',
+      diagnostic_connector: 'diagnostics',
+      ecu_terminal: 'electrical',
+      relay_fuse: 'electrical',
+      cooling_system: 'cooling',
+      tightening_torque: 'engine',
+      fluid_capacity: 'engine',
+      mechanical_tolerance: 'engine',
+      sensor_actuator: 'diagnostics',
+      component_ref: 'body',
+    };
+
+    const normalizeText = (value: string): string =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+    const escapeHtml = (value: string): string =>
+      value
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+
+    const sanitizeMarkedExcerpt = (rawHtml: string): string =>
+      escapeHtml(rawHtml)
+        .replaceAll('&lt;mark&gt;', '<mark>')
+        .replaceAll('&lt;/mark&gt;', '</mark>');
+
+    const normalizeUrlPath = (rawUrl: string): string => {
+      if (!rawUrl) return '';
+      try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        const cleanPath = parsed.pathname.replace(/\/+$/, '') || '/';
+        return `${cleanPath}${parsed.hash}`;
+      } catch {
+        return rawUrl;
+      }
+    };
+
+    const detectSystemKey = (raw: CatalogRecordLike): string => {
+      const dom = raw.domain ?? '';
+      const combined = normalizeText(
+        [raw.system ?? '', dom, raw.title ?? '', ...(raw.hierarchy ?? []), ...(raw.tags ?? [])].join(' '),
+      );
+      for (const sys of systemsMeta) {
+        if (dom === sys.slug) return sys.slug;
+      }
+      if (dom === 'sensor_actuator') {
+        if (/soplador|blower|hvac|calefacc|a\/c/.test(combined)) return 'hvac';
+        if (/egr|evap|combustible|fuel|fpr/.test(combined)) return 'fuel';
+        if (/distribuidor|encendido|firing|ignition|bujia/.test(combined)) return 'ignition';
+        if (/elevaluna|window|srs|airbag/.test(combined)) return 'body';
+        return 'diagnostics';
+      }
+      if (dom === 'component_ref') {
+        if (/freno|brake/.test(combined)) return 'brakes';
+        if (/motor|utillaje|engine|culata|ciguenal|fl 822/.test(combined)) return 'engine';
+        if (/srs|carroceria/.test(combined)) return 'body';
+      }
+      if (dom === 'fluid_capacity') {
+        if (/freno|brake|dot/.test(combined)) return 'brakes';
+        if (/transmision|mercon|caja|cambio/.test(combined)) return 'transmission';
+        if (/direccion|steering|atf/.test(combined)) return 'steering';
+        if (/refriger|coolant/.test(combined)) return 'cooling';
+      }
+      if (dom === 'tightening_torque') {
+        if (/rueda|wheel|suspension/.test(combined)) return 'suspension';
+        if (/transmision|embrague|clutch/.test(combined)) return 'transmission';
+      }
+      if (dom && domainToSystem[dom]) {
+        return domainToSystem[dom]!;
+      }
+      if (/grupo 03|03-03|refriger|ventilador|ect|coolant/.test(combined)) return 'cooling';
+      if (/grupo 18|14a067|14a068|fusible|rele|esquema|electric/.test(combined)) return 'electrical';
+      if (/obd|dlc|star|diagnost|pcm|ecu/.test(combined)) return 'diagnostics';
+      if (/freno|brake/.test(combined)) return 'brakes';
+      if (/encendido|distribuidor|ignition/.test(combined)) return 'ignition';
+      if (/combustible|egr|emision|fuel/.test(combined)) return 'fuel';
+      if (/transmision|embrague|caja|clutch/.test(combined)) return 'transmission';
+      if (/suspension|rueda|neumatic/.test(combined)) return 'suspension';
+      if (/direccion|steering/.test(combined)) return 'steering';
+      if (/climatiz|hvac|calefac|soplador/.test(combined)) return 'hvac';
+      if (/carroceria|body|puerta|vin/.test(combined)) return 'body';
+      if (/motor|kl-de|fs-de|culata|distribucion|par de apriete/.test(combined)) return 'engine';
+      return dom || 'general';
+    };
+
+    const normalizeContentType = (raw: CatalogRecordLike): NormalizedItem['contentType'] => {
+      const k = normalizeText(String(raw.contentType ?? raw.type ?? raw.kind ?? ''));
+      if (k === 'tabla' || k === 'table' || raw.id?.startsWith('tbl:')) return 'Tabla';
+      if (k === 'figura' || k === 'figure' || raw.id?.startsWith('fig:')) return 'Figura';
+      if (k.includes('registro') || k.includes('technical') || raw.recordId || raw.id?.startsWith('tech:')) {
+        return 'Registro técnico';
+      }
+      if (k.includes('proyecto') || k.includes('project') || raw.id?.startsWith('proj:')) {
+        return 'Proyecto';
+      }
+      if (k.includes('conocimiento') || k.includes('knowledge') || raw.id?.startsWith('kb:')) {
+        return 'Conocimiento';
+      }
+      return 'Sección de manual';
+    };
+
+    const formatPagesInfo = (raw: CatalogRecordLike): string => {
+      const parts: string[] = [];
+      const firstProv = raw.provenance?.[0];
+      const phys = raw.physicalPages ?? firstProv?.physicalPages;
+      if (phys) {
+        parts.push(phys.start === phys.end ? `PDF ${phys.start}` : `PDF ${phys.start}–${phys.end}`);
+      } else if (typeof raw.physicalPage === 'number') {
+        parts.push(`PDF ${raw.physicalPage}`);
+      }
+      const pr = raw.printedPages ?? firstProv?.printedPages;
+      if (typeof pr === 'string') {
+        if (pr !== 'unknown') parts.push(`Impresa ${pr}`);
+      } else if (Array.isArray(pr) && pr.length > 0) {
+        parts.push(`Impresa ${pr.join(', ')}`);
+      } else if (pr && typeof pr === 'object' && 'start' in pr) {
+        parts.push(pr.start === pr.end ? `Impresa ${pr.start}` : `Impresa ${pr.start}–${pr.end}`);
+      } else if (raw.printedPage && raw.printedPage !== 'unknown') {
+        parts.push(`Impresa ${raw.printedPage}`);
+      }
+      return parts.join(' · ');
+    };
+
+    const normalizeCatalogEntry = (raw: CatalogRecordLike): NormalizedItem => {
+      const contentType = normalizeContentType(raw);
+      const isTechRecord = contentType === 'Registro técnico';
+      const id = raw.recordId ?? raw.id ?? raw.chunkId ?? raw.url ?? raw.webUrl ?? Math.random().toString(36);
+      const url =
+        raw.webUrl ??
+        raw.url ??
+        raw.htmlUrl ??
+        (isTechRecord && raw.domain ? `/technical-index/${raw.domain}/#${id}` : '/');
+      const markdownUrl =
+        raw.markdownUrl ??
+        (isTechRecord && raw.domain ? `/index/technical/${raw.domain}.jsonl` : '');
+
+      const sourceSet = new Set<string>();
+      if (raw.sourceId) sourceSet.add(raw.sourceId);
+      if (Array.isArray(raw.sourceIds)) {
+        for (const s of raw.sourceIds) if (s) sourceSet.add(s);
+      }
+      if (Array.isArray(raw.provenance)) {
+        for (const p of raw.provenance) if (p.sourceId) sourceSet.add(p.sourceId);
+      }
+      if (sourceSet.size === 0) sourceSet.add('curated');
+      const sourceIds = [...sourceSet];
+      const primarySource = raw.sourceId ?? sourceIds[0] ?? 'curated';
+      const sourceUnknown = primarySource === 'unknown';
+
+      const app = raw.applicability;
+      const yearsRaw = raw.years ?? app?.years ?? 'unknown';
+      let yearsFrom: number | null = null;
+      let yearsTo: number | null = null;
+      let yearsUnknown = false;
+      if (typeof yearsRaw === 'object' && yearsRaw !== null && 'from' in yearsRaw && 'to' in yearsRaw) {
+        yearsFrom = Number(yearsRaw.from);
+        yearsTo = Number(yearsRaw.to);
+      } else if (typeof yearsRaw === 'string' && /\d{4}/.test(yearsRaw)) {
+        const matches = yearsRaw.match(/\d{4}/g);
+        if (matches && matches.length > 0) {
+          yearsFrom = Number(matches[0]);
+          yearsTo = Number(matches[matches.length - 1]);
+        } else {
+          yearsUnknown = true;
+        }
+      } else {
+        yearsUnknown = true;
+      }
+
+      const generation = raw.generation ?? app?.generation ?? 'unknown';
+      const enginesRaw = raw.engines ?? app?.engines ?? ['unknown'];
+      const engines = enginesRaw.length > 0 ? enginesRaw : ['unknown'];
+      const enginesUnknown = engines.every((e) => e === 'unknown');
+      const markets = raw.markets ?? app?.markets ?? ['unknown'];
+
+      const unknownApplicability =
+        Boolean(raw.unknownApplicability) ||
+        yearsUnknown ||
+        enginesUnknown ||
+        generation === 'unknown' ||
+        markets.includes('unknown');
+
+      const yearsText = yearsFrom && yearsTo ? (yearsFrom === yearsTo ? `${yearsFrom}` : `${yearsFrom}–${yearsTo}`) : 'Años sin especificar';
+      const enginesText = enginesUnknown ? 'Motores sin especificar' : engines.join(', ');
+      const marketsText = markets.every((m) => m === 'unknown') ? 'Mercado sin especificar' : markets.join(', ');
+      const applicabilityText = `${app?.make && app.make !== 'unknown' ? app.make : 'Ford/Mazda'} ${app?.model && app.model !== 'unknown' ? app.model : ''} · ${yearsText} · ${enginesText} · ${marketsText}`.replace(/\s+/g, ' ').trim();
+
+      const systemKey = detectSystemKey(raw);
+      const sysMeta = systemsMeta.find((s) => s.slug === systemKey);
+      const systemLabel = sysMeta?.title ?? raw.system ?? raw.domain ?? 'General';
+      const sectionLabel =
+        raw.sectionTitle ??
+        (raw.hierarchy && raw.hierarchy.length > 0 ? raw.hierarchy.join(' › ') : undefined) ??
+        raw.componentName ??
+        systemLabel;
+
+      const valuesText = (raw.values ?? [])
+        .map((v) => `${v.label ?? ''} ${v.value ?? ''} ${v.unit ?? ''}`)
+        .join(' ');
+      const excerpt = raw.summary ?? raw.excerpt ?? raw.componentName ?? '';
+      const searchBlob = normalizeText(
+        [
+          id,
+          raw.title ?? '',
+          raw.codeOrIdentifier ?? '',
+          raw.componentName ?? '',
+          raw.pinOrTerminal ?? '',
+          raw.locationText ?? '',
+          raw.system ?? '',
+          raw.domain ?? '',
+          sectionLabel,
+          excerpt,
+          valuesText,
+          ...(raw.tags ?? []),
+          ...(raw.keywords ?? []),
+          ...sourceIds,
+        ].join(' '),
+      );
+
+      return {
+        id,
+        title: raw.title ?? raw.componentName ?? id,
+        url,
+        markdownUrl,
+        contentType,
+        sourceIds,
+        primarySource,
+        domain: raw.domain ?? '',
+        systemKey,
+        systemLabel,
+        sectionLabel,
+        pagesLabel: formatPagesInfo(raw),
+        yearsFrom,
+        yearsTo,
+        generation,
+        engines,
+        language: raw.language ?? 'es',
+        unknownApplicability,
+        yearsUnknown,
+        enginesUnknown,
+        sourceUnknown,
+        applicabilityText,
+        verificationStatus: raw.verificationStatus ?? raw.reviewStatus ?? 'unverified',
+        excerpt,
+        searchBlob,
+        isTechRecord,
+        hasFigures: Boolean(raw.hasFigures || (raw.figureCount ?? 0) > 0),
+        hasTables: Boolean(raw.hasTables || (raw.tableCount ?? 0) > 0),
+      };
+    };
+
+    const parseCatalogPayload = (payload: unknown): NormalizedItem[] => {
+      if (Array.isArray(payload)) {
+        return payload.map((item) => normalizeCatalogEntry(item as CatalogRecordLike));
+      }
+      if (payload && typeof payload === 'object') {
+        const obj = payload as Record<string, unknown>;
+        const buckets: CatalogRecordLike[] = [];
+        for (const key of ['items', 'entries', 'results', 'technicalRecords', 'records', 'sections', 'manuals', 'documents', 'tables', 'figures']) {
+          const val = obj[key];
+          if (Array.isArray(val)) {
+            for (const entry of val) {
+              if (entry && typeof entry === 'object') {
+                buckets.push(entry as CatalogRecordLike);
+              }
+            }
+          }
+        }
+        return buckets.map(normalizeCatalogEntry);
+      }
+      return [];
+    };
+
+    let catalogPromise: Promise<NormalizedItem[]> | null = null;
+    let catalogItems: NormalizedItem[] = [];
+    let catalogByUrl = new Map<string, NormalizedItem>();
+
+    const loadCatalog = async (): Promise<NormalizedItem[]> => {
+      if (catalogPromise) return catalogPromise;
+      catalogPromise = fetch(`${baseUrl}index/search-catalog.json`)
+        .then(async (res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data: unknown = await res.json();
+          catalogItems = parseCatalogPayload(data);
+          catalogByUrl = new Map<string, NormalizedItem>();
+          for (const item of catalogItems) {
+            const norm = normalizeUrlPath(item.url);
+            if (norm && !catalogByUrl.has(norm)) {
+              catalogByUrl.set(norm, item);
+            }
+          }
+          return catalogItems;
+        })
+        .catch(() => {
+          catalogItems = [];
+          return [];
+        });
+      return catalogPromise;
+    };
+
+    let pagefindPromise: Promise<PagefindModule | null> | null = null;
+    let pagefindUnavailableReason = '';
+
+    const loadPagefind = async (): Promise<PagefindModule | null> => {
+      if (pagefindPromise) return pagefindPromise;
+      const pagefindUrl = `${baseUrl}pagefind/pagefind.js`;
+      pagefindPromise = import(/* @vite-ignore */ pagefindUrl)
+        .then(async (mod: PagefindModule) => {
+          if (typeof mod.init === 'function') {
+            await mod.init();
+          }
+          pagefindUnavailableReason = '';
+          return mod;
+        })
+        .catch(() => {
+          pagefindUnavailableReason =
+            'El índice de texto completo Pagefind no está disponible actualmente (en desarrollo local requiere compilar antes el sitio con `pnpm site:build:private`). Mostrando coincidencias del catálogo técnico estructurado (`/index/search-catalog.json`).';
+          return null;
+        });
+      return pagefindPromise;
+    };
+
+    const getFilterState = () => ({
+      q: inputEl?.value.trim() ?? '',
+      fuente: fuenteEl?.value ?? '',
+      sistema: sistemaEl?.value ?? '',
+      anio: anioEl?.value ?? '',
+      motor: motorEl?.value ?? '',
+      idioma: idiomaEl?.value ?? '',
+      tipo: tipoEl?.value ?? '',
+      unknown: unknownEl ? unknownEl.checked : true,
+    });
+
+    const syncUrl = () => {
+      const state = getFilterState();
+      const params = new URLSearchParams();
+      if (state.q) params.set('q', state.q);
+      if (state.fuente) params.set('fuente', state.fuente);
+      if (state.sistema) params.set('sistema', state.sistema);
+      if (state.anio) params.set('anio', state.anio);
+      if (state.motor) params.set('motor', state.motor);
+      if (state.idioma) params.set('idioma', state.idioma);
+      if (state.tipo) params.set('tipo', state.tipo);
+      if (!state.unknown) params.set('unknown', '0');
+      const qs = params.toString();
+      const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history.replaceState(null, '', target);
+    };
+
+    const readUrlIntoControls = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (inputEl) inputEl.value = params.get('q') ?? '';
+      if (fuenteEl) fuenteEl.value = params.get('fuente') ?? '';
+      if (sistemaEl) sistemaEl.value = params.get('sistema') ?? '';
+      if (anioEl) anioEl.value = params.get('anio') ?? '';
+      if (motorEl) motorEl.value = params.get('motor') ?? '';
+      if (idiomaEl) idiomaEl.value = params.get('idioma') ?? '';
+      if (tipoEl) tipoEl.value = params.get('tipo') ?? '';
+      if (unknownEl) unknownEl.checked = params.get('unknown') !== '0';
+    };
+
+    const matchesYearFilter = (item: NormalizedItem, anio: string, includeUnknown: boolean): boolean => {
+      if (!anio) return true;
+      if (item.yearsUnknown && item.generation === 'unknown') return includeUnknown;
+      if (anio === '2G (1993-1997)') {
+        if (item.generation === '2G (1993-1997)') return true;
+        if (item.yearsFrom && item.yearsTo) return item.yearsFrom <= 1997 && item.yearsTo >= 1993;
+        return item.yearsUnknown ? includeUnknown : false;
+      }
+      if (anio === '1G (1988-1992)') {
+        if (item.generation === '1G (1988-1992)') return true;
+        if (item.yearsFrom && item.yearsTo) return item.yearsFrom <= 1992 && item.yearsTo >= 1988;
+        return item.yearsUnknown ? includeUnknown : false;
+      }
+      if (anio === '1998-2001') {
+        if (item.yearsFrom && item.yearsTo) return item.yearsTo >= 1998;
+        return item.yearsUnknown ? includeUnknown : false;
+      }
+      const targetYear = Number(anio);
+      if (Number.isFinite(targetYear)) {
+        if (item.yearsUnknown) return includeUnknown;
+        if (item.yearsFrom && item.yearsTo) {
+          return targetYear >= item.yearsFrom && targetYear <= item.yearsTo;
+        }
+      }
+      return includeUnknown;
+    };
+
+    const matchesFilters = (item: NormalizedItem, state: ReturnType<typeof getFilterState>): boolean => {
+      if (state.fuente) {
+        if (state.fuente === 'curated') {
+          const isCurated =
+            item.primarySource === 'curated' ||
+            item.contentType === 'Conocimiento' ||
+            item.contentType === 'Proyecto';
+          if (!isCurated) return false;
+        } else {
+          const hasSource = item.sourceIds.includes(state.fuente);
+          if (!hasSource && !(state.unknown && item.sourceUnknown)) return false;
+        }
+      }
+      if (state.sistema) {
+        const sysMeta = systemsMeta.find((s) => s.slug === state.sistema);
+        const domainMatch = sysMeta
+          ? sysMeta.domains.includes(item.domain) || sysMeta.domains.includes(item.systemKey)
+          : false;
+        if (item.systemKey !== state.sistema && !domainMatch) return false;
+      }
+      if (!matchesYearFilter(item, state.anio, state.unknown)) return false;
+      if (state.motor) {
+        if (item.enginesUnknown) {
+          if (!state.unknown) return false;
+        } else if (!item.engines.includes(state.motor)) {
+          return false;
+        }
+      }
+      if (state.idioma && item.language !== state.idioma) return false;
+      if (state.tipo) {
+        if (state.tipo === 'Tabla') {
+          if (item.contentType !== 'Tabla' && !item.hasTables) return false;
+        } else if (state.tipo === 'Figura') {
+          if (item.contentType !== 'Figura' && !item.hasFigures) return false;
+        } else if (item.contentType !== state.tipo) {
+          return false;
+        }
+      }
+      return true;
+    };
+
+    const highlightTerms = (text: string, tokens: string[]): string => {
+      const safe = escapeHtml(text);
+      if (tokens.length === 0) return safe;
+      const escapedTokens = tokens
+        .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .filter((t) => t.length >= 2);
+      if (escapedTokens.length === 0) return safe;
+      const re = new RegExp(`(${escapedTokens.join('|')})`, 'gi');
+      return safe.replace(re, '<mark>$1</mark>');
+    };
+
+    const STOPWORDS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'y', 'o', 'en', 'a', 'con', 'por', 'para', 'un', 'una']);
+
+    const extractSigTokens = (tokens: string[]): string[] => {
+      const filtered = tokens.filter((t) => !STOPWORDS.has(t) && t.length >= 2);
+      return filtered.length > 0 ? filtered : tokens;
+    };
+
+    const scoreCatalogMatch = (item: NormalizedItem, tokens: string[], sigTokens: string[], phraseNorm: string): number => {
+      if (sigTokens.length === 0) return item.isTechRecord ? 10 : 5;
+      const titleNorm = normalizeText(item.title);
+      const idNorm = normalizeText(item.id);
+      let hits = 0;
+      let titleHits = 0;
+      let score = item.isTechRecord ? 16 : 12;
+      for (const tok of sigTokens) {
+        if (item.searchBlob.includes(tok)) {
+          hits += 1;
+          if (titleNorm.includes(tok)) {
+            titleHits += 1;
+            score += 22;
+          }
+          if (idNorm.includes(tok)) score += 14;
+          score += 10;
+        }
+      }
+      if (hits === 0) return 0;
+      if (hits === sigTokens.length) score += 90;
+      if (titleHits === sigTokens.length) score += 45;
+      if (phraseNorm.length >= 4 && item.searchBlob.includes(phraseNorm)) score += 35;
+      return score;
+    };
+
+    const renderResults = (items: DisplayResult[], tokens: string[], state: ReturnType<typeof getFilterState>) => {
+      if (!resultsEl || !statusEl || !noticeEl) return;
+
+      if (pagefindUnavailableReason) {
+        noticeEl.hidden = false;
+        noticeEl.textContent = pagefindUnavailableReason;
+      } else {
+        noticeEl.hidden = true;
+        noticeEl.textContent = '';
+      }
+
+      if (items.length === 0) {
+        statusEl.textContent = state.q
+          ? `0 resultados para «${state.q}» con los filtros actuales.`
+          : '0 resultados con los filtros seleccionados.';
+        resultsEl.innerHTML =
+          '<p class="probe-empty-results">No se encontraron coincidencias. Prueba a ampliar el filtro de año/motor, activar la casilla de aplicabilidad sin especificar o usar una consulta más general.</p>';
+        return;
+      }
+
+      statusEl.textContent = `Mostrando ${items.length} resultado(s)${state.q ? ` para «${state.q}»` : ''}.`;
+      resultsEl.innerHTML = items
+        .map((res) => {
+          const verLabel = verificationLabels[res.verificationStatus] ?? res.verificationStatus;
+          const verTone =
+            res.verificationStatus === 'disputed' || res.verificationStatus === 'unresolved_illegible'
+              ? 'danger'
+              : res.verificationStatus === 'multi_agent_cross_checked' || res.verificationStatus === 'agent_reviewed'
+                ? 'info'
+                : res.verificationStatus === 'human_verified'
+                  ? 'success'
+                  : 'neutral';
+          return `
+            <article class="probe-result-card">
+              <div class="probe-result-meta-top">
+                <span class="probe-badge probe-badge--type">${escapeHtml(res.contentType)}</span>
+                <span class="probe-badge">Fuente: <code>${escapeHtml(res.primarySource)}</code></span>
+                ${res.pagesLabel ? `<span class="probe-badge">${escapeHtml(res.pagesLabel)}</span>` : ''}
+                <span class="probe-badge probe-badge--${verTone}">${escapeHtml(verLabel)}</span>
+                ${res.unknownApplicability ? '<span class="probe-badge probe-badge--warning">Aplicabilidad sin especificar</span>' : ''}
+              </div>
+              <h3><a href="${escapeHtml(res.url)}">${highlightTerms(res.title, tokens)}</a></h3>
+              ${res.sectionLabel ? `<p class="probe-result-section">Sección / componente: ${escapeHtml(res.sectionLabel)}</p>` : ''}
+              ${res.excerptHtml ? `<p class="probe-result-excerpt">${res.excerptHtml}</p>` : ''}
+              <p class="probe-result-applicability"><strong>Aplicabilidad:</strong> ${escapeHtml(res.applicabilityText)}</p>
+              <div class="probe-result-links">
+                <a href="${escapeHtml(res.url)}">Abrir vista HTML</a>
+                ${res.markdownUrl ? `<a href="${escapeHtml(res.markdownUrl)}">Ver Markdown / JSONL</a>` : ''}
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    };
+
+    let searchSeq = 0;
+
+    const runSearch = async () => {
+      const seq = ++searchSeq;
+      const state = getFilterState();
+      syncUrl();
+
+      const hasAnyCriteria =
+        Boolean(state.q) ||
+        Boolean(state.fuente) ||
+        Boolean(state.sistema) ||
+        Boolean(state.anio) ||
+        Boolean(state.motor) ||
+        Boolean(state.idioma) ||
+        Boolean(state.tipo);
+
+      if (!hasAnyCriteria) {
+        if (statusEl) {
+          statusEl.textContent =
+            'Introduce un término de búsqueda, pulsa una consulta prioritaria o selecciona un filtro.';
+        }
+        if (resultsEl) resultsEl.innerHTML = '';
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = 'Buscando en catálogo técnico e índice estático...';
+
+      const phraseNorm = normalizeText(state.q).trim();
+      const tokens = phraseNorm
+        .split(/\s+/)
+        .map((t) => t.trim())
+        .filter((t) => t.length > 0);
+      const sigTokens = extractSigTokens(tokens);
+
+      const shouldQueryPagefind =
+        Boolean(state.q) || state.tipo === 'Tabla' || state.tipo === 'Figura';
+
+      const [catalog, pf] = await Promise.all([
+        loadCatalog(),
+        shouldQueryPagefind ? loadPagefind() : Promise.resolve(null),
+      ]);
+
+      if (seq !== searchSeq) return;
+
+      const byKey = new Map<string, DisplayResult>();
+
+      for (const item of catalog) {
+        if (!matchesFilters(item, state)) continue;
+        const score = scoreCatalogMatch(item, tokens, sigTokens, phraseNorm);
+        if (score <= 0) continue;
+        const dedupeKey = normalizeUrlPath(item.url) || item.id;
+        byKey.set(dedupeKey, {
+          id: item.id,
+          title: item.title,
+          url: item.url,
+          markdownUrl: item.markdownUrl,
+          contentType: item.contentType,
+          primarySource: item.primarySource,
+          sectionLabel: item.sectionLabel,
+          pagesLabel: item.pagesLabel,
+          excerptHtml: item.excerpt ? highlightTerms(item.excerpt, tokens) : '',
+          applicabilityText: item.applicabilityText,
+          unknownApplicability: item.unknownApplicability,
+          verificationStatus: item.verificationStatus,
+          score,
+        });
+      }
+
+      if (pf && shouldQueryPagefind) {
+        try {
+          const availableFilters = typeof pf.filters === 'function' ? await pf.filters() : {};
+          const pfFilters: Record<string, unknown> = {};
+          const addPfFilter = (key: string, val: string, includeUnk: boolean) => {
+            if (!val || !availableFilters || !Object.prototype.hasOwnProperty.call(availableFilters, key)) {
+              return;
+            }
+            pfFilters[key] = includeUnk ? { any: [val, 'unknown'] } : val;
+          };
+          addPfFilter('fuente', state.fuente, state.unknown);
+          addPfFilter('sistema', state.sistema, false);
+          addPfFilter('anio', state.anio, state.unknown);
+          addPfFilter('motor', state.motor, state.unknown);
+          addPfFilter('idioma', state.idioma, false);
+          addPfFilter('tipo', state.tipo, false);
+
+          if (!state.q && Object.keys(pfFilters).length === 0) {
+            // Avoid returning all pages unfiltered when Pagefind filter keys are absent
+          } else {
+            const pfResponse = await pf.search(state.q || null, { filters: pfFilters });
+          if (seq !== searchSeq) return;
+
+          const topPf = pfResponse.results.slice(0, 35);
+          const loaded = await Promise.all(topPf.map((r) => r.data()));
+          if (seq !== searchSeq) return;
+
+          for (let pfIdx = 0; pfIdx < loaded.length; pfIdx++) {
+            const hit = loaded[pfIdx]!;
+            const normUrl = normalizeUrlPath(hit.url);
+            const matchedCatalog = catalogByUrl.get(normUrl);
+            if (matchedCatalog && !matchesFilters(matchedCatalog, state)) {
+              continue;
+            }
+
+            const existing = byKey.get(normUrl);
+            const hitExcerpt = hit.excerpt ? sanitizeMarkedExcerpt(hit.excerpt) : '';
+            const pfBlob = normalizeText(`${hit.meta?.title ?? ''} ${hit.content ?? ''} ${normUrl}`);
+            const pfHits = sigTokens.filter((t) => pfBlob.includes(t)).length;
+            const pfBonus =
+              Math.max(0, 28 - pfIdx) +
+              (sigTokens.length > 0 && pfHits === sigTokens.length ? 85 : pfHits * 8) +
+              (phraseNorm.length >= 4 && pfBlob.includes(phraseNorm) ? 25 : 0);
+            if (existing) {
+              if (hitExcerpt) {
+                existing.excerptHtml = hitExcerpt;
+              }
+              existing.score += pfBonus;
+              continue;
+            }
+
+            const meta = hit.meta ?? {};
+            const urlParts = normUrl.split('/').filter(Boolean);
+            const inferredTipo =
+              meta.tipo ??
+              (urlParts[0] === 'manuals'
+                ? 'Sección de manual'
+                : urlParts[0] === 'projects'
+                  ? 'Proyecto'
+                  : urlParts[0] === 'technical-index'
+                    ? 'Registro técnico'
+                    : 'Conocimiento');
+            const inferredFuente =
+              meta.fuente ?? (urlParts[0] === 'manuals' && urlParts[1] ? urlParts[1] : 'curated');
+            const inferredIdioma =
+              meta.idioma ?? (inferredFuente === 'haynes' ? 'en' : 'es');
+            const metaYears = meta.anio ?? meta.years ?? 'unknown';
+            const metaEngines = meta.motor ?? meta.engines ?? 'unknown';
+            const metaUnknown =
+              meta.unknown === 'true' ||
+              metaYears === 'unknown' ||
+              metaEngines === 'unknown';
+
+            if (!matchedCatalog) {
+              if (state.tipo && inferredTipo !== state.tipo) continue;
+              if (state.idioma && inferredIdioma !== state.idioma) continue;
+              if (state.fuente && inferredFuente !== state.fuente && !(state.unknown && inferredFuente === 'unknown')) {
+                continue;
+              }
+              if (!state.unknown && metaUnknown && (state.anio || state.motor)) continue;
+            }
+
+            byKey.set(normUrl, {
+              id: normUrl,
+              title: matchedCatalog?.title ?? meta.title ?? normUrl,
+              url: normUrl,
+              markdownUrl: matchedCatalog?.markdownUrl ?? meta.markdownUrl ?? '',
+              contentType: matchedCatalog?.contentType ?? inferredTipo,
+              primarySource: matchedCatalog?.primarySource ?? inferredFuente,
+              sectionLabel: matchedCatalog?.sectionLabel ?? meta.sistema ?? '',
+              pagesLabel: matchedCatalog?.pagesLabel ?? meta.pages ?? '',
+              excerptHtml: hitExcerpt || (matchedCatalog?.excerpt ? highlightTerms(matchedCatalog.excerpt, tokens) : ''),
+              applicabilityText:
+                matchedCatalog?.applicabilityText ??
+                `Año: ${metaYears} · Motor: ${metaEngines}`,
+              unknownApplicability: matchedCatalog?.unknownApplicability ?? metaUnknown,
+              verificationStatus: matchedCatalog?.verificationStatus ?? meta.verificationStatus ?? 'unverified',
+              score: 14 + pfBonus,
+            });
+          }
+          }
+        } catch {
+          // Keep structured catalog hits if Pagefind search fails at runtime
+        }
+      }
+
+      const sorted = [...byKey.values()].sort((a, b) => b.score - a.score).slice(0, 80);
+      renderResults(sorted, tokens, state);
+    };
+
+    let debounceTimer: number | undefined;
+    const scheduleSearch = () => {
+      if (debounceTimer) window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        void runSearch();
+      }, 150);
+    };
+
+    form?.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      void runSearch();
+    });
+
+    inputEl?.addEventListener('input', scheduleSearch);
+
+    for (const sel of [fuenteEl, sistemaEl, anioEl, motorEl, idiomaEl, tipoEl, unknownEl]) {
+      sel?.addEventListener('change', () => {
+        void runSearch();
+      });
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-preset-query]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = btn.dataset.presetQuery ?? '';
+        if (inputEl) inputEl.value = q;
+        void runSearch();
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (inputEl) inputEl.value = '';
+      if (fuenteEl) fuenteEl.value = '';
+      if (sistemaEl) sistemaEl.value = '';
+      if (anioEl) anioEl.value = '';
+      if (motorEl) motorEl.value = '';
+      if (idiomaEl) idiomaEl.value = '';
+      if (tipoEl) tipoEl.value = '';
+      if (unknownEl) unknownEl.checked = true;
+      void runSearch();
+    });
+
+    readUrlIntoControls();
+    const initial = getFilterState();
+    if (
+      initial.q ||
+      initial.fuente ||
+      initial.sistema ||
+      initial.anio ||
+      initial.motor ||
+      initial.idioma ||
+      initial.tipo
+    ) {
+      void runSearch();
+    }
+  }
+</script>
+
+<style is:global>
+  .probe-search-explorer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .probe-search-explorer .probe-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .probe-search-form {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    background: var(--sl-color-bg-nav);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .probe-search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .probe-search-bar input[type='search'] {
+    flex: 1 1 18rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.95rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.35rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+
+  .probe-search-bar button {
+    margin: 0;
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 0.35rem;
+    border: 1px solid var(--probe-accent, var(--sl-color-accent));
+    background: var(--probe-accent, var(--sl-color-accent));
+    color: var(--probe-accent-fg, #ffffff);
+    cursor: pointer;
+  }
+
+  .probe-search-bar button.probe-btn-secondary {
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    border-color: var(--sl-color-gray-4);
+  }
+
+  .probe-priority-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .probe-priority-label {
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+    margin-right: 0.2rem;
+  }
+
+  .probe-preset-btn {
+    padding: 0.22rem 0.6rem;
+    font-size: 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    cursor: pointer;
+  }
+
+  .probe-preset-btn:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-text-accent);
+  }
+
+  .probe-filters-grid {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 64rem) {
+    .probe-filters-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .probe-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.82rem;
+  }
+
+  .probe-filter-field span {
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-filter-field select {
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.3rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-size: 0.86rem;
+  }
+
+  .probe-unknown-toggle {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    padding-top: 0.25rem;
+    cursor: pointer;
+  }
+
+  .probe-search-status {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-search-notice {
+    border: 1px solid var(--sl-color-gray-5);
+    border-left: 3px solid var(--sl-color-orange, #d97706);
+    border-radius: 0.35rem;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.86rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .probe-result-card {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    padding: 0.9rem 1rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-result-meta-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .probe-badge--type {
+    font-weight: 700;
+    border-color: var(--probe-accent, var(--sl-color-accent));
+    color: var(--sl-color-text-accent);
+  }
+
+  .probe-result-card h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.02rem;
+  }
+
+  .probe-result-section,
+  .probe-result-excerpt,
+  .probe-result-applicability {
+    margin: 0.25rem 0;
+    font-size: 0.87rem;
+  }
+
+  .probe-result-section {
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-result-excerpt mark,
+  .probe-result-card h3 mark {
+    background: rgba(234, 179, 8, 0.28);
+    color: inherit;
+    padding: 0 0.12rem;
+    border-radius: 0.15rem;
+  }
+
+  .probe-result-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .probe-empty-results {
+    border: 1px dashed var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    padding: 1rem;
+    font-size: 0.9rem;
+    color: var(--sl-color-gray-2);
+  }
+</style>

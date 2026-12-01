@@ -1,0 +1,543 @@
+---
+export interface ManualDiagnosticLink {
+  sourceId: string;
+  title: string;
+  webUrl: string;
+  edition?: string;
+}
+
+interface Props {
+  profile?: string;
+  includeCorpusManuals?: boolean;
+  manualSections?: ManualDiagnosticLink[];
+}
+
+const {
+  profile = 'public',
+  includeCorpusManuals = false,
+  manualSections,
+} = Astro.props;
+
+const defaultManualSections: ManualDiagnosticLink[] = [
+  {
+    sourceId: 'ford-training-es',
+    title: '04 Control electrónico PCM, sensores y diagrama completo (Fig. 60)',
+    edition: '00/219 · pág. impresa 49–61',
+    webUrl: '/manuals/ford-training-es/04-control-electronico-pcm-sensores-y-diagrama-completo-fig-60/04-gestion-electronica-pcm-y-fig60/',
+  },
+  {
+    sourceId: 'ford-training-es',
+    title: '05 Diagnóstico OBD-I STAR, DLC y transmisión',
+    edition: '00/219 · pág. impresa 62+',
+    webUrl: '/manuals/ford-training-es/05-diagnostico-obd-i-star-dlc-y-transmision/05-diagnostico-obd1-y-transmision/',
+  },
+  {
+    sourceId: 'ford-workshop-es',
+    title: 'Grupo 03 Motor · Sección 03-03B (Refrigeración 2.5L KL-DE · PA18480-D)',
+    edition: '12/93 · CG 1577/ES',
+    webUrl: '/manuals/ford-workshop-es/grupo-03-motor-seccion-03-03b/sec-03-03b/',
+  },
+  {
+    sourceId: 'ford-workshop-es',
+    title: 'Grupo 03 Motor · Sección 03-03A (Refrigeración 2.0L FS-DE · EQ4008-C)',
+    edition: '12/93 · CG 1577/ES',
+    webUrl: '/manuals/ford-workshop-es/grupo-03-motor-seccion-03-03a/sec-03-03a/',
+  },
+  {
+    sourceId: 'ford-workshop-es',
+    title: 'Grupo 18 Distribución eléctrica · Sección 18-01 (Paneles 14A067 / 14A068)',
+    edition: '12/93 · CG 1577/ES',
+    webUrl: '/manuals/ford-workshop-es/grupo-18-distribucion-electrica-seccion-18-01/sec-18-01/',
+  },
+  {
+    sourceId: 'ford-workshop-es',
+    title: 'Grupo 18 Distribución eléctrica · Sección 18-04',
+    edition: '12/93 · CG 1577/ES',
+    webUrl: '/manuals/ford-workshop-es/grupo-18-distribucion-electrica-seccion-18-04/sec-18-04/',
+  },
+  {
+    sourceId: 'haynes',
+    title: 'Chapter 6 — Emissions and engine control systems (DLC, OBD-I / OBD-II)',
+    edition: 'Haynes No. 61042',
+    webUrl: '/manuals/haynes/chapter-6-emissions-and-engine-control-systems/ch06-chapter-6-emissions-and-engine-control-systems/',
+  },
+  {
+    sourceId: 'haynes',
+    title: 'Chapter 12 — Wiring diagrams (12-23..12-79)',
+    edition: 'Haynes No. 61042',
+    webUrl: '/manuals/haynes/chapter-12-wiring-diagrams-12-23-12-79/ch12b-wiring-diagrams/',
+  },
+];
+
+const sectionsToShow = manualSections && manualSections.length > 0 ? manualSections : defaultManualSections;
+---
+
+<div class="probe-diag-hub">
+  <section class="probe-diag-banner">
+    <p>
+      Centro operativo de <strong>Electricidad y Diagnóstico</strong> del Ford Probe 2G (1993–1997).
+      Agrupa referencias cruzadas con separación estricta entre protocolos <strong>MECS (2 dígitos)</strong>,
+      <strong>EEC-IV (3 dígitos)</strong> y <strong>OBD-II (1996+)</strong>, así como entre motorizaciones
+      <strong>2.5L V6 KL-DE</strong> y <strong>2.0L I4 FS-DE</strong> y mercados <strong>Europa/ES</strong> vs <strong>US/Canada</strong>.
+    </p>
+    <nav class="probe-diag-anchors" aria-label="Secciones del hub diagnóstico">
+      <a href="#obd1-protocolos">OBD-I MECS vs EEC-IV</a>
+      <a href="#dlc-star">Conectores DLC y STAR</a>
+      <a href="#pcm-terminales">Terminales PCM / ECU</a>
+      <a href="#fusibles-reles">Cajas 14A067 / 14A068</a>
+      <a href="#refrigeracion-ectf">Electroventiladores y ECTF</a>
+      <a href="#guias-y-proyecto">Proyecto y guías</a>
+    </nav>
+  </section>
+
+  <section class="probe-diag-project-callout" aria-labelledby="diag-project-heading">
+    <h2 id="diag-project-heading">Caso aplicado activo: Probe KL-DE 1993 con motor donante 1994</h2>
+    <p>
+      Si diagnosticas un conjunto híbrido (carrocería y ECU 1993 con bloque/componentes 1994 y mazo de origen sin
+      confirmar), sigue el protocolo de continuidad sin tensión antes de conectar la batería:
+    </p>
+    <p class="probe-diag-cta-row">
+      <a class="probe-diag-cta" href="/projects/obd1-diagnostics/">
+        Abrir proyecto: Diagnóstico OBD-I 1993/1994 →
+      </a>
+      <a href="/technical-index/diagnostic_connector/#tech:diagnostic_connector:unidentified-harness-continuity-protocol">
+        Checklist pre-energizado en Índice Técnico
+      </a>
+    </p>
+  </section>
+
+  <section id="obd1-protocolos" class="probe-diag-section">
+    <div class="probe-diag-head">
+      <h2>1. Diagnóstico OBD-I: MECS (2 dígitos) vs EEC-IV (3 dígitos)</h2>
+      <a href="/technical-index/obd1_dtc/">Ver todos los códigos DTC →</a>
+    </div>
+    <p>
+      La lectura y el significado de los códigos de avería dependen de la ECU instalada. Haynes fija en
+      <strong>1995 inclusive</strong> el límite de cobertura OBD-I norteamericana (1996+ pasa a códigos OBD-II <code>P0xxx</code>).
+    </p>
+
+    <div class="probe-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Sistema / Protocolo</th>
+            <th scope="col">Formato</th>
+            <th scope="col">Puente / Interfaz</th>
+            <th scope="col">Aplicación documentada</th>
+            <th scope="col">Fuente</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Mazda/Ford MECS</strong></td>
+            <td>2 dígitos (destellos largos = decenas, cortos = unidades; conservar <code>0</code> inicial)</td>
+            <td><code>STI–GND</code> en DLC 17 cavidades; <code>TEN–GND</code> para avance base</td>
+            <td>V6 2.5L KL-DE y 4 cil. Mazda con caja manual (1993–1995)</td>
+            <td>Haynes Fig. 2.6b (6-3), Fig. 23.10 (1-23); Ford Cap. (62)</td>
+          </tr>
+          <tr>
+            <td><strong>Ford EEC-IV</strong></td>
+            <td>3 dígitos (ej. <code>111</code> superada, <code>214/244</code> CMP, <code>327/332/337</code> EGR)</td>
+            <td>Toma <code>STI</code> separada puenteada a <code>GND</code> + salida <code>STO</code></td>
+            <td>Variante 4 cilindros con caja automática (<strong>no aplicable</strong> a KL-DE)</td>
+            <td>Haynes Fig. 2.6a (6-3), tabla (6-4)</td>
+          </tr>
+          <tr>
+            <td><strong>OBD-II (1996+)</strong></td>
+            <td>Alfanumérico <code>P0xxx</code> (p. ej. <code>P0552–P0760</code>)</td>
+            <td>Conector estándar 16 pines OBD-II</td>
+            <td>Probe / MX-6 1996–1997 y Mazda 626 1996–2001 (<strong>no aplicar a 1993–1995</strong>)</td>
+            <td>Haynes 6-7 (pág. PDF 161)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="probe-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Circuito</th>
+            <th scope="col">MECS (2 dígitos)</th>
+            <th scope="col">EEC-IV (3 dígitos)</th>
+            <th scope="col">Registro técnico</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Posición cigüeñal (CKP)</td>
+            <td><code>02</code></td>
+            <td>—</td>
+            <td><a href="/technical-index/obd1_dtc/#tech:obd1_dtc:dtc-02-ckp">DTC 02 · CKP</a></td>
+          </tr>
+          <tr>
+            <td>Posición árbol de levas (CMP / CID)</td>
+            <td><code>03</code></td>
+            <td><code>214, 244</code></td>
+            <td><a href="/technical-index/obd1_dtc/#tech:obd1_dtc:dtc-03-cmp">DTC 03 / 214, 244</a></td>
+          </tr>
+          <tr>
+            <td>Temperatura refrigerante (ECT)</td>
+            <td><code>09</code></td>
+            <td><code>116, 117, 118</code></td>
+            <td><a href="/technical-index/obd1_dtc/#tech:obd1_dtc:dtc-09-116-ect">DTC 09 / 116–118</a></td>
+          </tr>
+          <tr>
+            <td>Posición mariposa (TPS)</td>
+            <td><code>12</code></td>
+            <td><code>121, 122, 123</code></td>
+            <td><a href="/technical-index/obd1_dtc/#tech:obd1_dtc:dtc-12-121-tps">DTC 12 / 121–123</a></td>
+          </tr>
+          <tr>
+            <td>Sondas de oxígeno (HO2S / HEGO)</td>
+            <td><code>15, 17</code></td>
+            <td><code>172, 173, 179, 181</code></td>
+            <td><a href="/technical-index/obd1_dtc/#tech:obd1_dtc:dtc-15-17-hego">DTC 15, 17</a></td>
+          </tr>
+          <tr>
+            <td>Posición y solenoides EGR</td>
+            <td><code>16, 28, 29</code></td>
+            <td><code>327, 332, 337</code></td>
+            <td><a href="/technical-index/obd1_dtc/#tech:obd1_dtc:dtc-16-28-29-egr">DTC 16, 28, 29</a></td>
+          </tr>
+          <tr>
+            <td>Regulador FPR / Purga EVAP / Ralentí IAC</td>
+            <td><code>25, 26, 34</code></td>
+            <td><code>411, 412</code> (IAC)</td>
+            <td><a href="/technical-index/obd1_dtc/#tech:obd1_dtc:dtc-25-26-fpr-evap">DTC 25, 26, 34</a></td>
+          </tr>
+          <tr>
+            <td>Relé del ventilador de refrigeración</td>
+            <td><code>67</code></td>
+            <td>—</td>
+            <td><a href="/technical-index/obd1_dtc/#tech:obd1_dtc:dtc-67-cooling-fan-relay">DTC 67</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="dlc-star" class="probe-diag-section">
+    <div class="probe-diag-head">
+      <h2>2. Conectores de diagnóstico DLC y probador STAR (<code>TEN–GND</code>, <code>STI–GND</code>)</h2>
+      <a href="/technical-index/diagnostic_connector/">Índice de conectores DLC →</a>
+    </div>
+    <div class="probe-diag-cards">
+      <article class="evidence-card">
+        <h3>DLC europeo 1993 + Probador STAR (Ford Cap. Figs. 61–62, pág. 62)</h3>
+        <ul>
+          <li><strong>Ubicación:</strong> compartimiento motor, junto a la batería.</li>
+          <li><strong>Rótulos confirmados en Fig. 62:</strong> <code>VPWR</code>, <code>PCM STI</code>, <code>PCM STO</code>, <code>ABS STI</code>, <code>ABS STO</code>, <code>SML</code> y <code>GND</code>.</li>
+          <li><strong>Regla de lectura:</strong> seleccionar posición <code>PCM/ECU</code> (no cruzar con pines ABS) y registrar los códigos de la primera pasada antes de repetir la prueba.</li>
+        </ul>
+      </article>
+      <article class="evidence-card">
+        <h3>DLC MECS 17 cavidades (Haynes Figs. 2.6b y 23.10)</h3>
+        <ul>
+          <li><strong>Lectura de códigos:</strong> puente <code>STI–GND</code> en el bloque de 17 cavidades.</li>
+          <li><strong>Avance base encendido V6:</strong> puente <code>TEN–GND</code> con motor caliente al ralentí especificado.</li>
+          <li><strong>Límite documental:</strong> la equivalencia física exacta entre <code>PCM STI</code> (Ford Fig. 62) y <code>TEN</code> (Haynes) queda <code>pending_review</code> hasta verificarla en el mazo real.</li>
+          <li><strong>Derivación ventilador:</strong> circuito <code>173/173A (BL/GN)</code> en el conector de diagnóstico para 2.0L FS-DE (en 2.5L KL-DE según <code>PA18480-D</code> aparece rotulado <code>173/173C (BL/GN)</code> desde <code>PCM 2P</code>; discrepancia documental preservada).</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="pcm-terminales" class="probe-diag-section">
+    <div class="probe-diag-head">
+      <h2>3. Terminales PCM / ECU (<code>1A–3N</code> y caja de diagnósticos <code>1–60</code>)</h2>
+      <a href="/technical-index/ecu_terminal/">Índice completo de terminales PCM →</a>
+    </div>
+    <p>
+      Correspondencia verificada en <strong>Ford Capacitación (ed. 09/92 · modelo 1993)</strong> (Probe 24V europeo 2.5L KL-DE, págs. impresas 57–59,
+      PDF 60–62). En el impreso original las letras <code>2N</code> y <code>3K</code> aparecen omitidas.
+    </p>
+    <div class="probe-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Grupo</th>
+            <th scope="col">Pines PCM → Caja (1–60)</th>
+            <th scope="col">Función / Señal</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Alimentación y masas</td>
+            <td><code>1A→1</code>, <code>1B→37/57</code>, <code>1C→5</code> · <code>1U→39</code>, <code>3A→40/60</code>, <code>3B→20</code>, <code>3C→49</code>, <code>3D→46</code></td>
+            <td>KAM (<code>BL/R</code>), IG ON (<code>R/BK</code>), START (<code>BK/R</code>) y masas principales</td>
+            <td><a href="/technical-index/ecu_terminal/#tech:ecu_terminal:pcm-power-and-grounds-1a-3d">Ver tabla</a></td>
+          </tr>
+          <tr>
+            <td>Autocomprobación y MIL</td>
+            <td><code>1D→38 (W/R)</code>, <code>1E→51 (BL)</code>, <code>1F→17 (LG/R)</code>, <code>1I→48 (R/W)</code></td>
+            <td>Supervisión, testigo <code>MIL/SML</code>, salida <code>STO</code> y entrada <code>STI</code></td>
+            <td><a href="/technical-index/ecu_terminal/#tech:ecu_terminal:pcm-1f-1i-sto-sti-diagbox">Ver tabla</a></td>
+          </tr>
+          <tr>
+            <td>Sensores y sincronización</td>
+            <td><code>2B→44</code>, <code>2C→29</code>, <code>2D→43</code>, <code>2E→7 (ECT)</code>, <code>2F→47 (TPS)</code>, <code>2G→50 (ECTF)</code>, <code>2I→26 (VREF)</code>, <code>2J→27 (EVP)</code>, <code>2K→25 (IAT)</code>, <code>2M→23 (KS)</code>, <code>3E→56 (CKP1)</code>, <code>3F→16 (CKPRTN)</code>, <code>3G→6 (CID)</code>, <code>3H→4 (CKP2)</code></td>
+            <td>Caudalímetro, HEGOs, ECT/ECTF, TPS, VREF, EGR, IAT, picado y distribuidor</td>
+            <td><a href="/technical-index/ecu_terminal/#tech:ecu_terminal:pcm-sensors-2b-3h-klde">Ver tabla</a></td>
+          </tr>
+          <tr>
+            <td>Actuadores y ventiladores</td>
+            <td><code>2O→31 (EVAP)</code>, <code>2P→54 (relé alta)</code>, <code>3I→42 (VRIS 1)</code>, <code>3J→35 (VRIS 2)</code>, <code>3L→55 (relé baja)</code>, <code>3M→21A (FPR)</code>, <code>3N→53A (relé condensador)</code></td>
+            <td>Purga, electroventiladores alta/baja/condensador, VRIS 1/2 y FPR</td>
+            <td><a href="/technical-index/ecu_terminal/#tech:ecu_terminal:pcm-actuators-outputs-2o-3n-klde">Ver tabla</a></td>
+          </tr>
+          <tr>
+            <td><strong>Alerta microtexto Fig. 60</strong></td>
+            <td>Pines IAC (<code>LG/BK</code>) y FPR (<code>LG</code>) en pág. impresa 57</td>
+            <td>Última letra de pin (~4×7 px) marcada <code>unresolved_illegible</code> (no inferir)</td>
+            <td><a href="/technical-index/ecu_terminal/#tech:ecu_terminal:pcm-fig60-iac-fpr-illegible-pins">Ver alerta</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="alert-pending">
+      <strong>Separación 2.0L FS-DE:</strong> el esquema de refrigeración 2.0L (<code>EQ4008-C</code>, folio <code>03-03A-6</code>) usa
+      pines distintos: <code>1T</code> (relé baja), <code>1S</code> (relé alta), <code>2Q</code> (ECT señal) y <code>2D</code> (ECT retorno).
+      No aplicar a vehículos 2.5L V6 KL-DE. <a href="/technical-index/ecu_terminal/#tech:ecu_terminal:pcm-fs20-cooling-ect-pins">Ver pines 2.0L</a>.
+    </p>
+  </section>
+
+  <section id="fusibles-reles" class="probe-diag-section">
+    <div class="probe-diag-head">
+      <h2>4. Cajas de fusibles (<code>14A067</code> y <code>14A068</code>) y relés</h2>
+      <a href="/technical-index/relay_fuse/">Índice de fusibles y relés →</a>
+    </div>
+    <div class="probe-diag-cards">
+      <article class="evidence-card">
+        <h3>Panel interior <code>14A068</code> (Ford Europa 12/93 · <code>18-01-6</code>)</h3>
+        <p>
+          Diagramas <code>PA19487-C</code> y <code>PA19782-A</code> (posiciones 1–15). Destaca la posición
+          <strong>10 (<code>MOTOR</code>, 15 A azul)</strong> que alimenta control de motor/emisiones, relés de
+          ventiladores y ABS, y la posición <strong>12 (<code>ACOND. AIRE</code>, 15 A azul)</strong>.
+        </p>
+        <p><a href="/technical-index/relay_fuse/#tech:relay_fuse:interior-fuse-panel-14a068-eu">Ver posiciones 14A068</a></p>
+      </article>
+      <article class="evidence-card">
+        <h3>Caja principal bajo capó <code>14A067</code> y discrepancia <code>F/P INJ</code></h3>
+        <p>
+          Aloja los fusibles de potencia <code>VENTILADOR REFRIGERACION 40A</code> y <code>ACOND. AIRE 40A</code>.
+          En el mismo manual Ford 12/93 existe una <strong>discrepancia documental preservada (<code>disputed</code>)</strong>
+          para el fusible <strong><code>F/P INJ</code></strong>: figura como <strong>30 A</strong> en <code>ER9979-B</code>
+          (<code>01-20B-30</code>) y como <strong>36 A</strong> en <code>ER9981-B</code> (<code>01-20B-37</code>).
+          Comprobar físicamente la tapa del vehículo antes de sustituir.
+        </p>
+        <p><a href="/technical-index/relay_fuse/#tech:relay_fuse:fp-inj-fuse-discrepancy-30a-vs-36a">Ver discrepancia F/P INJ</a></p>
+      </article>
+    </div>
+    <p class="probe-diag-note">
+      <strong>Diferencia física 1993 vs 1994+ (Haynes 3-8):</strong> el relé de baja velocidad del soplador (HVAC) va
+      delante del radiador derecha en <strong>1993</strong> y en la esquina trasera izquierda del vano en <strong>1994+</strong>.
+      <a href="/technical-index/relay_fuse/#tech:relay_fuse:blower-relays-1993-vs-1994-probe">Ver detalle</a>.
+    </p>
+  </section>
+
+  <section id="refrigeracion-ectf" class="probe-diag-section">
+    <div class="probe-diag-head">
+      <h2>5. Refrigeración y electroventiladores (<code>ECT</code> / <code>ECTF</code>, <code>PA18480-D</code> vs <code>EQ4008-C</code>)</h2>
+      <a href="/technical-index/cooling_system/">Índice de refrigeración →</a>
+    </div>
+    <div class="probe-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Esquema / Motor</th>
+            <th scope="col">Fusibles y relés</th>
+            <th scope="col">Pines PCM</th>
+            <th scope="col">Notas y variantes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>2.5L V6 KL-DE</strong><br /><code>PA18480-D</code> (<code>03-03B-7</code>)</td>
+            <td>4 fusibles (<code>MOTOR 15A</code>, <code>A/A 15A</code>, <code>VENT. REFRIG. 40A</code>, <code>A/A 40A</code>) y 4 relés (condensador + refrigeración alta/baja)</td>
+            <td><code>3N</code> (197 BL/O), <code>3L</code> (174 R/W), <code>2P</code> (173/173C BL/GN → DLC), <code>2E</code> (ECT cto. 724), <code>2H</code> (185 P/Y) · En Fig. 60: <code>2G ECTF (R/W)</code></td>
+            <td>Circuito 724 rotulado literalmente <code>«RIGN»</code> en <code>PA18480-D</code>; ramas <code>52F*</code> exclusivas <code>SOLO UK / UK ONLY</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>2.0L I4 FS-DE</strong><br /><code>EQ4008-C</code> (<code>03-03A-6</code>)</td>
+            <td>2 fusibles (<code>MOTOR 15A</code>, <code>VENTILADOR 40A</code>), 2 relés y motor único <code>8K621</code></td>
+            <td><code>1T</code> (174 R/W baja), <code>1S</code> (173/173A BL/GN alta → DLC), <code>2Q</code> (724 R/GN ECT), <code>2D</code> (66 BK/BL retorno)</td>
+            <td>Exclusivo 4 cilindros FS-DE; no cruzar con <code>PA18480-D</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="guias-y-proyecto" class="probe-diag-section">
+    <div class="probe-diag-head">
+      <h2>6. Guías curadas, proyecto y acceso a manuales</h2>
+      <a href="/search/?sistema=diagnostics">Buscar en diagnóstico →</a>
+    </div>
+    <ul class="probe-diag-links">
+      <li><a href="/projects/obd1-diagnostics/"><strong>Proyecto aplicado: Diagnóstico OBD-I del Probe KL-DE 1993 con motor donante 1994</strong></a></li>
+      <li><a href="/knowledge/diagnostics/obd1-codes-and-dlc-interfaces/">Guía curada: OBD-I · conectores DLC y códigos de dos y tres dígitos</a></li>
+      <li><a href="/knowledge/electrical/wiring-diagrams-and-interior-fuse-box/">Guía curada: Esquemas eléctricos y panel de fusibles interior (14A068)</a></li>
+      <li><a href="/knowledge/cooling/coolants-and-thermal-specs/">Guía curada: Refrigerante (ESA-M97B44-A) y especificaciones térmicas</a></li>
+      <li><a href="/knowledge/ignition/distributor-and-ignition-timing/">Guía curada: Distribuidor, orden de encendido y avance base</a></li>
+      <li><a href="/technical-index/sensor_actuator/">Índice técnico: Sensores y actuadores (TPS Fig. 58, VRIS, EGR, CKP/CMP, soplador)</a></li>
+    </ul>
+
+    {includeCorpusManuals ? (
+      <div class="probe-diag-manuals">
+        <h3>Secciones directas de los manuales originales (perfil privado activo)</h3>
+        <ul>
+          {sectionsToShow.map((sec) => (
+            <li>
+              <a href={sec.webUrl}><strong>{sec.title}</strong></a>{' '}
+              — <code>{sec.sourceId}</code>{sec.edition ? ` (${sec.edition})` : ''}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : (
+      <p class="probe-diag-private-note">
+        Perfil actual: <code>{profile}</code>. Las secciones completas y esquemas escaneados de los manuales originales
+        están protegidos por derechos de autor (<code>private_only</code>) y solo se enlazan en compilaciones locales privadas.
+        Consulta <a href="/about/">Archivo y metodología</a> para más detalles.
+      </p>
+    )}
+  </section>
+</div>
+
+<style is:global>
+  .probe-diag-hub {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .probe-diag-banner,
+  .probe-diag-project-callout,
+  .probe-diag-manuals {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    padding: 0.95rem 1.05rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-diag-banner p {
+    margin: 0 0 0.7rem;
+  }
+
+  .probe-diag-anchors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .probe-diag-anchors a {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.3rem;
+    font-size: 0.82rem;
+    text-decoration: none;
+    background: var(--sl-color-bg);
+  }
+
+  .probe-diag-anchors a:hover {
+    border-color: var(--sl-color-accent);
+  }
+
+  .probe-diag-project-callout {
+    border-left: 3px solid var(--sl-color-accent);
+  }
+
+  .probe-diag-project-callout h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+  }
+
+  .probe-diag-project-callout p {
+    margin: 0.3rem 0;
+  }
+
+  .probe-diag-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: center;
+    margin-top: 0.55rem;
+  }
+
+  .probe-diag-cta {
+    display: inline-block;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--probe-accent, var(--sl-color-accent));
+    border-radius: 0.35rem;
+    background: var(--probe-accent, var(--sl-color-accent));
+    color: var(--probe-accent-fg, #ffffff);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+  }
+
+  .probe-diag-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .probe-diag-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+    padding-bottom: 0.3rem;
+  }
+
+  .probe-diag-head h2 {
+    margin: 0;
+    font-size: 1.12rem;
+  }
+
+  .probe-diag-head a {
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .probe-diag-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 0.8rem;
+  }
+
+  .probe-diag-cards .evidence-card {
+    margin: 0;
+  }
+
+  .probe-diag-cards .evidence-card h3 {
+    margin: 0 0 0.45rem;
+    font-size: 0.98rem;
+  }
+
+  .probe-diag-note,
+  .probe-diag-private-note {
+    font-size: 0.88rem;
+    color: var(--sl-color-gray-2);
+    margin: 0.25rem 0;
+  }
+
+  .probe-diag-links {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  .probe-diag-manuals h3 {
+    margin: 0 0 0.45rem;
+    font-size: 0.96rem;
+  }
+
+  .probe-diag-manuals ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+</style>

@@ -1,0 +1,1309 @@
+---
+import type { SectionUnitFrontmatter } from '@probe/core';
+import QualityBadge from './QualityBadge.astro';
+import PageEvidenceStrip from './PageEvidenceStrip.astro';
+import { UI_STRINGS } from '../config/ui-strings';
+import {
+  formatApplicabilityLine,
+  formatPrintedRange,
+  isApplicabilityPartialOrUnknown,
+  padPage,
+} from '../lib/formatters';
+
+export interface PageItem {
+  physicalPage: number;
+  printedPage: string;
+  printedPageConfidence: string;
+  reviewStatus: string;
+  extractionStatus?: string;
+  verificationStatus?: string;
+  ocrMeanConfidence: number | null;
+  anomalies: string[];
+  warnings: string[];
+  webUrl?: string;
+  masterUrl?: string;
+  widthPx?: number;
+  heightPx?: number;
+}
+
+export interface ChunkNavItem {
+  chunkId: string;
+  chunkIndex: number;
+  physicalPages?: { start: number; end: number };
+  tokenEstimate: number;
+  markdownUrl: string;
+}
+
+interface Props {
+  unit: SectionUnitFrontmatter;
+  markdownUrl: string;
+  pages: PageItem[];
+  chunks?: ChunkNavItem[];
+  sourceMeta?: { sourceId: string; title: string; edition?: string; publisher?: string };
+  prevSection?: { title: string; webUrl: string } | null;
+  nextSection?: { title: string; webUrl: string } | null;
+}
+
+const {
+  unit,
+  markdownUrl,
+  pages = [],
+  chunks = [],
+  sourceMeta,
+  prevSection = null,
+  nextSection = null,
+} = Astro.props;
+
+const activePage = pages[0] ?? null;
+const hasPages = pages.length > 0;
+const isLightSheet = unit.sourceId === 'ford-workshop-es';
+const unknownApplicability = isApplicabilityPartialOrUnknown(unit.applicability);
+const applicabilityLine = formatApplicabilityLine(unit.applicability);
+
+const primaryProvenance = unit.provenance[0];
+const sourceTitle = sourceMeta?.title ?? primaryProvenance?.sourceId ?? unit.sourceId ?? 'Fuente documental';
+const sourceEdition = sourceMeta?.edition ?? primaryProvenance?.edition;
+const physicalRangeLabel = unit.physicalPages
+  ? unit.physicalPages.start === unit.physicalPages.end
+    ? `PDF ${unit.physicalPages.start}`
+    : `PDF ${unit.physicalPages.start}–${unit.physicalPages.end}`
+  : primaryProvenance
+    ? `PDF ${primaryProvenance.physicalPages.start}–${primaryProvenance.physicalPages.end}`
+    : '';
+const printedRangeLabel = formatPrintedRange(unit.printedPages ?? primaryProvenance?.printedPages);
+const citationBase = `${unit.title} [${unit.id}] — ${sourceTitle}${sourceEdition ? ` (${sourceEdition})` : ''}${physicalRangeLabel ? ` · ${physicalRangeLabel}` : ''}`;
+
+const initialWidth = activePage?.widthPx ?? 1179;
+const initialHeight = activePage?.heightPx ?? 1622;
+const initialAnchor = activePage ? `#page-p${padPage(activePage.physicalPage)}` : '#top';
+
+const extractionStrings: Record<string, { label: string; short: string; tone: string }> = UI_STRINGS.es.extraction;
+const verificationStrings: Record<string, { label: string; short: string; tone: string }> = UI_STRINGS.es.verification;
+
+function getExtractionLabel(key?: string): string {
+  if (!key) return 'Extracción sin clasificar';
+  return extractionStrings[key]?.label ?? key;
+}
+
+function getVerificationLabel(verificationStatus?: string, reviewStatus?: string): string {
+  const resolved = verificationStatus ?? (reviewStatus === 'human_verified' ? 'human_verified' : reviewStatus);
+  if (!resolved) return 'Sin verificar';
+  return verificationStrings[resolved]?.label ?? resolved;
+}
+
+const initialNotices = activePage ? [...activePage.anomalies, ...activePage.warnings] : [];
+const safeJson = (value: unknown): string => JSON.stringify(value).replace(/</g, '\\u003c');
+
+const payload = {
+  sourceId: unit.sourceId ?? '',
+  sourceTitle,
+  unitTitle: unit.title,
+  unitId: unit.id,
+  isLightSheet,
+  copiedLabel: UI_STRINGS.es.labels.copied,
+  pages: pages.map((p) => ({
+    ...p,
+    anchor: `#page-p${padPage(p.physicalPage)}`,
+    extractionLabel: getExtractionLabel(p.extractionStatus),
+    verificationLabel: getVerificationLabel(p.verificationStatus, p.reviewStatus),
+    verificationKey: p.verificationStatus ?? p.reviewStatus,
+    notices: [...p.anomalies, ...p.warnings],
+  })),
+};
+---
+
+<section
+  class="probe-workspace probe-wide"
+  data-probe-workspace
+  data-view-mode={hasPages ? 'split' : 'reading'}
+  data-mobile-tab="transcript"
+  data-active-page={activePage ? String(activePage.physicalPage) : ''}
+>
+  <header class="probe-workspace-toolbar not-content" data-pagefind-ignore>
+    <div class="probe-ws-top-row">
+      <div class="probe-ws-biblio">
+        <div class="probe-ws-source-line">
+          {unit.sourceId ? (
+            <a class="probe-ws-source-link" href={`/manuals/${unit.sourceId}/`}>
+              {sourceTitle}
+            </a>
+          ) : (
+            <span class="probe-ws-source-link">{sourceTitle}</span>
+          )}
+          {sourceEdition && <span class="probe-ws-edition">· {sourceEdition}</span>}
+        </div>
+        <div class="probe-ws-meta-line">
+          {physicalRangeLabel && <span>{physicalRangeLabel}</span>}
+          {printedRangeLabel && <span> · {printedRangeLabel}</span>}
+          <QualityBadge
+            extractionStatus={unit.extractionStatus ?? unit.extractionMethod}
+            verificationStatus={unit.verificationStatus}
+            reviewStatus={unit.reviewStatus}
+            compact={true}
+            unknownApplicability={unknownApplicability}
+          />
+        </div>
+      </div>
+
+      <div class="probe-ws-doc-actions">
+        <details class="probe-ws-provenance-dropdown">
+          <summary class="probe-ws-btn">Procedencia</summary>
+          <div class="probe-ws-provenance-panel">
+            <p><strong>ID:</strong> <code>{unit.id}</code> · <strong>Perfil:</strong> <code>{unit.publicationStatus}</code></p>
+            <p><strong>Aplicabilidad:</strong> {applicabilityLine}</p>
+            {unknownApplicability && (
+              <p class="probe-ws-warn-inline">{UI_STRINGS.es.labels.unknownApplicability}</p>
+            )}
+            <ul class="probe-ws-prov-list">
+              {unit.provenance.map((p) => (
+                <li>
+                  <strong>{p.sourceId}</strong> ({p.edition}) · PDF {p.physicalPages.start}–{p.physicalPages.end} · {formatPrintedRange(p.printedPages)}
+                </li>
+              ))}
+            </ul>
+            {unit.discrepancies.length > 0 && (
+              <div class="alert-discrepancy">
+                <strong>Discrepancias:</strong> {unit.discrepancies.join(' | ')}
+              </div>
+            )}
+            {unit.pendingQuestions.length > 0 && (
+              <div class="alert-pending">
+                <strong>Pendientes:</strong> {unit.pendingQuestions.join(' | ')}
+              </div>
+            )}
+            {chunks.length > 0 && (
+              <p class="probe-ws-chunks-inline">
+                <strong>Chunks:</strong>{' '}
+                {chunks.map((c, idx) => (
+                  <>
+                    {idx > 0 && ' · '}
+                    <a href={c.markdownUrl}>#{c.chunkIndex}</a>
+                  </>
+                ))}
+              </p>
+            )}
+          </div>
+        </details>
+
+        <a class="probe-ws-btn" href={markdownUrl}>
+          Markdown
+        </a>
+
+        <button
+          type="button"
+          class="probe-ws-btn"
+          data-ws-copy-citation
+          data-citation={citationBase}
+          data-default-label="Copiar cita"
+          data-copied-label={UI_STRINGS.es.labels.copied}
+        >
+          Copiar cita
+        </button>
+      </div>
+    </div>
+
+    {hasPages && (
+      <div class="probe-ws-nav-row">
+        <div class="probe-ws-page-controls">
+          <button
+            type="button"
+            class="probe-ws-btn"
+            data-ws-prev-page
+            disabled
+            aria-label="Página anterior de esta sección"
+          >
+            ← Pág. ant.
+          </button>
+
+          <label class="probe-ws-select-wrap">
+            <span class="probe-sr-only">Seleccionar página física</span>
+            <select class="probe-ws-select" data-ws-page-select aria-label="Página de la sección">
+              {pages.map((p) => (
+                <option value={String(p.physicalPage)}>
+                  PDF {p.physicalPage} · Impresa {p.printedPage}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <button
+            type="button"
+            class="probe-ws-btn"
+            data-ws-next-page
+            disabled={pages.length <= 1}
+            aria-label="Página siguiente de esta sección"
+          >
+            Pág. sig. →
+          </button>
+        </div>
+
+        <div class="probe-ws-view-toggle" role="group" aria-label="Modo de visualización en escritorio">
+          <button
+            type="button"
+            class="probe-ws-btn probe-ws-mode-btn"
+            data-ws-view-mode="split"
+            aria-pressed="true"
+          >
+            Vista paralela (Texto + Original)
+          </button>
+          <button
+            type="button"
+            class="probe-ws-btn probe-ws-mode-btn"
+            data-ws-view-mode="reading"
+            aria-pressed="false"
+          >
+            Solo lectura
+          </button>
+        </div>
+      </div>
+    )}
+  </header>
+
+  <div class="probe-workspace-grid">
+    <div
+      class="probe-doc-transcript"
+      data-ws-transcript
+      lang={unit.language && unit.language !== 'es' ? unit.language : undefined}
+    >
+      <slot />
+    </div>
+
+    {hasPages && activePage && (
+      <aside class="probe-viewer-pane not-content" data-ws-viewer data-pagefind-ignore aria-label="Visor de página original">
+        <div class="probe-viewer-frame">
+          <div class="probe-viewer-stage" data-light-sheet={isLightSheet ? 'true' : 'false'}>
+            <img
+              data-ws-img
+              src={activePage.webUrl ?? ''}
+              alt={`Página PDF ${activePage.physicalPage} (impresa ${activePage.printedPage})`}
+              width={initialWidth}
+              height={initialHeight}
+              loading="lazy"
+              decoding="async"
+              style={`aspect-ratio: ${initialWidth} / ${initialHeight};`}
+              hidden={!activePage.webUrl}
+            />
+            <div class="probe-viewer-empty" data-ws-empty hidden={Boolean(activePage.webUrl)}>
+              Sin imagen web disponible para esta página.
+            </div>
+            <div class="probe-viewer-loading" data-ws-loading hidden aria-live="polite">
+              Cargando maestro PNG…
+            </div>
+          </div>
+
+          <div class="probe-viewer-actions">
+            <button
+              type="button"
+              class="probe-ws-btn probe-ws-btn-primary"
+              data-ws-zoom-btn
+              data-probe-zoom
+              data-zoom-web={activePage.webUrl ?? ''}
+              data-zoom-master={activePage.masterUrl ?? ''}
+              data-zoom-title={`${sourceTitle} · PDF ${activePage.physicalPage} (impresa ${activePage.printedPage})`}
+              data-zoom-meta={`${unit.sourceId ?? ''} · PDF ${activePage.physicalPage} · Impresa ${activePage.printedPage} (${activePage.printedPageConfidence})`}
+              data-zoom-permalink={initialAnchor}
+              data-zoom-citation={`${citationBase} · PDF ${activePage.physicalPage} (${initialAnchor})`}
+              data-zoom-light-sheet={isLightSheet ? 'true' : 'false'}
+              disabled={!activePage.webUrl && !activePage.masterUrl}
+            >
+              Ampliar con zoom
+            </button>
+
+            <button
+              type="button"
+              class="probe-ws-btn"
+              data-ws-load-master
+              hidden={!activePage.masterUrl || activePage.masterUrl === activePage.webUrl}
+            >
+              Cargar maestro PNG aquí
+            </button>
+          </div>
+        </div>
+
+        <div class="probe-viewer-meta">
+          <div class="probe-viewer-meta-head">
+            <strong data-ws-meta-page>PDF {activePage.physicalPage}</strong>
+            <span data-ws-meta-printed>
+              Impresa <code>{activePage.printedPage}</code> ({activePage.printedPageConfidence})
+            </span>
+          </div>
+
+          <div class="probe-viewer-status-row" data-ws-meta-status>
+            <span class="probe-ws-pill" data-ws-extraction-pill>
+              {getExtractionLabel(activePage.extractionStatus)}
+            </span>
+            <span
+              class="probe-ws-pill"
+              data-ws-verification-pill
+              data-status={activePage.verificationStatus ?? activePage.reviewStatus}
+            >
+              {getVerificationLabel(activePage.verificationStatus, activePage.reviewStatus)}
+            </span>
+            <span class="probe-ws-pill" data-ws-asset-pill>
+              Vista web
+            </span>
+          </div>
+
+          <dl class="probe-viewer-dl">
+            <dt>Confianza OCR</dt>
+            <dd data-ws-meta-ocr>
+              {activePage.ocrMeanConfidence !== null
+                ? `${activePage.ocrMeanConfidence.toFixed(1)}%`
+                : 'N/D'}
+            </dd>
+
+            <dt>Enlace permanente</dt>
+            <dd class="probe-viewer-permalink-row">
+              <a href={initialAnchor} data-ws-permalink-link>{initialAnchor}</a>
+              <button
+                type="button"
+                class="probe-ws-inline-copy"
+                data-ws-copy-anchor
+                data-default-label="Copiar enlace"
+                data-copied-label={UI_STRINGS.es.labels.copied}
+              >
+                Copiar enlace
+              </button>
+            </dd>
+          </dl>
+
+          <div
+            class="alert-pending probe-viewer-notices"
+            data-ws-notices-box
+            hidden={initialNotices.length === 0}
+          >
+            <strong>Anomalías y avisos:</strong>
+            <span data-ws-meta-notices>{initialNotices.join(' · ')}</span>
+          </div>
+
+          <nav class="probe-viewer-section-nav" aria-label="Navegación entre secciones del manual">
+            {prevSection ? (
+              <a class="probe-ws-sec-link" href={prevSection.webUrl}>
+                ← Sección anterior: {prevSection.title}
+              </a>
+            ) : (
+              <span class="probe-ws-sec-disabled">Inicio del manual</span>
+            )}
+
+            {unit.sourceId && (
+              <a class="probe-ws-sec-link probe-ws-tree-link" href={`/manuals/${unit.sourceId}/`}>
+                Índice del manual
+              </a>
+            )}
+
+            {nextSection ? (
+              <a class="probe-ws-sec-link" href={nextSection.webUrl}>
+                Sección siguiente: {nextSection.title} →
+              </a>
+            ) : (
+              <span class="probe-ws-sec-disabled">Fin del manual</span>
+            )}
+          </nav>
+        </div>
+      </aside>
+    )}
+  </div>
+
+  {hasPages && (
+    <div class="probe-mobile-tabs not-content" role="tablist" aria-label="Alternar lectura y página original" data-pagefind-ignore>
+      <button
+        type="button"
+        role="tab"
+        class="probe-mobile-tab-btn"
+        data-ws-mobile-tab="transcript"
+        aria-selected="true"
+      >
+        Transcripción
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="probe-mobile-tab-btn"
+        data-ws-mobile-tab="viewer"
+        aria-selected="false"
+      >
+        Página original
+      </button>
+    </div>
+  )}
+
+  <div class="probe-workspace-fallback not-content" data-pagefind-ignore>
+    <PageEvidenceStrip pages={pages} chunks={chunks} sourceId={unit.sourceId} />
+
+    {(prevSection || nextSection) && (
+      <nav class="probe-bottom-sec-nav" aria-label="Sección anterior y siguiente">
+        {prevSection ? (
+          <a class="probe-ws-btn" href={prevSection.webUrl}>← {prevSection.title}</a>
+        ) : <span />}
+        {nextSection ? (
+          <a class="probe-ws-btn" href={nextSection.webUrl}>{nextSection.title} →</a>
+        ) : <span />}
+      </nav>
+    )}
+  </div>
+
+  <script type="application/json" class="probe-ws-payload" set:html={safeJson(payload)} />
+</section>
+
+<script>
+  interface WorkspacePageData {
+    physicalPage: number;
+    printedPage: string;
+    printedPageConfidence: string;
+    reviewStatus: string;
+    extractionStatus?: string;
+    verificationStatus?: string;
+    ocrMeanConfidence: number | null;
+    anomalies: string[];
+    warnings: string[];
+    webUrl?: string;
+    masterUrl?: string;
+    widthPx?: number;
+    heightPx?: number;
+    anchor: string;
+    extractionLabel: string;
+    verificationLabel: string;
+    verificationKey: string;
+    notices: string[];
+  }
+
+  interface WorkspacePayload {
+    sourceId: string;
+    sourceTitle: string;
+    unitTitle: string;
+    unitId: string;
+    isLightSheet: boolean;
+    copiedLabel: string;
+    pages: WorkspacePageData[];
+  }
+
+  async function copyWorkspaceText(value: string): Promise<boolean> {
+    if (!value) return false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(value);
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function flashWorkspaceBtn(btn: HTMLButtonElement, text: string): void {
+    const def = btn.dataset.defaultLabel ?? btn.textContent ?? '';
+    if (!btn.dataset.defaultLabel) btn.dataset.defaultLabel = def;
+    btn.textContent = text;
+    window.setTimeout(() => {
+      btn.textContent = def;
+    }, 1600);
+  }
+
+  function initDocumentWorkspaces(): void {
+    const workspaces = document.querySelectorAll<HTMLElement>('[data-probe-workspace]');
+    workspaces.forEach((root) => {
+      if (root.dataset.probeWsBound === '1') return;
+      root.dataset.probeWsBound = '1';
+
+      const payloadEl = root.querySelector<HTMLScriptElement>('.probe-ws-payload');
+      if (!payloadEl?.textContent) return;
+
+      let data: WorkspacePayload;
+      try {
+        data = JSON.parse(payloadEl.textContent) as WorkspacePayload;
+      } catch {
+        return;
+      }
+
+      const pagesByNum = new Map<number, WorkspacePageData>(
+        data.pages.map((p) => [p.physicalPage, p]),
+      );
+
+      const pageSelect = root.querySelector<HTMLSelectElement>('[data-ws-page-select]');
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-ws-prev-page]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-ws-next-page]');
+      const viewModeBtns = root.querySelectorAll<HTMLButtonElement>('[data-ws-view-mode]');
+      const mobileTabBtns = root.querySelectorAll<HTMLButtonElement>('[data-ws-mobile-tab]');
+      const copyCitationBtn = root.querySelector<HTMLButtonElement>('[data-ws-copy-citation]');
+      const copyAnchorBtn = root.querySelector<HTMLButtonElement>('[data-ws-copy-anchor]');
+
+      const transcriptEl = root.querySelector<HTMLElement>('[data-ws-transcript]');
+      const imgEl = root.querySelector<HTMLImageElement>('[data-ws-img]');
+      const emptyEl = root.querySelector<HTMLElement>('[data-ws-empty]');
+      const loadingEl = root.querySelector<HTMLElement>('[data-ws-loading]');
+      const zoomBtn = root.querySelector<HTMLButtonElement>('[data-ws-zoom-btn]');
+      const loadMasterBtn = root.querySelector<HTMLButtonElement>('[data-ws-load-master]');
+      const metaPageEl = root.querySelector<HTMLElement>('[data-ws-meta-page]');
+      const metaPrintedEl = root.querySelector<HTMLElement>('[data-ws-meta-printed]');
+      const extractionPill = root.querySelector<HTMLElement>('[data-ws-extraction-pill]');
+      const verificationPill = root.querySelector<HTMLElement>('[data-ws-verification-pill]');
+      const assetPill = root.querySelector<HTMLElement>('[data-ws-asset-pill]');
+      const metaOcrEl = root.querySelector<HTMLElement>('[data-ws-meta-ocr]');
+      const permalinkLink = root.querySelector<HTMLAnchorElement>('[data-ws-permalink-link]');
+      const noticesBox = root.querySelector<HTMLElement>('[data-ws-notices-box]');
+      const noticesText = root.querySelector<HTMLElement>('[data-ws-meta-notices]');
+
+      let currentIndex = 0;
+      let masterLoadSeq = 0;
+      let suppressObserverUntil = 0;
+
+      function setActivePageIndex(nextIdx: number, opts?: { scrollToAnchor?: boolean }): void {
+        if (data.pages.length === 0) return;
+        const clamped = Math.max(0, Math.min(data.pages.length - 1, nextIdx));
+        const page = data.pages[clamped];
+        if (!page) return;
+        currentIndex = clamped;
+        root.dataset.activePage = String(page.physicalPage);
+
+        if (pageSelect) pageSelect.value = String(page.physicalPage);
+        if (prevBtn) prevBtn.disabled = clamped <= 0;
+        if (nextBtn) nextBtn.disabled = clamped >= data.pages.length - 1;
+
+        const w = page.widthPx ?? 1179;
+        const h = page.heightPx ?? 1622;
+        masterLoadSeq++;
+        if (loadingEl) loadingEl.hidden = true;
+
+        if (imgEl && emptyEl) {
+          if (page.webUrl) {
+            imgEl.hidden = false;
+            emptyEl.hidden = true;
+            imgEl.width = w;
+            imgEl.height = h;
+            imgEl.style.aspectRatio = `${w} / ${h}`;
+            imgEl.alt = `Página PDF ${page.physicalPage} (impresa ${page.printedPage})`;
+            if (imgEl.getAttribute('src') !== page.webUrl) {
+              imgEl.src = page.webUrl;
+            }
+          } else {
+            imgEl.hidden = true;
+            emptyEl.hidden = false;
+          }
+        }
+
+        if (assetPill) {
+          assetPill.textContent = page.webUrl ? 'Vista web' : 'Sin imagen';
+          delete assetPill.dataset.state;
+        }
+
+        if (loadMasterBtn) {
+          const hasDistinctMaster = Boolean(page.masterUrl && page.masterUrl !== page.webUrl);
+          loadMasterBtn.hidden = !hasDistinctMaster;
+          loadMasterBtn.disabled = false;
+          loadMasterBtn.textContent = 'Cargar maestro PNG aquí';
+        }
+
+        if (zoomBtn) {
+          zoomBtn.disabled = !page.webUrl && !page.masterUrl;
+          zoomBtn.setAttribute('data-zoom-web', page.webUrl ?? '');
+          zoomBtn.setAttribute('data-zoom-master', page.masterUrl ?? '');
+          zoomBtn.setAttribute(
+            'data-zoom-title',
+            `${data.sourceTitle} · PDF ${page.physicalPage} (impresa ${page.printedPage})`,
+          );
+          zoomBtn.setAttribute(
+            'data-zoom-meta',
+            `${data.sourceId ? `${data.sourceId} · ` : ''}PDF ${page.physicalPage} · Impresa ${page.printedPage} (${page.printedPageConfidence})`,
+          );
+          zoomBtn.setAttribute('data-zoom-permalink', page.anchor);
+          zoomBtn.setAttribute(
+            'data-zoom-citation',
+            `${data.unitTitle} [${data.unitId}] — ${data.sourceTitle}, PDF ${page.physicalPage} (impresa ${page.printedPage}) — ${page.anchor}`,
+          );
+          zoomBtn.setAttribute('data-zoom-light-sheet', data.isLightSheet ? 'true' : 'false');
+        }
+
+        if (metaPageEl) metaPageEl.textContent = `PDF ${page.physicalPage}`;
+        if (metaPrintedEl) {
+          metaPrintedEl.innerHTML = '';
+          metaPrintedEl.append('Impresa ');
+          const code = document.createElement('code');
+          code.textContent = page.printedPage;
+          metaPrintedEl.append(code, ` (${page.printedPageConfidence})`);
+        }
+        if (extractionPill) extractionPill.textContent = page.extractionLabel;
+        if (verificationPill) {
+          verificationPill.textContent = page.verificationLabel;
+          verificationPill.dataset.status = page.verificationKey;
+        }
+        if (metaOcrEl) {
+          metaOcrEl.textContent =
+            page.ocrMeanConfidence !== null
+              ? `${page.ocrMeanConfidence.toFixed(1)}%`
+              : 'N/D';
+        }
+        if (permalinkLink) {
+          permalinkLink.href = page.anchor;
+          permalinkLink.textContent = page.anchor;
+        }
+        if (noticesBox && noticesText) {
+          noticesBox.hidden = page.notices.length === 0;
+          noticesText.textContent = page.notices.join(' · ');
+        }
+
+        if (opts?.scrollToAnchor && transcriptEl) {
+          const targetAnchor = transcriptEl.querySelector<HTMLElement>(
+            `[id="${page.anchor.slice(1)}"]`,
+          );
+          if (targetAnchor) {
+            suppressObserverUntil = performance.now() + 650;
+            targetAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      }
+
+      pageSelect?.addEventListener('change', () => {
+        const num = Number.parseInt(pageSelect.value, 10);
+        const idx = data.pages.findIndex((p) => p.physicalPage === num);
+        if (idx >= 0) setActivePageIndex(idx, { scrollToAnchor: true });
+      });
+
+      prevBtn?.addEventListener('click', () => {
+        if (currentIndex > 0) setActivePageIndex(currentIndex - 1, { scrollToAnchor: true });
+      });
+
+      nextBtn?.addEventListener('click', () => {
+        if (currentIndex < data.pages.length - 1) {
+          setActivePageIndex(currentIndex + 1, { scrollToAnchor: true });
+        }
+      });
+
+      viewModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.wsViewMode;
+          if (!mode) return;
+          root.dataset.viewMode = mode;
+          viewModeBtns.forEach((other) => {
+            other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+          });
+        });
+      });
+
+      mobileTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.wsMobileTab;
+          if (!tab) return;
+          root.dataset.mobileTab = tab;
+          mobileTabBtns.forEach((other) => {
+            other.setAttribute('aria-selected', other === btn ? 'true' : 'false');
+          });
+          if (tab === 'viewer') {
+            root.querySelector('.probe-viewer-pane')?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start',
+            });
+          }
+        });
+      });
+
+      loadMasterBtn?.addEventListener('click', () => {
+        const page = data.pages[currentIndex];
+        if (!page?.masterUrl || !imgEl) return;
+        const seq = ++masterLoadSeq;
+        loadMasterBtn.disabled = true;
+        loadMasterBtn.textContent = 'Cargando maestro…';
+        if (loadingEl) loadingEl.hidden = false;
+        if (assetPill) {
+          assetPill.textContent = 'Cargando maestro…';
+          assetPill.dataset.state = 'loading';
+        }
+
+        const loader = new Image();
+        loader.onload = () => {
+          if (seq !== masterLoadSeq) return;
+          imgEl.src = page.masterUrl!;
+          if (loadingEl) loadingEl.hidden = true;
+          loadMasterBtn.textContent = 'Maestro PNG cargado';
+          if (assetPill) {
+            assetPill.textContent = 'Maestro PNG';
+            assetPill.dataset.state = 'master';
+          }
+        };
+        loader.onerror = () => {
+          if (seq !== masterLoadSeq) return;
+          if (loadingEl) loadingEl.hidden = true;
+          loadMasterBtn.disabled = false;
+          loadMasterBtn.textContent = 'Reintentar maestro PNG';
+          if (assetPill) {
+            assetPill.textContent = 'Error maestro (vista web)';
+            delete assetPill.dataset.state;
+          }
+        };
+        loader.src = page.masterUrl;
+      });
+
+      copyCitationBtn?.addEventListener('click', async () => {
+        const base = copyCitationBtn.dataset.citation ?? data.unitTitle;
+        const active = data.pages[currentIndex];
+        const pageNote = active ? ` (pág. activa PDF ${active.physicalPage})` : '';
+        const text = `${base}${pageNote} — ${window.location.href}`;
+        if (await copyWorkspaceText(text)) {
+          flashWorkspaceBtn(copyCitationBtn, data.copiedLabel);
+        }
+      });
+
+      copyAnchorBtn?.addEventListener('click', async () => {
+        const active = data.pages[currentIndex];
+        if (!active) return;
+        const url = new URL(active.anchor, window.location.href).toString();
+        if (await copyWorkspaceText(url)) {
+          flashWorkspaceBtn(copyAnchorBtn, data.copiedLabel);
+        }
+      });
+
+      function syncFromHash(scrollIfFound: boolean): void {
+        const match = window.location.hash.match(/^#page-p(\d+)$/);
+        if (!match) return;
+        const physical = Number.parseInt(match[1] ?? '', 10);
+        if (!pagesByNum.has(physical)) return;
+        const idx = data.pages.findIndex((p) => p.physicalPage === physical);
+        if (idx >= 0) {
+          suppressObserverUntil = performance.now() + 800;
+          setActivePageIndex(idx, { scrollToAnchor: scrollIfFound });
+        }
+      }
+
+      imgEl?.addEventListener('click', () => {
+        if (zoomBtn && !zoomBtn.disabled) {
+          zoomBtn.click();
+        }
+      });
+
+      if (transcriptEl && data.pages.length > 0) {
+        const anchors = Array.from(
+          transcriptEl.querySelectorAll<HTMLElement>('.doc-page-anchor[data-physical-page]'),
+        );
+        if (anchors.length > 0 && 'IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              if (performance.now() < suppressObserverUntil) return;
+              const visible = entries
+                .filter((e) => e.isIntersecting)
+                .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+              const topEntry = visible[0];
+              if (!topEntry) return;
+              const num = Number.parseInt(
+                topEntry.target.getAttribute('data-physical-page') ?? '',
+                10,
+              );
+              const idx = data.pages.findIndex((p) => p.physicalPage === num);
+              if (idx >= 0 && idx !== currentIndex) {
+                setActivePageIndex(idx);
+              }
+            },
+            {
+              rootMargin: '-12% 0px -68% 0px',
+              threshold: 0,
+            },
+          );
+          anchors.forEach((el) => observer.observe(el));
+        }
+      }
+
+      window.addEventListener('hashchange', () => syncFromHash(false));
+      syncFromHash(false);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDocumentWorkspaces, { once: true });
+  } else {
+    initDocumentWorkspaces();
+  }
+  document.addEventListener('astro:page-load', initDocumentWorkspaces);
+</script>
+
+<style>
+  .probe-workspace {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .probe-workspace [hidden] {
+    display: none !important;
+  }
+
+  .probe-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .probe-workspace-toolbar {
+    position: sticky;
+    top: calc(var(--sl-nav-height, 3.5rem));
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.55rem;
+    background: var(--sl-color-bg-nav);
+    box-shadow: var(--sl-shadow-sm);
+  }
+
+  .probe-ws-top-row,
+  .probe-ws-nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.85rem;
+  }
+
+  .probe-ws-biblio {
+    min-width: 0;
+    flex: 1 1 260px;
+  }
+
+  .probe-ws-source-line {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+    overflow-wrap: anywhere;
+  }
+
+  .probe-ws-source-link {
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  a.probe-ws-source-link:hover {
+    text-decoration: underline;
+    color: var(--sl-color-text-accent);
+  }
+
+  .probe-ws-edition {
+    font-weight: 500;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-ws-meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-ws-doc-actions,
+  .probe-ws-page-controls,
+  .probe-ws-view-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .probe-ws-btn,
+  .probe-ws-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.32rem 0.65rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    max-width: 100%;
+  }
+
+  .probe-ws-btn-primary {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+  }
+
+  .probe-ws-btn:hover:not(:disabled),
+  .probe-ws-select:hover:not(:disabled) {
+    border-color: var(--sl-color-accent-high);
+  }
+
+  .probe-ws-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .probe-ws-mode-btn[aria-pressed='true'] {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+  }
+
+  .probe-ws-btn:focus-visible,
+  .probe-ws-select:focus-visible,
+  .probe-ws-provenance-dropdown summary:focus-visible,
+  .probe-mobile-tab-btn:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .probe-ws-provenance-dropdown {
+    position: relative;
+  }
+
+  .probe-ws-provenance-dropdown summary {
+    list-style: none;
+  }
+
+  .probe-ws-provenance-dropdown summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .probe-ws-provenance-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.4rem);
+    z-index: 15;
+    width: min(90vw, 440px);
+    padding: 0.85rem 0.95rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    box-shadow: var(--sl-shadow-lg);
+    font-size: 0.82rem;
+  }
+
+  .probe-ws-provenance-panel p {
+    margin: 0 0 0.45rem;
+    overflow-wrap: anywhere;
+  }
+
+  .probe-ws-prov-list {
+    margin: 0.35rem 0 0.5rem;
+    padding-left: 1.1rem;
+  }
+
+  .probe-ws-warn-inline {
+    color: var(--sl-color-orange-high);
+    font-weight: 600;
+  }
+
+  .probe-ws-chunks-inline {
+    margin-top: 0.45rem;
+  }
+
+  .probe-workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .probe-doc-transcript {
+    min-width: 0;
+  }
+
+  .probe-doc-transcript :global(.doc-page-anchor) {
+    scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 7.5rem);
+  }
+
+  .probe-viewer-pane {
+    min-width: 0;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.55rem;
+    background: var(--sl-color-bg-nav);
+    padding: 0.75rem;
+  }
+
+  .probe-viewer-stage {
+    position: relative;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    overflow: hidden;
+    background: var(--sl-color-bg);
+  }
+
+  .probe-viewer-stage[data-light-sheet='true'] {
+    background: #ffffff;
+  }
+
+  .probe-viewer-stage img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
+    margin: 0 auto;
+    background: transparent;
+    cursor: zoom-in;
+  }
+
+  .probe-viewer-empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .probe-viewer-loading {
+    position: absolute;
+    top: 0.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .probe-viewer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+  }
+
+  .probe-viewer-meta {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-viewer-meta-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+    color: var(--sl-color-white);
+  }
+
+  .probe-viewer-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
+
+  .probe-ws-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.48rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-bg);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .probe-ws-pill[data-status='disputed'],
+  .probe-ws-pill[data-status='unresolved_illegible'] {
+    border-color: var(--probe-danger-border, var(--sl-color-red));
+    background: var(--probe-danger-bg, var(--sl-color-red-low));
+    color: var(--probe-danger-fg, var(--sl-color-red-high));
+  }
+
+  .probe-ws-pill[data-status='multi_agent_cross_checked'],
+  .probe-ws-pill[data-status='agent_reviewed'] {
+    border-color: var(--probe-info-border, var(--sl-color-blue));
+    background: var(--probe-info-bg, var(--sl-color-blue-low));
+    color: var(--probe-info-fg, var(--sl-color-blue-high));
+  }
+
+  .probe-ws-pill[data-status='human_verified'],
+  .probe-ws-pill[data-state='master'] {
+    border-color: var(--probe-success-border, var(--sl-color-green));
+    background: var(--probe-success-bg, var(--sl-color-green-low));
+    color: var(--probe-success-fg, var(--sl-color-green-high));
+  }
+
+  .probe-ws-pill[data-state='loading'] {
+    border-color: var(--probe-warning-border, var(--sl-color-orange));
+    background: var(--probe-warning-bg, var(--sl-color-orange-low));
+    color: var(--probe-warning-fg, var(--sl-color-orange-high));
+  }
+
+  .probe-viewer-dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.65rem;
+    margin: 0.6rem 0 0;
+  }
+
+  .probe-viewer-dl dt {
+    font-weight: 600;
+    color: var(--sl-color-gray-3);
+  }
+
+  .probe-viewer-dl dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .probe-viewer-permalink-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .probe-viewer-permalink-row a {
+    font-family: var(--__sl-font-mono);
+    color: var(--sl-color-text-accent);
+  }
+
+  .probe-ws-inline-copy {
+    padding: 0.12rem 0.45rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-size: 0.74rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .probe-viewer-notices {
+    margin-top: 0.65rem;
+    font-size: 0.79rem;
+  }
+
+  .probe-viewer-section-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-top: 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+    font-size: 0.79rem;
+  }
+
+  .probe-ws-sec-link {
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .probe-ws-sec-link:hover {
+    text-decoration: underline;
+  }
+
+  .probe-ws-sec-disabled {
+    color: var(--sl-color-gray-3);
+  }
+
+  .probe-mobile-tabs {
+    display: none;
+  }
+
+  .probe-bottom-sec-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 1024px) {
+    .probe-workspace[data-view-mode='split'] .probe-workspace-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: 1.5rem;
+    }
+
+    .probe-workspace[data-view-mode='reading'] .probe-viewer-pane {
+      display: none;
+    }
+
+    .probe-viewer-pane {
+      position: sticky;
+      top: calc(var(--sl-nav-height, 4rem) + 7.25rem);
+      max-height: calc(100vh - var(--sl-nav-height, 4rem) - 8rem);
+      overflow-y: auto;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .probe-workspace-toolbar {
+      position: static;
+    }
+
+    .probe-ws-view-toggle {
+      display: none;
+    }
+
+    .probe-ws-btn,
+    .probe-ws-select {
+      min-height: 40px;
+    }
+
+    .probe-ws-provenance-panel {
+      left: 0;
+      right: auto;
+    }
+
+    .probe-workspace[data-mobile-tab='transcript'] .probe-viewer-pane {
+      display: none;
+    }
+
+    .probe-workspace[data-mobile-tab='viewer'] .probe-doc-transcript {
+      display: none;
+    }
+
+    .probe-mobile-tabs {
+      position: sticky;
+      bottom: 0.5rem;
+      z-index: 8;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      margin-top: 1rem;
+      padding: 0.45rem;
+      border: 1px solid var(--sl-color-gray-4);
+      border-radius: 0.6rem;
+      background: var(--sl-color-bg-nav);
+      box-shadow: var(--sl-shadow-md);
+    }
+
+    .probe-mobile-tab-btn {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--sl-color-gray-4);
+      border-radius: 0.45rem;
+      background: var(--sl-color-bg);
+      color: var(--sl-color-white);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .probe-mobile-tab-btn[aria-selected='true'] {
+      border-color: var(--sl-color-accent);
+      background: var(--sl-color-accent-low);
+    }
+  }
+</style>

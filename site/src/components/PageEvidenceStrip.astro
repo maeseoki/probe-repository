@@ -1,15 +1,311 @@
 ---
-const { pages } = Astro.props;
+import QualityBadge from './QualityBadge.astro';
+import { padPage } from '../lib/formatters';
+
+export interface PageStripItem {
+  physicalPage: number;
+  printedPage: string;
+  printedPageConfidence: string;
+  reviewStatus: string;
+  extractionStatus?: string;
+  verificationStatus?: string;
+  ocrMeanConfidence: number | null;
+  anomalies: string[];
+  warnings: string[];
+  webUrl?: string;
+  masterUrl?: string;
+  widthPx?: number;
+  heightPx?: number;
+}
+
+export interface PageStripChunkItem {
+  chunkId: string;
+  chunkIndex: number;
+  physicalPages?: { start: number; end: number };
+  tokenEstimate: number;
+  markdownUrl: string;
+}
+
+interface Props {
+  pages: PageStripItem[];
+  chunks?: PageStripChunkItem[];
+  sourceId?: string;
+}
+
+const { pages = [], chunks = [], sourceId } = Astro.props;
+const firstPage = pages[0]?.physicalPage;
+const lastPage = pages[pages.length - 1]?.physicalPage;
+const rangeLabel =
+  firstPage !== undefined && lastPage !== undefined
+    ? firstPage === lastPage
+      ? `PDF ${firstPage}`
+      : `PDF ${firstPage}–${lastPage}`
+    : '';
+const isLightSheet = sourceId === 'ford-workshop-es';
 ---
-<section class="evidence-card" aria-label="Evidencia visual de páginas">
-  <h2>Evidencia visual de páginas</h2>
-  {pages.map((page: any) => (
-    <details>
-      <summary>PDF {page.physicalPage} · impresa {page.printedPage} ({page.printedPageConfidence}) </summary>
-      <p><span class="status-badge">Extracción: {page.extractionStatus ?? "unknown"}</span> <span class={`status-badge ${page.verificationStatus ?? "unverified"}`}>Verificación: {page.verificationStatus === "human_verified" ? "Verificado por una persona" : page.verificationStatus ?? (page.reviewStatus === "human_verified" ? "Verificado por una persona" : "unverified")}</span></p>
-      <p>Confianza OCR: {page.ocrMeanConfidence ?? 'unknown'} · Avisos: {[...page.anomalies, ...page.warnings].join(' | ') || 'ninguno'}</p>
-      {page.webUrl && <a href={page.webUrl}><img src={page.webUrl} alt={`Página PDF ${page.physicalPage}`} loading="lazy" width="400" /></a>}
-      {page.masterUrl && <p><a href={page.masterUrl} target="_blank" rel="noopener">Imagen maestra</a></p>}
-    </details>
-  ))}
-</section>
+
+{pages.length > 0 && (
+  <details class="probe-page-strip not-content" data-pagefind-ignore>
+    <summary class="probe-page-strip-summary">
+      <span>
+        <strong>Índice de páginas originales</strong> ({pages.length} {pages.length === 1 ? 'página' : 'páginas'}{rangeLabel ? ` · ${rangeLabel}` : ''})
+      </span>
+      <span class="probe-page-strip-hint">Respaldo completo sin JS y salto rápido</span>
+    </summary>
+
+    <div class="probe-page-strip-body">
+      <ul class="probe-page-strip-list">
+        {pages.map((page) => {
+          const anchor = `#page-p${padPage(page.physicalPage)}`;
+          const notices = [...page.anomalies, ...page.warnings];
+          const metaText = `${sourceId ? `${sourceId} · ` : ''}PDF ${page.physicalPage} · Impresa ${page.printedPage} (${page.printedPageConfidence})`;
+          return (
+            <li class="probe-page-strip-item" id={`evidence-p${padPage(page.physicalPage)}`}>
+              <div class="probe-page-strip-main">
+                <a class="probe-page-jump" href={anchor}>
+                  PDF {page.physicalPage}
+                </a>
+                <span class="probe-page-printed">
+                  Impresa <code>{page.printedPage}</code> ({page.printedPageConfidence})
+                </span>
+                <QualityBadge
+                  extractionStatus={page.extractionStatus}
+                  verificationStatus={page.verificationStatus}
+                  reviewStatus={page.reviewStatus}
+                  compact={true}
+                  showDetailsLink={false}
+                />
+                <span class="probe-page-ocr">
+                  OCR: {page.ocrMeanConfidence !== null ? `${page.ocrMeanConfidence.toFixed(1)}%` : 'N/D'}
+                </span>
+              </div>
+
+              {notices.length > 0 && (
+                <p class="probe-page-notices">
+                  <strong>Avisos:</strong> {notices.join(' · ')}
+                </p>
+              )}
+
+              <div class="probe-page-actions">
+                {page.webUrl && (
+                  <button
+                    type="button"
+                    class="probe-mini-btn probe-mini-btn-primary"
+                    data-probe-zoom
+                    data-zoom-web={page.webUrl}
+                    data-zoom-master={page.masterUrl}
+                    data-zoom-title={`Página PDF ${page.physicalPage} (impresa ${page.printedPage})`}
+                    data-zoom-meta={metaText}
+                    data-zoom-permalink={anchor}
+                    data-zoom-citation={`${metaText} — ${anchor}`}
+                    data-zoom-light-sheet={isLightSheet ? 'true' : 'false'}
+                  >
+                    Zoom
+                  </button>
+                )}
+                {page.webUrl && (
+                  <a class="probe-mini-link" href={page.webUrl} target="_blank" rel="noopener">
+                    Vista web
+                  </a>
+                )}
+                {page.masterUrl && (
+                  <a class="probe-mini-link" href={page.masterUrl} target="_blank" rel="noopener">
+                    Maestro PNG
+                  </a>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {chunks.length > 0 && (
+        <div class="probe-page-chunks">
+          <p class="probe-page-chunks-title">Chunks semánticos de esta sección ({chunks.length})</p>
+          <ul class="probe-page-chunks-list">
+            {chunks.map((chunk) => (
+              <li>
+                <a href={chunk.markdownUrl}>
+                  Chunk #{chunk.chunkIndex}
+                  {chunk.physicalPages ? ` (PDF ${chunk.physicalPages.start}–${chunk.physicalPages.end})` : ''}
+                  {' · ~'}{chunk.tokenEstimate} tok
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </details>
+)}
+
+<style>
+  .probe-page-strip {
+    margin: 1.25rem 0;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg-nav);
+    max-width: 100%;
+  }
+
+  .probe-page-strip-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    font-size: 0.92rem;
+    color: var(--sl-color-white);
+    min-height: 44px;
+  }
+
+  .probe-page-strip-summary:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -2px;
+    border-radius: 0.45rem;
+  }
+
+  .probe-page-strip-hint {
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .probe-page-strip-body {
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+  }
+
+  .probe-page-strip-list {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .probe-page-strip-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.85rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+  }
+
+  .probe-page-strip-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    min-width: 0;
+    flex: 1 1 280px;
+  }
+
+  .probe-page-jump {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+    font-family: var(--__sl-font-mono);
+  }
+
+  .probe-page-jump:hover {
+    text-decoration: underline;
+  }
+
+  .probe-page-printed,
+  .probe-page-ocr {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-page-notices {
+    flex: 1 0 100%;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--sl-color-orange-high);
+    overflow-wrap: anywhere;
+  }
+
+  .probe-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .probe-mini-btn,
+  .probe-mini-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.25rem 0.65rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-white);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .probe-mini-btn-primary {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+  }
+
+  .probe-mini-btn:hover,
+  .probe-mini-link:hover {
+    border-color: var(--sl-color-accent-high);
+  }
+
+  .probe-mini-btn:focus-visible,
+  .probe-mini-link:focus-visible,
+  .probe-page-jump:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .probe-page-chunks {
+    margin-top: 0.9rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+  }
+
+  .probe-page-chunks-title {
+    margin: 0 0 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-page-chunks-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    font-size: 0.82rem;
+  }
+
+  .probe-page-chunks-list a {
+    color: var(--sl-color-text-accent);
+  }
+
+  @media (max-width: 640px) {
+    .probe-mini-btn,
+    .probe-mini-link {
+      min-height: 40px;
+    }
+  }
+</style>

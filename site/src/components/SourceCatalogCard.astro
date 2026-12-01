@@ -1,27 +1,380 @@
 ---
-const { source } = Astro.props;
-const yearsLabel =
-  source.applicability.years === 'unknown'
-    ? 'unknown'
-    : `${source.applicability.years.from}–${source.applicability.years.to}`;
+import type { SourceRecord } from '@probe/core';
+import { UI_STRINGS } from '../config/ui-strings';
+import {
+  formatApplicabilityLine,
+  formatBytes,
+  formatYearsRange,
+  isApplicabilityPartialOrUnknown,
+} from '../lib/formatters';
+
+interface Props {
+  source: SourceRecord;
+  coverUrl?: string;
+  coverMasterUrl?: string;
+  coverWidthPx?: number;
+  coverHeightPx?: number;
+  sectionCount?: number;
+  figureCount?: number;
+  tableCount?: number;
+  compact?: boolean;
+  showOpenButton?: boolean;
+}
+
+const {
+  source,
+  coverUrl,
+  coverMasterUrl,
+  coverWidthPx = 1179,
+  coverHeightPx = 1622,
+  sectionCount,
+  figureCount,
+  tableCount,
+  compact = false,
+  showOpenButton = true,
+} = Astro.props;
+
+const manualHref = `/manuals/${source.sourceId}/`;
+const publicationDateLabel =
+  source.publicationDate === 'unknown'
+    ? 'Sin fecha confirmada (unknown)'
+    : source.publicationDate;
+const scanDateLabel =
+  source.scanOrCreationDate === 'unknown'
+    ? 'Sin fecha confirmada (unknown)'
+    : source.scanOrCreationDate;
+const yearsLabel = formatYearsRange(source.applicability.years);
+const applicabilityLine = formatApplicabilityLine(source.applicability);
+const unknownApplicability = isApplicabilityPartialOrUnknown(source.applicability);
+
+const ocrStatusLabels: Record<string, string> = {
+  none: 'Sin capa OCR original (requiere pipeline)',
+  partial: 'OCR parcial en origen',
+  full: 'OCR completo en origen',
+  unknown: 'Sin verificar (unknown)',
+};
 ---
-<article class="evidence-card">
-  <h2><a href={`/manuals/${source.sourceId}/`}>{source.title}</a></h2>
-  <p>
-    <strong>ID:</strong> <code>{source.sourceId}</code> ·
-    <strong>Edición:</strong> {source.edition} ·
-    <strong>Editorial:</strong> {source.publisher} ·
-    <strong>Publicación:</strong> {source.publicationDate}
-  </p>
-  <p>
-    <strong>Idiomas:</strong> {source.languages.join(', ')} ·
-    <strong>Páginas:</strong> {source.pageCount} ·
-    <strong>Política:</strong> <code>{source.publicationStatus}</code>
-  </p>
-  <p>
-    <strong>Aplicabilidad:</strong> {source.applicability.make} {source.applicability.model} ({source.applicability.generation}),
-    años {yearsLabel}, motores [{source.applicability.engines.join(', ')}], mercados [{source.applicability.markets.join(', ')}]
-  </p>
-  <p>{source.copyrightNotes}</p>
-  <p><strong>SHA-256:</strong> <code>{source.sha256}</code></p>
+
+<article class={`evidence-card probe-source-card not-content ${compact ? 'is-compact' : ''}`}>
+  <div class="probe-source-layout">
+    {coverUrl && (
+      <div class="probe-source-cover-col">
+        <button
+          type="button"
+          class="probe-source-cover-btn"
+          data-probe-zoom
+          data-zoom-web={coverUrl}
+          data-zoom-master={coverMasterUrl}
+          data-zoom-title={source.title}
+          data-zoom-meta={`${source.sourceId} · Portada (PDF 1) · ${source.edition}`}
+          data-zoom-permalink={manualHref}
+          data-zoom-citation={`${source.title} (${source.edition}) — ${source.publisher}`}
+          data-zoom-light-sheet={source.sourceId === 'ford-workshop-es' ? 'true' : 'false'}
+          aria-label={`Ampliar portada de ${source.title}`}
+        >
+          <img
+            src={coverUrl}
+            alt={`Portada de ${source.title}`}
+            width={coverWidthPx}
+            height={coverHeightPx}
+            loading="lazy"
+            decoding="async"
+            style={`aspect-ratio: ${coverWidthPx} / ${coverHeightPx};`}
+          />
+          <span class="probe-cover-caption">Ampliar portada</span>
+        </button>
+      </div>
+    )}
+
+    <div class="probe-source-body">
+      <header class="probe-source-header">
+        <div>
+          <div class="probe-source-kicker">
+            <code>{source.sourceId}</code>
+            <span>·</span>
+            <code>{source.sourceUrn}</code>
+            <span>·</span>
+            <span class="probe-source-policy">{source.publicationStatus}</span>
+          </div>
+          <h2 class="probe-source-title">
+            <a href={manualHref}>{source.title}</a>
+          </h2>
+        </div>
+
+        {showOpenButton && (
+          <a class="probe-source-open-btn" href={manualHref}>
+            Abrir ficha e índice →
+          </a>
+        )}
+      </header>
+
+      {(sectionCount !== undefined || figureCount !== undefined || tableCount !== undefined) && (
+        <div class="probe-source-stats">
+          <span class="probe-stat-chip"><strong>{source.pageCount}</strong> págs. PDF</span>
+          {sectionCount !== undefined && (
+            <span class="probe-stat-chip"><strong>{sectionCount}</strong> secciones</span>
+          )}
+          {figureCount !== undefined && (
+            <span class="probe-stat-chip"><strong>{figureCount}</strong> figuras</span>
+          )}
+          {tableCount !== undefined && (
+            <span class="probe-stat-chip"><strong>{tableCount}</strong> tablas</span>
+          )}
+        </div>
+      )}
+
+      <dl class="meta-grid probe-source-dl">
+        <dt>Editorial / editor</dt>
+        <dd>{source.publisher}</dd>
+
+        <dt>Edición / código</dt>
+        <dd>{source.edition}</dd>
+
+        <dt>Fecha de publicación</dt>
+        <dd>{publicationDateLabel}</dd>
+
+        <dt>Fecha de escaneo / PDF</dt>
+        <dd>{scanDateLabel}</dd>
+
+        <dt>Idiomas</dt>
+        <dd>{source.languages.join(', ')}</dd>
+
+        <dt>Archivo original</dt>
+        <dd>
+          <code>{source.originalFilename}</code> ({formatBytes(source.sizeBytes)} · {source.pageCount} págs. · PDF {source.pdfVersion})
+        </dd>
+
+        <dt>Ruta en repositorio</dt>
+        <dd><code>{source.relativePath}</code></dd>
+
+        <dt>Aplicabilidad</dt>
+        <dd>
+          <span>{applicabilityLine}</span>
+          <span class="probe-source-years"> · Rango años: {yearsLabel}</span>
+          {unknownApplicability && (
+            <span class="probe-source-unknown-pill">{UI_STRINGS.es.labels.unknownApplicability}</span>
+          )}
+          {source.applicability.notes && (
+            <p class="probe-source-subnote">{source.applicability.notes}</p>
+          )}
+        </dd>
+
+        <dt>Metadatos del PDF</dt>
+        <dd>
+          Marcadores: {source.hasBookmarks ? 'sí' : 'no'} ·
+          Etiquetas de página: {source.hasPageLabels ? 'sí' : 'no'} ·
+          Texto digital nativo: {source.hasEmbeddedDigitalText ? 'sí' : 'no'} ·
+          OCR en origen: {ocrStatusLabels[source.ocrStatus] ?? source.ocrStatus}
+        </dd>
+
+        <dt>SHA-256</dt>
+        <dd><code class="probe-sha256">{source.sha256}</code></dd>
+      </dl>
+
+      {source.notes && (
+        <div class="alert-pending probe-source-notes">
+          <strong>Notas de escaneo y limitaciones:</strong> {source.notes}
+        </div>
+      )}
+
+      <p class="probe-source-copyright">{source.copyrightNotes}</p>
+    </div>
+  </div>
 </article>
+
+<style>
+  .probe-source-card {
+    margin: 1.25rem 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.6rem;
+    background: var(--sl-color-bg-nav);
+    max-width: 100%;
+  }
+
+  .probe-source-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  @media (min-width: 720px) {
+    .probe-source-layout:has(.probe-source-cover-col) {
+      grid-template-columns: 165px minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
+  .probe-source-cover-col {
+    width: min(180px, 100%);
+  }
+
+  .probe-source-cover-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
+    padding: 0.35rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.45rem;
+    background: #ffffff;
+    color: #111827;
+    cursor: zoom-in;
+    font-family: inherit;
+  }
+
+  .probe-source-cover-btn img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    margin: 0;
+  }
+
+  .probe-cover-caption {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+
+  .probe-source-cover-btn:focus-visible,
+  .probe-source-open-btn:focus-visible,
+  .probe-source-title a:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .probe-source-body {
+    min-width: 0;
+  }
+
+  .probe-source-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .probe-source-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .probe-source-policy {
+    padding: 0.08rem 0.4rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--sl-color-gray-4);
+    font-family: var(--__sl-font-mono);
+  }
+
+  .probe-source-title {
+    margin: 0.25rem 0 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .probe-source-title a {
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  .probe-source-title a:hover {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+  }
+
+  .probe-source-open-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--sl-color-accent);
+    border-radius: 0.4rem;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .probe-source-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .probe-stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-bg);
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-source-dl {
+    font-size: 0.84rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-source-dl dd {
+    overflow-wrap: anywhere;
+  }
+
+  .probe-source-subnote {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .probe-source-unknown-pill {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.08rem 0.45rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--sl-color-orange);
+    background: var(--sl-color-orange-low);
+    color: var(--sl-color-orange-high);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .probe-sha256 {
+    font-size: 0.76rem;
+    word-break: break-all;
+  }
+
+  .probe-source-notes {
+    margin-top: 0.75rem;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-source-copyright {
+    margin: 0.65rem 0 0;
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  @media (max-width: 640px) {
+    .probe-source-open-btn {
+      min-height: 40px;
+      width: 100%;
+    }
+  }
+</style>

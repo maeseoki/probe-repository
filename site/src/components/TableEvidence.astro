@@ -1,4 +1,282 @@
 ---
-const { table, figureUrl } = Astro.props;
+import type { TableRecord } from '@probe/core';
+import QualityBadge from './QualityBadge.astro';
+
+interface Props {
+  table: TableRecord;
+  figureUrl: string;
+  masterUrl?: string;
+}
+
+const { table, figureUrl, masterUrl } = Astro.props;
+
+const qualityLabels: Record<string, string> = {
+  structured_verified: 'Estructurada verificada',
+  structured_high: 'Reconstrucción alta',
+  structured_medium: 'Reconstrucción media',
+  structured_low: 'Reconstrucción baja (cotejar recorte)',
+  visual_only: 'Solo referencia visual',
+};
+
+const qualityLabel = table.reconstructionQuality
+  ? (qualityLabels[table.reconstructionQuality] ?? table.reconstructionQuality)
+  : 'Sin clasificar';
+
+const permalink = `#${table.tableId}`;
+const zoomMeta = `${table.sourceId} · PDF ${table.physicalPage} · Impresa ${table.printedPage} · ${table.visualReferenceFigureId}`;
+const citationText = `${table.title} (${table.tableId}) — ${table.sourceId}, PDF ${table.physicalPage}, impresa ${table.printedPage}`;
 ---
-<section class="evidence-card" id={table.tableId}><h2>{table.title}</h2><table><thead><tr>{table.columns.map((col: string) => <th scope="col">{col}</th>)}</tr></thead><tbody>{table.rows.map((row: string[]) => <tr>{row.map((cell: string) => <td>{cell}</td>)}</tr>)}</tbody></table><p><span class="status-badge">Extracción: {table.extractionStatus ?? "unknown"}</span> <span class={`status-badge ${table.verificationStatus ?? "unverified"}`}>Verificación: {table.verificationStatus === "human_verified" ? "Verificado por una persona" : table.verificationStatus ?? (table.reviewStatus === "human_verified" ? "Verificado por una persona" : "unverified")}</span> Calidad de reconstrucción: {table.reconstructionQuality ?? "unknown"}. {table.warnings.join('; ')}</p><a href={figureUrl} target="_blank" rel="noopener">Ver recorte original ({table.visualReferenceFigureId})</a></section>
+
+<section class="evidence-card probe-table-card not-content" id={table.tableId}>
+  <header class="probe-table-header">
+    <div class="probe-table-heading">
+      <h2 class="probe-table-title">{table.title}</h2>
+      <p class="probe-table-meta">
+        <span><strong>Origen:</strong> {table.sourceId} · PDF {table.physicalPage} (impresa <code>{table.printedPage}</code>)</span>
+        <span> · <strong>Calidad de tabla:</strong> <code>{qualityLabel}</code></span>
+        {table.units.length > 0 && <span> · <strong>Unidades:</strong> {table.units.join(', ')}</span>}
+      </p>
+    </div>
+
+    <div class="probe-table-badges" data-pagefind-ignore>
+      <QualityBadge
+        extractionStatus={table.extractionStatus ?? table.extractionMethod}
+        verificationStatus={table.verificationStatus}
+        reviewStatus={table.reviewStatus}
+        compact={true}
+      />
+      <a class="probe-permalink" href={permalink} title="Enlace permanente a esta tabla">
+        #{table.tableId}
+      </a>
+    </div>
+  </header>
+
+  <div class="probe-table-wrap" role="region" aria-label={table.title} tabindex="0">
+    <table class="probe-data-table">
+      <thead>
+        <tr>
+          {table.columns.map((col) => <th scope="col">{col}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((row) => (
+          <tr>
+            {row.map((cell) => <td>{cell}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  {table.warnings.length > 0 && (
+    <div class="alert-pending probe-table-warnings">
+      <strong>Avisos de extracción:</strong>
+      <ul>
+        {table.warnings.map((w) => <li>{w}</li>)}
+      </ul>
+    </div>
+  )}
+
+  <footer class="probe-table-footer" data-pagefind-ignore>
+    <div class="probe-table-actions">
+      <a
+        href={figureUrl}
+        class="probe-tbl-btn probe-tbl-btn-primary"
+        target="_blank"
+        rel="noopener"
+        data-probe-zoom
+        data-zoom-web={figureUrl}
+        data-zoom-master={masterUrl}
+        data-zoom-title={table.title}
+        data-zoom-meta={zoomMeta}
+        data-zoom-permalink={permalink}
+        data-zoom-citation={citationText}
+        data-zoom-light-sheet="true"
+      >
+        Ampliar recorte original ({table.visualReferenceFigureId})
+      </a>
+      <a class="probe-tbl-btn" href={`#${table.visualReferenceFigureId}`}>
+        Ir a figura vinculada
+      </a>
+      <a class="probe-tbl-btn" href={permalink}>
+        Enlace permanente
+      </a>
+    </div>
+    {table.overrideApplied && (
+      <span class="probe-override-note">Override: <code>{table.overrideApplied}</code></span>
+    )}
+  </footer>
+</section>
+
+<style>
+  .probe-table-card {
+    margin: 1.35rem 0;
+    padding: 0.95rem 1.05rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.55rem;
+    background: var(--sl-color-bg-nav);
+    max-width: 100%;
+  }
+
+  .probe-table-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .probe-table-heading {
+    min-width: 0;
+    flex: 1 1 280px;
+  }
+
+  .probe-table-title {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--sl-color-white);
+  }
+
+  .probe-table-meta {
+    margin: 0.25rem 0 0;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+    overflow-wrap: anywhere;
+  }
+
+  .probe-table-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .probe-permalink {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.76rem;
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .probe-permalink:hover {
+    text-decoration: underline;
+  }
+
+  .probe-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+  }
+
+  .probe-table-wrap:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .probe-data-table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .probe-data-table th,
+  .probe-data-table td {
+    border: 1px solid var(--sl-color-gray-5);
+    padding: 0.45rem 0.65rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .probe-data-table thead th {
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+    font-weight: 700;
+  }
+
+  .probe-data-table tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--sl-color-bg-nav) 45%, transparent);
+  }
+
+  .probe-table-warnings {
+    margin-top: 0.75rem;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-table-warnings ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.2rem;
+  }
+
+  .probe-table-warnings li {
+    overflow-wrap: anywhere;
+  }
+
+  .probe-table-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.85rem;
+    margin-top: 0.75rem;
+  }
+
+  .probe-table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .probe-tbl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.35rem 0.7rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .probe-tbl-btn-primary {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+  }
+
+  .probe-tbl-btn:hover {
+    border-color: var(--sl-color-accent-high);
+  }
+
+  .probe-tbl-btn:focus-visible,
+  .probe-permalink:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .probe-override-note {
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-3);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 640px) {
+    .probe-tbl-btn {
+      min-height: 40px;
+    }
+  }
+</style>

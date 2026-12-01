@@ -1,0 +1,534 @@
+---
+import type { TechnicalDomain, TechnicalRecord } from '@probe/core';
+import { UI_STRINGS } from '../config/ui-strings';
+
+export interface TechnicalDomainSummary {
+  domain: TechnicalDomain;
+  title: string;
+  recordCount: number;
+  jsonlUrl: string;
+}
+
+export interface TechnicalManifestLike {
+  schemaVersion: string;
+  generatedAt: string;
+  profile: string;
+  totalRecords: number;
+  domains: TechnicalDomainSummary[];
+  countsByVerificationStatus: Record<string, number>;
+  countsByVariantScope: Record<string, number>;
+  discrepancyCount: number;
+}
+
+interface Props {
+  manifest: TechnicalManifestLike;
+  records?: TechnicalRecord[];
+  domainDescriptions?: Partial<Record<TechnicalDomain, string>>;
+}
+
+const { manifest, records = [], domainDescriptions = {} } = Astro.props;
+
+const defaultDescriptions: Record<TechnicalDomain, string> = {
+  obd1_dtc: 'Códigos de destellos de 2 dígitos (MECS), 3 dígitos (EEC-IV) y códigos P0xxx delimitados por año.',
+  diagnostic_connector: 'Interfaces DLC/STAR junto a batería, puentes TEN–GND / STI–GND y líneas ABS/PCM.',
+  sensor_actuator: 'Pines de sensores, valores resistivos, reglas EGR/VRIS/TPS y advertencias Probe vs 626.',
+  ecu_terminal: 'Mapeo PCM 1A–3N con caja 1–60, pines 2.0L FS-DE y alertas de microtexto ilegible.',
+  relay_fuse: 'Cajas 14A067/14A068, relés de refrigeración/soplador y discrepancias como F/P INJ 30 A vs 36 A.',
+  cooling_system: 'Esquemas 2.5L KL-DE (PA18480-D) vs 2.0L FS-DE (EQ4008-C), ECT/ECTF y variantes UK.',
+  tightening_torque: 'Pares de apriete por motor y fuente (volante vs plato conductor, culata, colectores, ruedas).',
+  fluid_capacity: 'Especificaciones Ford (ESA/ESE/ESR/ESW/MERCON), viscosidades y presiones.',
+  mechanical_tolerance: 'Cotas estándar y límites de servicio KL-DE / FS-DE preservando erratas impresas.',
+  component_ref: 'Utillaje especial Ford, referencias de filtro/bujía, conectores y avisos de alcance.',
+};
+
+const variantScopeLabels: Record<string, string> = {
+  owner_1993_klde_confirmed: 'Confirmado 1993 2.5L KL-DE (vehículo base)',
+  owner_1994_donor_klde_confirmed: 'Confirmado 1994 2.5L KL-DE (motor donante)',
+  cross_year_93_94_conditional: 'Cruce condicional 1993 / 1994',
+  haynes_probe_general: 'Haynes general (US)',
+  ford_es_93_manual: 'Ford Europa 1992–1993',
+  mazda_626_mx6_reference_only: 'Solo referencia Mazda 626 / MX-6',
+};
+
+const verificationDict = UI_STRINGS.es.verification as Record<string, { label: string }>;
+const baseUrl = import.meta.env.BASE_URL ?? '/';
+
+const compactSearchRecords = records.map((r) => ({
+  recordId: r.recordId,
+  domain: r.domain,
+  title: r.title,
+  codeOrIdentifier: r.codeOrIdentifier ?? '',
+  componentName: r.componentName,
+  system: r.system,
+  verificationStatus: r.verificationStatus,
+  variantScope: r.variantScope,
+  hasDiscrepancy: r.discrepancies.length > 0,
+  searchBlob: [
+    r.recordId,
+    r.title,
+    r.codeOrIdentifier ?? '',
+    r.componentName,
+    r.system,
+    r.pinOrTerminal ?? '',
+    ...r.tags,
+  ]
+    .join(' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase(),
+}));
+
+const discrepancyRecords = records.filter((r) => r.discrepancies.length > 0);
+const domainDiscrepancies = new Map<string, number>();
+for (const r of records) {
+  if (r.discrepancies.length > 0) {
+    domainDiscrepancies.set(r.domain, (domainDiscrepancies.get(r.domain) ?? 0) + r.discrepancies.length);
+  }
+}
+---
+
+<div
+  class="probe-tech-hub"
+  data-base-url={baseUrl}
+  data-records={JSON.stringify(compactSearchRecords)}
+>
+  <section class="probe-hub-summary">
+    <p class="probe-hub-lead">
+      Índice técnico estructurado en <strong>{manifest.domains.length} dominios</strong> con{' '}
+      <strong>{manifest.totalRecords} registros</strong> verificables y{' '}
+      <strong>{manifest.discrepancyCount} discrepancias</strong> documentales preservadas.
+      Cada entrada separa explícitamente su <code>variantScope</code> y enlaza con su página física PDF y folio impreso.
+    </p>
+    <div class="probe-hub-kpis">
+      <div class="probe-hub-kpi">
+        <span>Total registros</span>
+        <strong>{manifest.totalRecords}</strong>
+      </div>
+      <div class="probe-hub-kpi">
+        <span>Dominios</span>
+        <strong>{manifest.domains.length}</strong>
+      </div>
+      <div class="probe-hub-kpi">
+        <span>Discrepancias preservadas</span>
+        <strong>{manifest.discrepancyCount}</strong>
+      </div>
+      <div class="probe-hub-kpi">
+        <span>Perfil activo</span>
+        <strong><code>{manifest.profile}</code></strong>
+      </div>
+    </div>
+    <p class="probe-hub-manifest-link">
+      Manifiesto legible por máquina: <a href="/index/technical/manifest.json"><code>/index/technical/manifest.json</code></a>
+    </p>
+  </section>
+
+  <section class="probe-hub-quicksearch" aria-labelledby="hub-search-heading">
+    <h2 id="hub-search-heading">Buscador rápido de registros técnicos</h2>
+    <form class="probe-hub-search-form" action="/search/" method="get" role="search">
+      <input type="hidden" name="tipo" value="Registro técnico" />
+      <label class="probe-sr-only" for="hub-record-search">Buscar registro por código, pin o componente</label>
+      <input
+        id="hub-record-search"
+        name="q"
+        type="search"
+        autocomplete="off"
+        placeholder="Ej. 16, 2P, PA18480-D, F/P INJ, 61–67, KL-DE..."
+      />
+      <button type="submit">Buscar en todo el archivo</button>
+    </form>
+    <div class="probe-hub-search-status" role="status" aria-live="polite">
+      Escribe para saltar directamente a cualquier registro <code>/technical-index/&lt;dominio&gt;/#&lt;recordId&gt;</code>.
+    </div>
+    <ul class="probe-hub-quick-results" hidden></ul>
+  </section>
+
+  <section class="probe-hub-breakdowns" aria-label="Desglose de verificación y variantes">
+    <div class="probe-hub-box">
+      <h2>Estados de verificación</h2>
+      <ul>
+        {Object.entries(manifest.countsByVerificationStatus).map(([status, count]) => (
+          <li>
+            <span>{verificationDict[status]?.label ?? status} (<code>{status}</code>)</span>
+            <strong>{count}</strong>
+          </li>
+        ))}
+      </ul>
+      <p class="probe-hub-box-note">
+        Consulta el significado de cada estado y por qué la revisión IA no equivale a certificación humana en{' '}
+        <a href="/about/methodology/#estados">Metodología (#estados)</a>.
+      </p>
+    </div>
+
+    <div class="probe-hub-box">
+      <h2>Alcance por variante (<code>variantScope</code>)</h2>
+      <ul>
+        {Object.entries(manifest.countsByVariantScope).map(([scope, count]) => (
+          <li>
+            <span>{variantScopeLabels[scope] ?? scope} (<code>{scope}</code>)</span>
+            <strong>{count}</strong>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="hub-domains-heading">
+    <h2 id="hub-domains-heading">Dominios técnicos (10 categorías)</h2>
+    <div class="probe-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Dominio</th>
+            <th scope="col">Alcance</th>
+            <th scope="col">Registros</th>
+            {records.length > 0 && <th scope="col">Discrepancias</th>}
+            <th scope="col">Datos JSONL</th>
+          </tr>
+        </thead>
+        <tbody>
+          {manifest.domains.map((dom) => (
+            <tr>
+              <td>
+                <a href={`/technical-index/${dom.domain}/`}><strong>{dom.title}</strong></a>
+                <br />
+                <code>{dom.domain}</code>
+              </td>
+              <td>{domainDescriptions[dom.domain] ?? defaultDescriptions[dom.domain]}</td>
+              <td class="probe-num-cell">{dom.recordCount}</td>
+              {records.length > 0 && (
+                <td class="probe-num-cell">{domainDiscrepancies.get(dom.domain) ?? 0}</td>
+              )}
+              <td>
+                <a href={dom.jsonlUrl}><code>{dom.jsonlUrl}</code></a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {discrepancyRecords.length > 0 && (
+    <section class="probe-hub-discrepancies" aria-labelledby="hub-discrepancies-heading">
+      <h2 id="hub-discrepancies-heading">Discrepancias documentales destacadas ({discrepancyRecords.length} registros)</h2>
+      <ul>
+        {discrepancyRecords.map((rec) => (
+          <li>
+            <a href={`/technical-index/${rec.domain}/#${rec.recordId}`}>
+              <strong>{rec.title}</strong>
+            </a>{' '}
+            (<code>{rec.domain}</code> · <code>{rec.verificationStatus}</code>):{' '}
+            {rec.discrepancies.map((d) => d.topic).join(' · ')}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.probe-tech-hub').forEach((hub) => {
+    const input = hub.querySelector<HTMLInputElement>('#hub-record-search');
+    const statusEl = hub.querySelector<HTMLElement>('.probe-hub-search-status');
+    const listEl = hub.querySelector<HTMLUListElement>('.probe-hub-quick-results');
+    const baseUrl = (hub.dataset.baseUrl || '/').replace(/\/?$/, '/');
+
+    interface QuickRecord {
+      recordId: string;
+      domain: string;
+      title: string;
+      codeOrIdentifier: string;
+      componentName: string;
+      system: string;
+      verificationStatus: string;
+      variantScope: string;
+      hasDiscrepancy: boolean;
+      searchBlob: string;
+    }
+
+    let inlineRecords: QuickRecord[] = [];
+    try {
+      inlineRecords = JSON.parse(hub.dataset.records || '[]');
+    } catch {
+      inlineRecords = [];
+    }
+
+    const normalize = (value: string): string =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+    const escapeHtml = (value: string): string =>
+      value
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+
+    let fallbackCatalog: QuickRecord[] | null = null;
+    const ensureRecords = async (): Promise<QuickRecord[]> => {
+      if (inlineRecords.length > 0) return inlineRecords;
+      if (fallbackCatalog) return fallbackCatalog;
+      try {
+        const res = await fetch(`${baseUrl}index/search-catalog.json`);
+        if (!res.ok) return [];
+        const data: unknown = await res.json();
+        const arr = Array.isArray(data)
+          ? data
+          : data && typeof data === 'object'
+            ? ((data as { technicalRecords?: unknown[]; items?: unknown[] }).technicalRecords ??
+              (data as { items?: unknown[] }).items ??
+              [])
+            : [];
+        fallbackCatalog = arr
+          .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object'))
+          .filter((x) => Boolean(x.recordId || String(x.id ?? '').startsWith('tech:')))
+          .map((x) => {
+            const recordId = String(x.recordId ?? x.id ?? '');
+            const domain = String(x.domain ?? '');
+            const title = String(x.title ?? recordId);
+            const codeOrIdentifier = String(x.codeOrIdentifier ?? '');
+            const componentName = String(x.componentName ?? '');
+            const system = String(x.system ?? '');
+            return {
+              recordId,
+              domain,
+              title,
+              codeOrIdentifier,
+              componentName,
+              system,
+              verificationStatus: String(x.verificationStatus ?? 'unverified'),
+              variantScope: String(x.variantScope ?? ''),
+              hasDiscrepancy: Array.isArray(x.discrepancies) ? x.discrepancies.length > 0 : false,
+              searchBlob: normalize([recordId, domain, title, codeOrIdentifier, componentName, system].join(' ')),
+            };
+          });
+        return fallbackCatalog;
+      } catch {
+        return [];
+      }
+    };
+
+    const handleSearch = async () => {
+      if (!input || !statusEl || !listEl) return;
+      const query = normalize(input.value.trim());
+      if (!query) {
+        listEl.hidden = true;
+        listEl.innerHTML = '';
+        statusEl.textContent = 'Escribe para saltar directamente a cualquier registro.';
+        return;
+      }
+      const tokens = query.split(/\s+/).filter(Boolean);
+      const records = await ensureRecords();
+      if (records.length === 0) {
+        listEl.hidden = true;
+        statusEl.textContent = 'Pulsa "Buscar en todo el archivo" para consultar el índice completo.';
+        return;
+      }
+
+      const matches = records.filter((r) => tokens.every((t) => r.searchBlob.includes(t))).slice(0, 15);
+      if (matches.length === 0) {
+        listEl.hidden = true;
+        listEl.innerHTML = '';
+        statusEl.textContent = `Sin coincidencias directas para «${input.value.trim()}». Prueba en /search/.`;
+        return;
+      }
+
+      statusEl.textContent = `${matches.length} coincidencia(s) directa(s):`;
+      listEl.hidden = false;
+      listEl.innerHTML = matches
+        .map(
+          (m) => `
+            <li>
+              <a href="/technical-index/${escapeHtml(m.domain)}/#${escapeHtml(m.recordId)}">
+                <strong>${escapeHtml(m.title)}</strong>
+              </a>
+              <span class="probe-hub-hit-meta">
+                <code>${escapeHtml(m.domain)}</code>
+                ${m.codeOrIdentifier ? `· ${escapeHtml(m.codeOrIdentifier)}` : ''}
+                · <code>${escapeHtml(m.verificationStatus)}</code>
+                ${m.hasDiscrepancy ? '· <strong>Discrepancia</strong>' : ''}
+              </span>
+            </li>
+          `,
+        )
+        .join('');
+    };
+
+    input?.addEventListener('input', () => {
+      void handleSearch();
+    });
+  });
+</script>
+
+<style is:global>
+  .probe-tech-hub {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+
+  .probe-tech-hub .probe-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .probe-hub-summary,
+  .probe-hub-quicksearch,
+  .probe-hub-box,
+  .probe-hub-discrepancies {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    padding: 0.95rem 1.05rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-hub-lead {
+    margin: 0 0 0.75rem;
+  }
+
+  .probe-hub-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.55rem;
+  }
+
+  .probe-hub-kpi {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.35rem;
+    padding: 0.55rem 0.7rem;
+    background: var(--sl-color-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .probe-hub-kpi span {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-hub-kpi strong {
+    font-size: 1.2rem;
+    font-family: var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .probe-hub-manifest-link {
+    margin: 0.65rem 0 0;
+    font-size: 0.85rem;
+  }
+
+  .probe-hub-quicksearch h2,
+  .probe-hub-box h2,
+  .probe-hub-discrepancies h2 {
+    margin: 0 0 0.55rem;
+    font-size: 1.05rem;
+  }
+
+  .probe-hub-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .probe-hub-search-form input {
+    flex: 1 1 18rem;
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.3rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+
+  .probe-hub-search-form button {
+    padding: 0.5rem 0.95rem;
+    font-weight: 600;
+    border: 1px solid var(--probe-accent, var(--sl-color-accent));
+    border-radius: 0.3rem;
+    background: var(--probe-accent, var(--sl-color-accent));
+    color: var(--probe-accent-fg, #ffffff);
+    cursor: pointer;
+  }
+
+  .probe-hub-search-status {
+    margin-top: 0.5rem;
+    font-size: 0.84rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-hub-quick-results {
+    margin: 0.65rem 0 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .probe-hub-quick-results[hidden] {
+    display: none;
+  }
+
+  .probe-hub-hit-meta {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-hub-breakdowns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 0.9rem;
+  }
+
+  .probe-hub-box ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .probe-hub-box li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    border-bottom: 1px dashed var(--sl-color-gray-5);
+    padding-bottom: 0.25rem;
+    font-size: 0.87rem;
+  }
+
+  .probe-hub-box li strong {
+    font-family: var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .probe-hub-box-note {
+    margin: 0.65rem 0 0;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-tech-hub .probe-table-wrap table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .probe-num-cell {
+    font-family: var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+</style>

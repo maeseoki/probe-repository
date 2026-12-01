@@ -1,0 +1,747 @@
+---
+import {
+  DIAGNOSTIC_SHORTCUTS,
+  PRIORITY_SEARCH_QUERIES,
+  SITE_BRAND,
+  VEHICLE_SYSTEMS,
+} from '../config/site-config';
+import { UI_STRINGS } from '../config/ui-strings';
+
+export interface HomeManualCard {
+  sourceId: string;
+  title: string;
+  edition: string;
+  publisher: string;
+  languageLabel: string;
+  pageCount: number;
+  sectionCount: number;
+  coverUrl?: string;
+  webUrl: string;
+  applicabilitySummary: string;
+}
+
+export interface HomeStats {
+  sourcesCount: number;
+  pagesCount: number;
+  figuresCount: number;
+  tablesCount: number;
+  sectionsCount: number;
+  chunksCount: number;
+  technicalRecordsCount: number;
+  technicalDomainsCount: number;
+  knowledgeTopicsCount: number;
+  projectsCount: number;
+  overridesCount: number;
+  reviewQueueCount: number;
+}
+
+interface Props {
+  profile: string;
+  includeCorpusManuals: boolean;
+  stats: HomeStats;
+  manuals: HomeManualCard[];
+  systems?: typeof VEHICLE_SYSTEMS;
+  diagnosticShortcuts?: typeof DIAGNOSTIC_SHORTCUTS;
+  priorityQueries?: typeof PRIORITY_SEARCH_QUERIES;
+}
+
+const {
+  profile,
+  includeCorpusManuals,
+  stats,
+  manuals,
+  systems = VEHICLE_SYSTEMS,
+  diagnosticShortcuts = DIAGNOSTIC_SHORTCUTS,
+  priorityQueries = PRIORITY_SEARCH_QUERIES,
+} = Astro.props;
+
+const labels = UI_STRINGS.es.labels;
+const profileNotice = includeCorpusManuals ? labels.profilePrivateNotice : labels.profilePublicNotice;
+const profileLabel =
+  profile === 'public'
+    ? 'Perfil público (PROBE_PROFILE=public)'
+    : profile === 'private'
+      ? 'Archivo local completo (PROBE_PROFILE=private)'
+      : `Perfil activo: ${profile}`;
+
+const statRows = includeCorpusManuals
+  ? [
+      { label: 'Fuentes documentales', value: stats.sourcesCount, note: 'PDFs originales registrados' },
+      { label: 'Páginas físicas', value: stats.pagesCount, note: 'Trazabilidad PDF + folio impreso' },
+      { label: 'Secciones y unidades', value: stats.sectionsCount, note: 'Markdown + YAML canónico' },
+      { label: 'Chunks semánticos', value: stats.chunksCount, note: 'Segmentación 500–2.000 tokens' },
+      { label: 'Figuras y esquemas', value: stats.figuresCount, note: 'Recortes y maestros sin pérdida' },
+      { label: 'Tablas estructuradas', value: stats.tablesCount, note: 'Con recorte visual vinculado' },
+      {
+        label: 'Registros técnicos',
+        value: stats.technicalRecordsCount,
+        note: `${stats.technicalDomainsCount} dominios indexados`,
+      },
+      { label: 'Guías curadas', value: stats.knowledgeTopicsCount, note: `${stats.projectsCount} proyecto(s) aplicado(s)` },
+      { label: 'Overrides declarativos', value: stats.overridesCount, note: `${stats.reviewQueueCount} incidencias abiertas` },
+    ]
+  : [
+      { label: 'Guías curadas públicas', value: stats.knowledgeTopicsCount, note: '12 sistemas del vehículo' },
+      { label: 'Proyectos aplicados', value: stats.projectsCount, note: 'Diagnóstico OBD-I 1993/1994' },
+      {
+        label: 'Registros técnicos',
+        value: stats.technicalRecordsCount,
+        note: `${stats.technicalDomainsCount} dominios estructurados`,
+      },
+      { label: 'Unidades públicas', value: stats.sectionsCount, note: 'HTML + Markdown autónomo' },
+      { label: 'Chunks públicos', value: stats.chunksCount, note: 'Sin material con derechos' },
+      { label: 'Fuentes citadas', value: stats.sourcesCount, note: 'Metadatos bibliográficos en registry.yaml' },
+      { label: 'Overrides versionados', value: stats.overridesCount, note: 'Correcciones auditables en Git' },
+      { label: 'Cola abierta (archivo)', value: stats.reviewQueueCount, note: 'Pendiente de revisión visual humana' },
+    ];
+---
+
+<div class="probe-home">
+  <header class="probe-home-hero">
+    <div class="probe-home-kicker">
+      <span class="probe-tag probe-tag-accent">{SITE_BRAND.shortName}</span>
+      <span class="probe-tag">{SITE_BRAND.platformSummary}</span>
+      <span class={`probe-tag ${includeCorpusManuals ? 'probe-tag-private' : 'probe-tag-public'}`}>
+        {profileLabel}
+      </span>
+    </div>
+    <p class="probe-home-lead">
+      <strong>{SITE_BRAND.name}</strong> es un archivo técnico y documental de consulta para el
+      <strong>Ford Probe 2G (1993–1997)</strong> y plataformas <strong>Mazda MX-6 / 626</strong> compatibles.
+      Cada especificación, esquema y procedimiento conserva trazabilidad estricta por
+      <strong>página física del PDF</strong>, <strong>folio impreso del manual</strong>, aplicabilidad por año/motor/mercado y evidencia original.
+    </p>
+    <p class="probe-home-notice">{profileNotice}</p>
+
+    <form class="probe-home-search" action="/search/" method="get" role="search" aria-label="Búsqueda global en Probe Archive">
+      <label class="probe-sr-only" for="home-global-search">Buscar códigos, pines, pares de apriete o secciones</label>
+      <input
+        id="home-global-search"
+        name="q"
+        type="search"
+        autocomplete="off"
+        placeholder="Buscar DTC (16, 09, 67), pin PCM (2P, 1F), par de apriete, ECTF, EGR, 14A067..."
+      />
+      <button type="submit">Buscar</button>
+    </form>
+
+    <div class="probe-chip-row" aria-label="Consultas técnicas prioritarias">
+      <span class="probe-chip-label">Consultas rápidas:</span>
+      {priorityQueries.map((item) => (
+        <a
+          class="probe-chip"
+          href={`/search/?q=${encodeURIComponent(item.query)}`}
+          title={item.note}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a class="probe-chip probe-chip-muted" href="/search/">Buscador con filtros →</a>
+    </div>
+  </header>
+
+  <section class="probe-section" aria-labelledby="home-stats-heading">
+    <div class="probe-section-head">
+      <h2 id="home-stats-heading">Cifras verificadas del archivo</h2>
+      <span class="probe-meta-muted">
+        {includeCorpusManuals
+          ? 'Totales reales desde corpus-manifest.json e índices generados'
+          : 'Totales reales emitidos en el perfil público y manifiestos registrados'}
+      </span>
+    </div>
+    <dl class="probe-kpi-grid not-content">
+      {statRows.map((row) => (
+        <div class="probe-kpi-cell">
+          <dt>{row.label}</dt>
+          <dd class="probe-kpi-value">{row.value.toLocaleString('es-ES')}</dd>
+          <dd class="probe-kpi-note">{row.note}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="probe-section" aria-labelledby="home-manuals-heading">
+    <div class="probe-section-head">
+      <h2 id="home-manuals-heading">Biblioteca de manuales y fuentes documentales</h2>
+      {includeCorpusManuals ? (
+        <a class="probe-inline-link" href="/manuals/">Ver catálogo completo →</a>
+      ) : (
+        <a class="probe-inline-link" href="/about/#fuentes">Política y fichas bibliográficas →</a>
+      )}
+    </div>
+
+    {includeCorpusManuals ? (
+      <div class="probe-manuals-grid">
+        {manuals.map((manual) => (
+          <article class="probe-manual-card">
+            {manual.coverUrl && (
+              <a class="probe-manual-cover" href={manual.webUrl} aria-label={`Abrir ${manual.title}`}>
+                <img
+                  src={manual.coverUrl}
+                  alt={`Portada de ${manual.title}`}
+                  width="96"
+                  height="136"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            )}
+            <div class="probe-manual-body">
+              <div class="probe-manual-meta">
+                <code>{manual.sourceId}</code>
+                <span>{manual.languageLabel}</span>
+                <span>{manual.pageCount.toLocaleString('es-ES')} págs.</span>
+                <span>{manual.sectionCount} secciones</span>
+              </div>
+              <h3>
+                <a href={manual.webUrl}>{manual.title}</a>
+              </h3>
+              <p class="probe-manual-edition">
+                {manual.edition} · {manual.publisher}
+              </p>
+              <p class="probe-manual-scope">{manual.applicabilitySummary}</p>
+              <p class="probe-manual-actions">
+                <a href={manual.webUrl}>Explorar secciones</a>
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="probe-public-manuals-box">
+        <p>
+          Los textos completos, escaneos de páginas, figuras y tablas de los manuales originales
+          (<strong>Ford Capacitación 00/219</strong>, <strong>Manual de taller Ford 12/93</strong> y
+          <strong>Haynes No. 61042</strong>) permanecen marcados como <code>private_only</code> por derechos de autor
+          y <strong>no se publican</strong> en la compilación pública (<code>PROBE_PROFILE=public</code>).
+        </p>
+        {manuals.length > 0 && (
+          <ul class="probe-source-summary-list">
+            {manuals.map((manual) => (
+              <li>
+                <strong>{manual.title}</strong> — <code>{manual.sourceId}</code> · {manual.edition} ·{' '}
+                {manual.pageCount.toLocaleString('es-ES')} págs. ({manual.languageLabel}) · {manual.applicabilitySummary}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p>
+          Puedes consultar el inventario bibliográfico completo, el estado legal y la metodología en{' '}
+          <a href="/about/">Archivo y metodología</a>, o explorar los{' '}
+          <a href="/technical-index/">registros técnicos estructurados</a> y la{' '}
+          <a href="/knowledge/">base de conocimiento curada</a>.
+        </p>
+      </div>
+    )}
+  </section>
+
+  <section class="probe-section" aria-labelledby="home-systems-heading">
+    <div class="probe-section-head">
+      <h2 id="home-systems-heading">Sistemas del vehículo (12 dominios)</h2>
+      <a class="probe-inline-link" href="/knowledge/">Índice temático completo →</a>
+    </div>
+    <div class="probe-systems-grid">
+      {systems.map((sys) => (
+        <article class="probe-system-card">
+          <div class="probe-system-top">
+            <span class="probe-sys-code">{sys.code}</span>
+            <span class="probe-sys-groups">{sys.workshopGroups.join(' · ')}</span>
+          </div>
+          <h3>
+            <a href={sys.knowledgeHref}>{sys.title}</a>
+          </h3>
+          <p>{sys.summary}</p>
+          <div class="probe-domain-links">
+            {sys.technicalDomains.map((dom) => (
+              <a href={`/technical-index/${dom}/`}>{dom}</a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="probe-section probe-two-col" aria-label="Accesos especializados">
+    <div class="probe-panel">
+      <div class="probe-section-head">
+        <h2>Electricidad y Diagnóstico</h2>
+        <a class="probe-inline-link" href="/diagnostics-hub/">Abrir hub diagnóstico →</a>
+      </div>
+      <p class="probe-panel-desc">
+        Acceso directo a protocolos OBD-I MECS (2 dígitos) y EEC-IV (3 dígitos), conectores DLC/STAR,
+        pines PCM 1A–3N, cajas 14A067/14A068 y circuitos de electroventiladores KL-DE vs FS-DE.
+      </p>
+      <ul class="probe-shortcut-list">
+        {diagnosticShortcuts.map((sc) => (
+          <li>
+            <a href={sc.href}>
+              <strong>{sc.title}</strong>
+              <span>{sc.description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="probe-panel">
+      <div class="probe-section-head">
+        <h2>Referencia Técnica Estructurada</h2>
+        <a class="probe-inline-link" href="/technical-index/">Ver los {stats.technicalDomainsCount} dominios →</a>
+      </div>
+      <p class="probe-panel-desc">
+        <strong>{stats.technicalRecordsCount}</strong> registros verificables con separación por variante
+        (<code>variantScope</code>), preservación explícita de discrepancias entre manuales, trazabilidad a
+        página física/impresa y exportación JSONL.
+      </p>
+
+      <div class="probe-subbox">
+        <h3>Proyectos e investigaciones aplicadas</h3>
+        <p>
+          <a href="/projects/obd1-diagnostics/"><strong>Diagnóstico OBD-I del Probe KL-DE 1993 con motor donante 1994</strong></a>:
+          protocolo de comprobación de mazo antes de energizar, compatibilidad eléctrica y riesgos de cruce 1993/1994.
+        </p>
+      </div>
+
+      <div class="probe-subbox">
+        <h3>Conservación, transparencia y LLMs</h3>
+        <p>
+          Ninguna revisión asistida por IA equivale a certificación humana (<code>human_verified</code>). Conoce el
+          esquema dual de estados y la cola de revisión en{' '}
+          <a href="/about/methodology/#estados">Metodología y estados</a> o consulta los endpoints abiertos para
+          asistentes en <a href="/llms/">Acceso LLMs</a> y <a href="/llms.txt"><code>/llms.txt</code></a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style is:global>
+  .probe-home {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .probe-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .probe-home-hero {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-home-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .probe-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.3rem;
+    font-size: 0.78rem;
+    font-family: var(--sl-font-mono);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-tag-accent {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-text-accent);
+    font-weight: 700;
+  }
+
+  .probe-tag-public {
+    border-color: #167047;
+    color: #26a269;
+  }
+
+  :root[data-theme='light'] .probe-tag-public {
+    color: #135c3a;
+  }
+
+  .probe-tag-private {
+    border-color: #b45309;
+    color: #f59e0b;
+  }
+
+  :root[data-theme='light'] .probe-tag-private {
+    color: #92400e;
+  }
+
+  .probe-home-lead {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .probe-home-notice {
+    margin: 0 0 1rem;
+    font-size: 0.88rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-home-search {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .probe-home-search input[type='search'] {
+    flex: 1 1 18rem;
+    min-width: 0;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.96rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.35rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+
+  .probe-home-search input[type='search']:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 1px;
+  }
+
+  .probe-home-search button {
+    padding: 0.65rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: 1px solid var(--probe-accent, var(--sl-color-accent));
+    border-radius: 0.35rem;
+    background: var(--probe-accent, var(--sl-color-accent));
+    color: var(--probe-accent-fg, #ffffff);
+    cursor: pointer;
+  }
+
+  .probe-home-search button:hover {
+    filter: brightness(1.06);
+  }
+
+  .probe-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+  }
+
+  .probe-chip-label {
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+    margin-right: 0.15rem;
+  }
+
+  .probe-chip {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    text-decoration: none;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+
+  .probe-chip:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-text-accent);
+  }
+
+  .probe-chip-muted {
+    border-style: dashed;
+  }
+
+  .probe-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .probe-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+    padding-bottom: 0.35rem;
+  }
+
+  .probe-section-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .probe-meta-muted {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-inline-link {
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .probe-inline-link:hover {
+    text-decoration: underline;
+  }
+
+  .probe-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .probe-kpi-cell {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    padding: 0.65rem 0.8rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-kpi-cell dt {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+    margin: 0 0 0.2rem;
+    font-weight: 600;
+  }
+
+  .probe-kpi-value {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-family: var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .probe-kpi-note {
+    margin: 0.2rem 0 0;
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-manuals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    gap: 0.85rem;
+  }
+
+  .probe-manual-card {
+    display: flex;
+    gap: 0.85rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    padding: 0.85rem;
+    background: var(--sl-color-bg-nav);
+    align-items: flex-start;
+  }
+
+  .probe-manual-cover img {
+    display: block;
+    width: 96px;
+    height: 136px;
+    object-fit: cover;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.25rem;
+    background: #fff;
+  }
+
+  .probe-manual-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .probe-manual-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.3rem;
+  }
+
+  .probe-manual-body h3 {
+    margin: 0 0 0.3rem;
+    font-size: 0.98rem;
+    line-height: 1.3;
+  }
+
+  .probe-manual-edition,
+  .probe-manual-scope,
+  .probe-manual-actions {
+    margin: 0.25rem 0;
+    font-size: 0.83rem;
+  }
+
+  .probe-manual-scope {
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-public-manuals-box {
+    border: 1px solid var(--sl-color-gray-5);
+    border-left: 3px solid var(--sl-color-accent);
+    border-radius: 0.4rem;
+    padding: 0.9rem 1rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-public-manuals-box p {
+    margin: 0.35rem 0;
+    font-size: 0.9rem;
+  }
+
+  .probe-source-summary-list {
+    margin: 0.5rem 0;
+    padding-left: 1.2rem;
+    font-size: 0.86rem;
+  }
+
+  .probe-systems-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    gap: 0.7rem;
+  }
+
+  .probe-system-card {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    padding: 0.75rem 0.85rem;
+    background: var(--sl-color-bg-nav);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .probe-system-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: 0.74rem;
+    font-family: var(--sl-font-mono);
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-sys-code {
+    font-weight: 700;
+    color: var(--sl-color-text-accent);
+  }
+
+  .probe-system-card h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  .probe-system-card p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+    flex: 1;
+  }
+
+  .probe-domain-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.25rem;
+  }
+
+  .probe-domain-links a {
+    font-size: 0.72rem;
+    font-family: var(--sl-font-mono);
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.25rem;
+    text-decoration: none;
+    background: var(--sl-color-bg);
+  }
+
+  .probe-domain-links a:hover {
+    border-color: var(--sl-color-accent);
+  }
+
+  .probe-two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    gap: 1rem;
+  }
+
+  .probe-panel {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    padding: 0.95rem 1rem;
+    background: var(--sl-color-bg-nav);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .probe-panel-desc {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+
+  .probe-shortcut-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .probe-shortcut-list a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.35rem;
+    text-decoration: none;
+    background: var(--sl-color-bg);
+  }
+
+  .probe-shortcut-list a:hover {
+    border-color: var(--sl-color-accent);
+  }
+
+  .probe-shortcut-list a span {
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-subbox {
+    border-top: 1px solid var(--sl-color-gray-5);
+    padding-top: 0.6rem;
+  }
+
+  .probe-subbox h3 {
+    margin: 0 0 0.25rem;
+    font-size: 0.92rem;
+  }
+
+  .probe-subbox p {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+</style>

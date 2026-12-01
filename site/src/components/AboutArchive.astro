@@ -1,0 +1,258 @@
+---
+export interface ArchiveSourceSummary {
+  sourceId: string;
+  title: string;
+  edition: string;
+  publisher: string;
+  publicationDate: string;
+  languages: string[];
+  pageCount: number;
+  publicationStatus: string;
+  sha256?: string;
+  copyrightNotes?: string;
+  applicabilitySummary?: string;
+}
+
+interface Props {
+  profile?: string;
+  includeCorpusManuals?: boolean;
+  sources?: ArchiveSourceSummary[];
+  stats?: {
+    sourcesCount?: number;
+    pagesCount?: number;
+    figuresCount?: number;
+    tablesCount?: number;
+    sectionsCount?: number;
+    chunksCount?: number;
+    technicalRecordsCount?: number;
+    technicalDomainsCount?: number;
+    knowledgeTopicsCount?: number;
+    projectsCount?: number;
+    overridesCount?: number;
+    reviewQueueCount?: number;
+  };
+}
+
+const {
+  profile = 'public',
+  includeCorpusManuals = false,
+  sources = [],
+  stats = {},
+} = Astro.props;
+
+const sourceList = sources;
+
+const displayStats = [
+  { label: 'Fuentes registradas', value: stats.sourcesCount ?? sourceList.length },
+  { label: 'Páginas físicas del corpus', value: stats.pagesCount ?? 0 },
+  { label: 'Figuras / esquemas', value: stats.figuresCount ?? 0 },
+  { label: 'Tablas estructuradas', value: stats.tablesCount ?? 0 },
+  { label: 'Registros técnicos', value: stats.technicalRecordsCount ?? 0 },
+  { label: 'Dominios técnicos', value: stats.technicalDomainsCount ?? 0 },
+  { label: 'Overrides declarativos', value: stats.overridesCount ?? 0 },
+  { label: 'Cola de revisión abierta', value: stats.reviewQueueCount ?? 0 },
+];
+---
+
+<div class="probe-about">
+  <section class="probe-about-card">
+    <h2>Propósito de conservación documental</h2>
+    <p>
+      <strong>Probe Archive</strong> es un proyecto técnico sin ánimo comercial dedicado a conservar, indexar y
+      contrastar la documentación de taller del <strong>Ford Probe</strong> con trazabilidad bit a bit hasta las
+      páginas originales. Su arquitectura no emplea bases de datos ni servicios permanentes: todo el conocimiento
+      canónico se almacena en <strong>Markdown + YAML frontmatter + JSON Schema</strong> determinista.
+    </p>
+    <p>
+      Para conocer las garantías de verificación, los estados duales y por qué ninguna revisión automática sustituye
+      a la comprobación humana, consulta <a href="/about/methodology/#estados">Metodología y control de calidad</a>.
+    </p>
+  </section>
+
+  <section aria-labelledby="about-scope-heading">
+    <h2 id="about-scope-heading">Alcance de plataformas y variantes</h2>
+    <div class="probe-scope-grid">
+      <article class="probe-about-card">
+        <h3>Ford Probe 2G (1993–1997)</h3>
+        <p>
+          Plataforma principal del archivo. Cubre motorizaciones <strong>2.0L FS-DE I4</strong> y
+          <strong>2.5L KL-DE V6</strong>, cajas <code>G25M-R 5MT</code>, <code>F4A-EL 4AT</code> y
+          <code>CD4E 4AT</code>, distinguiendo años de modelo (p. ej. 1993 vs 1994 vs 1995 OBD-I vs 1996+ OBD-II).
+        </p>
+      </article>
+      <article class="probe-about-card">
+        <h3>Mazda MX-6 (1993–1997) y 626 (1993–2001)</h3>
+        <p>
+          Comparten arquitectura mecánica base con el Probe 2G dentro del manual Haynes norteamericano. Las diferencias
+          específicas (p. ej. esquemas de carga 1998–2001 o conmutadores exclusivos de Mazda 626) se aíslan bajo
+          <code>variantScope: "mazda_626_mx6_reference_only"</code> para evitar traslaciones erróneas.
+        </p>
+      </article>
+      <article class="probe-about-card">
+        <h3>Mercados separados</h3>
+        <p>
+          Los documentos europeos (<code>Europe / Spain/ES</code>, con variantes puntuales <code>UK / RHD</code>) y los
+          norteamericanos (<code>US/Canada</code>) se atribuyen por separado. Nunca se fusionan especificaciones de
+          emisiones, conectores o amperajes sin evidencia cruzada.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="fuentes" aria-labelledby="about-sources-heading">
+    <h2 id="about-sources-heading">Fichas bibliográficas y estado legal de las fuentes registradas ({sourceList.length})</h2>
+    <div class="probe-sources-stack">
+      {sourceList.map((src) => (
+        <article class="evidence-card">
+          <h3>
+            {includeCorpusManuals ? (
+              <a href={`/manuals/${src.sourceId}/`}>{src.title}</a>
+            ) : (
+              src.title
+            )}
+          </h3>
+          <dl class="meta-grid">
+            <dt>Identificador</dt>
+            <dd><code>{src.sourceId}</code> · Estado editorial: <code>{src.publicationStatus}</code></dd>
+            <dt>Edición / Editorial</dt>
+            <dd>{src.edition} · {src.publisher} ({src.publicationDate})</dd>
+            <dt>Extensión e idioma</dt>
+            <dd>{src.pageCount.toLocaleString('es-ES')} páginas físicas · Idioma(s): {src.languages.join(', ')}</dd>
+            {src.applicabilitySummary && (
+              <>
+                <dt>Aplicabilidad</dt>
+                <dd>{src.applicabilitySummary}</dd>
+              </>
+            )}
+            {src.sha256 && (
+              <>
+                <dt>SHA-256 original</dt>
+                <dd><code class="probe-hash">{src.sha256}</code></dd>
+              </>
+            )}
+          </dl>
+          {src.copyrightNotes && <p class="probe-source-legal">{src.copyrightNotes}</p>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="about-profiles-heading">
+    <h2 id="about-profiles-heading">Perfiles de publicación (<code>public</code> vs <code>private</code>)</h2>
+    <p>Perfil activo en esta compilación: <code>{profile}</code>.</p>
+    <div class="probe-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Perfil</th>
+            <th scope="col">Contenido emitido</th>
+            <th scope="col">Material protegido (<code>private_only</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>public</code></td>
+            <td>Conocimiento curado (<code>knowledge/</code>), proyectos (<code>projects/</code>), índice técnico de 10 dominios y sus espejos Markdown / JSONL / <code>llms.txt</code>.</td>
+            <td>Excluido estrictamente. No se emiten rutas <code>manuals/</code>, <code>md/manuals/</code>, <code>overrides/</code> ni imágenes bajo <code>media/corpus/</code>.</td>
+          </tr>
+          <tr>
+            <td><code>private</code></td>
+            <td>Todo lo público más todas las secciones extraídas del corpus (<code>{stats.corpusSectionsCount ?? 0}</code>), páginas maestro/web (<code>{(stats.pagesCount ?? 0).toLocaleString('es-ES')}</code>), figuras (<code>{(stats.figuresCount ?? 0).toLocaleString('es-ES')}</code>) y tablas (<code>{(stats.tablesCount ?? 0).toLocaleString('es-ES')}</code>) para consulta local autenticada.</td>
+            <td>Incluido únicamente en entorno local o despliegue privado protegido (p. ej. Cloudflare Access + R2).</td>
+          </tr>
+          <tr>
+            <td><code>full_public_corpus</code></td>
+            <td>Perfil configurable reservado para futuro uso.</td>
+            <td>Solo permitiría publicar manuales si su <code>publicationStatus</code> en <code>sources/registry.yaml</code> cambiase explícitamente a <code>public</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="about-stats-heading">
+    <h2 id="about-stats-heading">Estadísticas actuales del archivo</h2>
+    <dl class="probe-about-stats">
+      {displayStats.map((item) => (
+        <div class="probe-about-stat">
+          <dt>{item.label}</dt>
+          <dd>{item.value.toLocaleString('es-ES')}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</div>
+
+<style is:global>
+  .probe-about {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .probe-about-card {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    padding: 0.95rem 1.05rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-about-card h2,
+  .probe-about-card h3 {
+    margin: 0 0 0.45rem;
+  }
+
+  .probe-about-card p {
+    margin: 0.35rem 0;
+  }
+
+  .probe-scope-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .probe-sources-stack .evidence-card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.04rem;
+  }
+
+  .probe-hash {
+    word-break: break-all;
+    font-size: 0.8rem;
+  }
+
+  .probe-source-legal {
+    margin: 0.45rem 0 0;
+    font-size: 0.86rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-about-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .probe-about-stat {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    padding: 0.65rem 0.8rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-about-stat dt {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+    font-weight: 600;
+  }
+
+  .probe-about-stat dd {
+    margin: 0.2rem 0 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-family: var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

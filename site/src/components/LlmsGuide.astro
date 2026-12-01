@@ -1,0 +1,305 @@
+---
+interface Props {
+  profile?: string;
+  includeCorpusManuals?: boolean;
+  mediaBase?: string;
+  siteUrl?: string;
+  stats?: {
+    documentsCount?: number;
+    sectionsCount?: number;
+    chunksCount?: number;
+    technicalRecordsCount?: number;
+    technicalDomainsCount?: number;
+  };
+}
+
+const {
+  profile = 'public',
+  includeCorpusManuals = false,
+  mediaBase = '',
+  siteUrl = '',
+  stats = {},
+} = Astro.props;
+
+const baseOrigin = (siteUrl || 'https://probe-kb.example').replace(/\/+$/, '');
+const cleanMediaBase = mediaBase.replace(/\/+$/, '');
+
+const technicalDomains = [
+  { domain: 'obd1_dtc', label: 'Códigos DTC OBD-I y OBD-II' },
+  { domain: 'diagnostic_connector', label: 'Conectores de diagnóstico (DLC / STAR)' },
+  { domain: 'sensor_actuator', label: 'Sensores y actuadores' },
+  { domain: 'ecu_terminal', label: 'Terminales PCM / ECU y caja de diagnóstico' },
+  { domain: 'relay_fuse', label: 'Fusibles, relés y cajas de distribución' },
+  { domain: 'cooling_system', label: 'Sistema de refrigeración y electroventiladores' },
+  { domain: 'tightening_torque', label: 'Pares de apriete y secuencias de montaje' },
+  { domain: 'fluid_capacity', label: 'Lubricantes, fluidos y capacidades' },
+  { domain: 'mechanical_tolerance', label: 'Tolerancias mecánicas y holguras de motor' },
+  { domain: 'component_ref', label: 'Referencias de componentes, conectores y utillaje' },
+] as const;
+
+const endpoints = [
+  {
+    path: '/llms.txt',
+    format: 'Texto plano / Markdown',
+    availability: 'Todos los perfiles',
+    description: 'Punto de entrada estructurado para LLMs con catálogo de índices y enlaces Markdown autónomos permitidos por el perfil.',
+  },
+  {
+    path: '/md/...',
+    format: 'Markdown + YAML frontmatter',
+    availability: includeCorpusManuals ? 'Conocimiento, proyectos y manuales' : 'Conocimiento y proyectos públicos (sin /md/manuals/)',
+    description: 'Unidades documentales autónomas con bloque de procedencia, aplicabilidad, discrepancias e historial de verificación.',
+  },
+  {
+    path: '/md/chunks/...',
+    format: 'Markdown segmentado',
+    availability: includeCorpusManuals ? 'Chunks completos (corpus + público)' : 'Solo chunks públicos',
+    description: 'Chunks semánticos (500–2.000 tokens objetivo) sin partir tablas GFM ni pasos numerados.',
+  },
+  {
+    path: '/index/technical/manifest.json',
+    format: 'JSON',
+    availability: 'Todos los perfiles',
+    description: 'Manifiesto maestro del índice técnico de 10 dominios, conteos por verificationStatus, variantScope y discrepancias.',
+  },
+  {
+    path: '/index/technical/<domain>.jsonl',
+    format: 'JSON Lines',
+    availability: 'Todos los perfiles (activos privados filtrados en public)',
+    description: 'Registros estructurados por dominio con valores, unidades, condiciones, discrepancias, procedimientos y procedencia exacta.',
+  },
+  {
+    path: '/index/search-catalog.json',
+    format: 'JSON compacto',
+    availability: 'Todos los perfiles',
+    description: 'Catálogo ligero de metadatos para búsqueda estructurada instantánea sin descargar el corpus completo.',
+  },
+  {
+    path: '/index/documents.json',
+    format: 'JSON',
+    availability: 'Todos los perfiles',
+    description: 'Catálogo de documentos de nivel superior con idioma, aplicabilidad, webUrl y markdownUrl.',
+  },
+  {
+    path: '/index/sections.jsonl',
+    format: 'JSON Lines',
+    availability: 'Todos los perfiles',
+    description: 'Índice de unidades seccionales con rangos físicos/impresos, extractionStatus, verificationStatus y SHA-256 de contenido.',
+  },
+  {
+    path: '/index/chunks.jsonl',
+    format: 'JSON Lines',
+    availability: 'Todos los perfiles',
+    description: 'Índice de chunks semánticos con keywords, estimación de tokens, extracto y enlaces HTML/Markdown.',
+  },
+  {
+    path: '/index/pages.jsonl',
+    format: 'JSON Lines',
+    availability: includeCorpusManuals ? 'Poblado (perfil privado)' : 'Vacío en perfil public',
+    description: 'Registro por página física del PDF con confianza OCR, anomalías, folio impreso y URLs web/maestro.',
+  },
+  {
+    path: '/index/figures.jsonl',
+    format: 'JSON Lines',
+    availability: includeCorpusManuals ? 'Poblado (perfil privado)' : 'Vacío en perfil public',
+    description: 'Índice de figuras, diagramas y recortes con coordenadas de recorte y referencias web/maestro sin pérdida.',
+  },
+  {
+    path: '/index/tables.jsonl',
+    format: 'JSON Lines',
+    availability: includeCorpusManuals ? 'Poblado (perfil privado)' : 'Vacío en perfil public',
+    description: 'Índice de tablas estructuradas con reconstructionQuality y enlace al recorte visual original.',
+  },
+] as const;
+
+const curlSnippet = `# 1. Descubrir el mapa de entrada sin JavaScript
+curl -fsSL ${baseOrigin}/llms.txt | head -n 40
+
+# 2. Consultar el manifiesto técnico y registros OBD-I en JSONL
+curl -fsSL ${baseOrigin}/index/technical/manifest.json
+curl -fsSL ${baseOrigin}/index/technical/obd1_dtc.jsonl | head -n 5
+
+# 3. Descargar directamente un proyecto o unidad en Markdown autónomo
+curl -fsSL ${baseOrigin}/md/projects/obd1-diagnostics/index.md
+
+# 4. Filtrar chunks semánticos con jq (si está instalado)
+curl -fsSL ${baseOrigin}/index/chunks.jsonl | grep -i "EGR" | head -n 3`;
+---
+
+<div class="probe-llms-guide">
+  <section class="probe-llms-intro">
+    <p>
+      <strong>Probe Archive</strong> expone todos sus contenidos curados, índices estructurados y chunks semánticos
+      en archivos estáticos accesibles por HTTP plano (sin JavaScript, autenticación ni API dinámica).
+      Perfil activo en esta compilación: <code>{profile}</code>.
+      {stats.technicalRecordsCount !== undefined && (
+        <> · Registros técnicos: <strong>{stats.technicalRecordsCount}</strong></>
+      )}
+      {stats.chunksCount !== undefined && (
+        <> · Chunks emitidos: <strong>{stats.chunksCount}</strong></>
+      )}
+    </p>
+  </section>
+
+  <section aria-labelledby="llms-endpoints-heading">
+    <h2 id="llms-endpoints-heading">Endpoints estáticos y formatos disponibles</h2>
+    <div class="probe-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Ruta</th>
+            <th scope="col">Formato</th>
+            <th scope="col">Disponibilidad</th>
+            <th scope="col">Descripción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {endpoints.map((ep) => (
+            <tr>
+              <td>
+                {ep.path.includes('<') || ep.path.includes('...') ? (
+                  <code>{ep.path}</code>
+                ) : (
+                  <a href={ep.path}><code>{ep.path}</code></a>
+                )}
+              </td>
+              <td>{ep.format}</td>
+              <td>{ep.availability}</td>
+              <td>{ep.description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="llms-tech-domains-heading">
+    <h2 id="llms-tech-domains-heading">Endpoints JSONL del Índice Técnico (10 dominios)</h2>
+    <div class="probe-llms-domain-grid">
+      {technicalDomains.map((d) => (
+        <div class="probe-llms-domain-card">
+          <strong>{d.label}</strong>
+          <div class="probe-llms-domain-links">
+            <a href={`/index/technical/${d.domain}.jsonl`}><code>/index/technical/{d.domain}.jsonl</code></a>
+            <a href={`/technical-index/${d.domain}/`}>Vista HTML</a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="probe-llms-rules" aria-labelledby="llms-rules-heading">
+    <h2 id="llms-rules-heading">Reglas obligatorias de interpretación para asistentes e integraciones</h2>
+    <ul>
+      <li>
+        <strong>Separación entre <code>extractionStatus</code> y <code>verificationStatus</code>:</strong>
+        <code>extractionStatus</code> (p. ej. <code>ocr_fallback</code>, <code>layout_reconstructed</code>,
+        <code>partially_recovered</code>) describe cómo se extrajo el texto/tabla; <code>verificationStatus</code>
+        indica el nivel de verificación (<code>unverified</code>, <code>agent_reviewed</code>,
+        <code>multi_agent_cross_checked</code>, <code>disputed</code>, <code>unresolved_illegible</code>,
+        <code>human_verified</code>). Un texto bien maquetado sigue siendo <code>unverified</code> si no se ha
+        cotejado visualmente, y una revisión por IA <strong>no equivale</strong> a <code>human_verified</code>.
+      </li>
+      <li>
+        <strong>Preservación de <code>disputed</code>:</strong> si dos fuentes documentales difieren (p. ej. orden de
+        encendido KL-DE <code>1-4-2-5-3-6</code> en Ford frente a <code>1-2-3-4-5-6</code> en Haynes, o fusible
+        <code>F/P INJ</code> <code>30 A</code> vs <code>36 A</code>), debes citar <strong>todas</strong> las
+        posiciones con su fuente y edición sin resolver la disputa de memoria.
+      </li>
+      <li>
+        <strong>Abstención estricta ante <code>unresolved_illegible</code>:</strong> si un registro o página marca
+        microtexto ilegible (p. ej. pines IAC/FPR en Fig. 60 o etiqueta <code>?/C-01</code> en Haynes <code>12-26</code>),
+        está prohibido adivinar, interpolar o completar el carácter faltante.
+      </li>
+      <li>
+        <strong>Prohibido inventar o mezclar variantes:</strong> nunca fabriques pares de apriete, pinouts o DTCs de
+        memoria, ni mezcles motores (<code>2.0L FS-DE</code> vs <code>2.5L KL-DE</code>), años (<code>1993</code> vs
+        <code>1994</code> vs <code>1995+</code> OBD-II) ni mercados (<code>US/Canada</code> vs <code>Europe / Spain/ES</code>
+        vs <code>SOLO UK</code>) ni referencias exclusivas de <code>Mazda 626</code>.
+      </li>
+      <li>
+        <strong>Trazabilidad obligatoria en cada cita:</strong> conserva <code>sourceId</code>, edición,
+        <code>physicalPages</code> y <code>printedPages</code> (manteniendo <code>"unknown"</code> si no está
+        verificado).
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="llms-curl-heading">
+    <h2 id="llms-curl-heading">Obtención directa con <code>curl</code> (sin JavaScript)</h2>
+    <pre class="probe-code-block"><code>{curlSnippet}</code></pre>
+  </section>
+
+  <section class="probe-llms-media" aria-labelledby="llms-media-heading">
+    <h2 id="llms-media-heading">Soporte de <code>mediaBaseUrl</code> para almacenamiento externo</h2>
+    <p>
+      En despliegues completos privados donde los activos multimedia (~9.680 imágenes maestras y derivados web)
+      se alojan en un bucket compatible con S3 (como Cloudflare R2) separado de Cloudflare Pages,
+      <code>prepare-content.ts</code> y <code>pnpm probe export</code> aceptan <code>PUBLIC_MEDIA_BASE_URL</code> /
+      <code>--media-base-url</code> (o <code>mediaBaseUrl</code> en <code>sources/export-profiles.yaml</code>).
+      Todas las rutas multimedia en <code>/llms.txt</code>, <code>/md/...</code> y <code>/index/*.jsonl</code>
+      se prefijan automáticamente con esa base externa mientras el HTML y los índices permanecen ligeros.
+    </p>
+    <p>
+      Base multimedia configurada actualmente:{' '}
+      <code>{cleanMediaBase || '(ruta local relativa /media/...)'}</code>.
+    </p>
+  </section>
+</div>
+
+<style is:global>
+  .probe-llms-guide {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+
+  .probe-llms-intro,
+  .probe-llms-rules,
+  .probe-llms-media {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    padding: 0.95rem 1.05rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-llms-intro p,
+  .probe-llms-media p {
+    margin: 0.3rem 0;
+  }
+
+  .probe-llms-domain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+    gap: 0.6rem;
+  }
+
+  .probe-llms-domain-card {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    padding: 0.65rem 0.8rem;
+    background: var(--sl-color-bg-nav);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+  }
+
+  .probe-llms-domain-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .probe-code-block {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg-nav);
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+</style>

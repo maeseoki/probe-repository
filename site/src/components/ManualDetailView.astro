@@ -1,0 +1,1037 @@
+---
+import type {
+  CorpusManifest,
+  CorpusSourceAccounting,
+  InventorySourceEntry,
+  SourceRecord,
+} from '@probe/core';
+import QualityBadge from './QualityBadge.astro';
+import SourceCatalogCard from './SourceCatalogCard.astro';
+import { UI_STRINGS } from '../config/ui-strings';
+import {
+  classifyWorkshopGroup,
+  formatBytes,
+  formatPrintedRange,
+  padPage,
+} from '../lib/formatters';
+
+export interface ManualDetailSectionItem {
+  id: string;
+  sourceId?: string;
+  title: string;
+  webUrl: string;
+  markdownUrl: string;
+  physicalPages?: { start: number; end: number };
+  printedPages?: 'unknown' | { start: string; end: string; confidence?: string };
+  reviewStatus?: string;
+  extractionStatus?: string;
+  verificationStatus?: string;
+  figureIds?: string[];
+  tableIds?: string[];
+}
+
+interface Props {
+  source: SourceRecord;
+  sections: ManualDetailSectionItem[];
+  manifest?: CorpusSourceAccounting | CorpusManifest | null;
+  accounting?: CorpusSourceAccounting | null;
+  inventoryEntry?: InventorySourceEntry | null;
+  coverUrl?: string;
+  coverMasterUrl?: string;
+  coverWidthPx?: number;
+  coverHeightPx?: number;
+}
+
+const {
+  source,
+  sections = [],
+  manifest = null,
+  accounting = null,
+  inventoryEntry = null,
+  coverUrl,
+  coverMasterUrl,
+  coverWidthPx = 1179,
+  coverHeightPx = 1622,
+} = Astro.props;
+
+const resolvedAccounting: CorpusSourceAccounting | null =
+  accounting ??
+  (manifest && 'sources' in manifest
+    ? (manifest.sources.find((entry) => entry.sourceId === source.sourceId) ?? null)
+    : (manifest as CorpusSourceAccounting | null | undefined) ?? null);
+
+const extractionMap: Record<string, { label: string; short: string; tone: string }> =
+  UI_STRINGS.es.extraction;
+const verificationMap: Record<string, { label: string; short: string; tone: string }> =
+  UI_STRINGS.es.verification;
+
+const sortedSections = [...sections].sort(
+  (a, b) => (a.physicalPages?.start ?? 99999) - (b.physicalPages?.start ?? 99999),
+);
+
+interface SectionGroup {
+  key: string;
+  label: string;
+  order: number;
+  items: ManualDetailSectionItem[];
+}
+
+const haynesChapterNames: Record<string, string> = {
+  '0': 'Capítulo 0 · Introducción y tablas de referencia',
+  '1': 'Capítulo 1 · Puesta a punto y mantenimiento',
+  '2': 'Capítulo 2 · Motores (2.0L I4, 2.5L V6 y reconstrucción)',
+  '3': 'Capítulo 3 · Refrigeración, calefacción y A/C',
+  '4': 'Capítulo 4 · Alimentación de combustible y escape',
+  '5': 'Capítulo 5 · Sistema eléctrico del motor',
+  '6': 'Capítulo 6 · Emisiones y control electrónico del motor',
+  '7': 'Capítulo 7 · Transmisión manual y automática',
+  '8': 'Capítulo 8 · Embrague y palieres',
+  '9': 'Capítulo 9 · Frenos',
+  '10': 'Capítulo 10 · Suspensión y dirección',
+  '11': 'Capítulo 11 · Carrocería',
+  '12': 'Capítulo 12 · Sistema eléctrico de chasis y esquemas',
+};
+
+function classifySectionGroup(
+  sec: ManualDetailSectionItem,
+): { groupKey: string; groupLabel: string; order: number } {
+  if (source.sourceId === 'ford-workshop-es') {
+    const { groupKey, groupLabel } = classifyWorkshopGroup(sec.title, sec.id);
+    if (groupKey === '00-preliminares') {
+      return { groupKey, groupLabel, order: 0 };
+    }
+    const numMatch = groupKey.match(/^grupo-(\d+)$/);
+    if (numMatch) {
+      return { groupKey, groupLabel, order: 10 + Number.parseInt(numMatch[1]!, 10) };
+    }
+    if (groupKey === 'apendice-glosario') {
+      return { groupKey, groupLabel, order: 200 };
+    }
+    return { groupKey, groupLabel, order: 300 };
+  }
+
+  if (source.sourceId === 'haynes') {
+    const chMatch = sec.title.match(/^Chapter\s+(\d+)\b/i);
+    if (chMatch) {
+      const num = chMatch[1]!;
+      const padded = num.padStart(2, '0');
+      return {
+        groupKey: `haynes-ch-${padded}`,
+        groupLabel: haynesChapterNames[num] ?? `Capítulo ${num}`,
+        order: Number.parseInt(num, 10),
+      };
+    }
+    return {
+      groupKey: 'haynes-appendices',
+      groupLabel: 'Apéndices e índice alfabético',
+      order: 99,
+    };
+  }
+
+  if (source.sourceId === 'ford-training-es') {
+    const modMatch = sec.title.match(/^(\d{2})\s+(.+)$/);
+    if (modMatch) {
+      const num = modMatch[1]!;
+      return {
+        groupKey: `training-mod-${num}`,
+        groupLabel: `Módulo ${num} · ${modMatch[2]!}`,
+        order: Number.parseInt(num, 10),
+      };
+    }
+  }
+
+  return {
+    groupKey: 'general',
+    groupLabel: 'Secciones del manual',
+    order: 0,
+  };
+}
+
+const groupMap = new Map<string, SectionGroup>();
+for (const sec of sortedSections) {
+  const { groupKey, groupLabel, order } = classifySectionGroup(sec);
+  let grp = groupMap.get(groupKey);
+  if (!grp) {
+    grp = { key: groupKey, label: groupLabel, order, items: [] };
+    groupMap.set(groupKey, grp);
+  }
+  grp.items.push(sec);
+}
+const groupedSections = [...groupMap.values()].sort((a, b) => a.order - b.order);
+
+const storageEntries = resolvedAccounting
+  ? Object.entries(resolvedAccounting.storageBytesByArtifact).filter(([, bytes]) => bytes > 0)
+  : [];
+const extractionEntries = resolvedAccounting?.byExtractionStatus
+  ? Object.entries(resolvedAccounting.byExtractionStatus)
+  : [];
+const verificationEntries = resolvedAccounting?.byVerificationStatus
+  ? Object.entries(resolvedAccounting.byVerificationStatus)
+  : [];
+const contentTypeEntries = resolvedAccounting
+  ? Object.entries(resolvedAccounting.byContentType)
+  : [];
+
+const sectionJumpData = sortedSections.map((sec) => ({
+  title: sec.title,
+  webUrl: sec.webUrl,
+  start: sec.physicalPages?.start ?? null,
+  end: sec.physicalPages?.end ?? null,
+}));
+
+const defaultAllOpen = groupedSections.length <= 14;
+const safeJson = (value: unknown): string => JSON.stringify(value).replace(/</g, '\\u003c');
+---
+
+<section class="probe-manual-detail probe-wide not-content" data-probe-manual-detail>
+  <div class="probe-md-breadcrumb" data-pagefind-ignore>
+    <a href="/manuals/">← Volver a la biblioteca de manuales</a>
+  </div>
+
+  <SourceCatalogCard
+    source={source}
+    coverUrl={coverUrl}
+    coverMasterUrl={coverMasterUrl}
+    coverWidthPx={coverWidthPx}
+    coverHeightPx={coverHeightPx}
+    sectionCount={resolvedAccounting?.sectionCount ?? sortedSections.length}
+    figureCount={resolvedAccounting?.figureCount}
+    tableCount={resolvedAccounting?.tableCount}
+    showOpenButton={false}
+  />
+
+  <section class="evidence-card probe-md-panel" aria-label="Estado real de digitalización y cobertura">
+    <h2 class="probe-md-h2">Estado real de digitalización y cobertura</h2>
+
+    {resolvedAccounting ? (
+      <div class="probe-md-digitization">
+        <div class="probe-md-kpis">
+          <div class="probe-md-kpi">
+            <span class="probe-md-kpi-label">Páginas registradas</span>
+            <strong class="probe-md-kpi-val">
+              {resolvedAccounting.recordedPageCount} / {resolvedAccounting.expectedPageCount}
+            </strong>
+            <span class="probe-md-kpi-sub">
+              Faltantes: {resolvedAccounting.missingPhysicalPages.length}
+            </span>
+          </div>
+
+          <div class="probe-md-kpi">
+            <span class="probe-md-kpi-label">Imágenes preservadas</span>
+            <strong class="probe-md-kpi-val">
+              {resolvedAccounting.pagesWithWebImage} web · {resolvedAccounting.pagesWithMasterImage} PNG
+            </strong>
+            <span class="probe-md-kpi-sub">
+              Reversos en blanco/sep.: {resolvedAccounting.blankOrDividerPages}
+            </span>
+          </div>
+
+          <div class="probe-md-kpi">
+            <span class="probe-md-kpi-label">Texto OCR extraído</span>
+            <strong class="probe-md-kpi-val">{resolvedAccounting.pagesWithOcrText} págs.</strong>
+            <span class="probe-md-kpi-sub">
+              {resolvedAccounting.sectionCount} secciones · {resolvedAccounting.figureCount} figuras · {resolvedAccounting.tableCount} tablas
+            </span>
+          </div>
+
+          <div class="probe-md-kpi">
+            <span class="probe-md-kpi-label">Cola de revisión</span>
+            <strong class="probe-md-kpi-val">{resolvedAccounting.reviewQueueCount} ítems</strong>
+            <span class="probe-md-kpi-sub">
+              Pendientes de cotejo visual
+            </span>
+          </div>
+        </div>
+
+        <div class="probe-md-breakdowns">
+          {extractionEntries.length > 0 && (
+            <div class="probe-md-breakdown-box">
+              <h3>Por estado de extracción</h3>
+              <ul>
+                {extractionEntries.map(([key, count]) => (
+                  <li>
+                    <span>{extractionMap[key]?.label ?? key}</span>
+                    <strong>{count}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {verificationEntries.length > 0 && (
+            <div class="probe-md-breakdown-box">
+              <h3>Por estado de verificación</h3>
+              <ul>
+                {verificationEntries.map(([key, count]) => (
+                  <li>
+                    <span>{verificationMap[key]?.label ?? key}</span>
+                    <strong>{count}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {contentTypeEntries.length > 0 && (
+            <div class="probe-md-breakdown-box">
+              <h3>Por tipo de página</h3>
+              <ul>
+                {contentTypeEntries.map(([key, count]) => (
+                  <li>
+                    <span><code>{key}</code></span>
+                    <strong>{count}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {storageEntries.length > 0 && (
+          <details class="probe-md-storage">
+            <summary>Desglose de almacenamiento por artefacto en el corpus local</summary>
+            <ul class="probe-md-storage-list">
+              {storageEntries.map(([artifact, bytes]) => (
+                <li>
+                  <code>{artifact}</code>: {formatBytes(bytes)}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    ) : (
+      <p class="probe-md-fallback-msg">
+        Resumen desde catálogo: <strong>{source.pageCount}</strong> páginas PDF totales y <strong>{sortedSections.length}</strong> secciones indexadas en el perfil actual (sin manifiesto detallado adjunto).
+      </p>
+    )}
+  </section>
+
+  <section class="evidence-card probe-md-panel" aria-label="Limitaciones conocidas del original">
+    <h2 class="probe-md-h2">Limitaciones conocidas y notas técnicas</h2>
+    <ul class="probe-md-limits-list">
+      {source.notes && (
+        <li><strong>Escaneo y paginación:</strong> {source.notes}</li>
+      )}
+      {source.applicability.notes && (
+        <li><strong>Alcance verificado:</strong> {source.applicability.notes}</li>
+      )}
+      {inventoryEntry && (
+        <>
+          <li>
+            <strong>Resolución e imagen:</strong> {inventoryEntry.imaging.pixelDimensionsSummary} · {inventoryEntry.imaging.effectiveDpi}
+          </li>
+          <li>
+            <strong>Evaluación de calidad PDF:</strong> {inventoryEntry.imaging.qualityAssessment}
+          </li>
+          {inventoryEntry.anomalies.length > 0 && (
+            <li>
+              <strong>Anomalías detectadas en inventario:</strong>{' '}
+              {inventoryEntry.anomalies.map((a) => `pág. ${a.page} (${a.kind}): ${a.details}`).join(' | ')}
+            </li>
+          )}
+        </>
+      )}
+      {resolvedAccounting && resolvedAccounting.reviewQueueCount > 0 && (
+        <li>
+          <strong>Cotejo visual pendiente:</strong> Existen {resolvedAccounting.reviewQueueCount} incidencias registradas en <code>reports/review-queue.jsonl</code> (tablas densas, esquemas o baja confianza OCR); contraste siempre con la vista original en el visor.
+        </li>
+      )}
+      <li><strong>Derechos y política:</strong> {source.copyrightNotes}</li>
+    </ul>
+  </section>
+
+  {sortedSections.length > 0 ? (
+    <section class="evidence-card probe-md-panel" aria-label="Buscador interno y salto directo por página PDF">
+      <div class="probe-md-index-header">
+        <div>
+          <h2 class="probe-md-h2">Índice completo y salto rápido ({sortedSections.length} secciones)</h2>
+          <p class="probe-md-sub">
+            Filtra capítulos/secciones o salta directamente a cualquier página física del PDF (1–{source.pageCount}).
+          </p>
+        </div>
+
+        <div class="probe-md-group-controls" data-pagefind-ignore>
+          <button type="button" class="probe-md-btn" data-md-expand-all>
+            Expandir todo
+          </button>
+          <button type="button" class="probe-md-btn" data-md-collapse-all>
+            Contraer todo
+          </button>
+        </div>
+      </div>
+
+      <div class="probe-md-tools" data-pagefind-ignore>
+        <label class="probe-md-field probe-md-field-grow">
+          <span class="probe-md-label">Buscar capítulo, grupo o término en el índice</span>
+          <input
+            type="search"
+            class="probe-md-input"
+            data-md-filter
+            placeholder="Ej: 01-12, distribución, EGR, wiring, fusibles..."
+            autocomplete="off"
+          />
+        </label>
+
+        <form class="probe-md-jump-form" data-md-jump-form>
+          <label class="probe-md-field">
+            <span class="probe-md-label">Salto por página física PDF (1–{source.pageCount})</span>
+            <div class="probe-md-jump-row">
+              <input
+                type="number"
+                class="probe-md-input probe-md-num-input"
+                data-md-jump-input
+                min="1"
+                max={String(source.pageCount)}
+                placeholder="Ej: 60"
+                required
+              />
+              <button type="submit" class="probe-md-btn probe-md-btn-primary" data-md-jump-btn>
+                Ir a página física PDF
+              </button>
+            </div>
+          </label>
+        </form>
+      </div>
+
+      <p class="probe-md-status" data-md-status aria-live="polite"></p>
+
+      <div class="probe-md-groups" data-md-groups>
+        {groupedSections.map((group, idx) => (
+          <details
+            class="probe-md-group"
+            data-md-group
+            open={defaultAllOpen || idx === 0}
+          >
+            <summary class="probe-md-group-summary">
+              <span class="probe-md-group-title">{group.label}</span>
+              <span class="probe-md-group-count" data-md-group-count>
+                {group.items.length} {group.items.length === 1 ? 'sección' : 'secciones'}
+              </span>
+            </summary>
+
+            <ul class="probe-md-section-list">
+              {group.items.map((sec) => {
+                const physLabel = sec.physicalPages
+                  ? sec.physicalPages.start === sec.physicalPages.end
+                    ? `PDF ${sec.physicalPages.start}`
+                    : `PDF ${sec.physicalPages.start}–${sec.physicalPages.end}`
+                  : 'PDF s/n';
+                const printedLabel = formatPrintedRange(sec.printedPages);
+                return (
+                  <li
+                    class="probe-md-section-item"
+                    data-md-item
+                    data-search-text={`${sec.title} ${sec.id} ${physLabel} ${printedLabel}`}
+                    data-start-page={sec.physicalPages ? String(sec.physicalPages.start) : ''}
+                    data-end-page={sec.physicalPages ? String(sec.physicalPages.end) : ''}
+                  >
+                    <div class="probe-md-sec-main">
+                      <a class="probe-md-sec-link" href={sec.webUrl}>
+                        {sec.title}
+                      </a>
+                      <div class="probe-md-sec-meta">
+                        <span>{physLabel}</span>
+                        <span>· {printedLabel}</span>
+                        {sec.figureIds && sec.figureIds.length > 0 && (
+                          <span>· {sec.figureIds.length} fig.</span>
+                        )}
+                        {sec.tableIds && sec.tableIds.length > 0 && (
+                          <span>· {sec.tableIds.length} tab.</span>
+                        )}
+                        <QualityBadge
+                          extractionStatus={sec.extractionStatus}
+                          verificationStatus={sec.verificationStatus}
+                          reviewStatus={sec.reviewStatus}
+                          compact={true}
+                          showDetailsLink={false}
+                        />
+                      </div>
+                    </div>
+
+                    <div class="probe-md-sec-actions" data-pagefind-ignore>
+                      <a class="probe-md-mini-btn probe-md-mini-btn-primary" href={sec.webUrl}>
+                        Abrir visor
+                      </a>
+                      <a class="probe-md-mini-btn" href={sec.markdownUrl}>
+                        .md
+                      </a>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </section>
+  ) : (
+    <section class="evidence-card probe-md-panel">
+      <p class="probe-md-fallback-msg">
+        Sin secciones procesadas todavía para esta fuente en el perfil activo.
+      </p>
+    </section>
+  )}
+
+  <script type="application/json" class="probe-md-jump-payload" set:html={safeJson(sectionJumpData)} />
+</section>
+
+<script>
+  interface JumpSectionEntry {
+    title: string;
+    webUrl: string;
+    start: number | null;
+    end: number | null;
+  }
+
+  function normalizeDetailQuery(value: string): string {
+    return value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+  function padDetailPage(n: number): string {
+    return String(n).padStart(4, '0');
+  }
+
+  function initManualDetails(): void {
+    const views = document.querySelectorAll<HTMLElement>('[data-probe-manual-detail]');
+    views.forEach((root) => {
+      if (root.dataset.probeMdBound === '1') return;
+      root.dataset.probeMdBound = '1';
+
+      const payloadEl = root.querySelector<HTMLScriptElement>('.probe-md-jump-payload');
+      const filterInput = root.querySelector<HTMLInputElement>('[data-md-filter]');
+      const jumpForm = root.querySelector<HTMLFormElement>('[data-md-jump-form]');
+      const jumpInput = root.querySelector<HTMLInputElement>('[data-md-jump-input]');
+      const jumpBtn = root.querySelector<HTMLButtonElement>('[data-md-jump-btn]');
+      const statusEl = root.querySelector<HTMLElement>('[data-md-status]');
+      const expandAllBtn = root.querySelector<HTMLButtonElement>('[data-md-expand-all]');
+      const collapseAllBtn = root.querySelector<HTMLButtonElement>('[data-md-collapse-all]');
+      const groups = Array.from(root.querySelectorAll<HTMLDetailsElement>('[data-md-group]'));
+
+      let jumpSections: JumpSectionEntry[] = [];
+      if (payloadEl?.textContent) {
+        try {
+          jumpSections = JSON.parse(payloadEl.textContent) as JumpSectionEntry[];
+        } catch {
+          jumpSections = [];
+        }
+      }
+
+      const defaultOpenState = groups.map((g) => g.open);
+
+      function findSectionForPage(pageNum: number): JumpSectionEntry | undefined {
+        return jumpSections.find(
+          (s) => s.start !== null && s.end !== null && pageNum >= s.start && pageNum <= s.end,
+        );
+      }
+
+      function applyFilter(): void {
+        if (!filterInput) return;
+        const raw = filterInput.value.trim();
+        const norm = normalizeDetailQuery(raw);
+        const pageMatch = raw.match(/^(?:pdf\s*)?(\d+)$/i);
+        const pageNum = pageMatch ? Number.parseInt(pageMatch[1] ?? '', 10) : null;
+
+        let visibleItems = 0;
+        let visibleGroups = 0;
+
+        groups.forEach((group, groupIdx) => {
+          const items = Array.from(group.querySelectorAll<HTMLElement>('[data-md-item]'));
+          const countEl = group.querySelector<HTMLElement>('[data-md-group-count]');
+          let groupMatches = 0;
+
+          items.forEach((item) => {
+            if (!norm) {
+              item.hidden = false;
+              groupMatches++;
+              return;
+            }
+            const hay = normalizeDetailQuery(item.dataset.searchText ?? '');
+            const start = Number.parseInt(item.dataset.startPage ?? '', 10);
+            const end = Number.parseInt(item.dataset.endPage ?? '', 10);
+            const pageHit =
+              pageNum !== null &&
+              Number.isFinite(start) &&
+              Number.isFinite(end) &&
+              pageNum >= start &&
+              pageNum <= end;
+
+            const matched = pageHit || hay.includes(norm);
+            item.hidden = !matched;
+            if (matched) groupMatches++;
+          });
+
+          if (!norm) {
+            group.hidden = false;
+            group.open = defaultOpenState[groupIdx] ?? false;
+          } else {
+            group.hidden = groupMatches === 0;
+            if (groupMatches > 0) group.open = true;
+          }
+
+          if (countEl) {
+            countEl.textContent = `${groupMatches} ${groupMatches === 1 ? 'sección' : 'secciones'}`;
+          }
+
+          visibleItems += groupMatches;
+          if (!group.hidden) visibleGroups++;
+        });
+
+        if (statusEl) {
+          if (!norm) {
+            statusEl.textContent = '';
+          } else if (visibleItems === 0) {
+            statusEl.textContent = `Sin secciones coincidentes para "${raw}".`;
+          } else {
+            statusEl.textContent = `${visibleItems} ${visibleItems === 1 ? 'sección' : 'secciones'} en ${visibleGroups} ${visibleGroups === 1 ? 'grupo' : 'grupos'}.`;
+          }
+        }
+      }
+
+      filterInput?.addEventListener('input', applyFilter);
+
+      expandAllBtn?.addEventListener('click', () => {
+        groups.forEach((g) => {
+          if (!g.hidden) g.open = true;
+        });
+      });
+
+      collapseAllBtn?.addEventListener('click', () => {
+        groups.forEach((g) => {
+          if (!g.hidden) g.open = false;
+        });
+      });
+
+      jumpInput?.addEventListener('input', () => {
+        const val = Number.parseInt(jumpInput.value, 10);
+        if (jumpBtn) {
+          jumpBtn.textContent = Number.isFinite(val) && val > 0
+            ? `Ir a página física PDF ${val}`
+            : 'Ir a página física PDF';
+        }
+        if (!statusEl) return;
+        if (!Number.isFinite(val) || val <= 0) {
+          statusEl.textContent = '';
+          return;
+        }
+        const match = findSectionForPage(val);
+        statusEl.textContent = match
+          ? `PDF ${val} pertenece a: ${match.title}`
+          : `No se encontró ninguna sección indexada que cubra PDF ${val}.`;
+      });
+
+      jumpForm?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!jumpInput) return;
+        const val = Number.parseInt(jumpInput.value, 10);
+        if (!Number.isFinite(val) || val <= 0) return;
+        const match = findSectionForPage(val);
+        if (!match) {
+          if (statusEl) {
+            statusEl.textContent = `No se encontró ninguna sección que incluya la página física PDF ${val}.`;
+          }
+          return;
+        }
+        window.location.href = `${match.webUrl}#page-p${padDetailPage(val)}`;
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initManualDetails, { once: true });
+  } else {
+    initManualDetails();
+  }
+  document.addEventListener('astro:page-load', initManualDetails);
+</script>
+
+<style>
+  .probe-manual-detail {
+    max-width: 100%;
+  }
+
+  .probe-manual-detail [hidden] {
+    display: none !important;
+  }
+
+  .probe-md-breadcrumb {
+    margin-bottom: 0.75rem;
+  }
+
+  .probe-md-breadcrumb a {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+  }
+
+  .probe-md-breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .probe-md-panel {
+    margin: 1.25rem 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.6rem;
+    background: var(--sl-color-bg-nav);
+    max-width: 100%;
+  }
+
+  .probe-md-h2 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .probe-md-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.84rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-md-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.7rem;
+    margin-top: 0.85rem;
+  }
+
+  .probe-md-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    background: var(--sl-color-bg);
+  }
+
+  .probe-md-kpi-label {
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-3);
+    font-weight: 600;
+  }
+
+  .probe-md-kpi-val {
+    font-size: 1.02rem;
+    color: var(--sl-color-white);
+  }
+
+  .probe-md-kpi-sub {
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-md-breakdowns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+  }
+
+  .probe-md-breakdown-box {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    background: var(--sl-color-bg);
+  }
+
+  .probe-md-breakdown-box h3 {
+    margin: 0 0 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .probe-md-breakdown-box ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.81rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-md-breakdown-box li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .probe-md-storage {
+    margin-top: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-md-storage summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  .probe-md-storage-list {
+    margin: 0.5rem 0 0;
+    padding-left: 1.2rem;
+    columns: 2;
+  }
+
+  .probe-md-limits-list {
+    margin: 0.75rem 0 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-md-limits-list li {
+    overflow-wrap: anywhere;
+  }
+
+  .probe-md-index-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+  }
+
+  .probe-md-group-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .probe-md-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+    align-items: flex-end;
+  }
+
+  .probe-md-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  .probe-md-field-grow {
+    flex: 1.5 1 280px;
+  }
+
+  .probe-md-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-md-jump-form {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+
+  .probe-md-jump-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .probe-md-input {
+    min-height: 40px;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-size: 0.88rem;
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .probe-md-num-input {
+    width: 110px;
+    flex: 0 0 auto;
+  }
+
+  .probe-md-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .probe-md-btn-primary {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+  }
+
+  .probe-md-btn:hover,
+  .probe-md-mini-btn:hover {
+    border-color: var(--sl-color-accent-high);
+  }
+
+  .probe-md-input:focus-visible,
+  .probe-md-btn:focus-visible,
+  .probe-md-mini-btn:focus-visible,
+  .probe-md-group-summary:focus-visible,
+  .probe-md-sec-link:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .probe-md-status {
+    margin: 0.65rem 0 0;
+    min-height: 1.1em;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-md-groups {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 0.75rem;
+  }
+
+  .probe-md-group {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg);
+  }
+
+  .probe-md-group-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    cursor: pointer;
+    min-height: 42px;
+  }
+
+  .probe-md-group-title {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--sl-color-white);
+  }
+
+  .probe-md-group-count {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .probe-md-section-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0.85rem 0.8rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .probe-md-section-item:first-child {
+    margin-top: 0.65rem;
+  }
+
+  .probe-md-section-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.85rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-md-sec-main {
+    min-width: 0;
+    flex: 1 1 260px;
+  }
+
+  .probe-md-sec-link {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .probe-md-sec-link:hover {
+    text-decoration: underline;
+  }
+
+  .probe-md-sec-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    margin-top: 0.25rem;
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-md-sec-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .probe-md-mini-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.25rem 0.65rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-size: 0.79rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .probe-md-mini-btn-primary {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+  }
+
+  .probe-md-fallback-msg {
+    margin: 0.6rem 0 0;
+    font-size: 0.88rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  @media (max-width: 640px) {
+    .probe-md-storage-list {
+      columns: 1;
+    }
+
+    .probe-md-mini-btn {
+      min-height: 40px;
+    }
+  }
+</style>

@@ -1,15 +1,691 @@
 ---
-import type { TechnicalRecord } from '@probe/core';
-const { records, mediaBase } = Astro.props as { records: TechnicalRecord[]; mediaBase: string };
+import type { TechnicalDomain, TechnicalRecord } from '@probe/core';
+import { UI_STRINGS } from '../config/ui-strings';
+import {
+  formatApplicabilityLine,
+  formatPrintedRange,
+  isApplicabilityPartialOrUnknown,
+} from '../lib/formatters';
+import QualityBadge from './QualityBadge.astro';
+
+export interface TechnicalPageRouteInfo {
+  webUrl: string;
+  printedPage: string;
+  sectionTitle: string;
+}
+
+interface Props {
+  records: TechnicalRecord[];
+  mediaBase: string;
+  domain?: TechnicalDomain;
+  pageRoutes?: Record<string, TechnicalPageRouteInfo>;
+}
+
+const { records, mediaBase, domain, pageRoutes = {} } = Astro.props;
+
+const variantScopeLabels: Record<string, string> = {
+  owner_1993_klde_confirmed: 'Confirmado 1993 2.5L KL-DE (vehículo base)',
+  owner_1994_donor_klde_confirmed: 'Confirmado 1994 2.5L KL-DE (motor donante)',
+  cross_year_93_94_conditional: 'Cruce condicional 1993 / 1994',
+  haynes_probe_general: 'Haynes general (Probe / MX-6 / 626 US)',
+  ford_es_93_manual: 'Manuales Ford Europa 1992–1993',
+  mazda_626_mx6_reference_only: 'Solo referencia Mazda 626 / MX-6',
+};
+
+const distinctVariantScopes = [...new Set(records.map((r) => r.variantScope))];
+const distinctVerificationStatuses = [...new Set(records.map((r) => r.verificationStatus))];
+const verificationDict = UI_STRINGS.es.verification as Record<string, { label: string }>;
+
+const cleanMediaBase = mediaBase.replace(/\/+$/, '');
+
+function resolveAssetUrls(relativePath: string): { webUrl: string; masterUrl: string; isOverride: boolean; isImage: boolean } {
+  const clean = relativePath.replaceAll('\\', '/').replace(/^\.\//, '');
+  if (clean.startsWith('overrides/')) {
+    return {
+      webUrl: `/${clean}`,
+      masterUrl: `/${clean}`,
+      isOverride: true,
+      isImage: false,
+    };
+  }
+  const masterUrl = `${cleanMediaBase}/media/${clean}`;
+  let webUrl = masterUrl;
+  if (/\/pages\/(p\d+)\.master\.png$/.test(clean)) {
+    webUrl = `${cleanMediaBase}/media/${clean.replace(/\/pages\/(p\d+)\.master\.png$/, '/pages/web/$1.web.webp')}`;
+  } else if (/\.master\.png$/.test(clean)) {
+    webUrl = `${cleanMediaBase}/media/${clean.replace(/\.master\.png$/, '.web.webp')}`;
+  }
+  const isImage = /\.(png|webp|jpe?g|tiff?)$/i.test(clean);
+  return { webUrl, masterUrl, isOverride: false, isImage };
+}
+
+function buildSearchBlob(r: TechnicalRecord): string {
+  return [
+    r.recordId,
+    r.title,
+    r.summary,
+    r.codeOrIdentifier ?? '',
+    r.componentName,
+    r.system,
+    r.pinOrTerminal ?? '',
+    r.locationText ?? '',
+    ...r.symptoms,
+    ...r.values.map((v) => `${v.label} ${v.value} ${v.unit ?? ''} ${v.condition ?? ''} ${v.sourceId}`),
+    ...r.tags,
+  ]
+    .join(' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function findProvenanceRoute(p: TechnicalRecord['provenance'][number]): TechnicalPageRouteInfo | undefined {
+  if (p.pageIds) {
+    for (const pid of p.pageIds) {
+      if (pageRoutes[pid]) return pageRoutes[pid];
+    }
+  }
+  const bySourcePage = `${p.sourceId}:${p.physicalPages.start}`;
+  if (pageRoutes[bySourcePage]) return pageRoutes[bySourcePage];
+  const padded = `page:${p.sourceId}:p${String(p.physicalPages.start).padStart(4, '0')}`;
+  if (pageRoutes[padded]) return pageRoutes[padded];
+  return undefined;
+}
+
+const INITIAL_PAGE_SIZE = 40;
 ---
-{records.map((r) => <article id={r.recordId} data-pagefind-body class="evidence-card">
-  <h2>{r.title}</h2><p><code>{r.recordId}</code>{r.codeOrIdentifier ? ` · ${r.codeOrIdentifier}` : ''} · {r.componentName} · {r.system}</p>
-  <p>{r.summary}</p><p><span class={`status-badge ${r.verificationStatus}`}>Verificación: {r.verificationStatus === 'human_verified' ? 'Verificado por una persona' : r.verificationStatus}</span> <span class="status-badge variantScope">{r.variantScope}</span></p>
-  {r.pinOrTerminal && <p>Pin / terminal: {r.pinOrTerminal}</p>}{r.locationText && <p>Ubicación: {r.locationText}</p>}
-  {r.values.length > 0 && <table><thead><tr><th>Parámetro / Valor</th><th>Fuente</th></tr></thead><tbody>{r.values.map((v) => <tr><td>{v.label}: <strong>{v.value}</strong>{v.unit ? ` ${v.unit}` : ''}{v.condition ? ` (${v.condition})` : ''}</td><td>{v.sourceId}</td></tr>)}</tbody></table>}
-  {r.discrepancies.map((d) => <div class="alert-discrepancy"><strong>Discrepancia: {d.topic}</strong><ul>{d.positions.map((p) => <li>{p.sourceId}: {p.statement}</li>)}</ul><p>{d.resolutionNote}</p></div>)}
-  {r.uncertainties.length > 0 && <p class="alert-pending">Incertidumbres: {r.uncertainties.join(' | ')}</p>}
-  {r.diagnosticProcedure.length > 0 && <><h3>Procedimiento diagnóstico</h3><ol>{r.diagnosticProcedure.map((step) => <li>{step}</li>)}</ol></>}
-  <p><strong>Procedencia bibliográfica:</strong> {r.provenance.map((p) => `${p.sourceId} (${p.edition}) PDF ${p.physicalPages.start}–${p.physicalPages.end}`).join(' · ')}</p>
-  {r.evidenceAssets.length > 0 && <ul>{r.evidenceAssets.map((a) => <li><a href={a.relativePath.startsWith('overrides/') ? `/${a.relativePath}` : `${mediaBase}/media/${a.relativePath}`} target="_blank" rel="noopener">{a.kind} · {a.sourceId} · PDF {a.physicalPage} ({a.relativePath})</a></li>)}</ul>}
-</article>)}
+
+<div class="probe-tech-list" data-domain={domain ?? ''} data-page-size={INITIAL_PAGE_SIZE}>
+  <div class="probe-tech-toolbar" role="region" aria-label="Filtros del índice técnico">
+    <div class="probe-tech-filter-row">
+      <label class="probe-tech-field probe-tech-field-grow">
+        <span>Filtrar por código, componente, síntoma o valor</span>
+        <input
+          type="search"
+          class="probe-tech-search-input"
+          placeholder="Ej. DTC 16, 2P, 14A067, ECTF, 61–67 Nm, VRIS..."
+          autocomplete="off"
+        />
+      </label>
+
+      <label class="probe-tech-field">
+        <span>Alcance de variante</span>
+        <select class="probe-tech-scope-select">
+          <option value="">Todas las variantes ({distinctVariantScopes.length})</option>
+          {distinctVariantScopes.map((scope) => (
+            <option value={scope}>{variantScopeLabels[scope] ?? scope}</option>
+          ))}
+        </select>
+      </label>
+
+      <label class="probe-tech-field">
+        <span>Verificación</span>
+        <select class="probe-tech-status-select">
+          <option value="">Todos los estados</option>
+          {distinctVerificationStatuses.map((status) => (
+            <option value={status}>{verificationDict[status]?.label ?? status}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+
+    <div class="probe-tech-action-row">
+      <label class="probe-tech-discrepancy-toggle">
+        <input type="checkbox" class="probe-tech-discrepancy-checkbox" />
+        <span>Solo con discrepancias documentales</span>
+      </label>
+
+      <div class="probe-tech-counter-group">
+        <span class="probe-tech-counter" role="status" aria-live="polite">
+          Mostrando {Math.min(records.length, INITIAL_PAGE_SIZE)} de {records.length} registros
+        </span>
+        <button type="button" class="probe-tech-reset-btn">Restablecer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="probe-tech-cards">
+    {records.map((r, index) => {
+      const hasDiscrepancies = r.discrepancies.length > 0;
+      const unknownApp = isApplicabilityPartialOrUnknown(r.applicability);
+      return (
+        <article
+          id={r.recordId}
+          data-pagefind-body
+          class="evidence-card probe-tech-card"
+          data-search={buildSearchBlob(r)}
+          data-variant-scope={r.variantScope}
+          data-verification-status={r.verificationStatus}
+          data-has-discrepancies={hasDiscrepancies ? 'true' : 'false'}
+          hidden={index >= INITIAL_PAGE_SIZE}
+        >
+          <header class="probe-tech-card-head">
+            <div>
+              <h2>{r.title}</h2>
+              <p class="probe-tech-id-line">
+                <code>{r.recordId}</code>
+                {r.codeOrIdentifier && <> · <strong>{r.codeOrIdentifier}</strong></>}
+                {' · '}
+                {r.componentName} · {r.system}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="probe-copy-link-btn"
+              data-copy-link={`#${r.recordId}`}
+              aria-label={`Copiar enlace permanente de ${r.recordId}`}
+            >
+              Copiar enlace
+            </button>
+          </header>
+
+          <p>{r.summary}</p>
+
+          <div class="probe-tech-badges">
+            <QualityBadge
+              verificationStatus={r.verificationStatus}
+              variantScope={r.variantScope}
+              unknownApplicability={unknownApp}
+              compact={true}
+              showDetailsLink={true}
+            />
+          </div>
+
+          <dl class="meta-grid probe-tech-meta not-content">
+            <dt>Aplicabilidad</dt>
+            <dd>{formatApplicabilityLine(r.applicability)}</dd>
+            {r.pinOrTerminal && (
+              <>
+                <dt>Pin / terminal</dt>
+                <dd><code>{r.pinOrTerminal}</code></dd>
+              </>
+            )}
+            {r.locationText && (
+              <>
+                <dt>Ubicación física</dt>
+                <dd>{r.locationText}</dd>
+              </>
+            )}
+          </dl>
+
+          {r.values.length > 0 && (
+            <div class="probe-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Parámetro</th>
+                    <th scope="col">Valor</th>
+                    <th scope="col">Unidad</th>
+                    <th scope="col">Condición</th>
+                    <th scope="col">Fuente</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {r.values.map((v) => (
+                    <tr>
+                      <td>{v.label}</td>
+                      <td><strong>{v.value}</strong></td>
+                      <td>{v.unit ?? '—'}</td>
+                      <td>{v.condition ?? '—'}</td>
+                      <td><code>{v.sourceId}</code></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {r.discrepancies.map((d) => (
+            <div class="alert-discrepancy" role="note">
+              <strong>Discrepancia documental: {d.topic}</strong>
+              <ul>
+                {d.positions.map((p) => (
+                  <li>
+                    <code>{p.sourceId}</code>: {p.statement}
+                  </li>
+                ))}
+              </ul>
+              <p class="probe-resolution-note">{d.resolutionNote}</p>
+            </div>
+          ))}
+
+          {r.uncertainties.length > 0 && (
+            <div class="alert-pending">
+              <strong>Incertidumbres / límites documentales:</strong>
+              <ul>
+                {r.uncertainties.map((u) => (
+                  <li>{u}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {r.symptoms.length > 0 && (
+            <div class="probe-tech-subblock">
+              <h3>Síntomas o contexto de fallo</h3>
+              <ul>
+                {r.symptoms.map((sym) => (
+                  <li>{sym}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {r.diagnosticProcedure.length > 0 && (
+            <div class="probe-tech-subblock">
+              <h3>Procedimiento diagnóstico y comprobación</h3>
+              <ol>
+                {r.diagnosticProcedure.map((step) => (
+                  <li>{step}</li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          <div class="probe-tech-provenance">
+            <strong>Procedencia bibliográfica:</strong>
+            <ul>
+              {r.provenance.map((p) => {
+                const route = findProvenanceRoute(p);
+                const phys =
+                  p.physicalPages.start === p.physicalPages.end
+                    ? `PDF ${p.physicalPages.start}`
+                    : `PDF ${p.physicalPages.start}–${p.physicalPages.end}`;
+                return (
+                  <li>
+                    <code>{p.sourceId}</code> ({p.edition}) · {phys} · {formatPrintedRange(p.printedPages)}
+                    {route && (
+                      <>
+                        {' — '}
+                        <a href={route.webUrl}>
+                          Abrir sección: {route.sectionTitle} (impresa {route.printedPage})
+                        </a>
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {r.evidenceAssets.length > 0 && (
+            <div class="probe-tech-evidence">
+              <strong>Evidencia vinculada:</strong>
+              <ul class="probe-evidence-list">
+                {r.evidenceAssets.map((a) => {
+                  const resolved = resolveAssetUrls(a.relativePath);
+                  const titleText = `${r.title} (${a.sourceId} · PDF ${a.physicalPage})`;
+                  const metaText = `${r.recordId} · ${a.kind} · ${a.sourceId} · PDF ${a.physicalPage}`;
+                  return (
+                    <li>
+                      {resolved.isImage ? (
+                        <span class="probe-evidence-actions">
+                          <button
+                            type="button"
+                            class="probe-zoom-btn"
+                            data-probe-zoom
+                            data-zoom-web={resolved.webUrl}
+                            data-zoom-master={resolved.masterUrl}
+                            data-zoom-title={titleText}
+                            data-zoom-meta={metaText}
+                            data-zoom-permalink={`#${r.recordId}`}
+                            data-zoom-citation={`${r.title} (${r.recordId}) — ${r.provenance.map((p) => `${p.sourceId} PDF ${p.physicalPages.start}`).join(', ')}`}
+                            data-zoom-light-sheet="true"
+                          >
+                            Ampliar evidencia ({a.kind} · {a.sourceId} · PDF {a.physicalPage})
+                          </button>
+                          <a href={resolved.masterUrl} target="_blank" rel="noopener">
+                            Maestro sin pérdida
+                          </a>
+                        </span>
+                      ) : (
+                        <a href={resolved.masterUrl} target="_blank" rel="noopener">
+                          {a.kind} · <code>{a.sourceId}</code> · PDF {a.physicalPage} ({a.relativePath})
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </article>
+      );
+    })}
+  </div>
+
+  <p class="probe-tech-empty" hidden>
+    Ningún registro coincide con los filtros activos.
+  </p>
+
+  <div class="probe-tech-pagination" hidden={records.length <= INITIAL_PAGE_SIZE}>
+    <button type="button" class="probe-show-more-btn">
+      Mostrar más registros
+    </button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.probe-tech-list').forEach((root) => {
+    const pageSize = Number(root.dataset.pageSize || '40') || 40;
+    let visibleCap = pageSize;
+
+    const searchInput = root.querySelector<HTMLInputElement>('.probe-tech-search-input');
+    const scopeSelect = root.querySelector<HTMLSelectElement>('.probe-tech-scope-select');
+    const statusSelect = root.querySelector<HTMLSelectElement>('.probe-tech-status-select');
+    const discCheck = root.querySelector<HTMLInputElement>('.probe-tech-discrepancy-checkbox');
+    const resetBtn = root.querySelector<HTMLButtonElement>('.probe-tech-reset-btn');
+    const counterEl = root.querySelector<HTMLElement>('.probe-tech-counter');
+    const emptyEl = root.querySelector<HTMLElement>('.probe-tech-empty');
+    const paginationEl = root.querySelector<HTMLElement>('.probe-tech-pagination');
+    const showMoreBtn = root.querySelector<HTMLButtonElement>('.probe-show-more-btn');
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('.probe-tech-card'));
+
+    const normalize = (value: string): string =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+    const applyFilters = () => {
+      const rawQuery = normalize(searchInput?.value.trim() ?? '');
+      const tokens = rawQuery.split(/\s+/).filter(Boolean);
+      const scope = scopeSelect?.value ?? '';
+      const status = statusSelect?.value ?? '';
+      const onlyDisc = Boolean(discCheck?.checked);
+
+      const matching: HTMLElement[] = [];
+      for (const card of cards) {
+        if (scope && card.dataset.variantScope !== scope) {
+          card.hidden = true;
+          continue;
+        }
+        if (status && card.dataset.verificationStatus !== status) {
+          card.hidden = true;
+          continue;
+        }
+        if (onlyDisc && card.dataset.hasDiscrepancies !== 'true') {
+          card.hidden = true;
+          continue;
+        }
+        if (tokens.length > 0) {
+          const hay = card.dataset.search ?? '';
+          if (!tokens.every((t) => hay.includes(t))) {
+            card.hidden = true;
+            continue;
+          }
+        }
+        matching.push(card);
+      }
+
+      const shownCount = Math.min(matching.length, visibleCap);
+      matching.forEach((card, idx) => {
+        card.hidden = idx >= visibleCap;
+      });
+
+      if (counterEl) {
+        counterEl.textContent = `Mostrando ${shownCount} de ${matching.length} registros${
+          matching.length !== cards.length ? ` (total dominio: ${cards.length})` : ''
+        }`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = matching.length > 0;
+      }
+      if (paginationEl && showMoreBtn) {
+        const remaining = matching.length - shownCount;
+        paginationEl.hidden = remaining <= 0;
+        if (remaining > 0) {
+          showMoreBtn.textContent = `Mostrar más (+${Math.min(pageSize, remaining)} de ${remaining} restantes)`;
+        }
+      }
+    };
+
+    const revealHashTarget = () => {
+      const hash = window.location.hash ? decodeURIComponent(window.location.hash.slice(1)) : '';
+      if (!hash) return;
+      const targetIdx = cards.findIndex((c) => c.id === hash);
+      if (targetIdx >= 0) {
+        if (targetIdx + 1 > visibleCap) {
+          visibleCap = targetIdx + 1;
+        }
+        applyFilters();
+        cards[targetIdx]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    searchInput?.addEventListener('input', () => {
+      visibleCap = pageSize;
+      applyFilters();
+    });
+    scopeSelect?.addEventListener('change', () => {
+      visibleCap = pageSize;
+      applyFilters();
+    });
+    statusSelect?.addEventListener('change', () => {
+      visibleCap = pageSize;
+      applyFilters();
+    });
+    discCheck?.addEventListener('change', () => {
+      visibleCap = pageSize;
+      applyFilters();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      if (scopeSelect) scopeSelect.value = '';
+      if (statusSelect) statusSelect.value = '';
+      if (discCheck) discCheck.checked = false;
+      visibleCap = pageSize;
+      applyFilters();
+    });
+
+    showMoreBtn?.addEventListener('click', () => {
+      visibleCap += pageSize;
+      applyFilters();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const hash = btn.dataset.copyLink ?? '';
+        const fullUrl = `${window.location.origin}${window.location.pathname}${hash}`;
+        try {
+          await navigator.clipboard.writeText(fullUrl);
+          const prev = btn.textContent;
+          btn.textContent = 'Enlace copiado';
+          window.setTimeout(() => {
+            btn.textContent = prev;
+          }, 1800);
+        } catch {
+          window.location.hash = hash;
+        }
+      });
+    });
+
+    applyFilters();
+    revealHashTarget();
+    window.addEventListener('hashchange', revealHashTarget);
+  });
+</script>
+
+<style is:global>
+  .probe-tech-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .probe-tech-toolbar {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    padding: 0.85rem 1rem;
+    background: var(--sl-color-bg-nav);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .probe-tech-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .probe-tech-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    font-size: 0.82rem;
+    min-width: 12rem;
+  }
+
+  .probe-tech-field-grow {
+    flex: 1 1 18rem;
+  }
+
+  .probe-tech-field span {
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-tech-field input,
+  .probe-tech-field select {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.3rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-size: 0.88rem;
+  }
+
+  .probe-tech-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .probe-tech-discrepancy-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+
+  .probe-tech-counter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .probe-tech-counter {
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-tech-reset-btn,
+  .probe-copy-link-btn,
+  .probe-show-more-btn,
+  .probe-zoom-btn {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.3rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    cursor: pointer;
+  }
+
+  .probe-tech-reset-btn:hover,
+  .probe-copy-link-btn:hover,
+  .probe-show-more-btn:hover,
+  .probe-zoom-btn:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-text-accent);
+  }
+
+  .probe-tech-card[hidden],
+  .probe-tech-empty[hidden],
+  .probe-tech-pagination[hidden] {
+    display: none;
+  }
+
+  .probe-tech-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .probe-tech-card-head h2 {
+    margin: 0 0 0.2rem;
+    font-size: 1.08rem;
+  }
+
+  .probe-tech-id-line {
+    margin: 0 0 0.45rem;
+    font-size: 0.84rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-tech-badges {
+    margin: 0.35rem 0 0.65rem;
+  }
+
+  .probe-tech-list .probe-table-wrap {
+    margin: 0.65rem 0;
+  }
+
+  .probe-tech-list .probe-table-wrap table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+  }
+
+  .probe-resolution-note {
+    margin: 0.35rem 0 0;
+    font-size: 0.88rem;
+  }
+
+  .probe-tech-subblock,
+  .probe-tech-provenance,
+  .probe-tech-evidence {
+    margin-top: 0.65rem;
+    font-size: 0.9rem;
+  }
+
+  .probe-tech-subblock h3 {
+    margin: 0 0 0.3rem;
+    font-size: 0.94rem;
+  }
+
+  .probe-evidence-list {
+    margin: 0.3rem 0 0;
+    padding-left: 1.15rem;
+  }
+
+  .probe-evidence-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .probe-tech-empty {
+    border: 1px dashed var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    padding: 0.9rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-tech-pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+</style>

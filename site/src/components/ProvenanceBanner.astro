@@ -1,55 +1,367 @@
 ---
-const { unit, markdownUrl } = Astro.props;
-const reviewLabels: Record<string, string> = {
-  human_verified: 'Verificado por una persona',
-  multi_agent_cross_checked: 'Verificación cruzada multi-agente',
-  agent_reviewed: 'Revisado por agente multimodal',
-  unresolved_illegible: 'Ilegible sin resolver',
-  reviewed: 'Revisado',
-  auto_extracted: 'Extraído automáticamente',
-  partially_recovered: 'Recuperado parcialmente',
-  pending_review: 'Pendiente de revisión',
-  illegible_or_damaged: 'Ilegible o dañado',
-  disputed: 'En disputa',
-  unreviewed: 'Sin revisar',
-  unverified: 'Sin verificar',
-};
-const yearsLabel =
-  unit.applicability.years === 'unknown'
-    ? 'unknown'
-    : `${unit.applicability.years.from}–${unit.applicability.years.to}`;
+import type { SectionUnitFrontmatter } from '@probe/core';
+import QualityBadge from './QualityBadge.astro';
+import { UI_STRINGS } from '../config/ui-strings';
+import {
+  formatApplicabilityLine,
+  formatPrintedRange,
+  isApplicabilityPartialOrUnknown,
+} from '../lib/formatters';
+
+export interface ProvenanceChunkItem {
+  chunkId: string;
+  chunkIndex: number;
+  physicalPages?: { start: number; end: number };
+  tokenEstimate: number;
+  markdownUrl: string;
+}
+
+export interface PageRouteEntry {
+  sourceId: string;
+  physicalPage: number;
+  webUrl?: string;
+  label?: string;
+}
+
+interface Props {
+  unit: SectionUnitFrontmatter;
+  markdownUrl: string;
+  chunks?: ProvenanceChunkItem[];
+  pageRoutesMap?: PageRouteEntry[];
+}
+
+const { unit, markdownUrl, chunks = [], pageRoutesMap = [] } = Astro.props;
+
+const unknownApplicability = isApplicabilityPartialOrUnknown(unit.applicability);
+const applicabilityLine = formatApplicabilityLine(unit.applicability);
+
+const provenanceCitationParts = unit.provenance.map((p) => {
+  const printed = formatPrintedRange(p.printedPages);
+  return `${p.sourceId} (${p.edition}) PDF ${p.physicalPages.start}–${p.physicalPages.end} [${printed}]`;
+});
+const citationText = `${unit.title} [${unit.id}] — ${provenanceCitationParts.join(' ; ')}`;
+
+function matchingPageRoutes(sourceId: string, start: number, end: number): PageRouteEntry[] {
+  return pageRoutesMap.filter(
+    (entry) =>
+      entry.sourceId === sourceId &&
+      entry.physicalPage >= start &&
+      entry.physicalPage <= end &&
+      Boolean(entry.webUrl),
+  );
+}
 ---
-<aside class="evidence-card" aria-label="Procedencia y trazabilidad">
-  <h2>Procedencia y trazabilidad</h2>
-  <dl class="meta-grid">
-    <dt>ID unidad</dt>
-    <dd><code>{unit.id}</code></dd>
+
+<aside class="evidence-card probe-provenance-banner not-content" aria-label="Procedencia y trazabilidad">
+  <div class="probe-prov-top">
+    <div class="probe-prov-title-block">
+      <h2 class="probe-prov-heading">Procedencia y trazabilidad</h2>
+      <p class="probe-prov-id">
+        <code>{unit.id}</code> · Perfil: <code>{unit.publicationStatus}</code> · Idioma: <code>{unit.language}</code>
+      </p>
+    </div>
+    <div class="probe-prov-badges">
+      <QualityBadge
+        extractionStatus={unit.extractionStatus ?? unit.extractionMethod}
+        verificationStatus={unit.verificationStatus}
+        reviewStatus={unit.reviewStatus}
+        showDetailsLink={true}
+        unknownApplicability={unknownApplicability}
+      />
+    </div>
+  </div>
+
+  <dl class="meta-grid probe-prov-grid">
     <dt>Fuentes y páginas</dt>
     <dd>
+      <ul class="probe-prov-list">
+        {unit.provenance.map((p) => {
+          const routes = matchingPageRoutes(p.sourceId, p.physicalPages.start, p.physicalPages.end);
+          return (
+            <li>
+              <strong>{p.sourceId}</strong> ({p.edition}) — PDF pág. {p.physicalPages.start}–{p.physicalPages.end} · {formatPrintedRange(p.printedPages)}
+              {routes.length > 0 && (
+                <span class="probe-prov-route-links">
+                  {' · '}
+                  {routes.map((r, idx) => (
+                    <>
+                      {idx > 0 && ', '}
+                      <a href={r.webUrl}>{r.label ?? `PDF ${r.physicalPage}`}</a>
+                    </>
+                  ))}
+                </span>
+              )}
+              {p.notes && <span class="probe-prov-note"> — {p.notes}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </dd>
+
+    <dt>Aplicabilidad</dt>
+    <dd>
+      <span>{applicabilityLine}</span>
+      {unknownApplicability && (
+        <span class="probe-prov-unknown-tag">{UI_STRINGS.es.labels.unknownApplicability}</span>
+      )}
+      {unit.applicability.notes && (
+        <p class="probe-prov-note">{unit.applicability.notes}</p>
+      )}
+    </dd>
+  </dl>
+
+  {unit.discrepancies.length > 0 && (
+    <div class="alert-discrepancy probe-prov-alert">
+      <strong>Discrepancias documentadas:</strong>
       <ul>
-        {unit.provenance.map((p: any) => (
+        {unit.discrepancies.map((d) => <li>{d}</li>)}
+      </ul>
+    </div>
+  )}
+
+  {unit.pendingQuestions.length > 0 && (
+    <div class="alert-pending probe-prov-alert">
+      <strong>Pendiente de verificación:</strong>
+      <ul>
+        {unit.pendingQuestions.map((q) => <li>{q}</li>)}
+      </ul>
+    </div>
+  )}
+
+  <div class="probe-prov-actions" data-pagefind-ignore>
+    <a class="probe-prov-btn probe-prov-btn-primary" href={markdownUrl}>
+      {UI_STRINGS.es.labels.openMarkdown}
+    </a>
+    <button
+      type="button"
+      class="probe-prov-btn"
+      data-probe-copy-citation
+      data-citation={citationText}
+      data-default-label={UI_STRINGS.es.labels.copyCitation}
+      data-copied-label={UI_STRINGS.es.labels.copied}
+    >
+      {UI_STRINGS.es.labels.copyCitation}
+    </button>
+  </div>
+
+  {chunks.length > 0 && (
+    <details class="probe-prov-chunks" data-pagefind-ignore>
+      <summary>Chunks semánticos para consulta directa ({chunks.length})</summary>
+      <ul>
+        {chunks.map((c) => (
           <li>
-            <strong>{p.sourceId}</strong> ({p.edition}) — PDF pág. {p.physicalPages.start}–{p.physicalPages.end}
-            {p.printedPages === 'unknown'
-              ? ' (pág. impresa: unknown)'
-              : ` (impreso: ${p.printedPages.start}–${p.printedPages.end}, ${p.printedPages.confidence})`}
+            <a href={c.markdownUrl}>
+              Chunk #{c.chunkIndex}
+              {c.physicalPages ? ` (PDF ${c.physicalPages.start}–${c.physicalPages.end})` : ''}
+              {' · ~'}{c.tokenEstimate} tok
+            </a>
           </li>
         ))}
       </ul>
-    </dd>
-    <dt>Aplicabilidad</dt>
-    <dd>
-      {unit.applicability.make} {unit.applicability.model} · {unit.applicability.generation} · Años: {yearsLabel} ·
-      Motores: {unit.applicability.engines.join(', ')} · Mercados: {unit.applicability.markets.join(', ')}
-    </dd>
-    <dt>Extracción y verificación</dt>
-    <dd><span class="status-badge">Extracción: {unit.extractionStatus ?? unit.extractionMethod}</span> <span class={`status-badge ${unit.verificationStatus ?? 'unverified'}`}>Verificación: {reviewLabels[unit.verificationStatus ?? (unit.reviewStatus === 'human_verified' ? 'human_verified' : 'unverified')] ?? unit.verificationStatus ?? 'unverified'}</span> · Perfil: <code>{unit.publicationStatus}</code></dd>
-  </dl>
-  {unit.discrepancies.length > 0 && (
-    <p class="alert-discrepancy"><strong>Discrepancias documentadas:</strong> {unit.discrepancies.join(' | ')}</p>
+    </details>
   )}
-  {unit.pendingQuestions.length > 0 && (
-    <p class="alert-pending"><strong>Pendiente de verificación:</strong> {unit.pendingQuestions.join(' | ')}</p>
-  )}
-  <p><a href={markdownUrl}>Ver versión Markdown autónoma ({markdownUrl})</a></p>
 </aside>
+
+<script>
+  function initProvenanceCopy(): void {
+    if (document.documentElement.dataset.probeProvCopyBound === '1') return;
+    document.documentElement.dataset.probeProvCopyBound = '1';
+
+    async function writeClipboard(text: string): Promise<boolean> {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {
+        // Fallback below
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    document.addEventListener('click', async (event) => {
+      const target = event.target instanceof Element ? event.target.closest('[data-probe-copy-citation]') : null;
+      if (!(target instanceof HTMLButtonElement)) return;
+      const baseCitation = target.dataset.citation ?? '';
+      const fullText = `${baseCitation} — ${window.location.href}`;
+      if (await writeClipboard(fullText)) {
+        const defaultLabel = target.dataset.defaultLabel ?? target.textContent ?? 'Copiar cita';
+        const copiedLabel = target.dataset.copiedLabel ?? 'Copiado';
+        target.textContent = copiedLabel;
+        window.setTimeout(() => {
+          target.textContent = defaultLabel;
+        }, 1600);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initProvenanceCopy, { once: true });
+  } else {
+    initProvenanceCopy();
+  }
+  document.addEventListener('astro:page-load', initProvenanceCopy);
+</script>
+
+<style>
+  .probe-provenance-banner {
+    margin: 1rem 0 1.25rem;
+    padding: 0.95rem 1.1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.55rem;
+    background: var(--sl-color-bg-nav);
+    max-width: 100%;
+  }
+
+  .probe-prov-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .probe-prov-title-block {
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  .probe-prov-heading {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .probe-prov-id {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-3);
+    overflow-wrap: anywhere;
+  }
+
+  .probe-prov-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .probe-prov-grid {
+    font-size: 0.86rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-prov-list {
+    margin: 0;
+    padding-left: 1.15rem;
+  }
+
+  .probe-prov-list li + li {
+    margin-top: 0.25rem;
+  }
+
+  .probe-prov-unknown-tag {
+    display: inline-block;
+    margin-left: 0.45rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--sl-color-orange);
+    background: var(--sl-color-orange-low);
+    color: var(--sl-color-orange-high);
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  .probe-prov-note {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .probe-prov-alert {
+    font-size: 0.84rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-prov-alert ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.2rem;
+  }
+
+  .probe-prov-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+  }
+
+  .probe-prov-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .probe-prov-btn-primary {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+  }
+
+  .probe-prov-btn:hover {
+    border-color: var(--sl-color-accent-high);
+  }
+
+  .probe-prov-btn:focus-visible,
+  .probe-prov-chunks summary:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .probe-prov-chunks {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-prov-chunks summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .probe-prov-chunks ul {
+    margin: 0.45rem 0 0;
+    padding-left: 1.2rem;
+  }
+
+  @media (max-width: 640px) {
+    .probe-prov-btn {
+      min-height: 40px;
+    }
+  }
+</style>

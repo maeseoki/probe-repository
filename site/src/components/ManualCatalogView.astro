@@ -1,0 +1,507 @@
+---
+import type { CorpusManifest, SourceRecord } from '@probe/core';
+import SourceCatalogCard from './SourceCatalogCard.astro';
+import { UI_STRINGS } from '../config/ui-strings';
+import { formatPrintedRange, padPage } from '../lib/formatters';
+
+export interface CatalogSectionItem {
+  id: string;
+  sourceId?: string;
+  title: string;
+  webUrl: string;
+  markdownUrl: string;
+  physicalPages?: { start: number; end: number };
+  printedPages?: 'unknown' | { start: string; end: string; confidence?: string };
+  reviewStatus?: string;
+  extractionStatus?: string;
+  verificationStatus?: string;
+  figureIds?: string[];
+  tableIds?: string[];
+}
+
+export interface CoverAssetInfo {
+  webUrl?: string;
+  masterUrl?: string;
+  widthPx?: number;
+  heightPx?: number;
+}
+
+interface Props {
+  sources: SourceRecord[];
+  sections?: CatalogSectionItem[];
+  covers?: Record<string, CoverAssetInfo>;
+  manifest?: CorpusManifest | null;
+  profile?: string;
+}
+
+const {
+  sources = [],
+  sections = [],
+  covers = {},
+  manifest = null,
+  profile = 'private',
+} = Astro.props;
+
+const totalPages = manifest
+  ? manifest.totalRecordedPages
+  : sources.reduce((sum, s) => sum + s.pageCount, 0);
+const totalSections = manifest ? manifest.totalSections : sections.length;
+const totalFigures = manifest ? manifest.totalFigures : undefined;
+const totalTables = manifest ? manifest.totalTables : undefined;
+
+const profileNotice =
+  profile === 'public'
+    ? UI_STRINGS.es.labels.profilePublicNotice
+    : UI_STRINGS.es.labels.profilePrivateNotice;
+
+const accountingBySource = new Map(
+  (manifest?.sources ?? []).map((entry) => [entry.sourceId, entry]),
+);
+
+const sectionCountBySource = new Map<string, number>();
+for (const sec of sections) {
+  if (!sec.sourceId) continue;
+  sectionCountBySource.set(sec.sourceId, (sectionCountBySource.get(sec.sourceId) ?? 0) + 1);
+}
+
+const searchableSections = sections.map((sec) => ({
+  id: sec.id,
+  sourceId: sec.sourceId ?? '',
+  title: sec.title,
+  webUrl: sec.webUrl,
+  markdownUrl: sec.markdownUrl,
+  startPage: sec.physicalPages?.start ?? null,
+  endPage: sec.physicalPages?.end ?? null,
+  printedLabel: formatPrintedRange(sec.printedPages),
+}));
+
+const safeJson = (value: unknown): string => JSON.stringify(value).replace(/</g, '\\u003c');
+---
+
+<section class="probe-manual-catalog probe-wide not-content" data-probe-manual-catalog>
+  <header class="probe-cat-summary">
+    <p class="probe-cat-notice">{profileNotice}</p>
+    <div class="probe-cat-kpis">
+      <span class="probe-cat-kpi"><strong>{sources.length}</strong> manuales registrados</span>
+      <span class="probe-cat-kpi"><strong>{totalPages}</strong> páginas PDF totales</span>
+      <span class="probe-cat-kpi"><strong>{totalSections}</strong> secciones</span>
+      {totalFigures !== undefined && (
+        <span class="probe-cat-kpi"><strong>{totalFigures}</strong> figuras</span>
+      )}
+      {totalTables !== undefined && (
+        <span class="probe-cat-kpi"><strong>{totalTables}</strong> tablas</span>
+      )}
+    </div>
+  </header>
+
+  {searchableSections.length > 0 && (
+    <section class="probe-cat-finder" aria-label="Buscador rápido por sección o página física" data-pagefind-ignore>
+      <div class="probe-cat-finder-head">
+        <h2 class="probe-cat-finder-title">Buscador rápido de secciones y páginas físicas PDF</h2>
+        <p class="probe-cat-finder-sub">
+          Escribe un tema (p. ej. <code>EGR</code>, <code>01-12</code>, <code>wiring</code>) o un número de página PDF (p. ej. <code>60</code>) para saltar directamente al folio.
+        </p>
+      </div>
+
+      <div class="probe-cat-finder-controls">
+        <label class="probe-cat-field">
+          <span class="probe-cat-label">Manual</span>
+          <select class="probe-cat-input" data-cat-source-filter>
+            <option value="">Todos los manuales ({sources.length})</option>
+            {sources.map((s) => (
+              <option value={s.sourceId}>
+                {s.sourceId} ({s.pageCount} págs.)
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label class="probe-cat-field probe-cat-field-grow">
+          <span class="probe-cat-label">Sección, código o nº de página PDF</span>
+          <input
+            type="search"
+            class="probe-cat-input"
+            data-cat-query
+            placeholder="Ej: 60, embrague, 18-04, alternator, DLC..."
+            autocomplete="off"
+          />
+        </label>
+      </div>
+
+      <p class="probe-cat-status" data-cat-status hidden aria-live="polite"></p>
+      <ul class="probe-cat-results" data-cat-results hidden></ul>
+    </section>
+  )}
+
+  <div class="probe-cat-cards">
+    {sources.map((source) => {
+      const cover = covers[source.sourceId];
+      const acc = accountingBySource.get(source.sourceId);
+      const secCount = acc?.sectionCount ?? sectionCountBySource.get(source.sourceId);
+      return (
+        <SourceCatalogCard
+          source={source}
+          coverUrl={cover?.webUrl}
+          coverMasterUrl={cover?.masterUrl}
+          coverWidthPx={cover?.widthPx}
+          coverHeightPx={cover?.heightPx}
+          sectionCount={secCount}
+          figureCount={acc?.figureCount}
+          tableCount={acc?.tableCount}
+        />
+      );
+    })}
+  </div>
+
+  <script type="application/json" class="probe-cat-payload" set:html={safeJson(searchableSections)} />
+</section>
+
+<script>
+  interface SearchableCatalogSection {
+    id: string;
+    sourceId: string;
+    title: string;
+    webUrl: string;
+    markdownUrl: string;
+    startPage: number | null;
+    endPage: number | null;
+    printedLabel: string;
+  }
+
+  function normalizeSearchText(value: string): string {
+    return value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+  function padPhysicalPage(n: number): string {
+    return String(n).padStart(4, '0');
+  }
+
+  function initManualCatalogs(): void {
+    const catalogs = document.querySelectorAll<HTMLElement>('[data-probe-manual-catalog]');
+    catalogs.forEach((root) => {
+      if (root.dataset.probeCatBound === '1') return;
+      root.dataset.probeCatBound = '1';
+
+      const payloadEl = root.querySelector<HTMLScriptElement>('.probe-cat-payload');
+      const sourceSelect = root.querySelector<HTMLSelectElement>('[data-cat-source-filter]');
+      const queryInput = root.querySelector<HTMLInputElement>('[data-cat-query]');
+      const statusEl = root.querySelector<HTMLElement>('[data-cat-status]');
+      const resultsEl = root.querySelector<HTMLUListElement>('[data-cat-results]');
+
+      if (!payloadEl?.textContent || !queryInput || !statusEl || !resultsEl) return;
+
+      let sections: SearchableCatalogSection[];
+      try {
+        sections = JSON.parse(payloadEl.textContent) as SearchableCatalogSection[];
+      } catch {
+        return;
+      }
+
+      const normalizedIndex = sections.map((sec) => ({
+        sec,
+        haystack: normalizeSearchText(`${sec.sourceId} ${sec.title} ${sec.id} ${sec.printedLabel}`),
+      }));
+
+      function renderResults(): void {
+        const rawQuery = queryInput!.value.trim();
+        const selectedSource = sourceSelect?.value ?? '';
+
+        if (!rawQuery && !selectedSource) {
+          statusEl!.hidden = true;
+          resultsEl!.hidden = true;
+          resultsEl!.innerHTML = '';
+          return;
+        }
+
+        const pageMatch = rawQuery.match(/^(?:pdf\s*)?(\d+)$/i);
+        const pageNum = pageMatch ? Number.parseInt(pageMatch[1] ?? '', 10) : null;
+        const normQuery = normalizeSearchText(rawQuery);
+
+        const matches = normalizedIndex.filter(({ sec, haystack }) => {
+          if (selectedSource && sec.sourceId !== selectedSource) return false;
+          if (!normQuery) return true;
+          if (
+            pageNum !== null &&
+            sec.startPage !== null &&
+            sec.endPage !== null &&
+            pageNum >= sec.startPage &&
+            pageNum <= sec.endPage
+          ) {
+            return true;
+          }
+          return haystack.includes(normQuery);
+        });
+
+        const limit = 25;
+        const sliced = matches.slice(0, limit);
+        statusEl!.hidden = false;
+        if (matches.length === 0) {
+          statusEl!.textContent = 'Sin coincidencias para la búsqueda actual.';
+          resultsEl!.hidden = true;
+          resultsEl!.innerHTML = '';
+          return;
+        }
+
+        statusEl!.textContent =
+          matches.length > limit
+            ? `Mostrando ${limit} de ${matches.length} coincidencias.`
+            : `${matches.length} ${matches.length === 1 ? 'sección encontrada' : 'secciones encontradas'}.`;
+
+        resultsEl!.hidden = false;
+        resultsEl!.innerHTML = '';
+
+        for (const { sec } of sliced) {
+          const li = document.createElement('li');
+          li.className = 'probe-cat-result-item';
+
+          const info = document.createElement('div');
+          info.className = 'probe-cat-result-info';
+
+          const badge = document.createElement('span');
+          badge.className = 'probe-cat-source-tag';
+          badge.textContent = sec.sourceId || 'manual';
+
+          const link = document.createElement('a');
+          link.className = 'probe-cat-result-link';
+          const isExactPageHit =
+            pageNum !== null &&
+            sec.startPage !== null &&
+            sec.endPage !== null &&
+            pageNum >= sec.startPage &&
+            pageNum <= sec.endPage;
+          link.href = isExactPageHit ? `${sec.webUrl}#page-p${padPhysicalPage(pageNum!)}` : sec.webUrl;
+          link.textContent = sec.title;
+
+          const meta = document.createElement('span');
+          meta.className = 'probe-cat-result-meta';
+          const rangeStr =
+            sec.startPage !== null && sec.endPage !== null
+              ? `PDF ${sec.startPage}–${sec.endPage}`
+              : 'PDF s/n';
+          meta.textContent = `${rangeStr} · ${sec.printedLabel}`;
+
+          info.append(badge, link, meta);
+
+          const actions = document.createElement('div');
+          actions.className = 'probe-cat-result-actions';
+
+          if (isExactPageHit) {
+            const pageJump = document.createElement('a');
+            pageJump.className = 'probe-cat-mini-btn probe-cat-mini-btn-primary';
+            pageJump.href = `${sec.webUrl}#page-p${padPhysicalPage(pageNum!)}`;
+            pageJump.textContent = `Ir a PDF ${pageNum}`;
+            actions.append(pageJump);
+          }
+
+          const mdLink = document.createElement('a');
+          mdLink.className = 'probe-cat-mini-btn';
+          mdLink.href = sec.markdownUrl;
+          mdLink.textContent = '.md';
+          actions.append(mdLink);
+
+          li.append(info, actions);
+          resultsEl!.append(li);
+        }
+      }
+
+      queryInput.addEventListener('input', renderResults);
+      sourceSelect?.addEventListener('change', renderResults);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initManualCatalogs, { once: true });
+  } else {
+    initManualCatalogs();
+  }
+  document.addEventListener('astro:page-load', initManualCatalogs);
+</script>
+
+<style>
+  .probe-manual-catalog {
+    max-width: 100%;
+  }
+
+  .probe-manual-catalog [hidden] {
+    display: none !important;
+  }
+
+  .probe-cat-summary,
+  .probe-cat-finder {
+    padding: 0.95rem 1.1rem;
+    margin: 1rem 0 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.55rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .probe-cat-notice {
+    margin: 0 0 0.65rem;
+    font-size: 0.88rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-cat-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .probe-cat-kpi {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.22rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-1);
+  }
+
+  .probe-cat-finder-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .probe-cat-finder-sub {
+    margin: 0.25rem 0 0.75rem;
+    font-size: 0.84rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-cat-finder-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .probe-cat-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+
+  .probe-cat-field-grow {
+    flex: 2 1 300px;
+  }
+
+  .probe-cat-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-cat-input {
+    min-height: 40px;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-size: 0.88rem;
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .probe-cat-input:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .probe-cat-status {
+    margin: 0.65rem 0 0;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .probe-cat-results {
+    list-style: none;
+    margin: 0.65rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  :global(.probe-cat-result-item) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.45rem;
+    background: var(--sl-color-bg);
+  }
+
+  :global(.probe-cat-result-info) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    min-width: 0;
+    flex: 1 1 260px;
+  }
+
+  :global(.probe-cat-source-tag) {
+    padding: 0.1rem 0.42rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--sl-color-gray-4);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.74rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  :global(.probe-cat-result-link) {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.probe-cat-result-link:hover) {
+    text-decoration: underline;
+  }
+
+  :global(.probe-cat-result-meta) {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  :global(.probe-cat-result-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  :global(.probe-cat-mini-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-white);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  :global(.probe-cat-mini-btn-primary) {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+  }
+</style>
