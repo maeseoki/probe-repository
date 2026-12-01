@@ -153,7 +153,9 @@ export function filterTechnicalRecordsForProfile(
         ...rec,
         evidenceAssets: rec.evidenceAssets.filter(
           (asset) =>
-            asset.publicationStatus === "public" && !asset.relativePath.startsWith("corpus/"),
+            asset.publicationStatus === "public" &&
+            !asset.relativePath.startsWith("corpus/") &&
+            !asset.relativePath.startsWith("overrides/"),
         ),
       };
     });

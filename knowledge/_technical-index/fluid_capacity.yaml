@@ -53,12 +53,12 @@
       sourceId: "ford-training-es"
       physicalPage: 37
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0037-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-training-es"
       physicalPage: 89
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0089-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["oil", "capacity", "4.0l", "fl-822", "klde"]
@@ -107,7 +107,7 @@
       sourceId: "ford-training-es"
       physicalPage: 89
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0089-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["transmission", "power-steering", "mercon", "esw-m1c87-a"]
@@ -158,7 +158,7 @@
       sourceId: "ford-training-es"
       physicalPage: 89
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0089-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["brake-fluid", "grease", "esa-m6c25-a", "esa-m1c75-b"]
@@ -211,7 +211,7 @@
       sourceId: "ford-training-es"
       physicalPage: 5
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0005-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["tires", "pressure", "fuel-grade", "95-octane"]
@@ -258,12 +258,12 @@
       sourceId: "ford-training-es"
       physicalPage: 31
       relativePath: "overrides/ford-training-es/pages/p0031.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-workshop-es"
       physicalPage: 636
       relativePath: "overrides/ford-workshop-es/pages/p0636.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "agent_reviewed"
   publicationStatus: "public"
   tags: ["oil-circuit", "oil-jets", "fuel-pressure"]

@@ -58,6 +58,7 @@
                                   "enum": [
                                     "Ford",
                                     "Mazda",
+                                    "Ford / Mazda",
                                     "unknown"
                                   ],
                                   "default": "Ford"
@@ -69,6 +70,7 @@
                                     "MX-6",
                                     "626",
                                     "Probe / MX-6",
+                                    "Probe / MX-6 / 626",
                                     "unknown"
                                   ],
                                   "default": "Probe"

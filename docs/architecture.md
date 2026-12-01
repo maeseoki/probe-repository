@@ -14,12 +14,13 @@ sources/originals/ (PDFs chmod 0444, SHA-256 en sources/registry.yaml)
         ▼  @probe/pipeline (inventory -> segment -> extract/ocr/figures -> convert)
 corpus/<sourceId>/ (Markdown + JSON por fuente, idioma original, private_only)
         │
-        ▼  Curación multi-fuente y verificación humana
+        ▼  Curación multi-fuente, overrides declarativos y chunking semántico
 knowledge/<dominio>/ (12 dominios temáticos publicables)
+knowledge/_technical-index/*.yaml (59 registros estructurados en 10 dominios)
 projects/obd1-diagnostics/ (Diagnóstico aplicado MECS / EEC-IV)
         │
         ▼  @probe/site (Astro 5 + Starlight + Pagefind)
-site/dist/ (HTML estático + /md/... + /index/*.json(l) + /llms.txt)
+site/dist/ (HTML estático + /technical-index/ + /md/... + /md/chunks/... + /index/*.json(l) + /llms.txt)
 ```
 
 - **Inmutabilidad de origen**: los archivos en `sources/originals/` nunca se reescriben ni se versionan en Git. Toda referencia en [`sources/registry.yaml`](../sources/registry.yaml) se verifica mediante hash SHA-256.
@@ -55,6 +56,8 @@ Cada etapa costosa del pipeline persiste su progreso conforme al contrato [`sche
 
 - Permite reanudar ejecuciones interrumpidas sin reprocesar páginas ya completadas y validadas.
 - Garantiza idempotencia: reejecutar una etapa con las mismas entradas y versión de esquema produce resultados deterministas o omite unidades cuyo hash de entrada y estado sigan vigentes.
+- **Invalidación reactiva por `overrides/` (`computeOverridesDigestForPage`)**: cada página calcula un resumen SHA-256 en vivo sobre sus archivos `overrides/<sourceId>/{pages,tables,figures,specs}/*pXXXX*`; editar, añadir o borrar un override invalida automáticamente solo la página y sección afectadas sin requerir `--force`.
+- **Detección de bandas corruptas (`detectScanCorruptionBands`) y detector geométrico calibrado de tablas (`v3.1.0`)**: evita falsos negativos en `blank_or_divider`, distingue pies de foto/esquemas frente a tablas estructuradas (`Precision 100.0% / Recall 70.0% / F1 0.8235` sobre muestra de 45 páginas) y califica `reconstructionQuality` de forma conservadora.
 
 ---
 
@@ -71,13 +74,15 @@ Las figuras extraídas mantienen trazabilidad hacia su `PageId`, página física
 
 ---
 
-## 6. Formatos e índices para LLMs (`@probe/site`)
+## 6. Chunks semánticos, índice técnico y formatos para LLMs (`@probe/site`)
 
-Además del sitio HTML navegable con búsqueda local **Pagefind** y sitemap (`@astrojs/sitemap`), `@probe/site` genera artefactos estáticos diseñados para agentes e indexadores LLM:
+Además del sitio HTML navegable con búsqueda local **Pagefind** y sitemap (`@astrojs/sitemap`), `@probe/pipeline` y `@probe/site` generan artefactos estáticos diseñados tanto para lectura directa (`curl` / navegador sin JS) como para agentes LLM:
 
-- **`/llms.txt`**: mapa de entrada legible por modelos con la estructura pública del repositorio.
-- **`/md/...`**: espejos Markdown limpios de las páginas publicadas, listos para consumo directo sin ruido HTML.
-- **`/index/*.json` y `/index/*.jsonl`**: índices estructurados de documentos, secciones y figuras conformes a [`schemas/v1/index-items.schema.json`](../schemas/v1/index-items.schema.json).
+- **`/llms.txt`**: mapa de entrada legible por modelos con índices estructurales, índice técnico y enlaces Markdown públicos.
+- **`/md/...` y `/md/chunks/...`**: espejos Markdown de unidades completas y **chunks semánticos** (`500–2,000` tokens objetivo, generados por [`packages/pipeline/src/chunking/index.ts`](../packages/pipeline/src/chunking/index.ts) sin romper tablas Markdown ni pasos numerados y sin duplicar medios).
+- **`/index/*.json` y `/index/*.jsonl`**: índices de documentos, secciones, **chunks (`chunks.jsonl`)**, páginas, figuras y tablas conforme a [`schemas/v1/index-items.schema.json`](../schemas/v1/index-items.schema.json).
+- **`/index/technical/*.jsonl` + `/technical-index/`**: 10 dominios técnicos (`obd1_dtc`, `diagnostic_connector`, `sensor_actuator`, `ecu_terminal`, `relay_fuse`, `cooling_system`, `tightening_torque`, `fluid_capacity`, `mechanical_tolerance`, `component_ref`) con `variantScope`, discrepancias preservadas y filtrado estricto de `evidenceAssets` privadas en `PROBE_PROFILE=public`.
+- **Evaluación reproducible sin servicios externos**: [`benchmarks/queries-v1.json`](../benchmarks/queries-v1.json) y `pnpm probe eval-queries` ([`packages/pipeline/src/query-eval/index.ts`](../packages/pipeline/src/query-eval/index.ts)) evalúan localmente 20 consultas reales (`sections` vs `chunks` vs `hybrid_technical_plus_chunks`).
 
 ---
 

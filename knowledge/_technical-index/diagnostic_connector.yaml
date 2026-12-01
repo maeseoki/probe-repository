@@ -45,7 +45,7 @@
       sourceId: "ford-training-es"
       physicalPage: 65
       relativePath: "overrides/ford-training-es/pages/p0065.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "page"
       sourceId: "ford-training-es"
       physicalPage: 65
@@ -105,7 +105,7 @@
       sourceId: "haynes"
       physicalPage: 157
       relativePath: "overrides/haynes/pages/p0157.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "agent_reviewed"
   publicationStatus: "public"
   tags: ["dlc", "ten", "gnd", "sti", "mecs", "timing"]
@@ -151,7 +151,7 @@
       sourceId: "haynes"
       physicalPage: 157
       relativePath: "overrides/haynes/pages/p0157.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "agent_reviewed"
   publicationStatus: "public"
   tags: ["dlc", "eec-iv", "4cyl", "scope-boundary"]
@@ -202,12 +202,12 @@
       sourceId: "ford-workshop-es"
       physicalPage: 574
       relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-workshop-es"
       physicalPage: 553
       relativePath: "overrides/ford-workshop-es/pages/p0553.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["dlc", "circuit-173", "cooling-fan", "klde", "fsde"]
@@ -260,12 +260,12 @@
       sourceId: "ford-workshop-es"
       physicalPage: 259
       relativePath: "overrides/ford-workshop-es/pages/p0259.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-workshop-es"
       physicalPage: 269
       relativePath: "overrides/ford-workshop-es/pages/p0269.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["srs", "14b056", "gb-vs-ce", "shorting-bar"]
@@ -310,12 +310,12 @@
       sourceId: "ford-training-es"
       physicalPage: 61
       relativePath: "overrides/ford-training-es/pages/p0061.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-training-es"
       physicalPage: 62
       relativePath: "overrides/ford-training-es/pages/p0062.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["harness", "1993-ecu", "1994-donor", "continuity", "gap-warning"]

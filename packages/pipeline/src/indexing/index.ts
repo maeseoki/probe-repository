@@ -530,15 +530,17 @@ export async function runExport(options: {
   const loadedTech = await loadTechnicalRecords({ repoRoot });
   const filteredTech = filterTechnicalRecordsForProfile(loadedTech.records, profileSpec);
   const copiedOverrides = new Set<string>();
-  for (const rec of filteredTech) {
-    for (const asset of rec.evidenceAssets) {
-      if (asset.relativePath.startsWith("overrides/") && !copiedOverrides.has(asset.relativePath)) {
-        copiedOverrides.add(asset.relativePath);
-        const srcAbs = path.join(repoRoot, asset.relativePath);
-        const dstAbs = path.join(outputDir, asset.relativePath);
-        if (fs.existsSync(srcAbs)) {
-          await fsp.mkdir(path.dirname(dstAbs), { recursive: true });
-          await fsp.copyFile(srcAbs, dstAbs);
+  if (profileSpec.includeCorpusManuals) {
+    for (const rec of filteredTech) {
+      for (const asset of rec.evidenceAssets) {
+        if (asset.relativePath.startsWith("overrides/") && !copiedOverrides.has(asset.relativePath)) {
+          copiedOverrides.add(asset.relativePath);
+          const srcAbs = path.join(repoRoot, asset.relativePath);
+          const dstAbs = path.join(outputDir, asset.relativePath);
+          if (fs.existsSync(srcAbs)) {
+            await fsp.mkdir(path.dirname(dstAbs), { recursive: true });
+            await fsp.copyFile(srcAbs, dstAbs);
+          }
         }
       }
     }
@@ -648,6 +650,7 @@ export async function runExport(options: {
       path.join(outputDir, "media", "corpus"),
       path.join(outputDir, "md", "manuals"),
       path.join(outputDir, "md", "chunks", "manuals"),
+      path.join(outputDir, "overrides"),
     ];
     for (const dir of leakDirs) {
       if (fs.existsSync(dir)) {
@@ -671,11 +674,14 @@ export async function runExport(options: {
         (r) =>
           r.publicationStatus !== "public" ||
           r.evidenceAssets.some(
-            (a) => a.publicationStatus !== "public" || a.relativePath.startsWith("corpus/"),
+            (a) =>
+              a.publicationStatus !== "public" ||
+              a.relativePath.startsWith("corpus/") ||
+              a.relativePath.startsWith("overrides/"),
           ),
       )
     ) {
-      throw new Error("PRIVACY VIOLATION: Private corpus asset leaked in public technical index.");
+      throw new Error("PRIVACY VIOLATION: Private corpus or override asset leaked in public technical index.");
     }
   }
 

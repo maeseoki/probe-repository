@@ -10,5 +10,6 @@ const { records, mediaBase } = Astro.props as { records: TechnicalRecord[]; medi
   {r.discrepancies.map((d) => <div class="alert-discrepancy"><strong>Discrepancia: {d.topic}</strong><ul>{d.positions.map((p) => <li>{p.sourceId}: {p.statement}</li>)}</ul><p>{d.resolutionNote}</p></div>)}
   {r.uncertainties.length > 0 && <p class="alert-pending">Incertidumbres: {r.uncertainties.join(' | ')}</p>}
   {r.diagnosticProcedure.length > 0 && <><h3>Procedimiento diagnóstico</h3><ol>{r.diagnosticProcedure.map((step) => <li>{step}</li>)}</ol></>}
+  <p><strong>Procedencia bibliográfica:</strong> {r.provenance.map((p) => `${p.sourceId} (${p.edition}) PDF ${p.physicalPages.start}–${p.physicalPages.end}`).join(' · ')}</p>
   {r.evidenceAssets.length > 0 && <ul>{r.evidenceAssets.map((a) => <li><a href={a.relativePath.startsWith('overrides/') ? `/${a.relativePath}` : `${mediaBase}/media/${a.relativePath}`} target="_blank" rel="noopener">{a.kind} · {a.sourceId} · PDF {a.physicalPage} ({a.relativePath})</a></li>)}</ul>}
 </article>)}

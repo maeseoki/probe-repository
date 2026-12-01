@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-11-30T22:47:37.242Z",
+  "generatedAt": "2026-11-30T23:57:29.003Z",
   "totalExpectedPages": 1935,
   "totalRecordedPages": 1935,
   "complete": true,
@@ -154,8 +154,8 @@
         "pageWeb": 191689590,
         "figures": 384217258,
         "rawOcr": 11640817,
-        "markdown": 1383726,
-        "metadata": 1676365,
+        "markdown": 1383699,
+        "metadata": 1676338,
         "checkpoints": 508613,
         "caches": 0,
         "exports": 0
@@ -203,10 +203,10 @@
     "pageWeb": 884427482,
     "figures": 623382734,
     "rawOcr": 45689402,
-    "markdown": 5633108,
-    "metadata": 7526874,
+    "markdown": 5781331,
+    "metadata": 7526847,
     "checkpoints": 2855748,
     "caches": 211902973,
-    "exports": 2683754688
+    "exports": 2683623255
   }
 }

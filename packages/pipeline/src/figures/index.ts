@@ -35,8 +35,10 @@ import {
   computeOverridesDigestForPage,
   computeToolFingerprint,
   getCorpusPaths,
+  inspectOverrideApprovals,
   loadFigureOverride,
   loadInventoryManifest,
+  loadPageOverride,
   loadSourceRegistry,
   loadTableOverride,
   resolveDualStatuses,
@@ -415,6 +417,7 @@ export async function runFigures(
   const inventory = await loadInventoryManifest(repoRoot);
   const sources = selectSources(registry, options.sourceIds);
   const toolFingerprint = await computeToolFingerprint(repoRoot, "figures");
+  const overrideApprovals = await inspectOverrideApprovals(repoRoot);
   const concurrency = Math.max(1, Math.min(6, options.concurrency ?? 4));
   const summaries: StageRunSummary[] = [];
 
@@ -469,13 +472,116 @@ export async function runFigures(
         source.sourceId,
         page,
       );
+      const pageApprovalTag = overrideApprovals.getPageApprovalTag(source.sourceId, page);
+      const pageOvForRec = await loadPageOverride(repoRoot, source.sourceId, page);
+      const pageRecHumanApproved = pageOvForRec
+        ? overrideApprovals.isPageApproved(
+            pageOvForRec.relativePath,
+            source.sourceId,
+            pageRecord.pageId,
+            page,
+          )
+        : false;
       const inputHash = sha256Buffer(
-        `${source.sha256}:figures:${pageKey}:${toolFingerprint}:${overrideHint}:${overridesDigest}`,
+        `${source.sha256}:figures:${pageKey}:${toolFingerprint}:${overrideHint}:${overridesDigest}${pageApprovalTag}`,
       );
 
-      if (
-        shouldSkipCheckpointItem(cp, pageKey, inputHash, repoRoot, Boolean(options.force))
-      ) {
+      let canSkipCached = shouldSkipCheckpointItem(
+        cp,
+        pageKey,
+        inputHash,
+        repoRoot,
+        Boolean(options.force),
+      );
+      if (canSkipCached) {
+        const pageClaimsHuman =
+          pageRecord.reviewStatus === "human_verified" ||
+          pageRecord.verificationStatus === "human_verified";
+        if (
+          pageClaimsHuman &&
+          (!pageRecHumanApproved || pageRecord.overrideApplied !== pageOvForRec?.relativePath)
+        ) {
+          canSkipCached = false;
+        }
+      }
+      if (canSkipCached) {
+        const recordRelPaths = new Set<string>();
+        for (const outPath of cp.items[pageKey]?.outputPaths ?? []) {
+          const normOut = outPath.replace(/\\/g, "/");
+          if (/\/(?:figures|tables)\/[^/]+\.json$/.test(normOut)) {
+            recordRelPaths.add(normOut);
+          }
+        }
+        for (const fid of pageRecord.figureIds) {
+          recordRelPaths.add(
+            path
+              .relative(repoRoot, path.join(paths.figuresDir, `${fid.replace(/:/g, "_")}.json`))
+              .replace(/\\/g, "/"),
+          );
+        }
+        for (const tid of pageRecord.tableIds) {
+          recordRelPaths.add(
+            path
+              .relative(repoRoot, path.join(paths.tablesDir, `${tid.replace(/:/g, "_")}.json`))
+              .replace(/\\/g, "/"),
+          );
+        }
+        for (const relRec of recordRelPaths) {
+          const absRec = path.join(repoRoot, relRec);
+          if (!fs.existsSync(absRec)) {
+            canSkipCached = false;
+            break;
+          }
+          try {
+            const rawRec = await fsp.readFile(absRec, "utf8");
+            if (!rawRec.includes("human_verified")) continue;
+            if (relRec.includes("/figures/")) {
+              const figParsed = FigureRecordSchema.parse(JSON.parse(rawRec));
+              if (
+                figParsed.legibilityReview === "human_verified" ||
+                figParsed.verificationStatus === "human_verified"
+              ) {
+                const ovCand = `overrides/${figParsed.sourceId}/figures/${figParsed.figureId.replace(/:/g, "_")}.override.json`;
+                if (
+                  !overrideApprovals.isFigureApproved(
+                    ovCand,
+                    figParsed.sourceId,
+                    figParsed.figureId,
+                    figParsed.physicalPage,
+                  )
+                ) {
+                  canSkipCached = false;
+                  break;
+                }
+              }
+            } else if (relRec.includes("/tables/")) {
+              const tblParsed = TableRecordSchema.parse(JSON.parse(rawRec));
+              if (
+                tblParsed.reviewStatus === "human_verified" ||
+                tblParsed.verificationStatus === "human_verified"
+              ) {
+                if (
+                  !tblParsed.overrideApplied ||
+                  !overrideApprovals.isTableApproved(
+                    tblParsed.overrideApplied,
+                    tblParsed.sourceId,
+                    tblParsed.tableId,
+                    tblParsed.physicalPage,
+                  )
+                ) {
+                  canSkipCached = false;
+                  break;
+                }
+              }
+            }
+          } catch {
+            canSkipCached = false;
+            break;
+          }
+        }
+      }
+
+      if (canSkipCached) {
         skippedCachedItems++;
         return;
       }
@@ -612,10 +718,18 @@ export async function runFigures(
           const reg = regions[i]!;
           const figNum = nextRegionNumber++;
           const figId = makeFigureId(source.sourceId, page, figNum);
-          const figOverride = await loadFigureOverride(repoRoot, source.sourceId, figId);
+          const figOverride = await loadFigureOverride(repoRoot, source.sourceId, figId, page);
           if (figOverride?.override.suppress) {
             continue;
           }
+          const figHumanApproved = figOverride
+            ? overrideApprovals.isFigureApproved(
+                figOverride.relativePath,
+                source.sourceId,
+                figId,
+                page,
+              )
+            : false;
 
           const effectiveTitle = figOverride?.override.title ?? reg.title;
           const effectiveCaption = figOverride?.override.caption ?? reg.caption;
@@ -641,21 +755,36 @@ export async function runFigures(
             repoRoot,
           });
 
-          const figLegibility =
+          const fallbackPageReview =
+            pageRecord.reviewStatus === "human_verified"
+              ? "pending_review"
+              : pageRecord.reviewStatus;
+          let figLegibility =
             figOverride?.override.reviewStatus ??
             (effectiveKind === "electrical_schematic" ||
-            pageRecord.reviewStatus === "partially_recovered"
+            fallbackPageReview === "partially_recovered"
               ? "partially_recovered"
-              : pageRecord.reviewStatus === "illegible_or_damaged"
+              : fallbackPageReview === "illegible_or_damaged"
                 ? "illegible_or_damaged"
                 : "pending_review");
+          if (figLegibility === "human_verified" && !figHumanApproved) {
+            figLegibility = "pending_review";
+          }
+          const explicitFigVer =
+            figOverride?.override.validationStatus === "human_verified" && !figHumanApproved
+              ? "unverified"
+              : figOverride?.override.validationStatus;
 
           const figDual = resolveDualStatuses({
             extractionMethod: pageRecord.extractionMethod,
             reviewStatus: figLegibility,
             explicitExtractionStatus: figOverride?.override.extractionStatus,
-            explicitVerificationStatus: figOverride?.override.validationStatus,
+            explicitVerificationStatus: explicitFigVer,
           });
+          const safeFigVer =
+            figDual.verificationStatus === "human_verified" && !figHumanApproved
+              ? "unverified"
+              : figDual.verificationStatus;
 
           const figRecord: FigureRecord = FigureRecordSchema.parse({
             schemaVersion: SCHEMA_VERSION,
@@ -681,7 +810,7 @@ export async function runFigures(
             webAsset: cropped.webAsset,
             legibilityReview: figLegibility,
             extractionStatus: figDual.extractionStatus,
-            verificationStatus: figDual.verificationStatus,
+            verificationStatus: safeFigVer,
             publicationStatus: source.publicationStatus,
             ...(figOverride?.override.notes ? { notes: figOverride.override.notes } : {}),
           });
@@ -696,10 +825,18 @@ export async function runFigures(
 
           if (effectiveIsTable) {
             const tblId = makeTableId(source.sourceId, page, figNum);
-            const tableOverride = await loadTableOverride(repoRoot, source.sourceId, tblId);
+            const tableOverride = await loadTableOverride(repoRoot, source.sourceId, tblId, page);
             if (tableOverride?.override.suppress) {
               continue;
             }
+            const tblHumanApproved = tableOverride
+              ? overrideApprovals.isTableApproved(
+                  tableOverride.relativePath,
+                  source.sourceId,
+                  tblId,
+                  page,
+                )
+              : false;
 
             const safeTbl = tblId.replace(/:/g, "_");
             const tblJsonPath = path.join(paths.tablesDir, `${safeTbl}.json`);
@@ -762,6 +899,13 @@ export async function runFigures(
               return trimmed;
             });
 
+            if (reviewStatus === "human_verified" && !tblHumanApproved) {
+              reviewStatus = "pending_review";
+            }
+            const explicitTblVer =
+              tableOverride?.override.validationStatus === "human_verified" && !tblHumanApproved
+                ? "unverified"
+                : tableOverride?.override.validationStatus;
             const tblDual = resolveDualStatuses({
               extractionMethod: pageRecord.extractionMethod,
               reviewStatus,
@@ -771,13 +915,17 @@ export async function runFigures(
                   tableOverride?.override.rowPatches,
               ),
               explicitExtractionStatus: tableOverride?.override.extractionStatus,
-              explicitVerificationStatus: tableOverride?.override.validationStatus,
+              explicitVerificationStatus: explicitTblVer,
             });
+            const safeTblVer =
+              tblDual.verificationStatus === "human_verified" && !tblHumanApproved
+                ? "unverified"
+                : tblDual.verificationStatus;
             const quality = assessTableReconstructionQuality({
               columns,
               rows,
               hasOverride: Boolean(tableOverride),
-              isHumanVerified: tblDual.verificationStatus === "human_verified",
+              isHumanVerified: safeTblVer === "human_verified",
               lowConfWarningCount: parsedTable.lowConfCount,
             });
 
@@ -797,7 +945,7 @@ export async function runFigures(
                 quality.reconstructionQuality === "visual_only" && !tableOverride
                   ? "visual_only"
                   : tblDual.extractionStatus,
-              verificationStatus: tblDual.verificationStatus,
+              verificationStatus: safeTblVer,
               reconstructionQuality: quality.reconstructionQuality,
               tableCategory: reg.tableCategory,
               qualityMetrics: quality.metrics,
@@ -835,8 +983,23 @@ export async function runFigures(
         const updatedAnomalies = new Set(pageRecord.anomalies);
         if (hasMultiBlockTable) updatedAnomalies.add("multi_block_table");
 
+        const pageClaimsHuman =
+          pageRecord.reviewStatus === "human_verified" ||
+          pageRecord.verificationStatus === "human_verified";
+        const downgradeStalePageHuman =
+          pageClaimsHuman &&
+          (!pageRecHumanApproved || pageRecord.overrideApplied !== pageOvForRec?.relativePath);
+        const { overrideApplied: _stalePageOv, ...pageRecordWithoutOv } = pageRecord;
+        const pageBase = downgradeStalePageHuman
+          ? {
+              ...pageRecordWithoutOv,
+              reviewStatus: "pending_review" as const,
+              verificationStatus: "unverified" as const,
+            }
+          : pageRecord;
+
         const updatedPage = PageRecordSchema.parse({
-          ...pageRecord,
+          ...pageBase,
           figureIds: pageFigureIds,
           tableIds: pageTableIds,
           anomalies: [...updatedAnomalies],

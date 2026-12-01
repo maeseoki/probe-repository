@@ -8,6 +8,7 @@ import {
   SCHEMA_VERSION,
   makeSectionId,
   padPageNumber,
+  parseMarkdownUnit,
   serializeMarkdownUnit,
   type DocumentTree,
   type FigureRecord,
@@ -27,6 +28,7 @@ import {
   computeOverridesDigestForPage,
   computeToolFingerprint,
   getCorpusPaths,
+  inspectOverrideApprovals,
   loadInventoryManifest,
   loadPageOverride,
   loadSourceRegistry,
@@ -55,21 +57,49 @@ export function reconstructReadingOrderFromTsv(
   });
 }
 
-function resolveSectionReviewStatus(pages: PageRecord[]): SectionUnitFrontmatter["reviewStatus"] {
-  if (pages.every((p) => p.reviewStatus === "human_verified")) return "human_verified";
+function resolveSectionReviewStatus(
+  pages: PageRecord[],
+  allowSectionHuman = false,
+): SectionUnitFrontmatter["reviewStatus"] {
   if (pages.some((p) => p.reviewStatus === "disputed")) return "disputed";
+  if (
+    allowSectionHuman &&
+    pages.every((p) => p.reviewStatus === "human_verified")
+  ) {
+    return "human_verified";
+  }
+  if (allowSectionHuman && !pages.some((p) => p.reviewStatus === "illegible_or_damaged")) {
+    return "human_verified";
+  }
   if (pages.some((p) => p.reviewStatus === "illegible_or_damaged")) return "illegible_or_damaged";
   if (pages.some((p) => p.reviewStatus === "partially_recovered")) return "partially_recovered";
   if (pages.some((p) => p.reviewStatus === "pending_review")) return "pending_review";
   if (pages.every((p) => p.reviewStatus === "multi_agent_cross_checked")) {
     return "multi_agent_cross_checked";
   }
-  if (pages.some((p) => p.reviewStatus === "agent_reviewed")) return "agent_reviewed";
-  if (pages.some((p) => p.reviewStatus === "reviewed")) return "reviewed";
+  if (
+    pages.some(
+      (p) =>
+        p.reviewStatus === "agent_reviewed" ||
+        p.reviewStatus === "multi_agent_cross_checked",
+    )
+  ) {
+    return "agent_reviewed";
+  }
+  if (
+    pages.some(
+      (p) => p.reviewStatus === "reviewed" || p.reviewStatus === "human_verified",
+    )
+  ) {
+    return "reviewed";
+  }
   return "pending_review";
 }
 
-function resolveSectionDualStatuses(pages: PageRecord[]): {
+function resolveSectionDualStatuses(
+  pages: PageRecord[],
+  allowSectionHuman = false,
+): {
   extractionStatus: NonNullable<SectionUnitFrontmatter["extractionStatus"]>;
   verificationStatus: NonNullable<SectionUnitFrontmatter["verificationStatus"]>;
 } {
@@ -83,19 +113,31 @@ function resolveSectionDualStatuses(pages: PageRecord[]): {
   else if (ext.some((e) => e === "ocr_fallback")) extractionStatus = "ocr_fallback";
 
   let verificationStatus: NonNullable<SectionUnitFrontmatter["verificationStatus"]> = "unverified";
-  if (pages.every((p) => p.verificationStatus === "human_verified")) {
-    verificationStatus = "human_verified";
-  } else if (ver.some((v) => v === "disputed")) {
+  if (ver.some((v) => v === "disputed")) {
     verificationStatus = "disputed";
+  } else if (
+    allowSectionHuman &&
+    (pages.every((p) => p.verificationStatus === "human_verified") ||
+      !ver.some((v) => v === "unresolved_illegible"))
+  ) {
+    verificationStatus = "human_verified";
   } else if (
     pages.every(
       (p) =>
         p.verificationStatus === "multi_agent_cross_checked" ||
         p.verificationStatus === "human_verified",
-    )
+    ) &&
+    pages.some((p) => p.verificationStatus === "multi_agent_cross_checked")
   ) {
     verificationStatus = "multi_agent_cross_checked";
-  } else if (ver.some((v) => v === "agent_reviewed" || v === "multi_agent_cross_checked")) {
+  } else if (
+    ver.some(
+      (v) =>
+        v === "agent_reviewed" ||
+        v === "multi_agent_cross_checked" ||
+        v === "human_verified",
+    )
+  ) {
     verificationStatus = "agent_reviewed";
   } else if (ver.some((v) => v === "unresolved_illegible")) {
     verificationStatus = "unresolved_illegible";
@@ -112,12 +154,16 @@ export async function runConversion(
   const inventory = await loadInventoryManifest(repoRoot);
   const sources = selectSources(registry, options.sourceIds);
   const toolFingerprint = await computeToolFingerprint(repoRoot, "convert");
+  const overrideApprovals = await inspectOverrideApprovals(repoRoot);
   const summaries: StageRunSummary[] = [];
 
   for (const source of sources) {
     const startedAt = performance.now();
     const paths = getCorpusPaths(repoRoot, source.sourceId);
     const invEntry = inventory?.sources.find((s) => s.sourceId === source.sourceId);
+    const sectionOverridesDigest = await overrideApprovals.computeSectionOverridesDigest(
+      source.sourceId,
+    );
     const targetPages = resolveTargetPagesForSource(
       source,
       invEntry,
@@ -227,32 +273,93 @@ export async function runConversion(
       const sectionPath = path.join(paths.sectionsDir, `${sectionSlug}.md`);
       const sectionRel = path.relative(repoRoot, sectionPath).replace(/\\/g, "/");
 
-      const pageHashParts: string[] = [];
-      for (const p of bucket.pages) {
-        let ocrHash = "none";
-        const ocrPath = p.rawOcrTsvPath ?? p.rawOcrTextPath;
-        if (ocrPath) {
-          const abs = path.join(repoRoot, ocrPath);
-          if (fs.existsSync(abs)) {
-            ocrHash = sha256Buffer(await fsp.readFile(abs));
+      const computeSectionHash = async (pagesList: PageRecord[]) => {
+        const pageHashParts: string[] = [];
+        let stalePageHuman = false;
+        for (const p of pagesList) {
+          let ocrHash = "none";
+          const ocrPath = p.rawOcrTsvPath ?? p.rawOcrTextPath;
+          if (ocrPath) {
+            const abs = path.join(repoRoot, ocrPath);
+            if (fs.existsSync(abs)) {
+              ocrHash = sha256Buffer(await fsp.readFile(abs));
+            }
           }
+          const overridesDigest = await computeOverridesDigestForPage(
+            repoRoot,
+            source.sourceId,
+            p.physicalPage,
+          );
+          const pOv = await loadPageOverride(repoRoot, source.sourceId, p.physicalPage);
+          const pHuman = pOv
+            ? overrideApprovals.isPageApproved(
+                pOv.relativePath,
+                source.sourceId,
+                p.pageId,
+                p.physicalPage,
+              )
+            : false;
+          const pClaimsHuman =
+            p.reviewStatus === "human_verified" || p.verificationStatus === "human_verified";
+          if (pClaimsHuman && (!pHuman || p.overrideApplied !== pOv?.relativePath)) {
+            stalePageHuman = true;
+          }
+          pageHashParts.push(
+            `${p.pageId}:${p.printedPage}:${p.textLength}:${p.ocrMeanConfidence ?? "na"}:${ocrHash}:${p.figureIds.join(",")}:${p.tableIds.join(",")}:${p.reviewStatus}:${p.extractionStatus ?? ""}:${p.verificationStatus ?? ""}:${overridesDigest}${pHuman ? ":pgHuman=1" : ""}`,
+          );
         }
-        const overridesDigest = await computeOverridesDigestForPage(
-          repoRoot,
+        const minPhysVal = pagesList[0]!.physicalPage;
+        const maxPhysVal = pagesList[pagesList.length - 1]!.physicalPage;
+        const allowSectionHumanVal = overrideApprovals.isSectionApproved(
           source.sourceId,
-          p.physicalPage,
+          sectionId,
+          minPhysVal,
+          maxPhysVal,
         );
-        pageHashParts.push(
-          `${p.pageId}:${p.printedPage}:${p.textLength}:${p.ocrMeanConfidence ?? "na"}:${ocrHash}:${p.figureIds.join(",")}:${p.tableIds.join(",")}:${p.reviewStatus}:${p.extractionStatus ?? ""}:${p.verificationStatus ?? ""}:${overridesDigest}`,
-        );
-      }
-      const inputHash = sha256Buffer(
-        `${source.sha256}:convert:${sectionSlug}:${toolFingerprint}:${pageHashParts.join("|")}`,
-      );
+        const sectionSuffix = `${sectionOverridesDigest ? `:${sectionOverridesDigest}` : ""}${allowSectionHumanVal ? ":secHuman=1" : ""}`;
+        return {
+          hash: sha256Buffer(
+            `${source.sha256}:convert:${sectionSlug}:${toolFingerprint}:${pageHashParts.join("|")}${sectionSuffix}`,
+          ),
+          hasStalePageHumanClaim: stalePageHuman,
+          allowSectionHuman: allowSectionHumanVal,
+        };
+      };
 
-      if (
-        shouldSkipCheckpointItem(cp, nodeId, inputHash, repoRoot, Boolean(options.force))
-      ) {
+      const {
+        hash: inputHash,
+        hasStalePageHumanClaim,
+        allowSectionHuman: allowSectionHumanPre,
+      } = await computeSectionHash(bucket.pages);
+
+      let canSkipCached = shouldSkipCheckpointItem(
+        cp,
+        nodeId,
+        inputHash,
+        repoRoot,
+        Boolean(options.force),
+      );
+      if (canSkipCached && hasStalePageHumanClaim) {
+        canSkipCached = false;
+      }
+      if (canSkipCached && !allowSectionHumanPre && fs.existsSync(sectionPath)) {
+        try {
+          const rawSec = await fsp.readFile(sectionPath, "utf8");
+          if (rawSec.includes("human_verified")) {
+            const { frontmatter } = parseMarkdownUnit(rawSec);
+            if (
+              frontmatter.reviewStatus === "human_verified" ||
+              frontmatter.verificationStatus === "human_verified"
+            ) {
+              canSkipCached = false;
+            }
+          }
+        } catch {
+          canSkipCached = false;
+        }
+      }
+
+      if (canSkipCached) {
         skippedCachedItems++;
         continue;
       }
@@ -297,21 +404,47 @@ export async function runConversion(
             source.sourceId,
             pageRec.physicalPage,
           );
+          const pageHumanApproved = pageOverride
+            ? overrideApprovals.isPageApproved(
+                pageOverride.relativePath,
+                source.sourceId,
+                pageRec.pageId,
+                pageRec.physicalPage,
+              )
+            : false;
 
           if (pageRec.contentType === "blank_or_divider") {
+            const fallbackBlankReview =
+              pageRec.reviewStatus === "human_verified" && !pageHumanApproved
+                ? "pending_review"
+                : pageRec.reviewStatus;
+            let blankReview = pageOverride?.override.reviewStatus ?? fallbackBlankReview;
+            if (blankReview === "human_verified" && !pageHumanApproved) {
+              blankReview = "pending_review";
+            }
+            const explicitBlankVer =
+              pageOverride?.override.validationStatus === "human_verified" && !pageHumanApproved
+                ? "unverified"
+                : pageOverride?.override.validationStatus;
             const blankDual = resolveDualStatuses({
               extractionMethod: pageRec.extractionMethod,
-              reviewStatus: pageOverride?.override.reviewStatus ?? pageRec.reviewStatus,
+              reviewStatus: blankReview,
               contentType: pageRec.contentType,
               explicitExtractionStatus: pageOverride?.override.extractionStatus,
-              explicitVerificationStatus: pageOverride?.override.validationStatus,
+              explicitVerificationStatus: explicitBlankVer,
             });
+            const safeBlankVer =
+              blankDual.verificationStatus === "human_verified" && !pageHumanApproved
+                ? "unverified"
+                : blankDual.verificationStatus;
+            const { overrideApplied: _prevBlankOv, ...pageRecWithoutOv } = pageRec;
             const updatedPage = PageRecordSchema.parse({
-              ...pageRec,
+              ...pageRecWithoutOv,
               chapterId: nodeId,
               sectionId,
+              reviewStatus: blankReview,
               extractionStatus: blankDual.extractionStatus,
-              verificationStatus: blankDual.verificationStatus,
+              verificationStatus: safeBlankVer,
               ...(pageOverride ? { overrideApplied: pageOverride.relativePath } : {}),
             });
             await writeJsonAtomic(paths.pageJson(pageRec.physicalPage), updatedPage);
@@ -413,11 +546,22 @@ export async function runConversion(
             }
           }
 
-          const effectiveReviewStatus =
+          const fallbackPageReview =
+            pageRec.reviewStatus === "human_verified" && !pageHumanApproved
+              ? "pending_review"
+              : pageRec.reviewStatus;
+          let effectiveReviewStatus =
             pageOverride?.override.reviewStatus ??
             (updatedAnomalies.has("scan_band_corruption")
               ? "illegible_or_damaged"
-              : pageRec.reviewStatus);
+              : fallbackPageReview);
+          if (effectiveReviewStatus === "human_verified" && !pageHumanApproved) {
+            effectiveReviewStatus = "pending_review";
+          }
+          const explicitPageVer =
+            pageOverride?.override.validationStatus === "human_verified" && !pageHumanApproved
+              ? "unverified"
+              : pageOverride?.override.validationStatus;
           const pageDual = resolveDualStatuses({
             extractionMethod: pageRec.extractionMethod,
             reviewStatus: effectiveReviewStatus,
@@ -426,17 +570,22 @@ export async function runConversion(
               pageOverride?.override.markdown || pageFigures.length > 0,
             ),
             explicitExtractionStatus: pageOverride?.override.extractionStatus,
-            explicitVerificationStatus: pageOverride?.override.validationStatus,
+            explicitVerificationStatus: explicitPageVer,
           });
+          const safePageVer =
+            pageDual.verificationStatus === "human_verified" && !pageHumanApproved
+              ? "unverified"
+              : pageDual.verificationStatus;
+          const { overrideApplied: _prevPageOv, ...pageRecWithoutOv } = pageRec;
           const updatedPage = PageRecordSchema.parse({
-            ...pageRec,
+            ...pageRecWithoutOv,
             chapterId: nodeId,
             sectionId,
             printedPage,
             printedPageConfidence: printedConf,
             reviewStatus: effectiveReviewStatus,
             extractionStatus: pageDual.extractionStatus,
-            verificationStatus: pageDual.verificationStatus,
+            verificationStatus: safePageVer,
             visualFallbackPreserved:
               pageRec.visualFallbackPreserved || updatedAnomalies.has("scan_band_corruption"),
             ...(pageOverride ? { overrideApplied: pageOverride.relativePath } : {}),
@@ -497,8 +646,17 @@ export async function runConversion(
                 (confValues.reduce((a, b) => a + b, 0) / confValues.length) * 100,
               ) / 100
             : null;
-        const sectionReviewStatus = resolveSectionReviewStatus(refreshedPages);
-        const sectionDual = resolveSectionDualStatuses(refreshedPages);
+        const allowSectionHuman = overrideApprovals.isSectionApproved(
+          source.sourceId,
+          sectionId,
+          minPhys,
+          maxPhys,
+        );
+        const sectionReviewStatus = resolveSectionReviewStatus(
+          refreshedPages,
+          allowSectionHuman,
+        );
+        const sectionDual = resolveSectionDualStatuses(refreshedPages, allowSectionHuman);
 
         const frontmatter: SectionUnitFrontmatter = {
           schemaVersion: SCHEMA_VERSION,
@@ -562,7 +720,8 @@ export async function runConversion(
         const serialized = serializeMarkdownUnit(frontmatter, body);
         await writeFileAtomic(sectionPath, serialized);
 
-        markCheckpointItem(cp, nodeId, "completed", inputHash, [sectionRel]);
+        const { hash: finalInputHash } = await computeSectionHash(refreshedPages);
+        markCheckpointItem(cp, nodeId, "completed", finalInputHash, [sectionRel]);
         processedItems++;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);

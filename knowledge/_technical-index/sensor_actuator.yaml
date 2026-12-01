@@ -46,7 +46,7 @@
       sourceId: "ford-training-es"
       physicalPage: 55
       relativePath: "overrides/ford-training-es/pages/p0055.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "agent_reviewed"
   publicationStatus: "public"
   tags: ["tps", "vref", "idle-switch", "klde", "pinout"]
@@ -94,12 +94,12 @@
       sourceId: "ford-training-es"
       physicalPage: 50
       relativePath: "overrides/ford-training-es/pages/p0050.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-training-es"
       physicalPage: 62
       relativePath: "overrides/ford-training-es/pages/p0062.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["vris", "intake", "klde", "solenoid"]
@@ -155,7 +155,7 @@
       sourceId: "ford-training-es"
       physicalPage: 58
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0058-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["egr", "evp", "55c-60c", "table"]
@@ -215,7 +215,7 @@
       sourceId: "haynes"
       physicalPage: 165
       relativePath: "overrides/haynes/pages/p0165.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "agent_reviewed"
   publicationStatus: "public"
   tags: ["ckp", "cmp", "distributor", "connector", "1993-1994"]
@@ -275,7 +275,7 @@
       sourceId: "haynes"
       physicalPage: 122
       relativePath: "overrides/haynes/pages/p0122.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["blower-resistor", "hvac", "10.9", "1993-vs-1994"]
@@ -340,12 +340,12 @@
       sourceId: "ford-training-es"
       physicalPage: 37
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0037-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "haynes"
       physicalPage: 74
       relativePath: "overrides/haynes/pages/p0074.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "disputed"
   publicationStatus: "public"
   tags: ["firing-order", "distributor", "klde", "discrepancy"]
@@ -353,10 +353,10 @@
 - schemaVersion: "1.0.0"
   recordId: "tech:sensor_actuator:power-window-switch-probe-vs-626"
   domain: "sensor_actuator"
-  title: "Interruptor principal elevalunas — Probe 24.12b (backprobe) vs Mazda 626 24.12c (continuidad)"
-  summary: "Separación crítica verificada en Haynes 12-18 (p. 274): Probe lleva electrónica de estado sólido (NO usar óhmetro; probar tensión por backprobe según 24.12b) mientras Mazda 626 ≤1997 usa pruebas de continuidad en 10 pines (24.12c)."
-  codeOrIdentifier: "Haynes 24.12a/b vs 24.12c"
-  componentName: "Interruptor maestro de elevalunas"
+  title: "Interruptor principal elevalunas — Ford Probe 24.12a/24.12b (backprobe, NO óhmetro)"
+  summary: "Procedimiento exclusivo para Ford Probe en Haynes 12-18 (p. 274): electrónica de estado sólido; PROHIBIDO usar óhmetro; comprobar tensión por backprobe según tabla 24.12b (separa explícitamente respecto a Mazda 626 en 24.12c)."
+  codeOrIdentifier: "Haynes 24.12a / 24.12b (Probe)"
+  componentName: "Interruptor maestro de elevalunas (Ford Probe)"
   system: "Carrocería eléctrica"
   values:
     - label: "Probe Left switch Up / Down / One-touch Down"
@@ -365,13 +365,11 @@
     - label: "Probe Right switch Up / Down / One-touch Down"
       value: "Green/white wire (Up), Red/white wire (Down / One-touch Down)"
       sourceId: "haynes"
-    - label: "Mazda 626 ≤1997 (NO Probe) conector 10 vías"
-      value: "Sup [K, I, notch, E, C, A], Inf [L, J, H, blank, D, B]"
-      sourceId: "haynes"
   pinOrTerminal: "Probe: cables Green/blue, Red/blue, Green/white, Red/white (backprobe)"
   symptoms: []
   diagnosticProcedure:
     - "NO usar óhmetro en el interruptor maestro del Ford Probe 24.12a: riesgo de dañar la electrónica de estado sólido."
+    - "No aplicar las pruebas de continuidad 24.12c de Mazda 626 (≤1997) al Ford Probe."
   applicability:
     make: "Ford"
     model: "Probe"
@@ -388,7 +386,7 @@
           statement: "24.12a/b (Probe): estado sólido, prohibido óhmetro, prueba de tensión por backprobe."
         - sourceId: "haynes"
           statement: "24.12c (Mazda 626 ≤1997): prueba de continuidad con interruptor desmontado en conector K..B."
-      resolutionNote: "No aplicar tabla de continuidad 24.12c a Ford Probe."
+      resolutionNote: "Tablas separadas en registros independientes para Probe (24.12b) y Mazda 626 (24.12c)."
   uncertainties: []
   provenance:
     - sourceId: "haynes"
@@ -401,7 +399,53 @@
       sourceId: "haynes"
       physicalPage: 274
       relativePath: "overrides/haynes/pages/p0274.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
-  tags: ["power-window", "probe-vs-626", "backprobe", "no-ohmmeter"]
+  tags: ["power-window", "probe-only", "24.12a", "24.12b", "backprobe", "no-ohmmeter"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:sensor_actuator:power-window-switch-mazda-626-24-12c"
+  domain: "sensor_actuator"
+  title: "Interruptor elevalunas Mazda 626 ≤1997 (Haynes 24.12c — NO aplicable a Probe)"
+  summary: "Tabla de continuidad 24.12c y conector de 10 terminales exclusiva de Mazda 626 (1997 y anteriores) en Haynes 12-18 (p. 274); no aplicable a Ford Probe."
+  codeOrIdentifier: "Haynes 24.12c (Mazda 626 ≤1997)"
+  componentName: "Interruptor maestro de elevalunas (Mazda 626 ≤1997)"
+  system: "Carrocería eléctrica (referencia Mazda 626)"
+  values:
+    - label: "Conector 10 vías Mazda 626 ≤1997 (muesca arriba)"
+      value: "Sup [K, I, notch, E, C, A], Inf [L, J, H, blank, D, B]"
+      sourceId: "haynes"
+    - label: "Continuidad Driver Up / Down"
+      value: "Up: A-L, H-J | Down: A-J, H-L"
+      sourceId: "haynes"
+  pinOrTerminal: "Terminales K, I, E, C, A / L, J, H, D, B"
+  symptoms: []
+  diagnosticProcedure:
+    - "Exclusivo Mazda 626 ≤1997; NO aplicar al interruptor de estado sólido del Ford Probe."
+  applicability:
+    make: "Mazda"
+    model: "626"
+    generation: "unknown"
+    years: { from: 1993, to: 1997 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "mazda_626_mx6_reference_only"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 274, end: 274 }
+      printedPages: { start: "12-18", end: "12-18", confidence: "verified" }
+      pageIds: ["page:haynes:p0274"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 274
+      relativePath: "overrides/haynes/pages/p0274.override.json"
+      publicationStatus: "private_only"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["power-window", "mazda-626", "24.12c", "scope-boundary"]

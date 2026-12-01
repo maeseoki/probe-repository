@@ -42,7 +42,7 @@
       sourceId: "ford-training-es"
       physicalPage: 61
       relativePath: "overrides/ford-training-es/pages/p0061.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["pcm", "sto", "sti", "pin-1f", "pin-1i", "1993"]
@@ -95,12 +95,12 @@
       sourceId: "ford-training-es"
       physicalPage: 61
       relativePath: "overrides/ford-training-es/pages/p0061.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-training-es"
       physicalPage: 62
       relativePath: "overrides/ford-training-es/pages/p0062.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["pcm", "kam", "ground", "pinout", "1993"]
@@ -155,12 +155,12 @@
       sourceId: "ford-training-es"
       physicalPage: 61
       relativePath: "overrides/ford-training-es/pages/p0061.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-training-es"
       physicalPage: 62
       relativePath: "overrides/ford-training-es/pages/p0062.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["pcm", "ckp", "cid", "hego", "ect", "tps", "egr", "vref"]
@@ -214,12 +214,12 @@
       sourceId: "ford-training-es"
       physicalPage: 62
       relativePath: "overrides/ford-training-es/pages/p0062.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-workshop-es"
       physicalPage: 574
       relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["pcm", "vris", "fans", "evap", "fpr", "pinout"]
@@ -267,7 +267,7 @@
       sourceId: "ford-training-es"
       physicalPage: 60
       relativePath: "overrides/ford-training-es/pages/p0060.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "page"
       sourceId: "ford-training-es"
       physicalPage: 60
@@ -318,7 +318,7 @@
       sourceId: "ford-workshop-es"
       physicalPage: 553
       relativePath: "overrides/ford-workshop-es/pages/p0553.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["pcm", "fs-de", "cooling", "scope-2.0l"]

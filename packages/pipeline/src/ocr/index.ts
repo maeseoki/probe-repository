@@ -7,6 +7,7 @@ import {
   padPageNumber,
   type PageRecord,
   type ReviewStatusSchema,
+  type SourceRecord,
 } from "@probe/core";
 import type { z } from "zod";
 import {
@@ -36,12 +37,14 @@ import {
   computeOverridesDigestForPage,
   computeToolFingerprint,
   getCorpusPaths,
+  inspectOverrideApprovals,
   loadInventoryManifest,
   loadPageOverride,
   loadSourceRegistry,
   resolveDualStatuses,
   resolveTargetPagesForSource,
   selectSources,
+  type OverrideApprovalsIndex,
   type StageErrorItem,
   type StageRunSummary,
   type StageSelectionOptions,
@@ -106,6 +109,40 @@ function findContiguousRanges(sortedPages: number[]): Array<{ start: number; end
   return ranges;
 }
 
+async function resolveOcrPageCacheInput(options: {
+  repoRoot: string;
+  source: SourceRecord;
+  page: number;
+  pageId: string;
+  ocrLang: string;
+  toolFingerprint: string;
+  overrideApprovals: OverrideApprovalsIndex;
+}) {
+  const pageKey = `p${padPageNumber(options.page)}`;
+  const pageOverride = await loadPageOverride(
+    options.repoRoot,
+    options.source.sourceId,
+    options.page,
+  );
+  const overridesDigest = await computeOverridesDigestForPage(
+    options.repoRoot,
+    options.source.sourceId,
+    options.page,
+  );
+  const pageHumanApproved = pageOverride
+    ? options.overrideApprovals.isPageApproved(
+        pageOverride.relativePath,
+        options.source.sourceId,
+        options.pageId,
+        options.page,
+      )
+    : false;
+  const inputHash = sha256Buffer(
+    `${options.source.sha256}:ocr:${pageKey}:${options.ocrLang}:${options.toolFingerprint}:${pageOverride?.relativePath ?? "none"}:${overridesDigest}${pageHumanApproved ? ":pgHuman=1" : ""}`,
+  );
+  return { pageOverride, pageHumanApproved, inputHash };
+}
+
 export async function runOcr(
   options: StageSelectionOptions = {},
 ): Promise<StageRunSummary[]> {
@@ -114,6 +151,7 @@ export async function runOcr(
   const inventory = await loadInventoryManifest(repoRoot);
   const sources = selectSources(registry, options.sourceIds);
   const toolFingerprint = await computeToolFingerprint(repoRoot, "ocr");
+  const overrideApprovals = await inspectOverrideApprovals(repoRoot);
   const concurrency = Math.max(1, Math.min(6, options.concurrency ?? 4));
   const batchSize = Math.max(10, options.batchSize ?? 50);
   const summaries: StageRunSummary[] = [];
@@ -169,17 +207,25 @@ export async function runOcr(
         );
         existingByPage.set(page, rec);
 
-        const pageOverride = await loadPageOverride(repoRoot, source.sourceId, page);
-        const overridesDigest = await computeOverridesDigestForPage(
-          repoRoot,
-          source.sourceId,
-          page,
-        );
-        const inputHash = sha256Buffer(
-          `${source.sha256}:ocr:${pageKey}:${ocrLang}:${toolFingerprint}:${pageOverride?.relativePath ?? "none"}:${overridesDigest}`,
-        );
+        const { pageOverride, pageHumanApproved, inputHash } =
+          await resolveOcrPageCacheInput({
+            repoRoot,
+            source,
+            page,
+            pageId: rec.pageId,
+            ocrLang,
+            toolFingerprint,
+            overrideApprovals,
+          });
+        const recClaimsHuman =
+          rec.reviewStatus === "human_verified" ||
+          rec.verificationStatus === "human_verified";
+        const hasValidHumanCache =
+          !recClaimsHuman ||
+          (pageHumanApproved && rec.overrideApplied === pageOverride?.relativePath);
 
         if (
+          hasValidHumanCache &&
           shouldSkipCheckpointItem(cp, pageKey, inputHash, repoRoot, Boolean(options.force))
         ) {
           skippedCachedItems++;
@@ -239,15 +285,16 @@ export async function runOcr(
         const tsvPath = `${ocrBase}.tsv`;
 
         const existingRecord = existingByPage.get(page)!;
-        const pageOverride = await loadPageOverride(repoRoot, source.sourceId, page);
-        const overridesDigest = await computeOverridesDigestForPage(
-          repoRoot,
-          source.sourceId,
-          page,
-        );
-        const inputHash = sha256Buffer(
-          `${source.sha256}:ocr:${pageKey}:${ocrLang}:${toolFingerprint}:${pageOverride?.relativePath ?? "none"}:${overridesDigest}`,
-        );
+        const { pageOverride, pageHumanApproved, inputHash } =
+          await resolveOcrPageCacheInput({
+            repoRoot,
+            source,
+            page,
+            pageId: existingRecord.pageId,
+            ocrLang,
+            toolFingerprint,
+            overrideApprovals,
+          });
 
         try {
           if (!fs.existsSync(pageMasterPath)) {
@@ -309,9 +356,29 @@ export async function runOcr(
           const pageRel = path.relative(repoRoot, pageJsonPath).replace(/\\/g, "/");
 
           if (!ocrRequired || isBlankVerified) {
-            const reviewStatus = pageOverride?.override.reviewStatus ?? "auto_extracted";
+            let reviewStatus = pageOverride?.override.reviewStatus ?? "auto_extracted";
+            if (reviewStatus === "human_verified" && !pageHumanApproved) {
+              reviewStatus = "auto_extracted";
+            }
+            const explicitBlankVer =
+              pageOverride?.override.validationStatus === "human_verified" &&
+              !pageHumanApproved
+                ? undefined
+                : pageOverride?.override.validationStatus;
+            const blankDual = resolveDualStatuses({
+              extractionMethod: existingRecord.extractionMethod,
+              reviewStatus,
+              contentType: effectiveContentType,
+              explicitExtractionStatus: pageOverride?.override.extractionStatus,
+              explicitVerificationStatus: explicitBlankVer,
+            });
+            const safeBlankVer =
+              blankDual.verificationStatus === "human_verified" && !pageHumanApproved
+                ? "unverified"
+                : blankDual.verificationStatus;
+            const { overrideApplied: _prevOv, ...existingWithoutOv } = existingRecord;
             const updatedRecord = PageRecordSchema.parse({
-              ...existingRecord,
+              ...existingWithoutOv,
               contentType: effectiveContentType,
               ocrRequired: false,
               pageImageMasterPath: masterRel,
@@ -323,6 +390,8 @@ export async function runOcr(
               anomalies: [...anomalies],
               warnings,
               reviewStatus,
+              extractionStatus: blankDual.extractionStatus,
+              verificationStatus: safeBlankVer,
               ...(pageOverride ? { overrideApplied: pageOverride.relativePath } : {}),
             });
             await writeJsonAtomic(pageJsonPath, updatedRecord);
@@ -445,18 +514,31 @@ export async function runOcr(
             contentType: effectiveContentType,
             anomalies: anomalyList,
           });
-          const effectiveReviewStatus = pageOverride?.override.reviewStatus ?? baseReviewStatus;
+          let effectiveReviewStatus = pageOverride?.override.reviewStatus ?? baseReviewStatus;
+          if (effectiveReviewStatus === "human_verified" && !pageHumanApproved) {
+            effectiveReviewStatus = baseReviewStatus;
+          }
+          const explicitOcrVer =
+            pageOverride?.override.validationStatus === "human_verified" &&
+            !pageHumanApproved
+              ? undefined
+              : pageOverride?.override.validationStatus;
           const dual = resolveDualStatuses({
             extractionMethod: existingRecord.extractionMethod,
             reviewStatus: effectiveReviewStatus,
             contentType: effectiveContentType,
             hasOverrideMarkdownOrLayout: Boolean(pageOverride?.override.markdown),
             explicitExtractionStatus: pageOverride?.override.extractionStatus,
-            explicitVerificationStatus: pageOverride?.override.validationStatus,
+            explicitVerificationStatus: explicitOcrVer,
           });
+          const safeOcrVer =
+            dual.verificationStatus === "human_verified" && !pageHumanApproved
+              ? "unverified"
+              : dual.verificationStatus;
+          const { overrideApplied: _prevOv, ...existingWithoutOv } = existingRecord;
 
           const updatedRecord: PageRecord = PageRecordSchema.parse({
-            ...existingRecord,
+            ...existingWithoutOv,
             contentType: effectiveContentType,
             ocrLanguage: ocrLang,
             ocrMeanConfidence: ocrRes.meanConfidence,
@@ -483,7 +565,7 @@ export async function runOcr(
               : warnings,
             reviewStatus: effectiveReviewStatus,
             extractionStatus: dual.extractionStatus,
-            verificationStatus: dual.verificationStatus,
+            verificationStatus: safeOcrVer,
             ...(pageOverride ? { overrideApplied: pageOverride.relativePath } : {}),
           });
 

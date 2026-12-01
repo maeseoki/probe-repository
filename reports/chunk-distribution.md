@@ -1,6 +1,6 @@
 # Distribución Comparativa: Secciones Completas vs Semantic Chunks
 
-- Generado: `2026-11-30T22:59:38.804Z`
+- Generado: `2026-11-30T23:55:33.713Z`
 - Unidades fuente analizadas: **141** -> Semantic Chunks generados: **859**
 - Capas: `corpus=843`, `knowledge=14`, `project=2`
 - Rango objetivo (`500–2000` tokens estimados): **842/859** chunks (17 < 500 tok en unidades cortas indivisibles; 0 > 2000 tok en bloques/tablas atómicos indivisibles).

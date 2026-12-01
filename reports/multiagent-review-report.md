@@ -66,7 +66,7 @@ Enmiendas aplicadas durante cross-checks (`amended`):
 
 ### Páginas mantenidas honestamente como `unresolved_illegible` (4)
 
-- `ovr:ford-training-es:p0060` (**`crossCheck: neon`, `agreed`**): las etiquetas de pin de la parte derecha de la página `58` (actuador de ralentí IAC e inyectores/FPR) presentan microtexto (~4×7 px) con borrado de tinta que impide leer con certeza los números de terminal sin inventar datos.
+- `ovr:ford-training-es:p0060` (**`crossCheck: neon`, `agreed`**): las etiquetas de pin de la parte derecha de la página impresa `57` (PDF `60`, actuador de ralentí IAC e inyectores/FPR) presentan microtexto (~4×7 px) con borrado de tinta que impide leer con certeza los números de terminal sin inventar datos.
 - `ovr:haynes:p0282` (**`crossCheck: carbon`, `agreed`**): folio `12-26` (`1993–1995` I4 A/T); ampliación `8x` confirma que el carácter inicial de masa `?/C-01` queda fundido (~6×8 px) con la esquina del recuadro discontinuo, además de inconsistencia impresa `RED/BLK` vs `BLK` en línea `2`.
 - `ovr:haynes:p0189` (**`crossCheck: carbon`, `agreed`**): deterioro físico/baja resolución en ilustración/nota del folio correspondiente mantenida en `pendingUncertainties`.
 - `ovr:ford-workshop-es:p0247`: esquema `ER9974-B` (`01-20B-10`) parcialmente ilegible en zonas degradadas del escaneo.
@@ -74,7 +74,7 @@ Enmiendas aplicadas durante cross-checks (`amended`):
 ### Discrepancias documentales y erratas impresas preservadas sin falsificación
 
 - **Orden de encendido V6 2.5L KL-DE**: `ford-training-es:p0037` (`multi_agent_cross_checked`) establece **`1-4-2-5-3-6`**, mientras `haynes:p0074` (`multi_agent_cross_checked`) imprime literalmente **`1-2-3-4-5-6`** en su apartado `V6 engine`. Ambas posiciones se preservan explícitamente para consulta contrastada.
-- **Par de apriete tuercas de rueda**: `ford-training-es:p0005` (`multi_agent_cross_checked`) recoge `88–118 Nm` frente a `haynes` `89–117 Nm`.
+- **Par de apriete tuercas de rueda**: `ford-training-es:p0005` (`multi_agent_cross_checked`) recoge `88–118 Nm` frente a `ford-workshop-es` (`03-01B-101`, PDF `544`) `89–117 Nm`.
 - **Fusible `F/P INJ` en `14A067` (`ford-workshop-es`)**: `30 A` en esquema `ER9979-B` (`01-20B-30`, `p0269`) frente a `36 A` en `ER9981-B` (`01-20B-37`, `p0276`).
 - **Procedimiento airbag/diagnóstico paso `A4` (`ford-workshop-es:p0261`, `01-20B-22`)**: instrucción impresa contradictoria entre cabecera (`medir resistencia`) y criterio de aceptación (`>10 V`).
 - **Erratas de rango descendente en Haynes**: `0.0098 to 0.0026 inch` (`haynes:p0092`, folio `2C-3`) y `3.3250 to 3.261 inches` (`haynes:tbl_haynes_p0093-01`, folio `2C-4`, V6), transcritos literalmente con nota de anomalía de imprenta.

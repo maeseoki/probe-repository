@@ -92,46 +92,47 @@ Flags comunes disponibles en las etapas (`segment`, `extract`, `ocr`, `figures`,
 
 ## 4. Trabajar sobre `reports/review-queue.jsonl` y `overrides/`
 
-Tras la ingesta completa de las **1.935 páginas**, [`reports/review-queue-summary.md`](../reports/review-queue-summary.md) y `reports/review-queue.jsonl` listan **194 ítems** priorizados para revisión visual humana:
+Tras la calibración de Fase 3 (`v3.1.0`) y los lotes de revisión multi-agente de Onda 2, [`reports/review-queue-summary.md`](../reports/review-queue-summary.md) y `reports/review-queue.jsonl` priorizan **1.834 ítems** abiertos (reducción desde `1.885` post-Onda 1 y `1.868` post-piloto):
 
-- **Por prioridad**: `108 critical`, `42 high`, `8 medium`, `36 low`.
-- **Por fuente**: `11` en `ford-training-es`, `73` en `ford-workshop-es`, `110` en `haynes`.
-- **Por tipo (`issueType`)**: `66` `electrical_schematic_low_ocr`, `46` `handwritten_or_damaged`, `37` `diagnostic_procedure_review`, `36` `other`, `4` `torque_or_spec_verification`, `4` `multi_block_table_alignment`, `1` `rotated_page`.
+- **Por prioridad**: `247 critical`, `141 high`, `1184 medium`, `262 low`.
+- **Por fuente**: `36` en `ford-training-es`, `1313` en `ford-workshop-es`, `485` en `haynes`.
+- **Por tipo (`issueType`)**: `1157` `multi_column_reading_order`, `260` `other`, `156` `torque_or_spec_verification`, `94` `table_reconstruction_needed`, `76` `electrical_schematic_low_ocr`, `41` `handwritten_or_damaged`, `31` `diagnostic_procedure_review`, `16` `false_negative_recovery`, `2` `multi_block_table_alignment`, `1` `rotated_page`.
 
-### 4.1. Flujo de resolución mediante `overrides/`
+### 4.1. Flujo de resolución mediante `overrides/` (`DeclarativeOverrideSchema`)
 
-Nunca edites a mano los archivos generados en `corpus/*/raw/` ni en `corpus/*/sections/`. Toda corrección verificada visualmente contra `.master.png` o `.web.webp` se registra como un archivo JSON en [`overrides/`](../overrides/README.md):
+Nunca edites a mano los archivos generados en `corpus/*/raw/` ni en `corpus/*/sections/`. Toda corrección verificada visualmente contra `.master.png` o `.web.webp` se registra como JSON declarativo en [`overrides/`](../overrides/README.md) conforme a [`schemas/v1/declarative-override.schema.json`](../schemas/v1/declarative-override.schema.json):
 
-- **Corrección de página**: `overrides/<sourceId>/pages/pXXXX.override.json` (ejemplo real: [`overrides/haynes/pages/p0074.override.json`](../overrides/haynes/pages/p0074.override.json)) para corregir `printedPage`, añadir notas verificadas o actualizar `reviewStatus`.
-- **Corrección de tabla**: `overrides/<sourceId>/tables/<tableSlug>.override.json` (ejemplos reales: [`overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json`](../overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json) y [`overrides/haynes/tables/tbl_haynes_p0075-01.override.json`](../overrides/haynes/tables/tbl_haynes_p0075-01.override.json)) para sustituir filas verificadas y estado de revisión tras cotejo visual.
+- **Corrección de página**: `overrides/<sourceId>/pages/pXXXX.override.json` (ejemplo real: [`overrides/ford-workshop-es/pages/p0574.override.json`](../overrides/ford-workshop-es/pages/p0574.override.json)).
+- **Corrección de tabla**: `overrides/<sourceId>/tables/<tableSlug>.override.json` (ejemplo real: [`overrides/haynes/tables/tbl_haynes_p0075-01.override.json`](../overrides/haynes/tables/tbl_haynes_p0075-01.override.json); usa `"suppress": true` para falsos positivos de índice/dibujo).
 
 **Reglas obligatorias**:
 
-1. Incluir siempre `verifiedBy`, `verifiedAt` y la evidencia (`evidencePageId` / `evidenceFigureId`).
-2. Nunca elevar una tabla o página a `human_verified` si quedan filas o bloques sin cotejar visualmente.
-3. Si dos fuentes reportan valores distintos (ej. `88–118 Nm` en `ford-training-es` p5 vs. `89–117 Nm` en `ford-workshop-es` p544), conservar ambos valores con su atribución y marcar la discrepancia.
+1. Incluir siempre `reviewer` (`id`, `reviewerType`, `timestamp`), `visualEvidence`, `originalExtractedContent`, `correctedContent` y `correctionReason`.
+2. **Prohibido marcar `"human_verified"` por agentes de IA**: usar únicamente `"agent_reviewed"`, `"multi_agent_cross_checked"`, `"disputed"` o `"unresolved_illegible"` (`reviewerType: "human"` requerido para `"human_verified"`).
+3. Preservar discrepancias entre fuentes (`1-4-2-5-3-6` vs `1-2-3-4-5-6`, `88–118 Nm` vs `89–117 Nm`, `F/P INJ` `30 A` vs `36 A`) y dejar en `pendingUncertainties` / `unresolved_illegible` cualquier dato ilegible sin inventar cifras.
 
 ---
 
-## 5. Re-ejecución tras aplicar overrides o cambios de código
+## 5. Re-ejecución tras aplicar overrides, índice técnico o cambios de código
 
-Después de crear o modificar archivos en `overrides/`, reprocesa únicamente las etapas afectadas y regenera los reportes de control:
+Gracias a [`computeOverridesDigestForPage`](../packages/pipeline/src/shared.ts), `figures` y `convert` invalidan automáticamente las páginas cuyo `.override.json` cambió **sin necesidad de `--force`**:
 
 ```bash
-# 1. Re-aplicar overrides de tablas/figuras y reconstruir Markdown canónico
-pnpm probe figures --source <sourceId> --pages <página> --force
-pnpm probe convert --source <sourceId> --pages <página> --force
+# 1. Re-aplicar overrides de forma incremental (sin --force)
+OMP_THREAD_LIMIT=1 pnpm probe figures --full --concurrency 6
+OMP_THREAD_LIMIT=1 pnpm probe convert --full
 
-# 2. Regenerar manifiesto maestro, cola de revisión e índices
+# 2. Regenerar manifiesto, cola de revisión, chunks e índices
 pnpm probe manifest
 pnpm probe review-queue
+pnpm probe chunk
 pnpm probe index
 
-# 3. Validar integridad de esquemas, hashes SHA-256 de originales y referencias cruzadas
+# 3. Validar integridad completa (esquemas, hashes PDF, overrides, índice técnico y benchmark)
 pnpm probe validate --verify-originals
 
-# 4. Re-evaluar métricas de calidad sobre la muestra extendida (33 págs / 13 verificadas)
-pnpm probe evaluate
+# 4. Re-evaluar el benchmark de 20 consultas
+pnpm probe eval-queries
 ```
 
 Si modificas esquemas Zod en `packages/core/src/schemas.ts`, regenera los contratos JSON Schema antes de validar o hacer commit:
@@ -154,6 +155,7 @@ PROBE_PROFILE=public pnpm --filter @probe/site build
 Comprobaciones obligatorias (automatizadas también en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)):
 
 1. No existe `site/dist/media/corpus/`.
-2. No existe `site/dist/md/manuals/`.
+2. No existe `site/dist/md/manuals/`, `site/dist/md/chunks/manuals/` ni `site/dist/overrides/`.
 3. No existen subdirectorios de capítulos/secciones privadas dentro de `site/dist/manuals/`.
-4. `pnpm typecheck` y `pnpm test` pasan sin errores.
+4. `site/dist/index/technical/*.jsonl` y `site/dist/index/chunks.jsonl` no contienen elementos `private_only` ni rutas `corpus/` u `overrides/`.
+5. `pnpm -r typecheck` y `pnpm test` pasan sin errores.

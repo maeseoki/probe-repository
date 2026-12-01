@@ -66,6 +66,10 @@ jobs:
             echo "ERROR: site/dist/manuals must not exist in public build!"
             exit 1
           fi
+          if [ -d "site/dist/overrides" ]; then
+            echo "ERROR: site/dist/overrides must not exist in public build!"
+            exit 1
+          fi
           if ! grep -q "Perfil activo: public" site/dist/llms.txt; then
             echo "ERROR: site/dist/llms.txt does not declare Perfil activo: public!"
             exit 1
@@ -93,7 +97,7 @@ jobs:
                 if (!entry.endsWith(".jsonl")) continue;
                 for (const line of fs.readFileSync(path.join(techDir, entry), "utf8").split("\n").filter(Boolean)) {
                   const row = JSON.parse(line);
-                  if (row.publicationStatus !== "public" || (row.evidenceAssets || []).some((a) => a.publicationStatus !== "public" || a.relativePath.startsWith("corpus/"))) {
+                  if (row.publicationStatus !== "public" || (row.evidenceAssets || []).some((a) => a.publicationStatus !== "public" || a.relativePath.startsWith("corpus/") || a.relativePath.startsWith("overrides/"))) {
                     console.error("TECH LEAK in", entry, row.recordId);
                     process.exit(1);
                   }

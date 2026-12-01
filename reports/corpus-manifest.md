@@ -1,9 +1,9 @@
 # Manifiesto Maestro del Corpus (`corpus-manifest`)
 
-- Generado: `2026-11-30T22:47:37.242Z`
+- Generado: `2026-11-30T23:57:29.003Z`
 - Cobertura física global: **1935 / 1935** páginas (COMPLETO)
 - Totales: **126** secciones, **2905** figuras, **298** tablas, **1834** ítems en `review-queue`
-- Almacenamiento total medido (11 categorías): **7019.08 MiB** (6.85 GiB)
+- Almacenamiento total medido (11 categorías): **7019.09 MiB** (6.85 GiB)
 
 ## Contabilidad por fuente
 
@@ -65,8 +65,8 @@
 | `pageWeb` | 884427482 | 843.46 MiB |
 | `figures` | 623382734 | 594.50 MiB |
 | `rawOcr` | 45689402 | 43.57 MiB |
-| `markdown` | 5633108 | 5.37 MiB |
-| `metadata` | 7526874 | 7.18 MiB |
+| `markdown` | 5781331 | 5.51 MiB |
+| `metadata` | 7526847 | 7.18 MiB |
 | `checkpoints` | 2855748 | 2.72 MiB |
 | `caches` | 211902973 | 202.09 MiB |
-| `exports` | 2683754688 | 2559.43 MiB |
+| `exports` | 2683623255 | 2559.30 MiB |

@@ -55,12 +55,12 @@
       sourceId: "ford-training-es"
       physicalPage: 37
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0037-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "haynes"
       physicalPage: 92
       relativePath: "overrides/haynes/tables/tbl_haynes_p0092-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["klde", "compression", "oil-pressure", "agsp33c", "163ps"]
@@ -84,7 +84,7 @@
       value: "1.7145 in estándar / 1.7067 in límite servicio"
       sourceId: "haynes"
     - label: "Holgura taqué-alojamiento (lifter-to-bore) — ERRATA IMPRESA"
-      value: "0.0098 to 0.0026 in (literal impreso; probable 0.00098 to 0.0026 in por analogía con 2C-2)"
+      value: "0.0098 to 0.0026 in (literal impreso en 2C-3; rango descendente anómalo que supera el límite de servicio de 0.0071 in)"
       sourceId: "haynes"
     - label: "Muñequilla de biela V6 diámetro / holgura"
       value: "2.0843 to 2.0848 in; holgura aceite 0.0009 to 0.0017 in (límite 0.0032 in)"
@@ -115,12 +115,12 @@
       sourceId: "haynes"
       physicalPage: 92
       relativePath: "overrides/haynes/tables/tbl_haynes_p0092-02.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "haynes"
       physicalPage: 92
       relativePath: "overrides/haynes/tables/tbl_haynes_p0092-03.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["klde", "valves", "camshaft", "conrod", "print-erratum"]
@@ -166,7 +166,7 @@
   variantScope: "haynes_probe_general"
   discrepancies: []
   uncertainties:
-    - "El rango impreso de diámetro de pistón V6 «3.3250 to 3.261 inches» es descendente y parece inconsistente (posiblemente «3.3250 to 3.3261 inches» dado cilindro 3.3268–3.3276 e intervalo de holgura 0.0012–0.0022); se conserva literal sin inventar."
+    - "El rango impreso de diámetro de pistón V6 «3.3250 to 3.261 inches» en 2C-4 es descendente e inconsistente con el cilindro (3.3268–3.3276 in) y la holgura pistón-cilindro (0.0012–0.0022 in); se conserva literal sin conjeturar dígitos."
   provenance:
     - sourceId: "haynes"
       edition: "No. 61042"
@@ -178,7 +178,7 @@
       sourceId: "haynes"
       physicalPage: 93
       relativePath: "overrides/haynes/tables/tbl_haynes_p0093-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "agent_reviewed"
   publicationStatus: "public"
   tags: ["klde", "piston", "bore", "rings", "crankshaft", "print-erratum"]
@@ -232,12 +232,12 @@
       sourceId: "haynes"
       physicalPage: 90
       relativePath: "overrides/haynes/tables/tbl_haynes_p0090-02.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "haynes"
       physicalPage: 91
       relativePath: "overrides/haynes/tables/tbl_haynes_p0091-02.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["fsde", "2.0l", "compression", "clearances", "scope-2.0l"]
@@ -289,7 +289,7 @@
       sourceId: "ford-training-es"
       physicalPage: 28
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0028-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["bolts", "fig-23", "klde", "dimensions"]

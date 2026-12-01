@@ -11,9 +11,11 @@ Para una introducción general al proyecto y comandos de uso diario, consulta [`
 1. **Separación estricta de capas** (flujo unidireccional):
    - [`sources/`](./sources/registry.yaml): PDFs originales inmutables en [`sources/originals/`](./sources/originals/README.md) (`chmod 0444`) y registro maestro `sources/registry.yaml`.
    - [`corpus/`](./corpus/README.md): extracción fiel por fuente en su idioma original (`private_only`, excluida de Git).
-   - [`knowledge/`](./knowledge/): conocimiento temático publicable multi-fuente organizado en 12 dominios (`body`, `brakes`, `cooling`, `diagnostics`, `electrical`, `engine`, `fuel`, `hvac`, `ignition`, `steering`, `suspension`, `transmission`).
+   - [`knowledge/`](./knowledge/): conocimiento temático publicable multi-fuente organizado en 12 dominios (`body`, `brakes`, `cooling`, `diagnostics`, `electrical`, `engine`, `fuel`, `hvac`, `ignition`, `steering`, `suspension`, `transmission`) más el índice técnico estructurado de 10 dominios en [`knowledge/_technical-index/`](./knowledge/_technical-index/).
+   - [`overrides/`](./overrides/README.md): correcciones declarativas versionadas (`DeclarativeOverrideSchema`) reaplicadas por digest SHA-256 sin mutar manualmente `corpus/`.
+   - [`benchmarks/`](./benchmarks/queries-v1.json): conjunto de evaluación empírica de recuperación automotriz (20 consultas con controles de abstención honesta).
    - [`projects/obd1-diagnostics/`](./projects/obd1-diagnostics/): proyectos aplicados (diagnóstico OBD-I MECS / EEC-IV).
-   - [`site/`](./site/): consumidor estático (Astro 5 + Starlight + Pagefind). **Nunca es el dueño canónico del contenido**; genera vistas HTML, `/md/...`, `/index/*.json(l)` y `/llms.txt` a partir de las capas anteriores.
+   - [`site/`](./site/): consumidor estático (Astro 5 + Starlight + Pagefind). **Nunca es el dueño canónico del contenido**; genera vistas HTML (incluido `/technical-index/`), `/md/...`, `/md/chunks/...`, `/index/*.json(l)`, `/index/technical/*.jsonl` y `/llms.txt` a partir de las capas anteriores.
 2. **Formato canónico único**: Markdown + YAML frontmatter + JSON Schema (`schemas/v1/*.schema.json`), validado en TypeScript estricto mediante Zod (`@probe/core`).
 3. **Cero bases de datos ni servicios permanentes**: no introducir PostgreSQL, SQLite, Redis, Elasticsearch, colas externas ni daemons residentes. Todo estado persistente vive en archivos planos deterministas y checkpoints atómicos.
 4. **Cero Python en el pipeline ordinario**: el workspace es un monorepo `pnpm` (`pnpm@11.5.1`) con Node.js 24 (`engines: >=22.0.0`), TypeScript estricto ESM y binarios nativos invocados directamente (`qpdf`, `poppler-utils`, `tesseract-ocr`, `sharp`). No añadir dependencias `pip`, `virtualenv` ni scripts Python al flujo del pipeline.
@@ -25,7 +27,11 @@ Para una introducción general al proyecto y comandos de uso diario, consulta [`
 1. **Prohibido inventar datos técnicos**: jamás fabricar, interpolar o completar de memoria pares de apriete, asignaciones de pines, tensiones, tolerancias, holguras, códigos DTC o referencias OEM.
 2. **Prohibido mezclar variantes incompatibles**: no combinar sin separación explícita años de modelo, generaciones (1G vs 2G), motorizaciones (p. ej. 2.0L FS vs 2.5L KL-DE), transmisiones ni mercados (US/Canada vs Spain/ES).
 3. **Preservación de discrepancias**: si dos fuentes (p. ej. `ford-workshop-es` y `haynes`) reportan valores distintos para una misma especificación, conservar ambos valores con su atribución de fuente y marcar el conflicto explícitamente (`disputed` o nota de discrepancia).
-4. **Marcación de revisión (`pending_review`)**: toda extracción automática dudosa, OCR con baja confianza o dato sin verificación visual debe permanecer con `reviewStatus: "pending_review"` (o `"unreviewed"` / `"auto_extracted"` según corresponda en `schemas/v1/section-unit-frontmatter.schema.json`) hasta ser validada (`"human_verified"`).
+4. **Estados ortogonales de extracción y verificación (`extractionStatus` vs `verificationStatus`)**:
+   - `extractionStatus` describe cómo se obtuvo el contenido (`auto_extracted`, `ocr_fallback`, `layout_reconstructed`, `partially_recovered`, `visual_only`, `illegible_or_damaged`, `blank_or_divider`).
+   - `verificationStatus` describe quién verificó la fidelidad técnica (`unverified`, `agent_reviewed`, `multi_agent_cross_checked`, `disputed`, `unresolved_illegible`, `human_verified`).
+   - **Prohibido para agentes de IA marcar `human_verified`**: ningún agente o proceso automático puede promover `validationStatus` / `verificationStatus` a `"human_verified"`. `pnpm probe validate` rechaza cualquier `"human_verified"` sin firma humana explícita (`reviewerType: "human"`).
+   - Toda extracción automática sin validación visual debe conservar su estado no verificado (`unverified` / `pending_review` / `auto_extracted` según contrato legacy).
 5. **Trazabilidad obligatoria**: toda unidad de contenido y figura debe mantener el vínculo verificable:
    - **Página física del PDF** (`physicalPages: { start, end }`)
    - **Página impresa del manual** (`printedPages`, usando `"unknown"` si no se ha verificado visualmente)
@@ -39,25 +45,32 @@ Los metadatos de publicación se rigen por `PublicationStatusSchema` (`public` |
 
 - **`private_only` / `restricted_unknown`**: contenido procedente de manuales comerciales o de fabricante con derechos de autor (`sources/originals/` y `corpus/`). **Prohibido** incluirlo en commits de Git o en despliegues públicos.
 - **`public`**: conocimiento técnico curado, síntesis propias y documentación del proyecto en `knowledge/`, `projects/` y `docs/`.
-- En compilaciones públicas (`PROBE_PROFILE=public`), el sitio estático **no debe** emitir rutas `manuals/` con secciones privadas ni activos bajo `media/corpus/`. La CI verifica esta invariante automáticamente en [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
+- En compilaciones públicas (`PROBE_PROFILE=public`), el sitio estático **no debe** emitir rutas `manuals/` con secciones privadas, `/md/manuals/`, `/md/chunks/manuals/`, `/overrides/`, activos bajo `media/corpus/` ni rutas `corpus/` u `overrides/` dentro de `/index/technical/*.jsonl`. La CI verifica estas invariantes automáticamente en [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
 
 ---
 
 ## 4. Contratos de datos (`schemas/v1/`)
 
-Los esquemas canónicos se definen en Zod dentro de [`packages/core/src/schemas.ts`](./packages/core/src/schemas.ts) y se exportan a JSON Schema (Draft 7) mediante `pnpm --filter @probe/core generate:schemas`:
+Los esquemas canónicos se definen en Zod dentro de [`packages/core/src/schemas.ts`](./packages/core/src/schemas.ts) y se exportan a JSON Schema (Draft 7) mediante `pnpm --filter @probe/core generate:schemas` (`16` esquemas):
 
 | Esquema | Propósito |
 | :--- | :--- |
 | [`source-registry.schema.json`](./schemas/v1/source-registry.schema.json) | Registro maestro de fuentes en `sources/registry.yaml` |
+| [`export-profiles.schema.json`](./schemas/v1/export-profiles.schema.json) | Perfiles de exportación y filtrado de privacidad (`public`, `private`) |
 | [`inventory-manifest.schema.json`](./schemas/v1/inventory-manifest.schema.json) | Manifiesto técnico del PDF (anomalías, dimensiones, fuentes) |
 | [`document-tree.schema.json`](./schemas/v1/document-tree.schema.json) | Árbol jerárquico de capítulos y secciones |
-| [`page-record.schema.json`](./schemas/v1/page-record.schema.json) | Metadatos y estado por página física |
+| [`page-record.schema.json`](./schemas/v1/page-record.schema.json) | Metadatos y estado dual por página física |
 | [`section-unit-frontmatter.schema.json`](./schemas/v1/section-unit-frontmatter.schema.json) | Frontmatter YAML obligatorio de unidades Markdown |
+| [`semantic-chunk.schema.json`](./schemas/v1/semantic-chunk.schema.json) | Chunks semánticos de recuperación (`500–2,000` tokens) sin partir tablas |
+| [`technical-record.schema.json`](./schemas/v1/technical-record.schema.json) | Registros estructurados del índice técnico de 10 dominios |
+| [`declarative-override.schema.json`](./schemas/v1/declarative-override.schema.json) | Correcciones declarativas multi-agente con evidencia y cross-check |
 | [`figure-record.schema.json`](./schemas/v1/figure-record.schema.json) | Registro de figuras, esquemas eléctricos y rasterizados |
-| [`table-record.schema.json`](./schemas/v1/table-record.schema.json) | Registro de tablas técnicas estructuradas |
-| [`checkpoint.schema.json`](./schemas/v1/checkpoint.schema.json) | Estado de reanudación e idempotencia por etapa |
+| [`table-record.schema.json`](./schemas/v1/table-record.schema.json) | Registro de tablas técnicas estructuradas y su calidad de reconstrucción |
+| [`checkpoint.schema.json`](./schemas/v1/checkpoint.schema.json) | Estado de reanudación e idempotencia por etapa (incluye digest de overrides) |
+| [`corpus-manifest.schema.json`](./schemas/v1/corpus-manifest.schema.json) | Contabilidad agregada de cobertura física, estados y almacenamiento |
+| [`review-queue-item.schema.json`](./schemas/v1/review-queue-item.schema.json) | Ítems priorizados de `reports/review-queue.jsonl` |
 | [`index-items.schema.json`](./schemas/v1/index-items.schema.json) | Contratos de índices JSON/JSONL para búsqueda y LLMs |
+| [`query-benchmark-item.schema.json`](./schemas/v1/query-benchmark-item.schema.json) | Consultas del benchmark automotriz `benchmarks/queries-v1.json` |
 
 Si modificas un esquema Zod en `@probe/core`, debes regenerar `schemas/v1/` antes de cerrar tu cambio (`git diff --exit-code schemas/` debe pasar).
 

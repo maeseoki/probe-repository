@@ -52,7 +52,7 @@
       sourceId: "ford-workshop-es"
       physicalPage: 574
       relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "page"
       sourceId: "ford-workshop-es"
       physicalPage: 574
@@ -109,7 +109,7 @@
       sourceId: "ford-workshop-es"
       physicalPage: 553
       relativePath: "overrides/ford-workshop-es/pages/p0553.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["cooling", "fsde", "2.0l", "eq4008-c", "scope-warning"]
@@ -152,7 +152,7 @@
       sourceId: "ford-training-es"
       physicalPage: 89
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0089-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["coolant", "esa-m97b44-a", "oil-cooler"]
@@ -203,7 +203,7 @@
       sourceId: "haynes"
       physicalPage: 122
       relativePath: "overrides/haynes/pages/p0122.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["oil-cooler", "klde", "fl-822", "cooling"]
@@ -250,12 +250,12 @@
       sourceId: "ford-workshop-es"
       physicalPage: 512
       relativePath: "overrides/ford-workshop-es/pages/p0512.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-workshop-es"
       physicalPage: 636
       relativePath: "overrides/ford-workshop-es/pages/p0636.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["throttle-body", "klde", "19-25nm", "13-14mm"]

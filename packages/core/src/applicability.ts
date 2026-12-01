@@ -2,13 +2,14 @@ import { z } from "zod";
 
 export const UnknownStringSchema = z.literal("unknown");
 
-export const VehicleMakeSchema = z.enum(["Ford", "Mazda", "unknown"]);
+export const VehicleMakeSchema = z.enum(["Ford", "Mazda", "Ford / Mazda", "unknown"]);
 
 export const VehicleModelSchema = z.enum([
   "Probe",
   "MX-6",
   "626",
   "Probe / MX-6",
+  "Probe / MX-6 / 626",
   "unknown",
 ]);
 

@@ -322,7 +322,7 @@
             "title": "Dimensiones del vehículo (Ford Probe 24V, mm)",
             "columnCount": 2,
             "rowCount": 7,
-            "reviewStatus": "human_verified",
+            "reviewStatus": "agent_reviewed",
             "overrideApplied": "overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json",
             "warnings": [
               "Tabla extraída automáticamente desde OCR TSV; verificar cifras y encabezados frente al recorte visual original.",
@@ -415,7 +415,7 @@
             "matchedRows": 6,
             "totalRefRows": 6,
             "mismatchedRows": [],
-            "reviewStatus": "human_verified",
+            "reviewStatus": "agent_reviewed",
             "overrideApplied": "overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json"
           }
         ],

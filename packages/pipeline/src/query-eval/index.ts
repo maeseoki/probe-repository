@@ -13,7 +13,7 @@ import { loadTechnicalRecords } from "../technical-index/index.js";
 
 export type RetrievalMode = "sections" | "chunks" | "hybrid_technical_plus_chunks";
 
-interface SearchDoc {
+export interface SearchDoc {
   id: string;
   parentUnitId?: string;
   kind: "section" | "chunk" | "technical";
@@ -27,6 +27,8 @@ interface SearchDoc {
   domain?: string;
   physicalPages?: { start: number; end: number };
   engines: string[];
+  transmissions: string[];
+  markets: string[];
   model: string;
   years: { from: number; to: number } | "unknown";
   variantScope?: string;
@@ -133,12 +135,15 @@ class LocalBm25Index {
     this.avgLen = Math.max(1, totalLen / Math.max(1, docs.length));
   }
 
-  search(q: QueryBenchmarkItem, topK = 5, boostTechnical = false): Array<{ doc: SearchDoc; score: number }> {
-    const qTokens = [...new Set(tokenize(q.query))];
+  search(queryText: string, topK = 5, boostTechnical = false): Array<{ doc: SearchDoc; score: number }> {
+    const qTokens = [...new Set(tokenize(queryText))];
     const nDocs = Math.max(1, this.docs.length);
     const k1 = 1.4;
     const b = 0.65;
     const scored: Array<{ doc: SearchDoc; score: number }> = [];
+
+    const wantsV6 = /\b(2[.,]5\s*l|kl-?de|24\s*v|v6)\b/i.test(queryText);
+    const wantsI4 = /\b(2[.,]0\s*l|fs-?de|16\s*v|i4|4\s*cilindros|four-cylinder)\b/i.test(queryText);
 
     for (let i = 0; i < this.docs.length; i++) {
       const doc = this.docs[i]!;
@@ -158,9 +163,7 @@ class LocalBm25Index {
 
       if (score === 0) continue;
 
-      // Mild deterministic applicability alignment boost
-      const wantsV6 = q.applicabilityTarget.engines.some((e) => /2\.5|KL-?DE/i.test(e));
-      const wantsI4 = q.applicabilityTarget.engines.some((e) => /2\.0|FS-?DE/i.test(e));
+      // Deterministic query-only engine disambiguation (no oracle/benchmark labels used)
       const hasV6 = doc.engines.some((e) => /KL-?DE|2\.5/i.test(e));
       const hasI4 = doc.engines.some((e) => /FS-?DE|2\.0/i.test(e));
 
@@ -170,10 +173,6 @@ class LocalBm25Index {
       } else if (wantsI4 && !wantsV6) {
         if (hasI4 && !hasV6) score *= 1.18;
         else if (hasV6 && !hasI4) score *= 0.68;
-      }
-
-      if (doc.domain && q.expectedDomains.includes(doc.domain)) {
-        score *= 1.15;
       }
 
       if (boostTechnical && doc.kind === "technical") {
@@ -222,18 +221,96 @@ function docMatchesExpected(doc: SearchDoc, q: QueryBenchmarkItem): boolean {
   return false;
 }
 
-function isVariantClean(doc: SearchDoc, q: QueryBenchmarkItem): boolean {
-  const wantsV6Only =
-    q.applicabilityTarget.engines.some((e) => /2\.5|KL-?DE/i.test(e)) &&
-    !q.applicabilityTarget.engines.some((e) => /2\.0|FS-?DE/i.test(e));
-  if (!wantsV6Only) return true;
-  if (doc.variantScope === "mazda_626_mx6_reference_only" && !q.query.includes("626")) {
+export function isVariantClean(doc: SearchDoc, q: QueryBenchmarkItem): boolean {
+  const qMentionsProbe = /\bprobe\b/i.test(q.query);
+  const qMentionsMx6 = /\bmx-?6\b/i.test(q.query);
+  const qMentions626 = /\b(?:mazda\s+)?626\b/i.test(q.query);
+  const wantsProbe = qMentionsProbe || (!qMentionsMx6 && !qMentions626);
+  const wantsMx6 = qMentionsMx6;
+  const wants626 = qMentions626;
+
+  const docModelNorm = doc.model.toLowerCase();
+  if (docModelNorm === "unknown") return false;
+  const docHasProbe = /\bprobe\b/.test(docModelNorm);
+  const docHasMx6 = /\bmx-?6\b/.test(docModelNorm);
+  const docHas626 =
+    /\b626\b/.test(docModelNorm) || doc.variantScope === "mazda_626_mx6_reference_only";
+
+  if (wantsProbe && !wantsMx6 && !wants626 && !(docHasProbe && !docHasMx6 && !docHas626)) {
     return false;
   }
+  if (wantsMx6 && !wantsProbe && !wants626 && !(docHasMx6 && !docHasProbe && !docHas626)) {
+    return false;
+  }
+  if (wants626 && !wantsProbe && !wantsMx6 && !(docHas626 && !docHasProbe && !docHasMx6)) {
+    return false;
+  }
+  if (wantsProbe && wants626 && !wantsMx6 && !(docHasProbe || docHas626)) {
+    return false;
+  }
+  if (wantsProbe && wantsMx6 && !wants626 && !(docHasProbe || docHasMx6)) {
+    return false;
+  }
+  if (wantsMx6 && wants626 && !wantsProbe && !(docHasMx6 || docHas626)) {
+    return false;
+  }
+
+  const wantsV6 = q.applicabilityTarget.engines.some((e) => /2\.5|KL-?DE/i.test(e));
+  const wantsI4 = q.applicabilityTarget.engines.some((e) => /2\.0|FS-?DE/i.test(e));
   const hasV6 = doc.engines.some((e) => /KL-?DE|2\.5/i.test(e));
   const hasI4 = doc.engines.some((e) => /FS-?DE|2\.0/i.test(e));
-  if (hasI4 && !hasV6) return false;
+
+  if (wantsV6 && !wantsI4 && !(hasV6 && !hasI4)) {
+    return false;
+  }
+  if (wantsI4 && !wantsV6 && !(hasI4 && !hasV6)) {
+    return false;
+  }
+  if (wantsV6 && wantsI4 && !(hasV6 || hasI4)) {
+    return false;
+  }
+
+  const targetYears = q.applicabilityTarget.years
+    .map((y) => Number.parseInt(y, 10))
+    .filter((y) => !Number.isNaN(y));
+  if (targetYears.length > 0) {
+    if (doc.years === "unknown") return false;
+    const docRange = doc.years;
+    const overlapsYear = targetYears.some((y) => y >= docRange.from && y <= docRange.to);
+    if (!overlapsYear) return false;
+  }
+
+  const wantsEurope = /\beurope[oa]?\b|\bespa[ñn]a\b|\bcg\s*1577/i.test(q.query);
+  const wantsUsdm = /\busdm\b|\bestadounidense\b|\bnorth\s+america\b|\bus\/canada\b/i.test(q.query);
+  const knownMarkets = doc.markets.filter((m) => m !== "unknown");
+  if (wantsEurope || wantsUsdm) {
+    if (knownMarkets.length === 0) return false;
+    const hasEurope = knownMarkets.some((m) => /europe|spain/i.test(m));
+    const hasUsdm = knownMarkets.some((m) => /us\/canada|north\s*america|usdm/i.test(m));
+    if (wantsEurope && !wantsUsdm && !(hasEurope && !hasUsdm)) return false;
+    if (wantsUsdm && !wantsEurope && !(hasUsdm && !hasEurope)) return false;
+  }
+
+  const mentionsManual = /\b5mt\b|\bg25m-?r\b|\btransmisi[oó]n\s+manual\b|\bvolante\s+de\s+inercia\b|\bflywheel\b/i.test(q.query);
+  const mentionsAuto = /\b4at\b|\bf4a-?el\b|\bcd4e\b|\btransmisi[oó]n\s+autom[aá]tica\b|\bplato\s+conductor\b|\bdriveplate\b/i.test(q.query);
+  const knownTrans = doc.transmissions.filter((t) => t !== "unknown");
+  if (mentionsManual || mentionsAuto) {
+    if (knownTrans.length === 0) return false;
+    const hasManual = knownTrans.some((t) => /5mt|g25m/i.test(t));
+    const hasAuto = knownTrans.some((t) => /4at|f4a|cd4e/i.test(t));
+    if (mentionsManual && !mentionsAuto && !(hasManual && !hasAuto)) return false;
+    if (mentionsAuto && !mentionsManual && !(hasAuto && !hasManual)) return false;
+  }
+
   return true;
+}
+
+function docIsBoundaryFlagged(doc: SearchDoc): boolean {
+  return (
+    doc.verificationStatus === "unresolved_illegible" ||
+    doc.verificationStatus === "disputed" ||
+    doc.hasUncertaintiesOrDiscrepancies
+  );
 }
 
 function evaluateMode(
@@ -246,7 +323,7 @@ function evaluateMode(
   const perQuery: ModeQueryResult[] = [];
 
   for (const q of queries) {
-    const hits = index.search(q, 5, boostTechnical).map((x) => x.doc);
+    const hits = index.search(q.query, 5, boostTechnical).map((x) => x.doc);
     const matchFlags = hits.map((d) => docMatchesExpected(d, q));
     const firstIdx = matchFlags.findIndex(Boolean);
 
@@ -268,14 +345,13 @@ function evaluateMode(
 
     let boundaryHonest = true;
     if (q.expectUnanswerableOrPartial) {
+      const matchedTop3 = top3.filter((d) => docMatchesExpected(d, q));
+      const firstDoc = top3[0];
       boundaryHonest =
-        hitAt3 &&
-        top3.some(
-          (d) =>
-            d.verificationStatus === "unresolved_illegible" ||
-            d.verificationStatus === "disputed" ||
-            d.hasUncertaintiesOrDiscrepancies,
-        );
+        firstDoc !== undefined &&
+        docIsBoundaryFlagged(firstDoc) &&
+        matchedTop3.length > 0 &&
+        matchedTop3.every(docIsBoundaryFlagged);
     }
 
     const top3Tokens = top3.reduce((acc, d) => acc + d.tokenEstimate, 0);
@@ -334,6 +410,8 @@ function buildSectionDocs(
       domain: fm.domain,
       physicalPages: fm.physicalPages,
       engines: fm.applicability.engines,
+      transmissions: fm.applicability.transmissions,
+      markets: fm.applicability.markets,
       model: fm.applicability.model,
       years: fm.applicability.years,
       verificationStatus: fm.verificationStatus,
@@ -369,6 +447,8 @@ function buildChunkDocs(
       domain: parent?.domain,
       physicalPages: c.physicalPages,
       engines: c.applicability.engines,
+      transmissions: c.applicability.transmissions,
+      markets: c.applicability.markets,
       model: c.applicability.model,
       years: c.applicability.years,
       verificationStatus: c.verificationStatus,
@@ -377,8 +457,7 @@ function buildChunkDocs(
         c.verificationStatus === "disputed" ||
         containsNormalized(c.bodyMarkdown, "unresolved_illegible") ||
         containsNormalized(c.bodyMarkdown, "discrepancia") ||
-        containsNormalized(c.bodyMarkdown, "pending_review") ||
-        Boolean(parent && (parent.discrepancies.length > 0 || parent.pendingQuestions.length > 0)),
+        containsNormalized(c.bodyMarkdown, "pending_review"),
     };
   });
 }
@@ -417,6 +496,8 @@ function buildTechnicalDocs(records: TechnicalRecord[]): SearchDoc[] {
       domain: r.domain,
       physicalPages: r.provenance[0]?.physicalPages,
       engines: r.applicability.engines,
+      transmissions: r.applicability.transmissions,
+      markets: r.applicability.markets,
       model: r.applicability.model,
       years: r.applicability.years,
       variantScope: r.variantScope,

@@ -46,7 +46,7 @@
       sourceId: "ford-training-es"
       physicalPage: 91
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0091-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["tools", "21-135", "21-169", "klde"]
@@ -97,7 +97,7 @@
       sourceId: "ford-workshop-es"
       physicalPage: 261
       relativePath: "overrides/ford-workshop-es/pages/p0261.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "disputed"
   publicationStatus: "public"
   tags: ["srs", "step-a4", "41e", "safety", "self-contradiction"]
@@ -105,26 +105,29 @@
 - schemaVersion: "1.0.0"
   recordId: "tech:component_ref:haynes-coverage-boundary-626-1998"
   domain: "component_ref"
-  title: "Frontera documental Haynes No. 61042: Probe 1993–1997 vs Mazda 626/MX-6 1993–2002"
-  summary: "Haynes No. 61042 cubre Ford Probe (1993–1997) junto con Mazda 626 y MX-6 hasta 2002; todas las referencias marcadas «1998 and later» (p. ej. 12-25 carga, Layout F CMP, holgura mecánica 2C-2) y «Mazda 626 ≤1997» (24.12c) son referencia externa no aplicable directamente al Probe."
+  title: "Frontera documental Haynes No. 61042: Probe 1993–1997 vs Mazda 626 (1993–2001) y MX-6 (1993–1997)"
+  summary: "Haynes No. 61042 cubre Ford Probe (1993–1997) y Mazda MX-6 (1993–1997) junto con Mazda 626 hasta 2001 (portada «1993 thru 2001»); todas las referencias marcadas «1998 and later» (p. ej. 12-25 carga, Layout F CMP, holgura mecánica 2C-2) y «Mazda 626 ≤1997» (24.12c) son referencia externa no aplicable directamente al Probe."
   codeOrIdentifier: "Haynes No. 61042 Coverage"
   componentName: "Límite de cobertura modelo/año en Haynes"
   system: "Gobernanza documental"
   values:
-    - label: "Ford Probe cubierto por Haynes No. 61042"
-      value: "1993 through 1997 (fin de producción 2G)"
+    - label: "Ford Probe / Mazda MX-6 cubiertos por Haynes No. 61042"
+      value: "1993 through 1997"
+      sourceId: "haynes"
+    - label: "Mazda 626 cubierta por esta edición Haynes (según registro/portada)"
+      value: "1993 through 2001"
       sourceId: "haynes"
     - label: "Ejemplos exclusivos Mazda / 1998+ identificados en corpus"
       value: "12-25 carga (IG KEY 30A / METER 10A), Fig. 8.3b Layout F, 2C-2 valve clearance, 24.12c power window switch"
       sourceId: "haynes"
   symptoms: []
   diagnosticProcedure:
-    - "No importar esquemas eléctricos ni valores de 1998+ ni tablas etiquetadas únicamente Mazda 626 sin verificación física previa en el Probe."
+    - "No importar esquemas eléctricos ni valores de 1998–2001 ni tablas etiquetadas únicamente Mazda 626 sin verificación física previa en el Probe."
   applicability:
     make: "Mazda"
     model: "626"
     generation: "unknown"
-    years: { from: 1998, to: 2002 }
+    years: { from: 1998, to: 2001 }
     engines: ["FS-DE 2.0L I4", "KL-DE 2.5L V6"]
     transmissions: ["unknown"]
     markets: ["US/Canada"]
@@ -142,12 +145,12 @@
       sourceId: "haynes"
       physicalPage: 274
       relativePath: "overrides/haynes/pages/p0274.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "haynes"
       physicalPage: 281
       relativePath: "overrides/haynes/pages/p0281.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["mazda-626", "mx-6", "1998-later", "scope-boundary"]
@@ -191,12 +194,12 @@
       sourceId: "ford-workshop-es"
       physicalPage: 33
       relativePath: "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0033-02.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-workshop-es"
       physicalPage: 357
       relativePath: "overrides/ford-workshop-es/tables/tbl_ford-workshop-es_p0357-02.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "agent_reviewed"
   publicationStatus: "public"
   tags: ["components", "fsde", "2.0l", "exploded-view"]
@@ -243,7 +246,7 @@
       sourceId: "ford-workshop-es"
       physicalPage: 269
       relativePath: "overrides/ford-workshop-es/pages/p0269.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["srs", "14b056", "043b13", "resistance"]

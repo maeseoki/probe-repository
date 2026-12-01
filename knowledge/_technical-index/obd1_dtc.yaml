@@ -62,7 +62,7 @@
       sourceId: "ford-training-es"
       physicalPage: 62
       relativePath: "overrides/ford-training-es/pages/p0062.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["obd1", "dtc-02", "ckp", "klde", "1993-1994"]
@@ -125,12 +125,12 @@
       sourceId: "haynes"
       physicalPage: 165
       relativePath: "overrides/haynes/pages/p0165.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-training-es"
       physicalPage: 62
       relativePath: "overrides/ford-training-es/pages/p0062.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["obd1", "dtc-03", "cmp", "cid", "eec-iv"]
@@ -193,12 +193,12 @@
       sourceId: "ford-training-es"
       physicalPage: 61
       relativePath: "overrides/ford-training-es/pages/p0061.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-workshop-es"
       physicalPage: 574
       relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["obd1", "dtc-09", "ect", "cooling"]
@@ -260,7 +260,7 @@
       sourceId: "ford-training-es"
       physicalPage: 55
       relativePath: "overrides/ford-training-es/pages/p0055.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "agent_reviewed"
   publicationStatus: "public"
   tags: ["obd1", "dtc-12", "tps", "vref"]
@@ -323,7 +323,7 @@
       sourceId: "ford-training-es"
       physicalPage: 61
       relativePath: "overrides/ford-training-es/pages/p0061.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["obd1", "dtc-15", "dtc-17", "hego", "lambda"]
@@ -393,12 +393,12 @@
       sourceId: "ford-training-es"
       physicalPage: 58
       relativePath: "overrides/ford-training-es/tables/tbl_ford-training-es_p0058-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-training-es"
       physicalPage: 62
       relativePath: "overrides/ford-training-es/pages/p0062.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["obd1", "dtc-16", "egr", "klde"]
@@ -461,12 +461,12 @@
       sourceId: "ford-training-es"
       physicalPage: 60
       relativePath: "overrides/ford-training-es/pages/p0060.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-training-es"
       physicalPage: 62
       relativePath: "overrides/ford-training-es/pages/p0062.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "unresolved_illegible"
   publicationStatus: "public"
   tags: ["obd1", "dtc-25", "dtc-26", "dtc-34", "iac", "evap"]
@@ -525,7 +525,7 @@
       sourceId: "ford-workshop-es"
       physicalPage: 574
       relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["obd1", "dtc-67", "cooling-fan", "relay"]
@@ -564,12 +564,12 @@
   diagnosticProcedure:
     - "No aplicar esta tabla OBD-II (1996+) al vehículo objetivo 1993 con ECU 1993 (OBD-I)."
   applicability:
-    make: "Ford"
-    model: "Probe"
-    generation: "2G (1993-1997)"
+    make: "Ford / Mazda"
+    model: "Probe / MX-6 / 626"
+    generation: "unknown"
     years:
       from: 1996
-      to: 2002
+      to: 2001
     engines:
       - "KL-DE 2.5L V6"
       - "FS-DE 2.0L I4"
@@ -577,6 +577,7 @@
       - "unknown"
     markets:
       - "US/Canada"
+    notes: "Cobertura multi-modelo Haynes OBD-II (1996+): Ford Probe/MX-6 1996–1997 y Mazda 626 1996–2001."
   variantScope: "haynes_probe_general"
   discrepancies: []
   uncertainties:
@@ -592,7 +593,7 @@
       sourceId: "haynes"
       physicalPage: 161
       relativePath: "overrides/haynes/tables/tbl_haynes_p0161-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["obd2", "p0552", "p0603", "p0705", "scope-warning"]

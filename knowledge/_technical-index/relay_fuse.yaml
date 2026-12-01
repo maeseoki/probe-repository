@@ -109,12 +109,12 @@
       sourceId: "ford-workshop-es"
       physicalPage: 269
       relativePath: "overrides/ford-workshop-es/pages/p0269.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "ford-workshop-es"
       physicalPage: 276
       relativePath: "overrides/ford-workshop-es/pages/p0276.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "disputed"
   publicationStatus: "public"
   tags: ["fp-inj", "14a067", "30a-vs-36a", "discrepancy"]
@@ -170,7 +170,7 @@
       sourceId: "ford-workshop-es"
       physicalPage: 574
       relativePath: "overrides/ford-workshop-es/pages/p0574.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["relays", "fuses", "cooling", "klde", "pa18480-d"]
@@ -178,17 +178,14 @@
 - schemaVersion: "1.0.0"
   recordId: "tech:relay_fuse:main-fuses-starting-charging-1993-1997"
   domain: "relay_fuse"
-  title: "Fusibles de arranque y carga 1993–1997 vs 1998+ (Haynes 12-23..12-25)"
-  summary: "Valores confirmados en Haynes: 1993–1997 usa MAIN FUSE 100A, IG KEY FUSE 40A, EGI INJ 30A, METER 15A y ENGINE 15A; 1998+ (Mazda 626) cambia IG KEY a 30A y METER a 10A."
-  codeOrIdentifier: "Haynes 12-23 / 12-24 / 12-25"
-  componentName: "Fusibles MAIN, IG KEY, EGI INJ, METER, ENGINE y Starter Cut Relay"
-  system: "Arranque y carga"
+  title: "Fusibles de arranque y carga 1993–1997 (Haynes 12-23 / 12-24 / 12-26)"
+  summary: "Valores confirmados en Haynes para modelos 1993–1997: MAIN FUSE 100A, IG KEY FUSE 40A, EGI INJ 30A, METER FUSE 8 15A y ENGINE 15A (separado del esquema 1998+ en 12-25)."
+  codeOrIdentifier: "Haynes 12-23 / 12-24"
+  componentName: "Fusibles MAIN, IG KEY, EGI INJ, METER, ENGINE y Starter Cut Relay (1993–1997)"
+  system: "Arranque y carga (1993–1997)"
   values:
     - label: "1993–1997 (Haynes 12-23 / 12-24)"
       value: "MAIN 100A, IG KEY 40A, EGI INJ 30A, METER FUSE 8 15A, ENGINE 15A"
-      sourceId: "haynes"
-    - label: "1998+ (Haynes 12-25 — Mazda 626)"
-      value: "MAIN 100A, IG KEY 30A, EGI INJ 30A, METER FUSE 8 10A"
       sourceId: "haynes"
   pinOrTerminal: "Alternador 1993–1997: doble hilo BLK al terminal principal, WHT/GRN, BLK/WHT, BLK/YEL (con diodo), WHT/BLK"
   symptoms:
@@ -206,28 +203,69 @@
   variantScope: "haynes_probe_general"
   discrepancies: []
   uncertainties:
-    - "No aplicar los valores de 1998+ (IG KEY 30A / METER 10A en 12-25) a Probe 1993–1997."
     - "En p0282 (12-26) el carácter inicial antes de /C-01 queda unresolved_illegible (~6x8 px)."
   provenance:
     - sourceId: "haynes"
       edition: "No. 61042"
       physicalPages: { start: 279, end: 282 }
       printedPages: { start: "12-23", end: "12-26", confidence: "verified" }
-      pageIds: ["page:haynes:p0279", "page:haynes:p0280", "page:haynes:p0281", "page:haynes:p0282"]
+      pageIds: ["page:haynes:p0279", "page:haynes:p0280", "page:haynes:p0282"]
   evidenceAssets:
     - kind: "override"
       sourceId: "haynes"
       physicalPage: 279
       relativePath: "overrides/haynes/pages/p0279.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "haynes"
       physicalPage: 280
       relativePath: "overrides/haynes/pages/p0280.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
-  tags: ["starting", "charging", "main-fuse-100a", "ig-key-40a"]
+  tags: ["starting", "charging", "main-fuse-100a", "ig-key-40a", "1993-1997"]
+
+- schemaVersion: "1.0.0"
+  recordId: "tech:relay_fuse:charging-fuses-1998-plus-mazda-626"
+  domain: "relay_fuse"
+  title: "Fusibles arranque/carga 1998–2001 Mazda 626 (Haynes 12-25 — NO Probe)"
+  summary: "Esquema Haynes 12-25 exclusivo para modelos 1998 y posteriores (cobertura Mazda 626 1998–2001): cambia IG KEY a 30A y METER FUSE 8 a 10A."
+  codeOrIdentifier: "Haynes 12-25 (1998+ Mazda 626)"
+  componentName: "Fusibles MAIN, IG KEY (30A), EGI INJ, METER (10A) — 1998+"
+  system: "Arranque y carga (1998–2001 Mazda 626)"
+  values:
+    - label: "1998+ (Haynes 12-25 — Mazda 626)"
+      value: "MAIN 100A, IG KEY 30A, EGI INJ 30A, METER FUSE 8 10A"
+      sourceId: "haynes"
+  symptoms: []
+  diagnosticProcedure:
+    - "No aplicar estos amperajes ni cableado al Ford Probe 1993–1997."
+  applicability:
+    make: "Mazda"
+    model: "626"
+    generation: "unknown"
+    years: { from: 1998, to: 2001 }
+    engines: ["KL-DE 2.5L V6", "FS-DE 2.0L I4"]
+    transmissions: ["unknown"]
+    markets: ["US/Canada"]
+  variantScope: "mazda_626_mx6_reference_only"
+  discrepancies: []
+  uncertainties: []
+  provenance:
+    - sourceId: "haynes"
+      edition: "No. 61042"
+      physicalPages: { start: 281, end: 281 }
+      printedPages: { start: "12-25", end: "12-25", confidence: "verified" }
+      pageIds: ["page:haynes:p0281"]
+  evidenceAssets:
+    - kind: "override"
+      sourceId: "haynes"
+      physicalPage: 281
+      relativePath: "overrides/haynes/pages/p0281.override.json"
+      publicationStatus: "private_only"
+  verificationStatus: "multi_agent_cross_checked"
+  publicationStatus: "public"
+  tags: ["starting", "charging", "mazda-626", "1998-later", "scope-boundary"]
 
 - schemaVersion: "1.0.0"
   recordId: "tech:relay_fuse:blower-relays-1993-vs-1994-probe"
@@ -277,7 +315,7 @@
       sourceId: "haynes"
       physicalPage: 122
       relativePath: "overrides/haynes/pages/p0122.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["blower-relay", "1993-vs-1994", "location"]

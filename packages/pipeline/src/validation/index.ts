@@ -15,6 +15,7 @@ import {
   ReviewQueueItemSchema,
   TableRecordSchema,
   parseMarkdownUnit,
+  type DeclarativeOverride,
   type FigureRecord,
   type PageRecord,
   type TableRecord,
@@ -171,8 +172,13 @@ export async function runValidation(options: {
   const corpusFiles = await walkFiles(path.join(repoRoot, "corpus"));
   const figuresById = new Map<string, FigureRecord>();
   const tablesById = new Map<string, TableRecord>();
+  const seenTreeSources = new Map<string, string>();
+  const seenPageIds = new Map<string, string>();
+  const seenFigureIds = new Map<string, string>();
+  const seenTableIds = new Map<string, string>();
   const pageRecordsToVerify: Array<{ rel: string; pageRec: PageRecord }> = [];
   const figureRecordsToVerify: Array<{ rel: string; fig: FigureRecord }> = [];
+  const tableRecordsToVerify: Array<{ rel: string; tbl: TableRecord }> = [];
 
   for (const file of corpusFiles) {
     const rel = path.relative(repoRoot, file).replace(/\\/g, "/");
@@ -180,6 +186,16 @@ export async function runValidation(options: {
       try {
         const tree = DocumentTreeSchema.parse(JSON.parse(await fsp.readFile(file, "utf8")));
         counts.documentTrees++;
+        const prevTree = seenTreeSources.get(tree.sourceId);
+        if (prevTree) {
+          errors.push({
+            severity: "error",
+            file: rel,
+            message: `Duplicate DocumentTree for sourceId '${tree.sourceId}' (already defined in ${prevTree})`,
+          });
+        } else {
+          seenTreeSources.set(tree.sourceId, rel);
+        }
         if (!registeredSourceIds.has(tree.sourceId)) {
           errors.push({
             severity: "error",
@@ -194,10 +210,20 @@ export async function runValidation(options: {
           message: err instanceof Error ? err.message : String(err),
         });
       }
-    } else if (/\/pages\/p\d{4,}\.json$/.test(rel)) {
+    } else if (/\/pages\/[^/]+\.json$/.test(rel)) {
       try {
         const pageRec = PageRecordSchema.parse(JSON.parse(await fsp.readFile(file, "utf8")));
         counts.pages++;
+        const prevPage = seenPageIds.get(pageRec.pageId);
+        if (prevPage) {
+          errors.push({
+            severity: "error",
+            file: rel,
+            message: `Duplicate pageId '${pageRec.pageId}' (already used in ${prevPage})`,
+          });
+        } else {
+          seenPageIds.set(pageRec.pageId, rel);
+        }
         pageRecordsToVerify.push({ rel, pageRec });
       } catch (err) {
         errors.push({
@@ -210,6 +236,16 @@ export async function runValidation(options: {
       try {
         const fig = FigureRecordSchema.parse(JSON.parse(await fsp.readFile(file, "utf8")));
         counts.figures++;
+        const prevFig = seenFigureIds.get(fig.figureId);
+        if (prevFig) {
+          errors.push({
+            severity: "error",
+            file: rel,
+            message: `Duplicate figureId '${fig.figureId}' (already used in ${prevFig})`,
+          });
+        } else {
+          seenFigureIds.set(fig.figureId, rel);
+        }
         figuresById.set(fig.figureId, fig);
         figureRecordsToVerify.push({ rel, fig });
       } catch (err) {
@@ -223,7 +259,18 @@ export async function runValidation(options: {
       try {
         const tbl = TableRecordSchema.parse(JSON.parse(await fsp.readFile(file, "utf8")));
         counts.tables++;
+        const prevTbl = seenTableIds.get(tbl.tableId);
+        if (prevTbl) {
+          errors.push({
+            severity: "error",
+            file: rel,
+            message: `Duplicate tableId '${tbl.tableId}' (already used in ${prevTbl})`,
+          });
+        } else {
+          seenTableIds.set(tbl.tableId, rel);
+        }
         tablesById.set(tbl.tableId, tbl);
+        tableRecordsToVerify.push({ rel, tbl });
       } catch (err) {
         errors.push({
           severity: "error",
@@ -298,11 +345,11 @@ export async function runValidation(options: {
     }
   });
 
-  for (const [tblId, tbl] of tablesById.entries()) {
+  for (const { rel, tbl } of tableRecordsToVerify) {
     if (!figuresById.has(tbl.visualReferenceFigureId)) {
       errors.push({
         severity: "error",
-        file: `corpus/${tbl.sourceId}/tables/${tblId}`,
+        file: rel,
         message: `Table visualReferenceFigureId '${tbl.visualReferenceFigureId}' does not exist`,
       });
     }
@@ -316,7 +363,10 @@ export async function runValidation(options: {
   ];
 
   // 3.5 Validate declarative overrides and enforce strict human_verified policy
-  const humanApprovedOverridePaths = new Set<string>();
+  const humanApprovedByPath = new Map<string, DeclarativeOverride>();
+  const humanApprovedByKindAndId = new Map<string, DeclarativeOverride[]>();
+  const disputedTargets = new Set<string>();
+  const seenOverrideIds = new Map<string, { rel: string; targetKey: string }>();
   const overrideFiles = (await walkFiles(path.join(repoRoot, "overrides"))).filter((f) =>
     f.endsWith(".override.json"),
   );
@@ -326,21 +376,78 @@ export async function runValidation(options: {
       const ov = DeclarativeOverrideSchema.parse(
         JSON.parse(await fsp.readFile(ovFile, "utf8")),
       );
-      const hasHumanSignoff =
-        ov.reviewer.reviewerType === "human" || ov.crossCheck?.reviewerType === "human";
+      const targetKey = `${ov.targetKind}:${ov.targetId}`;
+      const prevOv = seenOverrideIds.get(ov.overrideId);
+      if (prevOv) {
+        errors.push({
+          severity: "error",
+          file: rel,
+          message: `Duplicate overrideId '${ov.overrideId}' (already used in ${prevOv.rel})`,
+        });
+        disputedTargets.add(prevOv.targetKey);
+        disputedTargets.add(targetKey);
+        humanApprovedByPath.delete(prevOv.rel);
+        const prevList = humanApprovedByKindAndId.get(prevOv.targetKey);
+        if (prevList) {
+          const filtered = prevList.filter((item) => item.overrideId !== ov.overrideId);
+          if (filtered.length > 0) {
+            humanApprovedByKindAndId.set(prevOv.targetKey, filtered);
+          } else {
+            humanApprovedByKindAndId.delete(prevOv.targetKey);
+          }
+        }
+        continue;
+      }
+      seenOverrideIds.set(ov.overrideId, { rel, targetKey });
+      const dirSource = rel.startsWith("overrides/") ? rel.split("/")[1] : undefined;
+      if (dirSource && dirSource !== ov.sourceId) {
+        errors.push({
+          severity: "error",
+          file: rel,
+          message: `Override sourceId '${ov.sourceId}' does not match directory '${dirSource}'`,
+        });
+        continue;
+      }
+
+      const isDisputed =
+        ov.validationStatus === "disputed" ||
+        ov.correctedContent.reviewStatus === "disputed" ||
+        ov.crossCheck?.agreement === "disputed";
+      if (isDisputed || ov.suppress) {
+        disputedTargets.add(`${ov.targetKind}:${ov.targetId}`);
+      }
+      const primaryHuman = ov.reviewer.reviewerType === "human";
+      const crossHuman =
+        ov.crossCheck?.reviewerType === "human" && ov.crossCheck.agreement !== "disputed";
+      const hasHumanSignoff = (primaryHuman || crossHuman) && !isDisputed && !ov.suppress;
       const claimsHuman =
         ov.validationStatus === "human_verified" ||
         ov.correctedContent.reviewStatus === "human_verified";
 
-      if (claimsHuman && !hasHumanSignoff) {
+      if (
+        claimsHuman &&
+        (!hasHumanSignoff ||
+          ov.validationStatus !== "human_verified" ||
+          (ov.correctedContent.reviewStatus !== undefined &&
+            ov.correctedContent.reviewStatus !== "human_verified"))
+      ) {
         errors.push({
           severity: "error",
           file: rel,
-          message: `Override claims human_verified without human reviewerType (got reviewerType='${ov.reviewer.reviewerType}')`,
+          message: `Override claims human_verified without human reviewerType sign-off (reviewerType='${ov.reviewer.reviewerType}', crossCheck='${ov.crossCheck?.reviewerType ?? "none"}/${ov.crossCheck?.agreement ?? "none"}', suppress=${String(ov.suppress)})`,
         });
       }
-      if (hasHumanSignoff && ov.validationStatus === "human_verified") {
-        humanApprovedOverridePaths.add(rel);
+      if (
+        hasHumanSignoff &&
+        ov.validationStatus === "human_verified" &&
+        (ov.correctedContent.reviewStatus === undefined ||
+          ov.correctedContent.reviewStatus === "human_verified")
+      ) {
+        humanApprovedByPath.set(rel, ov);
+        const key = `${ov.targetKind}:${ov.targetId}`;
+        const list = humanApprovedByKindAndId.get(key) ?? [];
+        list.push(ov);
+        humanApprovedByKindAndId.set(key, list);
       }
 
       for (const evPath of ov.visualEvidence) {
@@ -366,48 +473,64 @@ export async function runValidation(options: {
     const claimsHuman =
       pageRec.reviewStatus === "human_verified" ||
       pageRec.verificationStatus === "human_verified";
-    if (
-      claimsHuman &&
-      pageRec.extractionMethod !== "manual_curation" &&
-      pageRec.extractionMethod !== "manual_transcription" &&
-      (!pageRec.overrideApplied || !humanApprovedOverridePaths.has(pageRec.overrideApplied))
-    ) {
+    const ov = pageRec.overrideApplied
+      ? humanApprovedByPath.get(pageRec.overrideApplied)
+      : undefined;
+    const matchesTarget =
+      !disputedTargets.has(`page:${pageRec.pageId}`) &&
+      ov !== undefined &&
+      ov.targetKind === "page" &&
+      ov.targetId === pageRec.pageId &&
+      ov.sourceId === pageRec.sourceId &&
+      ov.physicalPage === pageRec.physicalPage;
+    if (claimsHuman && !matchesTarget) {
       errors.push({
         severity: "error",
         file: rel,
-        message: `PageRecord claims human_verified without a human-signed override (${pageRec.overrideApplied ?? "none"})`,
+        message: `PageRecord claims human_verified without a matching human-signed page override (${pageRec.overrideApplied ?? "none"})`,
       });
     }
   }
 
-  for (const tbl of tablesById.values()) {
+  for (const { rel, tbl } of tableRecordsToVerify) {
     const claimsHuman =
       tbl.reviewStatus === "human_verified" || tbl.verificationStatus === "human_verified";
-    if (
-      claimsHuman &&
-      tbl.extractionMethod !== "manual_curation" &&
-      tbl.extractionMethod !== "manual_transcription" &&
-      (!tbl.overrideApplied || !humanApprovedOverridePaths.has(tbl.overrideApplied))
-    ) {
+    const ov = tbl.overrideApplied ? humanApprovedByPath.get(tbl.overrideApplied) : undefined;
+    const matchesTarget =
+      !disputedTargets.has(`table:${tbl.tableId}`) &&
+      ov !== undefined &&
+      ov.targetKind === "table" &&
+      ov.targetId === tbl.tableId &&
+      ov.sourceId === tbl.sourceId &&
+      ov.physicalPage === tbl.physicalPage;
+    if (claimsHuman && !matchesTarget) {
       errors.push({
         severity: "error",
-        file: `corpus/${tbl.sourceId}/tables/${tbl.tableId}`,
-        message: `TableRecord claims human_verified without a human-signed override (${tbl.overrideApplied ?? "none"})`,
+        file: rel,
+        message: `TableRecord claims human_verified without a matching human-signed table override (${tbl.overrideApplied ?? "none"})`,
       });
     }
   }
 
-  for (const fig of figuresById.values()) {
+  for (const { rel, fig } of figureRecordsToVerify) {
     if (
       fig.legibilityReview === "human_verified" ||
       fig.verificationStatus === "human_verified"
     ) {
       const ovCandidate = `overrides/${fig.sourceId}/figures/${fig.figureId.replace(/:/g, "_")}.override.json`;
-      if (!humanApprovedOverridePaths.has(ovCandidate)) {
+      const ov = humanApprovedByPath.get(ovCandidate);
+      const matchesTarget =
+        !disputedTargets.has(`figure:${fig.figureId}`) &&
+        ov !== undefined &&
+        ov.targetKind === "figure" &&
+        ov.targetId === fig.figureId &&
+        ov.sourceId === fig.sourceId &&
+        ov.physicalPage === fig.physicalPage;
+      if (!matchesTarget) {
         errors.push({
           severity: "error",
-          file: `corpus/${fig.sourceId}/figures/${fig.figureId}`,
-          message: `FigureRecord claims human_verified without human-signed figure override (${ovCandidate})`,
+          file: rel,
+          message: `FigureRecord claims human_verified without matching human-signed figure override (${ovCandidate})`,
         });
       }
     }
@@ -421,6 +544,35 @@ export async function runValidation(options: {
       const raw = await fsp.readFile(file, "utf8");
       const { frontmatter, body } = parseMarkdownUnit(raw);
       counts.markdownUnits++;
+
+      const mdClaimsHuman =
+        frontmatter.reviewStatus === "human_verified" ||
+        frontmatter.verificationStatus === "human_verified";
+      const mdCandidates = humanApprovedByKindAndId.get(`section:${frontmatter.id}`) ?? [];
+      const mdMatchesTarget =
+        !disputedTargets.has(`section:${frontmatter.id}`) &&
+        mdCandidates.some(
+          (mdOv) =>
+            mdOv.targetKind === "section" &&
+            mdOv.targetId === frontmatter.id &&
+            (!frontmatter.sourceId || mdOv.sourceId === frontmatter.sourceId) &&
+            (!frontmatter.physicalPages ||
+              (mdOv.physicalPage >= frontmatter.physicalPages.start &&
+                mdOv.physicalPage <= frontmatter.physicalPages.end)) &&
+            frontmatter.provenance.some(
+              (p) =>
+                p.sourceId === mdOv.sourceId &&
+                mdOv.physicalPage >= p.physicalPages.start &&
+                mdOv.physicalPage <= p.physicalPages.end,
+            ),
+        );
+      if (mdClaimsHuman && !mdMatchesTarget) {
+        errors.push({
+          severity: "error",
+          file: rel,
+          message: `Markdown unit '${frontmatter.id}' claims human_verified without a matching human-signed section override`,
+        });
+      }
 
       const prevFile = seenUnitIds.get(frontmatter.id);
       if (prevFile) {
@@ -488,11 +640,28 @@ export async function runValidation(options: {
     for (const rec of loadedTech.records) {
       const recFile = `knowledge/_technical-index/${rec.domain}.yaml#${rec.recordId}`;
       if (rec.verificationStatus === "human_verified") {
-        errors.push({
-          severity: "error",
-          file: recFile,
-          message: "TechnicalRecord cannot claim human_verified without explicit human sign-off",
-        });
+        const techCandidates = humanApprovedByKindAndId.get(`spec:${rec.recordId}`) ?? [];
+        const matchesTechTarget =
+          !disputedTargets.has(`spec:${rec.recordId}`) &&
+          techCandidates.some(
+            (techOv) =>
+              techOv.targetKind === "spec" &&
+              techOv.targetId === rec.recordId &&
+              rec.provenance.some(
+                (p) =>
+                  p.sourceId === techOv.sourceId &&
+                  techOv.physicalPage >= p.physicalPages.start &&
+                  techOv.physicalPage <= p.physicalPages.end,
+              ),
+          );
+        if (!matchesTechTarget) {
+          errors.push({
+            severity: "error",
+            file: recFile,
+            message:
+              "TechnicalRecord claims human_verified without a matching human-signed spec override",
+          });
+        }
       }
       for (const prov of rec.provenance) {
         if (!registeredSourceIds.has(prov.sourceId)) {

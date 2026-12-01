@@ -8,7 +8,9 @@ import {
   ExportProfilesConfigSchema,
   InventoryManifestSchema,
   SourceRegistrySchema,
+  makePageId,
   padPageNumber,
+  type DeclarativeOverride,
   type ExtractionMethodSchema,
   type ExtractionStatus,
   type ExportProfilesConfig,
@@ -295,6 +297,57 @@ export function getCorpusPaths(repoRoot: string, sourceId: string) {
   };
 }
 
+export function isValidHumanDeclarativeOverride(d: DeclarativeOverride): boolean {
+  const isDisputed =
+    d.validationStatus === "disputed" ||
+    d.correctedContent.reviewStatus === "disputed" ||
+    d.crossCheck?.agreement === "disputed";
+  const primaryHuman = d.reviewer.reviewerType === "human";
+  const crossHuman =
+    d.crossCheck?.reviewerType === "human" && d.crossCheck.agreement !== "disputed";
+  return (
+    (primaryHuman || crossHuman) &&
+    !isDisputed &&
+    !d.suppress &&
+    d.validationStatus === "human_verified" &&
+    (d.correctedContent.reviewStatus === undefined ||
+      d.correctedContent.reviewStatus === "human_verified")
+  );
+}
+
+function resolveSafeOverrideStatuses(d: DeclarativeOverride): {
+  reviewStatus: ReviewStatus;
+  validationStatus: VerificationStatus;
+} {
+  const cc = d.correctedContent;
+  const allowHuman = isValidHumanDeclarativeOverride(d);
+  const isDisputed =
+    d.validationStatus === "disputed" ||
+    cc.reviewStatus === "disputed" ||
+    d.crossCheck?.agreement === "disputed";
+  let reviewStatus: ReviewStatus =
+    (typeof cc.reviewStatus === "string" ? (cc.reviewStatus as ReviewStatus) : undefined) ??
+    (d.validationStatus === "human_verified"
+      ? "human_verified"
+      : d.validationStatus === "unresolved_illegible"
+        ? "illegible_or_damaged"
+        : d.validationStatus === "disputed"
+          ? "disputed"
+          : d.validationStatus === "multi_agent_cross_checked"
+            ? "multi_agent_cross_checked"
+            : "agent_reviewed");
+  if (reviewStatus === "human_verified" && !allowHuman) {
+    reviewStatus = isDisputed ? "disputed" : "pending_review";
+  }
+  const validationStatus: VerificationStatus =
+    d.validationStatus === "human_verified" && !allowHuman
+      ? isDisputed
+        ? "disputed"
+        : "unverified"
+      : d.validationStatus;
+  return { reviewStatus, validationStatus };
+}
+
 function normalizeTableOverride(raw: Record<string, unknown>): TableOverrideSpec {
   const parsed = DeclarativeOverrideSchema.safeParse(raw);
   if (parsed.success) {
@@ -303,23 +356,14 @@ function normalizeTableOverride(raw: Record<string, unknown>): TableOverrideSpec
     const rev = d.crossCheck
       ? `${d.reviewer.id} + ${d.crossCheck.checkedBy}`
       : d.reviewer.id;
+    const safeStatuses = resolveSafeOverrideStatuses(d);
     return {
       tableId: d.targetId,
       verifiedBy: rev,
       verifiedAt: d.crossCheck?.timestamp ?? d.reviewer.timestamp,
       evidenceFigureId: typeof cc.evidenceFigureId === "string" ? cc.evidenceFigureId : undefined,
-      reviewStatus:
-        (typeof cc.reviewStatus === "string" ? (cc.reviewStatus as ReviewStatus) : undefined) ??
-        (d.validationStatus === "human_verified"
-          ? "human_verified"
-          : d.validationStatus === "unresolved_illegible"
-            ? "illegible_or_damaged"
-            : d.validationStatus === "disputed"
-              ? "disputed"
-              : d.validationStatus === "multi_agent_cross_checked"
-                ? "multi_agent_cross_checked"
-                : "agent_reviewed"),
-      validationStatus: d.validationStatus,
+      reviewStatus: safeStatuses.reviewStatus,
+      validationStatus: safeStatuses.validationStatus,
       extractionStatus: d.extractionStatus,
       reviewerType: d.reviewer.reviewerType,
       suppress: d.suppress,
@@ -343,6 +387,7 @@ function normalizePageOverride(raw: Record<string, unknown>): PageOverrideSpec {
     const rev = d.crossCheck
       ? `${d.reviewer.id} + ${d.crossCheck.checkedBy}`
       : d.reviewer.id;
+    const safeStatuses = resolveSafeOverrideStatuses(d);
     return {
       pageId: d.targetId,
       verifiedBy: rev,
@@ -354,18 +399,8 @@ function normalizePageOverride(raw: Record<string, unknown>): PageOverrideSpec {
       printedPageConfidence:
         (cc.printedPageConfidence as PageOverrideSpec["printedPageConfidence"]) ??
         (d.printedPage ? "verified" : undefined),
-      reviewStatus:
-        (typeof cc.reviewStatus === "string" ? (cc.reviewStatus as ReviewStatus) : undefined) ??
-        (d.validationStatus === "human_verified"
-          ? "human_verified"
-          : d.validationStatus === "unresolved_illegible"
-            ? "illegible_or_damaged"
-            : d.validationStatus === "disputed"
-              ? "disputed"
-              : d.validationStatus === "multi_agent_cross_checked"
-                ? "multi_agent_cross_checked"
-                : "agent_reviewed"),
-      validationStatus: d.validationStatus,
+      reviewStatus: safeStatuses.reviewStatus,
+      validationStatus: safeStatuses.validationStatus,
       extractionStatus: d.extractionStatus,
       reviewerType: d.reviewer.reviewerType,
       verifiedNotes: Array.isArray(cc.verifiedNotes)
@@ -389,6 +424,7 @@ function normalizeFigureOverride(raw: Record<string, unknown>): FigureOverrideSp
     const rev = d.crossCheck
       ? `${d.reviewer.id} + ${d.crossCheck.checkedBy}`
       : d.reviewer.id;
+    const safeStatuses = resolveSafeOverrideStatuses(d);
     return {
       figureId: d.targetId,
       verifiedBy: rev,
@@ -399,18 +435,8 @@ function normalizeFigureOverride(raw: Record<string, unknown>): FigureOverrideSp
       figureKind: typeof cc.figureKind === "string" ? (cc.figureKind as FigureKind) : undefined,
       isTableVisual: typeof cc.isTableVisual === "boolean" ? cc.isTableVisual : undefined,
       tableTitle: typeof cc.tableTitle === "string" ? cc.tableTitle : undefined,
-      reviewStatus:
-        (typeof cc.reviewStatus === "string" ? (cc.reviewStatus as ReviewStatus) : undefined) ??
-        (d.validationStatus === "human_verified"
-          ? "human_verified"
-          : d.validationStatus === "unresolved_illegible"
-            ? "illegible_or_damaged"
-            : d.validationStatus === "disputed"
-              ? "disputed"
-              : d.validationStatus === "multi_agent_cross_checked"
-                ? "multi_agent_cross_checked"
-                : "agent_reviewed"),
-      validationStatus: d.validationStatus,
+      reviewStatus: safeStatuses.reviewStatus,
+      validationStatus: safeStatuses.validationStatus,
       extractionStatus: d.extractionStatus,
       reviewerType: d.reviewer.reviewerType,
       notes: typeof cc.notes === "string" ? cc.notes : d.correctionReason,
@@ -423,6 +449,7 @@ export async function loadTableOverride(
   repoRoot: string,
   sourceId: string,
   tableId: string,
+  physicalPage?: number,
 ): Promise<{ override: TableOverrideSpec; relativePath: string } | null> {
   const safeSlug = tableId.replace(/:/g, "_");
   const abs = path.join(
@@ -434,6 +461,16 @@ export async function loadTableOverride(
   );
   if (!fs.existsSync(abs)) return null;
   const parsed = JSON.parse(await fsp.readFile(abs, "utf8")) as Record<string, unknown>;
+  const strict = DeclarativeOverrideSchema.safeParse(parsed);
+  if (
+    strict.success &&
+    (strict.data.targetKind !== "table" ||
+      strict.data.sourceId !== sourceId ||
+      strict.data.targetId !== tableId ||
+      (physicalPage !== undefined && strict.data.physicalPage !== physicalPage))
+  ) {
+    return null;
+  }
   return {
     override: normalizeTableOverride(parsed),
     relativePath: path.relative(repoRoot, abs).replace(/\\/g, "/"),
@@ -454,6 +491,16 @@ export async function loadPageOverride(
   );
   if (!fs.existsSync(abs)) return null;
   const parsed = JSON.parse(await fsp.readFile(abs, "utf8")) as Record<string, unknown>;
+  const strict = DeclarativeOverrideSchema.safeParse(parsed);
+  if (
+    strict.success &&
+    (strict.data.targetKind !== "page" ||
+      strict.data.sourceId !== sourceId ||
+      strict.data.physicalPage !== physicalPage ||
+      strict.data.targetId !== makePageId(sourceId, physicalPage))
+  ) {
+    return null;
+  }
   return {
     override: normalizePageOverride(parsed),
     relativePath: path.relative(repoRoot, abs).replace(/\\/g, "/"),
@@ -464,6 +511,7 @@ export async function loadFigureOverride(
   repoRoot: string,
   sourceId: string,
   figureId: string,
+  physicalPage?: number,
 ): Promise<{ override: FigureOverrideSpec; relativePath: string } | null> {
   const safeSlug = figureId.replace(/:/g, "_");
   const abs = path.join(
@@ -475,9 +523,199 @@ export async function loadFigureOverride(
   );
   if (!fs.existsSync(abs)) return null;
   const parsed = JSON.parse(await fsp.readFile(abs, "utf8")) as Record<string, unknown>;
+  const strict = DeclarativeOverrideSchema.safeParse(parsed);
+  if (
+    strict.success &&
+    (strict.data.targetKind !== "figure" ||
+      strict.data.sourceId !== sourceId ||
+      strict.data.targetId !== figureId ||
+      (physicalPage !== undefined && strict.data.physicalPage !== physicalPage))
+  ) {
+    return null;
+  }
   return {
     override: normalizeFigureOverride(parsed),
     relativePath: path.relative(repoRoot, abs).replace(/\\/g, "/"),
+  };
+}
+
+async function walkSortedOverrideFiles(dirAbs: string): Promise<string[]> {
+  if (!fs.existsSync(dirAbs)) return [];
+  const entries = (await fsp.readdir(dirAbs, { withFileTypes: true })).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  const out: string[] = [];
+  for (const e of entries) {
+    const full = path.join(dirAbs, e.name);
+    if (e.isDirectory()) {
+      out.push(...(await walkSortedOverrideFiles(full)));
+    } else if (e.name.endsWith(".override.json")) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+export interface OverrideApprovalsIndex {
+  isPageApproved: (
+    relPath: string,
+    sourceId: string,
+    pageId: string,
+    physicalPage: number,
+  ) => boolean;
+  isFigureApproved: (
+    relPath: string,
+    sourceId: string,
+    figureId: string,
+    physicalPage: number,
+  ) => boolean;
+  isTableApproved: (
+    relPath: string,
+    sourceId: string,
+    tableId: string,
+    physicalPage: number,
+  ) => boolean;
+  isSectionApproved: (
+    sourceId: string,
+    sectionId: string,
+    startPage: number,
+    endPage: number,
+  ) => boolean;
+  getPageApprovalTag: (sourceId: string, physicalPage: number) => string;
+  computeSectionOverridesDigest: (sourceId: string) => Promise<string>;
+}
+
+export async function inspectOverrideApprovals(
+  repoRoot: string,
+): Promise<OverrideApprovalsIndex> {
+  const approvedByPath = new Map<string, DeclarativeOverride>();
+  const approvedByKindAndId = new Map<string, DeclarativeOverride[]>();
+  const disputedTargets = new Set<string>();
+  const seenOverrideIds = new Map<string, { rel: string; targetKey: string }>();
+  const files = await walkSortedOverrideFiles(path.join(repoRoot, "overrides"));
+
+  for (const ovFile of files) {
+    const rel = path.relative(repoRoot, ovFile).replace(/\\/g, "/");
+    try {
+      const ov = DeclarativeOverrideSchema.parse(
+        JSON.parse(await fsp.readFile(ovFile, "utf8")),
+      );
+      const targetKey = `${ov.targetKind}:${ov.targetId}`;
+      const prevOv = seenOverrideIds.get(ov.overrideId);
+      if (prevOv) {
+        disputedTargets.add(prevOv.targetKey);
+        disputedTargets.add(targetKey);
+        approvedByPath.delete(prevOv.rel);
+        const prevList = approvedByKindAndId.get(prevOv.targetKey);
+        if (prevList) {
+          const filtered = prevList.filter((item) => item.overrideId !== ov.overrideId);
+          if (filtered.length > 0) {
+            approvedByKindAndId.set(prevOv.targetKey, filtered);
+          } else {
+            approvedByKindAndId.delete(prevOv.targetKey);
+          }
+        }
+        continue;
+      }
+      seenOverrideIds.set(ov.overrideId, { rel, targetKey });
+      const dirSource = rel.startsWith("overrides/") ? rel.split("/")[1] : undefined;
+      if (dirSource && dirSource !== ov.sourceId) {
+        disputedTargets.add(targetKey);
+        continue;
+      }
+      const isDisputed =
+        ov.validationStatus === "disputed" ||
+        ov.correctedContent.reviewStatus === "disputed" ||
+        ov.crossCheck?.agreement === "disputed";
+      if (isDisputed || ov.suppress) {
+        disputedTargets.add(targetKey);
+      }
+      if (isValidHumanDeclarativeOverride(ov)) {
+        approvedByPath.set(rel, ov);
+        const list = approvedByKindAndId.get(targetKey) ?? [];
+        list.push(ov);
+        approvedByKindAndId.set(targetKey, list);
+      }
+    } catch {
+      // Malformed override files are caught in runValidation and never authorize human_verified.
+    }
+  }
+
+  return {
+    isPageApproved(relPath, sourceId, pageId, physicalPage) {
+      if (disputedTargets.has(`page:${pageId}`)) return false;
+      const ov = approvedByPath.get(relPath);
+      return (
+        ov !== undefined &&
+        ov.targetKind === "page" &&
+        ov.targetId === pageId &&
+        ov.sourceId === sourceId &&
+        ov.physicalPage === physicalPage
+      );
+    },
+    isFigureApproved(relPath, sourceId, figureId, physicalPage) {
+      if (disputedTargets.has(`figure:${figureId}`)) return false;
+      const ov = approvedByPath.get(relPath);
+      return (
+        ov !== undefined &&
+        ov.targetKind === "figure" &&
+        ov.targetId === figureId &&
+        ov.sourceId === sourceId &&
+        ov.physicalPage === physicalPage
+      );
+    },
+    isTableApproved(relPath, sourceId, tableId, physicalPage) {
+      if (disputedTargets.has(`table:${tableId}`)) return false;
+      const ov = approvedByPath.get(relPath);
+      return (
+        ov !== undefined &&
+        ov.targetKind === "table" &&
+        ov.targetId === tableId &&
+        ov.sourceId === sourceId &&
+        ov.physicalPage === physicalPage
+      );
+    },
+    isSectionApproved(sourceId, sectionId, startPage, endPage) {
+      if (disputedTargets.has(`section:${sectionId}`)) return false;
+      const candidates = approvedByKindAndId.get(`section:${sectionId}`) ?? [];
+      return candidates.some(
+        (ov) =>
+          ov.targetKind === "section" &&
+          ov.targetId === sectionId &&
+          ov.sourceId === sourceId &&
+          ov.physicalPage >= startPage &&
+          ov.physicalPage <= endPage,
+      );
+    },
+    getPageApprovalTag(sourceId, physicalPage) {
+      const active = [...approvedByPath.values()]
+        .filter(
+          (ov) =>
+            ov.sourceId === sourceId &&
+            ov.physicalPage === physicalPage &&
+            (ov.targetKind === "page" ||
+              ov.targetKind === "figure" ||
+              ov.targetKind === "table") &&
+            !disputedTargets.has(`${ov.targetKind}:${ov.targetId}`),
+        )
+        .map((ov) => `${ov.targetKind}:${ov.targetId}:${ov.overrideId}`)
+        .sort();
+      return active.length > 0 ? `:hum=${active.join(",")}` : "";
+    },
+    async computeSectionOverridesDigest(sourceId) {
+      const dirAbs = path.join(repoRoot, "overrides", sourceId, "sections");
+      const entries = await walkSortedOverrideFiles(dirAbs);
+      if (entries.length === 0) return "";
+      const hash = crypto.createHash("sha256");
+      for (const full of entries) {
+        const rel = path.relative(repoRoot, full).replace(/\\/g, "/");
+        hash.update(rel);
+        hash.update("\0");
+        hash.update(await fsp.readFile(full));
+        hash.update("\0");
+      }
+      return hash.digest("hex");
+    },
   };
 }
 
@@ -498,12 +736,9 @@ export async function computeOverridesDigestForPage(
 
   for (const sub of subdirs) {
     const dirAbs = path.join(repoRoot, "overrides", sourceId, sub);
-    if (!fs.existsSync(dirAbs)) continue;
-    const entries = (await fsp.readdir(dirAbs)).sort();
-    for (const entry of entries) {
-      if (!entry.endsWith(".override.json")) continue;
-      if (!entry.includes(pageTag)) continue;
-      const full = path.join(dirAbs, entry);
+    const entries = await walkSortedOverrideFiles(dirAbs);
+    for (const full of entries) {
+      if (!path.basename(full).includes(pageTag)) continue;
       const raw = await fsp.readFile(full);
       matched.push({ rel: path.relative(repoRoot, full).replace(/\\/g, "/"), raw });
     }

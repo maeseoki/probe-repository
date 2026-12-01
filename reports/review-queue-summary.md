@@ -1,6 +1,6 @@
 # Cola Priorizada de Revisión Humana (`review-queue`)
 
-Generado: `2026-11-30T22:47:39.283Z` | Total de ítems: **1834**
+Generado: `2026-11-30T23:27:42.055Z` | Total de ítems: **1834**
 
 ## Conteo por prioridad
 

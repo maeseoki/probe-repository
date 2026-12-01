@@ -442,17 +442,19 @@ for (const [route, title, prefix] of generatedIndices) {
 const { records } = await loadTechnicalRecords({ repoRoot: root });
 const filteredTech: TechnicalRecord[] = filterTechnicalRecordsForProfile(records, spec);
 const copiedOverrides = new Set<string>();
-for (const rec of filteredTech) {
-  for (const asset of rec.evidenceAssets) {
-    if (asset.relativePath.startsWith('overrides/')) {
-      if (copiedOverrides.has(asset.relativePath)) continue;
-      copiedOverrides.add(asset.relativePath);
-      const srcAbs = path.join(root, asset.relativePath);
-      const dstAbs = path.join(pub, asset.relativePath);
-      await fs.mkdir(path.dirname(dstAbs), { recursive: true });
-      await fs.copyFile(srcAbs, dstAbs);
-    } else if (asset.relativePath.startsWith('corpus/')) {
-      await copyAsset(asset.relativePath);
+if (spec.includeCorpusManuals) {
+  for (const rec of filteredTech) {
+    for (const asset of rec.evidenceAssets) {
+      if (asset.relativePath.startsWith('overrides/')) {
+        if (copiedOverrides.has(asset.relativePath)) continue;
+        copiedOverrides.add(asset.relativePath);
+        const srcAbs = path.join(root, asset.relativePath);
+        const dstAbs = path.join(pub, asset.relativePath);
+        await fs.mkdir(path.dirname(dstAbs), { recursive: true });
+        await fs.copyFile(srcAbs, dstAbs);
+      } else if (asset.relativePath.startsWith('corpus/')) {
+        await copyAsset(asset.relativePath);
+      }
     }
   }
 }
@@ -526,9 +528,9 @@ await write(
 const tableIndex = [...tables.values()].map((t) => TableIndexItemSchema.parse({ ...t, rowCount: t.rows.length, columnCount: t.columns.length, visualFigureUrl: assetUrl(figures.get(t.visualReferenceFigureId)!.webAsset.path), markdownSectionUrl: sections.find((s) => s.id === t.sectionId)?.markdownUrl }));
 const pageIndex = pageRecords.map((p) => PageIndexItemSchema.parse({ ...p, anomalies: [...p.anomalies, ...p.warnings], pageWebUrl: p.pageImageWebPath ? assetUrl(p.pageImageWebPath) : undefined, pageMasterUrl: p.pageImageMasterPath ? assetUrl(p.pageImageMasterPath) : undefined, markdownSectionUrl: sections.find((s) => s.id === p.sectionId)?.markdownUrl }));
 for (const [name, items] of [['tables', tableIndex], ['pages', pageIndex]] as const) await write(path.join(pub, `index/${name}.jsonl`), items.map((x) => JSON.stringify(x)).join('\n') + (items.length ? '\n' : ''));
-if (!spec.includeCorpusManuals) for (const dir of [path.join(pub, 'media/corpus'), path.join(pub, 'md/manuals'), path.join(pub, 'md/chunks/manuals'), path.join(docs, 'manuals')]) { try { await fs.access(dir); throw new Error(`Private path emitted: ${dir}`); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e; } }
+if (!spec.includeCorpusManuals) for (const dir of [path.join(pub, 'media/corpus'), path.join(pub, 'md/manuals'), path.join(pub, 'md/chunks/manuals'), path.join(pub, 'overrides'), path.join(docs, 'manuals')]) { try { await fs.access(dir); throw new Error(`Private path emitted: ${dir}`); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e; } }
 
 if (!spec.includeCorpusManuals) {
   if (chunkIndex.some((c) => c.publicationStatus !== 'public' || c.corpusLayer === 'corpus')) throw new Error('Private chunk emitted');
-  if (filteredTech.some((r) => r.publicationStatus !== 'public' || r.evidenceAssets.some((a) => a.publicationStatus !== 'public' || a.relativePath.startsWith('corpus/')))) throw new Error('Private technical evidence emitted');
+  if (filteredTech.some((r) => r.publicationStatus !== 'public' || r.evidenceAssets.some((a) => a.publicationStatus !== 'public' || a.relativePath.startsWith('corpus/') || a.relativePath.startsWith('overrides/')))) throw new Error('Private technical evidence emitted');
 }

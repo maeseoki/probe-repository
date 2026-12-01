@@ -6,7 +6,7 @@ Base de conocimiento técnico del **Ford Probe**, pipeline reproducible de archi
 
 El proyecto separa estrictamente los **documentos fuente inmutables** ([`sources/`](./sources/originals/README.md)), la **extracción fiel privada** ([`corpus/`](./corpus/README.md)), las **correcciones verificadas versionadas** ([`overrides/`](./overrides/README.md)), el **conocimiento temático curado** ([`knowledge/`](./knowledge/)) y la **capa de presentación estática** (`site/`). Todo el contenido canónico se almacena en formatos abiertos y auditables (**Markdown + YAML frontmatter + JSON Schema**), sin bases de datos ni servicios permanentes.
 
-- **Cobertura actual del corpus**: **1.935 / 1.935** páginas físicas ingeridas (`100 %`), **126** secciones del corpus (`141` unidades totales con conocimiento/proyectos), **2.632** figuras, **10** tablas estructuradas y **194** ítems priorizados en [`reports/review-queue-summary.md`](./reports/review-queue-summary.md) (ver [`reports/corpus-manifest.md`](./reports/corpus-manifest.md)).
+- **Cobertura y estado actual (Fase 3)**: **1.935 / 1.935** páginas físicas ingeridas (`100 %`), **126** secciones del corpus (`141` unidades totales con conocimiento/proyectos, segmentadas en **859** chunks semánticos), **2.905** figuras, **298** tablas estructuradas, **61** registros técnicos en **10** dominios ([`knowledge/_technical-index/`](./knowledge/_technical-index/)), **93** overrides declarativos verificados visualmente (`41` `multi_agent_cross_checked`, `48` `agent_reviewed`, `4` `unresolved_illegible`, `0` `human_verified`) y **1.834** ítems en [`reports/review-queue-summary.md`](./reports/review-queue-summary.md) (ver [`reports/corpus-manifest.md`](./reports/corpus-manifest.md) y [`reports/multiagent-review-report.md`](./reports/multiagent-review-report.md)).
 - Consulta [`AGENTS.md`](./AGENTS.md) para las reglas de gobernanza, rigor técnico y política de publicación (`public` vs `private_only`).
 
 ---
@@ -68,7 +68,8 @@ sudo apt update && sudo apt install -y \
 │   ├── export-profiles.yaml  # Perfiles de publicación (public, private, full_public_corpus)
 │   └── originals/            # PDFs originales inmutables (chmod 0444, excluidos de Git)
 ├── corpus/                   # Extracción fiel por fuente en idioma original (privado, excluido de Git)
-├── knowledge/                # Conocimiento temático publicable en 12 dominios
+├── knowledge/                # Conocimiento temático publicable en 12 dominios + _technical-index/ (10 dominios)
+├── benchmarks/               # Conjunto de evaluación de 20 consultas automotrices (queries-v1.json)
 ├── projects/
 │   └── obd1-diagnostics/     # Proyecto aplicado de diagnóstico OBD-I (MECS / EEC-IV)
 ├── site/                     # @probe/site: Astro 5 + Starlight + Pagefind + índices LLM
@@ -97,9 +98,11 @@ sudo apt update && sudo apt install -y \
 | `pnpm probe manifest` | Genera `reports/corpus-manifest.{json,md}` con contabilidad de páginas y almacenamiento |
 | `pnpm probe review-queue` | Genera `reports/review-queue.jsonl` y `reports/review-queue-summary.md` priorizados |
 | `pnpm probe evaluate` | Evalúa calidad OCR, tablas y maquetación sobre la muestra extendida (`reports/quality-evaluation.*`) |
-| `pnpm probe validate` | Valida registros, frontmatter y activos (`--verify-originals` comprueba SHA-256 de PDFs) |
-| `pnpm probe index` | Genera índices estructurados JSON/JSONL y `llms.txt` (`--media-base-url <url>` opcional) |
+| `pnpm probe validate` | Valida registros, frontmatter, overrides, índice técnico, benchmark y activos (`--verify-originals` comprueba SHA-256 de PDFs) |
+| `pnpm probe chunk` | Segmenta las unidades en chunks semánticos (`500–2.000` tokens) sin romper tablas y genera `reports/chunk-distribution.*` |
+| `pnpm probe index` | Genera índices JSON/JSONL (incluidos `chunks.jsonl` y `technical/*.jsonl`) y `llms.txt` (`--media-base-url <url>` opcional) |
 | `pnpm probe export` | Genera exportación estática según `sources/export-profiles.yaml` (`--profile`, `--out-dir`, `--media-base-url`) |
+| `pnpm probe eval-queries` | Ejecuta el benchmark de 20 consultas (`sections` vs `chunks` vs `hybrid_technical_plus_chunks`) en `reports/query-evaluation.*` |
 
 Flags principales para etapas (`segment`, `extract`, `ocr`, `figures`, `convert`, `pilot`, `ingest`): `--source <ids>`, `--chapter <slug>`, `--pages <range>`, `--full`, `--batch-size <n>`, `--concurrency <n>`, `--resume`, `--force`, `--dry-run`.
 
@@ -136,6 +139,9 @@ PROBE_PROFILE=private PUBLIC_MEDIA_BASE_URL="https://media.probe-kb.example" pnp
 - [`docs/architecture.md`](./docs/architecture.md) — Diseño técnico profundo del pipeline y sitio estático.
 - [`docs/storage-and-deployment.md`](./docs/storage-and-deployment.md) — Almacenamiento externo, Cloudflare Pages + R2, `export-profiles.yaml` y copias 3-2-1.
 - [`docs/operations-and-maintenance.md`](./docs/operations-and-maintenance.md) — Runbook operativo de ingesta, `review-queue`, `overrides/` y validación.
-- [`reports/storage-and-performance-report.md`](./reports/storage-and-performance-report.md) — Mediciones reales de almacenamiento (11 categorías), hardlinks, rendimiento y builds.
+- [`reports/phase3-quality-storage-and-performance.md`](./reports/phase3-quality-storage-and-performance.md) — Mediciones reales de almacenamiento (Fase 3), calibración, chunks y evaluación de consultas.
+- [`reports/multiagent-review-report.md`](./reports/multiagent-review-report.md) — Auditoría multi-agente de los 93 overrides y 44 cross-checks de Wave 2.
+- [`reports/query-evaluation.md`](./reports/query-evaluation.md) — Benchmark empírico de 20 consultas (`sections` vs `chunks` vs híbrido).
+- [`reports/phase3-independent-final-audit.md`](./reports/phase3-independent-final-audit.md) — Auditoría independiente final de Fase 3.
 - [`docs/roadmap.md`](./docs/roadmap.md) — Hoja de ruta por fases.
 - [`LICENSE`](./LICENSE) — Licencia MIT y aviso de exclusión para manuales de terceros.

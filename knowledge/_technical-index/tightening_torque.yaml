@@ -51,7 +51,7 @@
       sourceId: "haynes"
       physicalPage: 75
       relativePath: "overrides/haynes/tables/tbl_haynes_p0075-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["torque", "klde", "manifold", "tensioner", "oil-pump"]
@@ -101,7 +101,7 @@
       sourceId: "haynes"
       physicalPage: 93
       relativePath: "overrides/haynes/tables/tbl_haynes_p0093-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "agent_reviewed"
   publicationStatus: "public"
   tags: ["torque", "klde", "main-caps", "90-degrees"]
@@ -163,7 +163,7 @@
       sourceId: "haynes"
       physicalPage: 75
       relativePath: "overrides/haynes/tables/tbl_haynes_p0075-01.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "disputed"
   publicationStatus: "public"
   tags: ["torque", "flywheel", "cam-sprocket", "klde", "discrepancy"]
@@ -221,7 +221,7 @@
       sourceId: "ford-training-es"
       physicalPage: 5
       relativePath: "overrides/ford-training-es/pages/p0005.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "disputed"
   publicationStatus: "public"
   tags: ["torque", "wheel-lug-nuts", "discrepancy"]
@@ -269,7 +269,7 @@
       sourceId: "haynes"
       physicalPage: 91
       relativePath: "overrides/haynes/tables/tbl_haynes_p0091-03.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["torque", "fsde", "2.0l", "main-caps"]
@@ -310,12 +310,12 @@
       sourceId: "haynes"
       physicalPage: 76
       relativePath: "overrides/haynes/pages/p0076.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
     - kind: "override"
       sourceId: "haynes"
       physicalPage: 77
       relativePath: "overrides/haynes/pages/p0077.override.json"
-      publicationStatus: "public"
+      publicationStatus: "private_only"
   verificationStatus: "multi_agent_cross_checked"
   publicationStatus: "public"
   tags: ["sequence", "360-degrees", "klde", "2b-4"]
