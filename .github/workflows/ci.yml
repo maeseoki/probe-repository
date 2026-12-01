@@ -18,6 +18,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install native PDF, OCR, and font dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qpdf \
+            poppler-utils \
+            tesseract-ocr \
+            tesseract-ocr-eng \
+            tesseract-ocr-spa \
+            tesseract-ocr-osd \
+            fonts-dejavu-core \
+            fontconfig
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
@@ -35,6 +48,9 @@ jobs:
       - name: Build shared core package
         run: pnpm --filter @probe/core build
 
+      - name: Verify native tools environment
+        run: pnpm probe doctor
+
       - name: Typecheck workspace
         run: pnpm typecheck
 
@@ -43,12 +59,17 @@ jobs:
           pnpm --filter @probe/core generate:schemas
           git diff --exit-code schemas/
 
-      - name: Run unit and integration tests
-        run: pnpm test
+      - name: Run unit and security tests (no private corpus required)
+        run: pnpm test:unit
 
-      - name: Build static site with public profile
+      - name: Run pipeline integration tests (with native PDF/OCR tools)
+        run: pnpm test:integration
+
+      - name: Build static site with reduced public CI profile
         env:
           PROBE_PROFILE: public
+          SITE_URL: https://probe-archive.ci.invalid
+          PROBE_INDEXING_POLICY: noindex
         run: pnpm --filter @probe/site build
 
       - name: Verify no private corpus or manual content leaked into site/dist
@@ -110,5 +131,5 @@ jobs:
           '
           echo "Public build privacy check passed."
 
-      - name: Verify built static site artifacts (Phase 4 public build tests)
-        run: pnpm test
+      - name: Verify built static site artifacts (Phase 4 & 5 post-build tests)
+        run: pnpm test:site-build

@@ -9,14 +9,17 @@ const toolsRoot = path.join(repoRoot, "workspace", ".tools");
 const debsDir = path.join(toolsRoot, "debs");
 const sysrootDir = path.join(toolsRoot, "sysroot");
 
-const REQUIRED_BINS = ["pdfinfo", "pdftotext", "pdfimages", "pdftoppm", "pdftocairo", "tesseract"];
+const REQUIRED_BINS = ["qpdf", "pdfinfo", "pdftotext", "pdfimages", "pdftoppm", "pdftocairo", "tesseract", "rclone"];
 const REQUIRED_TESS_LANGS = ["spa", "eng", "osd"];
 const ROOT_PACKAGES = [
+  "qpdf",
   "poppler-utils",
   "tesseract-ocr",
   "tesseract-ocr-spa",
   "tesseract-ocr-eng",
   "tesseract-ocr-osd",
+  "fonts-dejavu-core",
+  "rclone",
 ];
 
 function commandInSystemPath(cmd) {
@@ -66,8 +69,10 @@ function checkToolsReady(env) {
       continue;
     }
     try {
-      if (bin === "tesseract") {
+      if (bin === "tesseract" || bin === "qpdf") {
         execFileSync(resolved, ["--version"], { env, stdio: "ignore" });
+      } else if (bin === "rclone") {
+        execFileSync(resolved, ["version"], { env, stdio: "ignore" });
       } else {
         execFileSync(resolved, ["-v"], { env, stdio: "ignore" });
       }

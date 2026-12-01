@@ -38,8 +38,15 @@ export interface EnvironmentDiagnostics {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..", "..", "..", "..");
 
+export type ReleaseToolName = "rclone" | "wrangler";
+
 export function getSysrootPaths(repoRoot: string = DEFAULT_REPO_ROOT) {
-  const sysrootDir = path.join(repoRoot, "workspace", ".tools", "sysroot");
+  const localSysroot = path.join(repoRoot, "workspace", ".tools", "sysroot");
+  const defaultSysroot = path.join(DEFAULT_REPO_ROOT, "workspace", ".tools", "sysroot");
+  const sysrootDir =
+    repoRoot !== DEFAULT_REPO_ROOT && !fs.existsSync(localSysroot) && fs.existsSync(defaultSysroot)
+      ? defaultSysroot
+      : localSysroot;
   const binDir = path.join(sysrootDir, "usr", "bin");
   const libDirs = [
     path.join(sysrootDir, "usr", "lib", "x86_64-linux-gnu"),
@@ -104,6 +111,69 @@ export function resolveNativeBinary(
     return { path: localPath, source: "local_sysroot" };
   }
   return { path: null, source: "missing" };
+}
+
+export function resolveReleaseBinary(
+  name: ReleaseToolName,
+  repoRoot: string = DEFAULT_REPO_ROOT,
+): { path: string | null; source: "workspace_bin" | "system_path" | "local_sysroot" | "missing" } {
+  if (name === "wrangler") {
+    for (const root of [repoRoot, DEFAULT_REPO_ROOT]) {
+      const localBin = path.join(root, "node_modules", ".bin", "wrangler");
+      if (fs.existsSync(localBin)) {
+        return { path: localBin, source: "workspace_bin" };
+      }
+    }
+  }
+  const sysPath = findInPath(name);
+  if (sysPath) {
+    return { path: sysPath, source: "system_path" };
+  }
+  const { binDir } = getSysrootPaths(repoRoot);
+  const localPath = path.join(binDir, name);
+  if (fs.existsSync(localPath)) {
+    return { path: localPath, source: "local_sysroot" };
+  }
+  return { path: null, source: "missing" };
+}
+
+export async function diagnoseReleaseTools(
+  repoRoot: string = DEFAULT_REPO_ROOT,
+): Promise<
+  Record<
+    ReleaseToolName,
+    { name: ReleaseToolName; available: boolean; path: string | null; source: string; version: string | null }
+  >
+> {
+  const env = buildToolEnv(repoRoot);
+  const out = {} as Record<
+    ReleaseToolName,
+    { name: ReleaseToolName; available: boolean; path: string | null; source: string; version: string | null }
+  >;
+  for (const name of ["rclone", "wrangler"] as const) {
+    const resolved = resolveReleaseBinary(name, repoRoot);
+    let version: string | null = null;
+    if (resolved.path) {
+      try {
+        const res = await runCommand(
+          resolved.path,
+          name === "rclone" ? ["version"] : ["--version"],
+          { env, timeoutMs: 8000 },
+        );
+        version = `${res.stdout}\n${res.stderr}`.split(/\r?\n/).find((l) => l.trim())?.trim() ?? null;
+      } catch {
+        version = null;
+      }
+    }
+    out[name] = {
+      name,
+      available: Boolean(resolved.path && version),
+      path: resolved.path,
+      source: resolved.source,
+      version,
+    };
+  }
+  return out;
 }
 
 async function detectVersion(
