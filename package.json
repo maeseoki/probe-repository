@@ -15,17 +15,34 @@
     "generate:schemas": "pnpm --filter @probe/core generate:schemas",
     "build": "pnpm --filter @probe/core build && pnpm --filter @probe/pipeline build && pnpm --filter @probe/site build",
     "test": "vitest run",
+    "test:unit": "vitest run packages/core/tests tests/repository-integrity.test.ts tests/export-security.test.ts",
+    "test:integration": "vitest run packages/pipeline/tests",
+    "test:site-build": "vitest run tests/site-phase4.test.ts tests/phase5-release-and-deploy.test.ts",
     "typecheck": "pnpm -r typecheck",
     "site:dev": "PROBE_PROFILE=private pnpm --filter @probe/site dev",
     "site:build:public": "PROBE_PROFILE=public pnpm --filter @probe/site build",
     "site:build:private": "PROBE_PROFILE=private pnpm --filter @probe/site build",
+    "site:build:complete": "PROBE_PROFILE=complete pnpm --filter @probe/site build",
     "site:preview": "pnpm --filter @probe/site exec astro preview --host 127.0.0.1 --port 4321",
-    "clean:site-generated": "node -e \"for (const p of ['site/src/content/docs','site/public/md','site/public/index','site/public/media','site/public/overrides','site/public/llms.txt']) { require('node:fs').rmSync(p, { recursive: true, force: true }); }\""
+    "release:prepare": "pnpm probe release prepare",
+    "release:validate": "pnpm probe release validate",
+    "release:preview": "pnpm probe release preview",
+    "release:plan": "pnpm probe release plan",
+    "release:upload-media": "pnpm probe release upload-media",
+    "release:deploy": "pnpm probe release deploy",
+    "release:verify": "pnpm probe release verify",
+    "release:rollback": "pnpm probe release rollback",
+    "release:prune-media": "pnpm probe release prune-media",
+    "release:list": "pnpm probe release list",
+    "backup:manifest": "pnpm probe backup manifest",
+    "backup:verify": "pnpm probe backup verify",
+    "clean:site-generated": "node -e \"for (const p of ['site/src/content/docs','site/public/md','site/public/index','site/public/media','site/public/overrides','site/public/llms.txt','site/public/_headers','site/public/robots.txt']) { require('node:fs').rmSync(p, { recursive: true, force: true }); }\""
   },
   "devDependencies": {
     "@types/node": "^22.13.10",
     "tsx": "^4.23.15",
     "typescript": "^5.8.2",
-    "vitest": "^3.0.8"
+    "vitest": "^3.0.8",
+    "wrangler": "4.169.1"
   }
 }

@@ -19,6 +19,20 @@ import { generateCorpusManifest, generateReviewQueue } from "../review/index.js"
 import { runSegmentation } from "../segmentation/index.js";
 import { parsePageListArg, type StageSelectionOptions } from "../shared.js";
 import { runValidation } from "../validation/index.js";
+import {
+  listRetainedReleases,
+  runBackupManifest,
+  runBackupVerify,
+  runReleaseDeploy,
+  runReleasePlan,
+  runReleasePrepare,
+  runReleasePruneMedia,
+  runReleaseRollback,
+  runReleaseUploadMedia,
+  runReleaseValidate,
+  runReleaseVerify,
+  startTwoOriginPreviewServers,
+} from "../release/index.js";
 
 interface CommonCliFlags {
   source?: string;
@@ -350,6 +364,370 @@ async function main(): Promise<void> {
         ),
         reportPath: res.outputMarkdownPath,
       }, null, 2));
+    });
+
+  const releaseCmd = program
+    .command("release")
+    .description("Reproducible release staging, validation, two-origin preview, R2 media upload, deploy, verify & rollback");
+
+  releaseCmd
+    .command("prepare")
+    .description("Prepare an immutable release workspace with web bundle, hardlinked versioned media & manifest")
+    .option("--release-id <id>", "Custom release identifier")
+    .option("--profile <profile>", "Export profile (complete, public, private)")
+    .option("--env <env>", "Target environment (local-preview, staging, production-access, production-public)")
+    .option("--indexing <policy>", "Indexing policy (noindex, allow)")
+    .option("--media-versioning <mode>", "Media versioning mode (content-hash, none)")
+    .option("--site-url <url>", "Canonical SITE_URL")
+    .option("--media-base-url <url>", "Canonical PUBLIC_MEDIA_BASE_URL")
+    .option("--allow-local-urls", "Allow loopback/provisional URLs explicitly")
+    .option("--allow-reduced", "Allow reduced curated profile explicitly in production")
+    .option("--verify-originals", "Verify SHA-256 of original PDFs on disk")
+    .option("--skip-corpus-validation", "Skip corpus validation (only for quick pre-validated rebuilds)")
+    .action(async (flags: {
+      releaseId?: string;
+      profile?: string;
+      env?: "local-preview" | "staging" | "production-access" | "production-public";
+      indexing?: "noindex" | "allow";
+      mediaVersioning?: "none" | "content-hash";
+      siteUrl?: string;
+      mediaBaseUrl?: string;
+      allowLocalUrls?: boolean;
+      allowReduced?: boolean;
+      verifyOriginals?: boolean;
+      skipCorpusValidation?: boolean;
+    }) => {
+      const res = await runReleasePrepare({
+        repoRoot: DEFAULT_REPO_ROOT,
+        releaseId: flags.releaseId,
+        profile: flags.profile,
+        environment: flags.env,
+        indexingPolicy: flags.indexing,
+        mediaVersioning: flags.mediaVersioning,
+        siteUrl: flags.siteUrl,
+        mediaBaseUrl: flags.mediaBaseUrl,
+        allowLocalUrls: Boolean(flags.allowLocalUrls),
+        allowReduced: Boolean(flags.allowReduced),
+        verifyOriginals: Boolean(flags.verifyOriginals),
+        skipCorpusValidation: Boolean(flags.skipCorpusValidation),
+      });
+      console.log(JSON.stringify({
+        releaseId: res.releaseId,
+        releaseDir: res.releaseDir,
+        manifestPath: res.manifestPath,
+        counts: res.manifest.counts,
+        sizes: res.manifest.sizes,
+        cloudflareLimits: res.manifest.cloudflareLimits,
+      }, null, 2));
+    });
+
+  releaseCmd
+    .command("validate")
+    .description("Verify release manifest, file hashes, Workers limits, CSP/SEO headers & media references")
+    .option("--release-id <id>", "Release ID (defaults to latest)")
+    .option("--media-root <dir>", "Media root override")
+    .option("--allow-local-urls", "Allow local/provisional URLs")
+    .option("--quick", "Check sizes and media refs without re-hashing every web file")
+    .action(async (flags: {
+      releaseId?: string;
+      mediaRoot?: string;
+      allowLocalUrls?: boolean;
+      quick?: boolean;
+    }) => {
+      const res = await runReleaseValidate({
+        repoRoot: DEFAULT_REPO_ROOT,
+        releaseId: flags.releaseId,
+        mediaRoot: flags.mediaRoot,
+        allowLocalUrls: Boolean(flags.allowLocalUrls),
+        quickHashCheck: Boolean(flags.quick),
+      });
+      console.log(JSON.stringify(res, null, 2));
+      if (!res.ok) process.exitCode = 1;
+    });
+
+  releaseCmd
+    .command("preview")
+    .description("Launch two-origin local preview servers (web + media) matching Cloudflare Workers + R2")
+    .option("--release-id <id>", "Release ID (defaults to latest)")
+    .option("--media-root <dir>", "Optional simulated R2 directory (defaults to release media-stage)")
+    .option("--host <host>", "Bind address", "127.0.0.1")
+    .option("--web-port <port>", "Web server port", "4321")
+    .option("--media-port <port>", "Media server port", "4322")
+    .action(async (flags: {
+      releaseId?: string;
+      mediaRoot?: string;
+      host: string;
+      webPort: string;
+      mediaPort: string;
+    }) => {
+      const handle = await startTwoOriginPreviewServers({
+        repoRoot: DEFAULT_REPO_ROOT,
+        releaseId: flags.releaseId,
+        mediaRoot: flags.mediaRoot,
+        host: flags.host,
+        webPort: Number.parseInt(flags.webPort, 10),
+        mediaPort: Number.parseInt(flags.mediaPort, 10),
+      });
+      console.log(`Two-origin preview running for ${handle.releaseId}:`);
+      console.log(`  Web origin  : ${handle.webOrigin} (dir: ${handle.webDir})`);
+      console.log(`  Media origin: ${handle.mediaOrigin} (dir: ${handle.mediaRoot})`);
+      console.log("Press Ctrl+C to stop.");
+      await new Promise<void>((resolve) => {
+        const stop = async () => {
+          await handle.close();
+          resolve();
+        };
+        process.once("SIGINT", () => void stop());
+        process.once("SIGTERM", () => void stop());
+      });
+    });
+
+  releaseCmd
+    .command("plan")
+    .description("Compute incremental R2 media upload diff, reuse stats & cost/quota estimates")
+    .option("--release-id <id>", "Release ID (defaults to latest)")
+    .option("--target-dir <dir>", "Local directory simulating an R2 bucket")
+    .option("--remote <name>", "rclone remote name")
+    .option("--bucket <name>", "R2 bucket name")
+    .option("--prev", "Compare against previous local release manifest")
+    .action(async (flags: {
+      releaseId?: string;
+      targetDir?: string;
+      remote?: string;
+      bucket?: string;
+      prev?: boolean;
+    }) => {
+      const plan = await runReleasePlan({
+        repoRoot: DEFAULT_REPO_ROOT,
+        releaseId: flags.releaseId,
+        targetDir: flags.targetDir,
+        remoteName: flags.remote,
+        bucketName: flags.bucket,
+        againstPreviousRelease: Boolean(flags.prev),
+      });
+      console.log(JSON.stringify(plan, null, 2));
+    });
+
+  releaseCmd
+    .command("upload-media")
+    .description("Upload new/changed versioned media objects via incremental rclone copy (never sync)")
+    .option("--release-id <id>", "Release ID (defaults to latest)")
+    .option("--target-dir <dir>", "Local directory simulating R2 bucket")
+    .option("--remote <name>", "rclone remote name")
+    .option("--bucket <name>", "R2 bucket name")
+    .option("--transfers <n>", "Concurrent transfers")
+    .option("--checkers <n>", "Concurrent checkers")
+    .option("--retries <n>", "Retry attempts")
+    .option("--dry-run", "Simulate rclone copy without transferring bytes")
+    .action(async (flags: {
+      releaseId?: string;
+      targetDir?: string;
+      remote?: string;
+      bucket?: string;
+      transfers?: string;
+      checkers?: string;
+      retries?: string;
+      dryRun?: boolean;
+    }) => {
+      const res = await runReleaseUploadMedia({
+        repoRoot: DEFAULT_REPO_ROOT,
+        releaseId: flags.releaseId,
+        targetDir: flags.targetDir,
+        remoteName: flags.remote,
+        bucketName: flags.bucket,
+        transfers: flags.transfers ? Number.parseInt(flags.transfers, 10) : undefined,
+        checkers: flags.checkers ? Number.parseInt(flags.checkers, 10) : undefined,
+        retries: flags.retries ? Number.parseInt(flags.retries, 10) : undefined,
+        dryRun: Boolean(flags.dryRun),
+      });
+      console.log(JSON.stringify(res, null, 2));
+      if (!res.ok) process.exitCode = 1;
+    });
+
+  releaseCmd
+    .command("deploy")
+    .description("Validate release + media readiness and deploy Workers Static Assets via Wrangler")
+    .option("--release-id <id>", "Release ID (defaults to latest)")
+    .option("--dry-run", "Validate bundle with Wrangler without deploying externally")
+    .option("--allow-local-urls", "Allow local preview URLs during dry-run validation")
+    .option("--skip-media-check", "Bypass pre-deploy mediaUploaded flag check")
+    .option("--tag <tag>", "Optional Cloudflare deployment version tag")
+    .option("--message <msg>", "Optional deployment message")
+    .action(async (flags: {
+      releaseId?: string;
+      dryRun?: boolean;
+      allowLocalUrls?: boolean;
+      skipMediaCheck?: boolean;
+      tag?: string;
+      message?: string;
+    }) => {
+      const res = await runReleaseDeploy({
+        repoRoot: DEFAULT_REPO_ROOT,
+        releaseId: flags.releaseId,
+        dryRun: Boolean(flags.dryRun),
+        allowLocalUrls: Boolean(flags.allowLocalUrls),
+        skipMediaCheck: Boolean(flags.skipMediaCheck),
+        tag: flags.tag,
+        message: flags.message,
+      });
+      console.log(JSON.stringify(res, null, 2));
+      if (!res.ok) process.exitCode = 1;
+    });
+
+  releaseCmd
+    .command("verify")
+    .description("Verify deployed or local two-origin HTTP routes, headers, indices & media resolution")
+    .option("--release-id <id>", "Release ID (defaults to latest)")
+    .option("--site-url <url>", "Live/preview web origin URL")
+    .option("--media-base-url <url>", "Live/preview media origin URL")
+    .option("--media-root <dir>", "Media root for --spawn-local")
+    .option("--spawn-local", "Automatically spawn ephemeral local web + media servers for verification")
+    .option("--cf-access-client-id <id>", "Cloudflare Access service token Client ID (secret via CF_ACCESS_CLIENT_SECRET)")
+    .action(async (flags: {
+      releaseId?: string;
+      siteUrl?: string;
+      mediaBaseUrl?: string;
+      mediaRoot?: string;
+      spawnLocal?: boolean;
+      cfAccessClientId?: string;
+    }) => {
+      const report = await runReleaseVerify({
+        repoRoot: DEFAULT_REPO_ROOT,
+        releaseId: flags.releaseId,
+        siteUrl: flags.siteUrl,
+        mediaBaseUrl: flags.mediaBaseUrl,
+        mediaRoot: flags.mediaRoot,
+        spawnLocal: Boolean(flags.spawnLocal),
+        cfAccessClientId: flags.cfAccessClientId,
+      });
+      console.log(JSON.stringify({
+        releaseId: report.releaseId,
+        webOrigin: report.webOrigin,
+        mediaOrigin: report.mediaOrigin,
+        totalChecks: report.totalChecks,
+        passedChecks: report.passedChecks,
+        failedChecks: report.failedChecks,
+        failedDetails: report.checks.filter((c) => !c.ok),
+        ok: report.ok,
+      }, null, 2));
+      if (!report.ok) process.exitCode = 1;
+    });
+
+  releaseCmd
+    .command("rollback")
+    .description("Rollback Cloudflare Workers Static Assets to a previous verified release without re-uploading media")
+    .option("--to <releaseId>", "Target releaseId (or 'previous')", "previous")
+    .option("--target-dir <dir>", "Optional local R2 dir to verify versioned media intact")
+    .option("--remote <name>", "rclone remote name")
+    .option("--bucket <name>", "R2 bucket name")
+    .option("--allow-local-urls", "Allow local preview URLs")
+    .option("--dry-run", "Simulate rollback with Wrangler dry-run")
+    .action(async (flags: {
+      to: string;
+      targetDir?: string;
+      remote?: string;
+      bucket?: string;
+      allowLocalUrls?: boolean;
+      dryRun?: boolean;
+    }) => {
+      const res = await runReleaseRollback({
+        repoRoot: DEFAULT_REPO_ROOT,
+        toReleaseId: flags.to,
+        targetDir: flags.targetDir,
+        remoteName: flags.remote,
+        bucketName: flags.bucket,
+        allowLocalUrls: Boolean(flags.allowLocalUrls),
+        dryRun: Boolean(flags.dryRun),
+      });
+      console.log(JSON.stringify(res, null, 2));
+      if (!res.ok) process.exitCode = 1;
+    });
+
+  releaseCmd
+    .command("prune-media")
+    .description("Simulate or prune unreferenced media objects not used by retained releases (dry-run by default)")
+    .option("--keep-last <n>", "Number of latest releases whose media keys are retained", "5")
+    .option("--target-dir <dir>", "Local directory simulating R2 bucket")
+    .option("--remote <name>", "rclone remote name")
+    .option("--bucket <name>", "R2 bucket name")
+    .option("--dry-run", "Simulate without deleting (default)", true)
+    .option("--execute-delete", "Actually delete unreferenced objects (requires --confirm-target)")
+    .option("--confirm-target <target>", "Exact target label required when passing --execute-delete")
+    .action(async (flags: {
+      keepLast: string;
+      targetDir?: string;
+      remote?: string;
+      bucket?: string;
+      dryRun?: boolean;
+      executeDelete?: boolean;
+      confirmTarget?: string;
+    }) => {
+      const res = await runReleasePruneMedia({
+        repoRoot: DEFAULT_REPO_ROOT,
+        keepLast: Number.parseInt(flags.keepLast, 10),
+        targetDir: flags.targetDir,
+        remoteName: flags.remote,
+        bucketName: flags.bucket,
+        dryRun: !flags.executeDelete,
+        executeDelete: Boolean(flags.executeDelete),
+        confirmTarget: flags.confirmTarget,
+      });
+      console.log(JSON.stringify(res, null, 2));
+    });
+
+  releaseCmd
+    .command("list")
+    .description("List retained release manifests under workspace/releases/")
+    .action(async () => {
+      const items = await listRetainedReleases(DEFAULT_REPO_ROOT);
+      console.log(JSON.stringify(
+        items.map((r) => ({
+          releaseId: r.releaseId,
+          createdAt: r.createdAt,
+          profile: r.profile,
+          environment: r.environment,
+          gitCommitSha: r.git.commitSha.slice(0, 7),
+          webFiles: r.counts.staticWebFiles,
+          webBytes: r.sizes.webTotalBytes,
+          mediaObjects: r.counts.mediaObjects,
+          mediaBytes: r.sizes.mediaTotalBytes,
+          mediaUploaded: r.deployment.mediaUploaded,
+          webDeployed: r.deployment.webDeployed,
+        })),
+        null,
+        2,
+      ));
+    });
+
+  const backupCmd = program
+    .command("backup")
+    .description("Generate and verify disaster-recovery cryptographic manifests across repository tiers");
+
+  backupCmd
+    .command("manifest")
+    .description("Compute SHA-256 recovery manifest across Tier 1 (irreplaceable) and Tier 2 (costly) assets")
+    .option("--out <path>", "Output manifest path")
+    .action(async (flags: { out?: string }) => {
+      const res = await runBackupManifest({
+        repoRoot: DEFAULT_REPO_ROOT,
+        outPath: flags.out,
+      });
+      console.log(JSON.stringify({ manifestPath: res.manifestPath, tierSummary: res.manifest.tierSummary }, null, 2));
+    });
+
+  backupCmd
+    .command("verify")
+    .description("Verify disk files against workspace/backups/recovery-manifest.json")
+    .option("--manifest <path>", "Custom manifest path")
+    .option("--tier1-only", "Only verify Tier 1 irreplaceable files")
+    .action(async (flags: { manifest?: string; tier1Only?: boolean }) => {
+      const res = await runBackupVerify({
+        repoRoot: DEFAULT_REPO_ROOT,
+        manifestPath: flags.manifest,
+        tier1Only: Boolean(flags.tier1Only),
+      });
+      console.log(JSON.stringify(res, null, 2));
+      if (!res.ok) process.exitCode = 1;
     });
 
   await program.parseAsync(process.argv);

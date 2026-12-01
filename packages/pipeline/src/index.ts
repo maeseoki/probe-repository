@@ -24,3 +24,4 @@ export * from "./technical-index/index.js";
 export * from "./query-eval/index.js";
 export * from "./pilot.js";
 export * from "./ingest.js";
+export * from "./release/index.js";
