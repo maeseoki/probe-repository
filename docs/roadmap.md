@@ -43,7 +43,20 @@ Plan evolutivo por fases para la preservación, curación y aplicación práctic
 
 ---
 
-## Fase 4 — Hardware y diagnóstico OBD-I en vehículo (`MECS` / `EEC-IV`)
+## Fase 4 — Aplicación web de referencia documental (`Probe Archive`, `Completada`)
+
+**Objetivo**: Transformar `site/` en una aplicación web estática especializada de referencia automotriz rápida, accesible, honesta en estados/aplicabilidad y apta tanto para lectura en taller como para agentes LLM sin bases de datos ni servicios permanentes.
+
+- [x] **Identidad técnica automotriz (`Probe Archive`)**: tema claro/oscuro en [`site/src/styles/custom.css`](../site/src/styles/custom.css), emblema SVG inline sin recursos externos, cifras tabulares, cabecera directa y portada alimentada desde manifiestos reales (`HomePortal`).
+- [x] **Biblioteca y fichas de manuales (`/manuals/` y `/manuals/<sourceId>/`)**: catálogo con buscador por sección/página física, portadas reales, jerarquía agrupada en barra lateral (`ford-training-es`, `ford-workshop-es`, `haynes`), enlaces permanentes y conservación estricta de `publicationDate: "unknown"` en `haynes`.
+- [x] **Visor documental paralelo y Zoom High-Res (`DocumentWorkspace` + `ZoomLightbox`)**: lectura Markdown con anclas `#page-pXXXX` sincronizadas por `IntersectionObserver`, vista paralela en escritorio, conmutador `Transcripción ⇄ Página original` en móvil `390px`, carga diferida WebP y maestro PNG bajo demanda, más modal accesible con zoom `100%–400%`, paneo y conmutador «Fondo papel».
+- [x] **Buscador híbrido estático (`/search/` con `SearchExplorer`)**: Pagefind WASM (`162` páginas) + `/index/search-catalog.json` (`202` entradas), 6 facetas (`fuente`, `sistema`, `anio`, `motor`, `idioma`, `tipo`), preservación explícita de ítems `unknown` y validación empírica en navegador frente a 6 consultas prioritarias (`tacometro rpm`, `ventilador ectf`, `EGR`, `ECU 1993 1994`, `par de apriete`, `bomba de freno`).
+- [x] **Hubs especializados, transparencia dual y acceso HTTP para LLMs**: `/diagnostics-hub/`, `/technical-index/` (`61` registros estáticos sin JS), `/about/methodology/#estados` (`0` registros promovidos a `human_verified`), `/llms/`, `/llms.txt`, `/md/...` y `/index/*.json(l)`.
+- [x] **Despliegue Pages + R2, pruebas y reportes**: validación de cero fugas en `PROBE_PROFILE=public`, modo `PUBLIC_MEDIA_BASE_URL` (`84,87 MiB`, `0` archivos >= `25 MiB`), suite [`tests/site-phase4.test.ts`](../tests/site-phase4.test.ts), capturas en [`docs/screenshots/phase4/`](../docs/screenshots/phase4/), [`reports/phase4-visual-and-ux-review.md`](../reports/phase4-visual-and-ux-review.md) y [`reports/phase4-performance-and-limitations.md`](../reports/phase4-performance-and-limitations.md).
+
+---
+
+## Fase 5 — Hardware y diagnóstico OBD-I en vehículo (`MECS` / `EEC-IV`)
 
 **Objetivo**: Aplicar el conocimiento curado y verificado al diagnóstico real de vehículos en [`projects/obd1-diagnostics/`](../projects/obd1-diagnostics/).
 

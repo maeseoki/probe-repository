@@ -16,11 +16,11 @@ corpus/<sourceId>/ (Markdown + JSON por fuente, idioma original, private_only)
         │
         ▼  Curación multi-fuente, overrides declarativos y chunking semántico
 knowledge/<dominio>/ (12 dominios temáticos publicables)
-knowledge/_technical-index/*.yaml (59 registros estructurados en 10 dominios)
+knowledge/_technical-index/*.yaml (61 registros estructurados en 10 dominios)
 projects/obd1-diagnostics/ (Diagnóstico aplicado MECS / EEC-IV)
         │
-        ▼  @probe/site (Astro 5 + Starlight + Pagefind)
-site/dist/ (HTML estático + /technical-index/ + /md/... + /md/chunks/... + /index/*.json(l) + /llms.txt)
+        ▼  @probe/site (Astro 5 + Starlight + Pagefind — "Probe Archive")
+site/dist/ (HTML estático + visor DocumentWorkspace + /search/ + /technical-index/ + /diagnostics-hub/ + /llms/ + /md/... + /index/*.json(l) + /llms.txt)
 ```
 
 - **Inmutabilidad de origen**: los archivos en `sources/originals/` nunca se reescriben ni se versionan en Git. Toda referencia en [`sources/registry.yaml`](../sources/registry.yaml) se verifica mediante hash SHA-256.
@@ -80,8 +80,12 @@ Además del sitio HTML navegable con búsqueda local **Pagefind** y sitemap (`@a
 
 - **`/llms.txt`**: mapa de entrada legible por modelos con índices estructurales, índice técnico y enlaces Markdown públicos.
 - **`/md/...` y `/md/chunks/...`**: espejos Markdown de unidades completas y **chunks semánticos** (`500–2,000` tokens objetivo, generados por [`packages/pipeline/src/chunking/index.ts`](../packages/pipeline/src/chunking/index.ts) sin romper tablas Markdown ni pasos numerados y sin duplicar medios).
-- **`/index/*.json` y `/index/*.jsonl`**: índices de documentos, secciones, **chunks (`chunks.jsonl`)**, páginas, figuras y tablas conforme a [`schemas/v1/index-items.schema.json`](../schemas/v1/index-items.schema.json).
-- **`/index/technical/*.jsonl` + `/technical-index/`**: 10 dominios técnicos (`obd1_dtc`, `diagnostic_connector`, `sensor_actuator`, `ecu_terminal`, `relay_fuse`, `cooling_system`, `tightening_torque`, `fluid_capacity`, `mechanical_tolerance`, `component_ref`) con `variantScope`, discrepancias preservadas y filtrado estricto de `evidenceAssets` privadas en `PROBE_PROFILE=public`.
+- **`/index/*.json` y `/index/*.jsonl`**: índices de documentos, secciones, **chunks (`chunks.jsonl`)**, catálogo ligero de búsqueda (**`search-catalog.json`**), rutas por página física (**`page-routes.json`**), páginas, figuras y tablas conforme a [`schemas/v1/index-items.schema.json`](../schemas/v1/index-items.schema.json).
+- **`/index/technical/*.jsonl` + `/technical-index/`**: 10 dominios técnicos (`obd1_dtc`, `diagnostic_connector`, `sensor_actuator`, `ecu_terminal`, `relay_fuse`, `cooling_system`, `tightening_torque`, `fluid_capacity`, `mechanical_tolerance`, `component_ref`) renderizados estáticamente sin JavaScript (`TechnicalIndexList`) con `variantScope`, discrepancias preservadas y filtrado estricto de `evidenceAssets` privadas en `PROBE_PROFILE=public`.
+- **Interfaz especializada `Probe Archive` (`site/src/components/`)**:
+  - **`DocumentWorkspace` + `ZoomLightbox`**: visor paralelo (texto con anclas `#page-pXXXX` + escaneo original sincronizado por `IntersectionObserver`, conmutador móvil `Transcripción ⇄ Página original`, carga diferida WebP y maestro PNG bajo demanda).
+  - **`SearchExplorer` (`/search/`)**: búsqueda híbrida estática sobre Pagefind WASM + `/index/search-catalog.json` con 6 filtros (`fuente`, `sistema`, `anio`, `motor`, `idioma`, `tipo`) y preservación explícita de aplicabilidad `unknown`.
+  - **Transparencia ortogonal y hubs**: `QualityBadge`, `/diagnostics-hub/`, `/llms/` y `/about/methodology/#estados`.
 - **Evaluación reproducible sin servicios externos**: [`benchmarks/queries-v1.json`](../benchmarks/queries-v1.json) y `pnpm probe eval-queries` ([`packages/pipeline/src/query-eval/index.ts`](../packages/pipeline/src/query-eval/index.ts)) evalúan localmente 20 consultas reales (`sections` vs `chunks` vs `hybrid_technical_plus_chunks`).
 
 ---

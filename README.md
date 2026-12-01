@@ -6,7 +6,7 @@ Base de conocimiento técnico del **Ford Probe**, pipeline reproducible de archi
 
 El proyecto separa estrictamente los **documentos fuente inmutables** ([`sources/`](./sources/originals/README.md)), la **extracción fiel privada** ([`corpus/`](./corpus/README.md)), las **correcciones verificadas versionadas** ([`overrides/`](./overrides/README.md)), el **conocimiento temático curado** ([`knowledge/`](./knowledge/)) y la **capa de presentación estática** (`site/`). Todo el contenido canónico se almacena en formatos abiertos y auditables (**Markdown + YAML frontmatter + JSON Schema**), sin bases de datos ni servicios permanentes.
 
-- **Cobertura y estado actual (Fase 3)**: **1.935 / 1.935** páginas físicas ingeridas (`100 %`), **126** secciones del corpus (`141` unidades totales con conocimiento/proyectos, segmentadas en **859** chunks semánticos), **2.905** figuras, **298** tablas estructuradas, **61** registros técnicos en **10** dominios ([`knowledge/_technical-index/`](./knowledge/_technical-index/)), **93** overrides declarativos verificados visualmente (`41` `multi_agent_cross_checked`, `48` `agent_reviewed`, `4` `unresolved_illegible`, `0` `human_verified`) y **1.834** ítems en [`reports/review-queue-summary.md`](./reports/review-queue-summary.md) (ver [`reports/corpus-manifest.md`](./reports/corpus-manifest.md) y [`reports/multiagent-review-report.md`](./reports/multiagent-review-report.md)).
+- **Cobertura y estado actual (Fase 4 completada)**: **1.935 / 1.935** páginas físicas ingeridas (`100 %`), **126** secciones del corpus (`141` unidades totales con conocimiento/proyectos, segmentadas en **859** chunks semánticos), **2.905** figuras, **298** tablas estructuradas, **61** registros técnicos en **10** dominios ([`knowledge/_technical-index/`](./knowledge/_technical-index/)), **93** overrides declarativos verificados visualmente (`41` `multi_agent_cross_checked`, `48` `agent_reviewed`, `4` `unresolved_illegible`, `0` `human_verified`) y **1.834** ítems abiertos en [`reports/review-queue-summary.md`](./reports/review-queue-summary.md) accesibles a través de la aplicación web estática **`Probe Archive`** (`site/`, `164` páginas HTML en compilación local completa / `34` en perfil `public`).
 - Consulta [`AGENTS.md`](./AGENTS.md) para las reglas de gobernanza, rigor técnico y política de publicación (`public` vs `private_only`).
 
 ---
@@ -125,7 +125,11 @@ pnpm test
 pnpm build
 
 # Compilar el sitio en perfil estrictamente público (seguro para Cloudflare Pages)
-PROBE_PROFILE=public pnpm --filter @probe/site build
+pnpm site:build:public
+
+# Compilar y previsualizar el sitio completo local (incluye manuales, visor paralelo y búsqueda Pagefind)
+pnpm site:build:private
+pnpm site:preview
 
 # Compilar el sitio completo apuntando activos multimedia a un bucket R2 externo
 PROBE_PROFILE=private PUBLIC_MEDIA_BASE_URL="https://media.probe-kb.example" pnpm --filter @probe/site build
@@ -143,5 +147,7 @@ PROBE_PROFILE=private PUBLIC_MEDIA_BASE_URL="https://media.probe-kb.example" pnp
 - [`reports/multiagent-review-report.md`](./reports/multiagent-review-report.md) — Auditoría multi-agente de los 93 overrides y 44 cross-checks de Wave 2.
 - [`reports/query-evaluation.md`](./reports/query-evaluation.md) — Benchmark empírico de 20 consultas (`sections` vs `chunks` vs híbrido).
 - [`reports/phase3-independent-final-audit.md`](./reports/phase3-independent-final-audit.md) — Auditoría independiente final de Fase 3.
+- [`reports/phase4-visual-and-ux-review.md`](./reports/phase4-visual-and-ux-review.md) — Revisión visual, accesibilidad, búsqueda real y capturas de Fase 4 (`Probe Archive`).
+- [`reports/phase4-performance-and-limitations.md`](./reports/phase4-performance-and-limitations.md) — Mediciones de rendimiento, tamaño de bundles, portabilidad estática y limitaciones honestas.
 - [`docs/roadmap.md`](./docs/roadmap.md) — Hoja de ruta por fases.
 - [`LICENSE`](./LICENSE) — Licencia MIT y aviso de exclusión para manuales de terceros.

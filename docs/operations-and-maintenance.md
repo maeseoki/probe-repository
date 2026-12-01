@@ -159,3 +159,26 @@ Comprobaciones obligatorias (automatizadas también en [`.github/workflows/ci.ym
 3. No existen subdirectorios de capítulos/secciones privadas dentro de `site/dist/manuals/`.
 4. `site/dist/index/technical/*.jsonl` y `site/dist/index/chunks.jsonl` no contienen elementos `private_only` ni rutas `corpus/` u `overrides/`.
 5. `pnpm -r typecheck` y `pnpm test` pasan sin errores.
+
+---
+
+## 7. Compilación y vista previa local de `Probe Archive` (`site/`)
+
+Para inspeccionar en navegador la aplicación web completa con los 3 manuales, el visor paralelo y Pagefind local:
+
+```bash
+# 1. Compilar el sitio completo en perfil local privado
+pnpm site:build:private
+
+# 2. Servir site/dist/ localmente en modo solo lectura
+pnpm site:preview
+# Equivalente directo:
+# PROBE_PROFILE=private pnpm --filter @probe/site preview -- --host 127.0.0.1 --port 4321
+```
+
+Para desarrollo en vivo o validación estrictamente pública:
+
+```bash
+pnpm site:dev          # Desarrollo local (prepara contenido private y abre astro dev)
+pnpm site:build:public # Compilación estrictamente pública para verificar cero fugas
+```
