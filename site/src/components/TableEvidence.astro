@@ -103,7 +103,7 @@ const citationText = `${table.title} (${table.tableId}) — ${table.sourceId}, P
       </a>
     </div>
     {table.overrideApplied && (
-      <span class="probe-override-note">Override: <code>{table.overrideApplied}</code></span>
+      <span class="probe-override-note" title={table.overrideApplied}>Corrección documental verificada</span>
     )}
   </footer>
 </section>

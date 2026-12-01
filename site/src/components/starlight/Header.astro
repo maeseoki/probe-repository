@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import config from 'virtual:starlight/user-config';
 import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
 import SocialIcons from 'virtual:starlight/components/SocialIcons';
@@ -9,10 +11,15 @@ import Search from './Search.astro';
 const shouldRenderSearch =
   config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
 const hasSocial = Boolean(config.social && config.social.length > 0);
+const hasManuals =
+  existsSync(path.resolve(process.cwd(), 'src/content/docs/manuals/index.mdx')) ||
+  existsSync(path.resolve(process.cwd(), 'site/src/content/docs/manuals/index.mdx')) ||
+  existsSync(new URL('../../content/docs/manuals/index.mdx', import.meta.url));
 
 const pathname = Astro.url.pathname;
 
 const quickLinks = [
+  ...(hasManuals ? ([{ label: 'Manuales', href: '/manuals/' }] as const) : []),
   { label: 'Sistemas', href: '/knowledge/' },
   { label: 'Diagnóstico', href: '/diagnostics-hub/' },
   { label: 'Índice técnico', href: '/technical-index/' },

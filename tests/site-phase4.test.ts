@@ -71,13 +71,13 @@ describe("Phase 4 site configuration & formatters", () => {
     expect(formatBytes(0)).toBe("0 B");
     expect(formatBytes(1024)).toBe("1.0 KiB");
     expect(formatBytes(2.5 * 1024 * 1024)).toBe("2.5 MiB");
-    expect(formatYearsRange("unknown")).toBe("Sin especificar (unknown)");
+    expect(formatYearsRange("unknown")).toBe("Sin especificar");
     expect(formatYearsRange({ from: 1993, to: 1997 })).toBe("1993–1997");
     expect(padPage(60)).toBe("0060");
     expect(escapeMdxAttributeText('a "b"')).toBe("a &quot;b&quot;");
     expect(formatPrintedRange("unknown")).toContain("sin verificar");
     expect(formatPrintedRange({ start: "03-03B-1", end: "03-03B-8", confidence: "high" })).toBe(
-      "Impresa 03-03B-1–03-03B-8 (high)",
+      "Impresa 03-03B-1–03-03B-8 (alta)",
     );
 
     const partial = {

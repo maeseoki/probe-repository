@@ -121,12 +121,12 @@ const isLightSheet = sourceId === 'ford-workshop-es';
 
       {chunks.length > 0 && (
         <div class="probe-page-chunks">
-          <p class="probe-page-chunks-title">Chunks semánticos de esta sección ({chunks.length})</p>
+          <p class="probe-page-chunks-title">Fragmentos de consulta directa ({chunks.length})</p>
           <ul class="probe-page-chunks-list">
             {chunks.map((chunk) => (
               <li>
                 <a href={chunk.markdownUrl}>
-                  Chunk #{chunk.chunkIndex}
+                  Fragmento #{chunk.chunkIndex}
                   {chunk.physicalPages ? ` (PDF ${chunk.physicalPages.start}–${chunk.physicalPages.end})` : ''}
                   {' · ~'}{chunk.tokenEstimate} tok
                 </a>

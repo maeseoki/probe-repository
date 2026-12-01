@@ -12,6 +12,8 @@ site/public/index/
 site/public/media/
 site/public/overrides/
 site/public/llms.txt
+site/public/_headers
+site/public/robots.txt
 
 # OS & editor artifacts
 *:Zone.Identifier
@@ -19,6 +21,11 @@ site/public/llms.txt
 Thumbs.db
 .env
 .env.*
+!.env.example
+.wrangler/
+rclone.conf
+*.pem
+*.key
 *.log
 
 # Original copyrighted PDFs (never commit binaries)

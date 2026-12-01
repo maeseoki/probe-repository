@@ -57,19 +57,16 @@ const {
 
 const labels = UI_STRINGS.es.labels;
 const profileNotice = includeCorpusManuals ? labels.profilePrivateNotice : labels.profilePublicNotice;
-const profileLabel =
-  profile === 'public'
-    ? 'Perfil público (PROBE_PROFILE=public)'
-    : profile === 'private'
-      ? 'Archivo local completo (PROBE_PROFILE=private)'
-      : `Perfil activo: ${profile}`;
+const profileLabel = includeCorpusManuals
+  ? 'Edición documental completa'
+  : 'Edición curada sin manuales originales';
 
 const statRows = includeCorpusManuals
   ? [
       { label: 'Fuentes documentales', value: stats.sourcesCount, note: 'PDFs originales registrados' },
       { label: 'Páginas físicas', value: stats.pagesCount, note: 'Trazabilidad PDF + folio impreso' },
-      { label: 'Secciones y unidades', value: stats.sectionsCount, note: 'Markdown + YAML canónico' },
-      { label: 'Chunks semánticos', value: stats.chunksCount, note: 'Segmentación 500–2.000 tokens' },
+      { label: 'Secciones y unidades', value: stats.sectionsCount, note: 'Transcripciones y guías temáticas' },
+      { label: 'Fragmentos de búsqueda', value: stats.chunksCount, note: 'Bloques indivisibles para consulta' },
       { label: 'Figuras y esquemas', value: stats.figuresCount, note: 'Recortes y maestros sin pérdida' },
       { label: 'Tablas estructuradas', value: stats.tablesCount, note: 'Con recorte visual vinculado' },
       {
@@ -78,7 +75,7 @@ const statRows = includeCorpusManuals
         note: `${stats.technicalDomainsCount} dominios indexados`,
       },
       { label: 'Guías curadas', value: stats.knowledgeTopicsCount, note: `${stats.projectsCount} proyecto(s) aplicado(s)` },
-      { label: 'Overrides declarativos', value: stats.overridesCount, note: `${stats.reviewQueueCount} incidencias abiertas` },
+      { label: 'Correcciones verificadas', value: stats.overridesCount, note: `${stats.reviewQueueCount} incidencias abiertas` },
     ]
   : [
       { label: 'Guías curadas públicas', value: stats.knowledgeTopicsCount, note: '12 sistemas del vehículo' },
@@ -88,11 +85,11 @@ const statRows = includeCorpusManuals
         value: stats.technicalRecordsCount,
         note: `${stats.technicalDomainsCount} dominios estructurados`,
       },
-      { label: 'Unidades públicas', value: stats.sectionsCount, note: 'HTML + Markdown autónomo' },
-      { label: 'Chunks públicos', value: stats.chunksCount, note: 'Sin material con derechos' },
-      { label: 'Fuentes citadas', value: stats.sourcesCount, note: 'Metadatos bibliográficos en registry.yaml' },
-      { label: 'Overrides versionados', value: stats.overridesCount, note: 'Correcciones auditables en Git' },
-      { label: 'Cola abierta (archivo)', value: stats.reviewQueueCount, note: 'Pendiente de revisión visual humana' },
+      { label: 'Unidades públicas', value: stats.sectionsCount, note: 'Web + Markdown autónomo' },
+      { label: 'Fragmentos públicos', value: stats.chunksCount, note: 'Sin material con derechos' },
+      { label: 'Fuentes citadas', value: stats.sourcesCount, note: 'Metadatos bibliográficos verificados' },
+      { label: 'Correcciones verificadas', value: stats.overridesCount, note: 'Trazabilidad auditada en Git' },
+      { label: 'Cola abierta de revisión', value: stats.reviewQueueCount, note: 'Pendiente de cotejo visual humano' },
     ];
 ---
 
@@ -106,12 +103,8 @@ const statRows = includeCorpusManuals
       </span>
     </div>
     <p class="probe-home-lead">
-      <strong>{SITE_BRAND.name}</strong> es un archivo técnico y documental de consulta para el
-      <strong>Ford Probe 2G (1993–1997)</strong> y plataformas <strong>Mazda MX-6 / 626</strong> compatibles.
-      Cada especificación, esquema y procedimiento conserva trazabilidad estricta por
-      <strong>página física del PDF</strong>, <strong>folio impreso del manual</strong>, aplicabilidad por año/motor/mercado y evidencia original.
+      Archivo técnico de consulta para <strong>Ford Probe 2G (1993–1997)</strong> y plataformas <strong>Mazda MX-6 / 626</strong>, con trazabilidad a página física del manual y evidencia visual.
     </p>
-    <p class="probe-home-notice">{profileNotice}</p>
 
     <form class="probe-home-search" action="/search/" method="get" role="search" aria-label="Búsqueda global en Probe Archive">
       <label class="probe-sr-only" for="home-global-search">Buscar códigos, pines, pares de apriete o secciones</label>
@@ -139,26 +132,6 @@ const statRows = includeCorpusManuals
       <a class="probe-chip probe-chip-muted" href="/search/">Buscador con filtros →</a>
     </div>
   </header>
-
-  <section class="probe-section" aria-labelledby="home-stats-heading">
-    <div class="probe-section-head">
-      <h2 id="home-stats-heading">Cifras verificadas del archivo</h2>
-      <span class="probe-meta-muted">
-        {includeCorpusManuals
-          ? 'Totales reales desde corpus-manifest.json e índices generados'
-          : 'Totales reales emitidos en el perfil público y manifiestos registrados'}
-      </span>
-    </div>
-    <dl class="probe-kpi-grid not-content">
-      {statRows.map((row) => (
-        <div class="probe-kpi-cell">
-          <dt>{row.label}</dt>
-          <dd class="probe-kpi-value">{row.value.toLocaleString('es-ES')}</dd>
-          <dd class="probe-kpi-note">{row.note}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
 
   <section class="probe-section" aria-labelledby="home-manuals-heading">
     <div class="probe-section-head">
@@ -212,8 +185,8 @@ const statRows = includeCorpusManuals
         <p>
           Los textos completos, escaneos de páginas, figuras y tablas de los manuales originales
           (<strong>Ford Capacitación 00/219</strong>, <strong>Manual de taller Ford 12/93</strong> y
-          <strong>Haynes No. 61042</strong>) permanecen marcados como <code>private_only</code> por derechos de autor
-          y <strong>no se publican</strong> en la compilación pública (<code>PROBE_PROFILE=public</code>).
+          <strong>Haynes No. 61042</strong>) permanecen restringidos por derechos de autor y <strong>no se emiten</strong>
+          en la edición abierta de solo síntesis curadas.
         </p>
         {manuals.length > 0 && (
           <ul class="probe-source-summary-list">
@@ -226,7 +199,7 @@ const statRows = includeCorpusManuals
           </ul>
         )}
         <p>
-          Puedes consultar el inventario bibliográfico completo, el estado legal y la metodología en{' '}
+          Puedes consultar el inventario bibliográfico completo, el estado editorial y la metodología en{' '}
           <a href="/about/">Archivo y metodología</a>, o explorar los{' '}
           <a href="/technical-index/">registros técnicos estructurados</a> y la{' '}
           <a href="/knowledge/">base de conocimiento curada</a>.
@@ -289,9 +262,8 @@ const statRows = includeCorpusManuals
         <a class="probe-inline-link" href="/technical-index/">Ver los {stats.technicalDomainsCount} dominios →</a>
       </div>
       <p class="probe-panel-desc">
-        <strong>{stats.technicalRecordsCount}</strong> registros verificables con separación por variante
-        (<code>variantScope</code>), preservación explícita de discrepancias entre manuales, trazabilidad a
-        página física/impresa y exportación JSONL.
+        <strong>{stats.technicalRecordsCount}</strong> registros verificables con separación estricta de variantes,
+        preservación explícita de discrepancias entre manuales, trazabilidad a página física/impresa y descarga JSONL.
       </p>
 
       <div class="probe-subbox">
@@ -303,15 +275,34 @@ const statRows = includeCorpusManuals
       </div>
 
       <div class="probe-subbox">
-        <h3>Conservación, transparencia y LLMs</h3>
+        <h3>Transparencia documental y automatización</h3>
         <p>
-          Ninguna revisión asistida por IA equivale a certificación humana (<code>human_verified</code>). Conoce el
-          esquema dual de estados y la cola de revisión en{' '}
-          <a href="/about/methodology/#estados">Metodología y estados</a> o consulta los endpoints abiertos para
-          asistentes en <a href="/llms/">Acceso LLMs</a> y <a href="/llms.txt"><code>/llms.txt</code></a>.
+          {profileNotice} Ninguna revisión asistida por IA equivale a certificación humana. Consulta los detalles de calidad en{' '}
+          <a href="/about/methodology/#estados">Metodología y estados</a> o los formatos planos para asistentes en{' '}
+          <a href="/llms/">Acceso LLMs</a>.
         </p>
       </div>
     </div>
+  </section>
+
+  <section class="probe-section probe-stats-secondary" aria-labelledby="home-stats-heading">
+    <div class="probe-section-head">
+      <h2 id="home-stats-heading">Resumen documental del archivo</h2>
+      <span class="probe-meta-muted">
+        {includeCorpusManuals
+          ? 'Cobertura verificada de esta edición completa'
+          : 'Totales emitidos en la edición pública'}
+      </span>
+    </div>
+    <dl class="probe-kpi-grid not-content">
+      {statRows.map((row) => (
+        <div class="probe-kpi-cell">
+          <dt>{row.label}</dt>
+          <dd class="probe-kpi-value">{row.value.toLocaleString('es-ES')}</dd>
+          <dd class="probe-kpi-note">{row.note}</dd>
+        </div>
+      ))}
+    </dl>
   </section>
 </div>
 
@@ -338,7 +329,7 @@ const statRows = includeCorpusManuals
   .probe-home-hero {
     border: 1px solid var(--sl-color-gray-5);
     border-radius: 0.5rem;
-    padding: 1.25rem;
+    padding: 1rem 1.15rem;
     background: var(--sl-color-bg-nav);
   }
 
@@ -346,7 +337,27 @@ const statRows = includeCorpusManuals
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.55rem;
+  }
+
+  @media (max-width: 50rem) {
+    .probe-home {
+      gap: 1.25rem;
+    }
+
+    .probe-home-hero {
+      padding: 0.85rem;
+    }
+
+    .probe-home-lead {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 0.65rem;
+    }
+  }
+
+  .probe-stats-secondary .probe-kpi-value {
+    font-size: 1.15rem;
   }
 
   .probe-tag {

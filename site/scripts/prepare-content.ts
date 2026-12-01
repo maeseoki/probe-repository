@@ -9,6 +9,7 @@ import {
   TECHNICAL_DOMAIN_LABELS,
   loadTechnicalRecords,
   filterTechnicalRecordsForProfile,
+  enrichTechnicalRecordsForExport,
   buildTechnicalIndexManifest,
 } from '../../packages/pipeline/src/technical-index/index.js';
 import {
@@ -28,6 +29,9 @@ import {
   FigureIndexItemSchema,
   parseMarkdownUnit,
   serializeMarkdownUnit,
+  normalizeMediaRelativePath,
+  formatVersionedMediaPath,
+  resolvePublicMediaUrl,
 } from '@probe/core';
 import type {
   ChunkIndexItem,
@@ -39,15 +43,22 @@ import type {
   DocumentIndexItem,
   SectionIndexItem,
   FigureIndexItem,
+  MediaVersioningMode,
   PageRecord,
   SectionUnitFrontmatter,
 } from '@probe/core';
+import {
+  buildCloudflareHeadersFile,
+  buildRobotsTxt,
+  resolveEffectiveIndexingPolicy,
+} from './deploy-headers.js';
 import { DIAGNOSTIC_SHORTCUTS, PRIORITY_SEARCH_QUERIES, SITE_BRAND, VEHICLE_SYSTEMS } from '../src/config/site-config.js';
 import { classifyWorkshopGroup, formatApplicabilityLine, padPage } from '../src/lib/formatters.js';
 
 const root = path.resolve('..');
 const docs = path.resolve('src/content/docs');
 const pub = path.resolve('public');
+const astroMetaDir = path.resolve('.astro');
 const config = ExportProfilesConfigSchema.parse(
   YAML.parse(await fs.readFile(path.join(root, 'sources/export-profiles.yaml'), 'utf8')),
 );
@@ -55,7 +66,11 @@ const profile = process.env.PROBE_PROFILE ?? 'public';
 const spec = config.profiles[profile];
 if (!spec) throw new Error(`Invalid PROBE_PROFILE: ${profile}`);
 const mediaBase = (process.env.PUBLIC_MEDIA_BASE_URL ?? spec.mediaBaseUrl).replace(/\/+$/, '');
-const siteUrl = (process.env.SITE_URL ?? 'https://probe-kb.example').replace(/\/+$/, '');
+const siteUrl = (process.env.SITE_URL ?? 'https://probe-archive.example').replace(/\/+$/, '');
+const rawVersioning = (process.env.PROBE_MEDIA_VERSIONING ?? spec.mediaVersioning ?? 'none') as string;
+const mediaVersioning: MediaVersioningMode =
+  rawVersioning === 'content-hash' ? 'content-hash' : 'none';
+const indexingPolicy = resolveEffectiveIndexingPolicy(siteUrl, process.env.PROBE_INDEXING_POLICY);
 const allowed = (status: string): boolean => spec.allowedPublicationStatuses.some((s) => s === status);
 
 const registry = SourceRegistrySchema.parse(
@@ -134,8 +149,20 @@ function escapeMdxBody(markdown: string): string {
 }
 
 function rewriteMediaUrlsInMarkdown(markdown: string): string {
-  if (!mediaBase) return markdown;
-  return markdown.replace(/\]\(\/media\//g, `](${mediaBase}/media/`);
+  return markdown.replace(/\]\(\/media\/([^)\s]+)\)/g, (full, rawRel: string) => {
+    try {
+      const clean = normalizeMediaRelativePath(rawRel);
+      if (
+        !mediaRegistry.has(clean) &&
+        !existsSync(path.join(root, clean))
+      ) {
+        return full;
+      }
+      return `](${assetUrl(clean)})`;
+    } catch {
+      return full;
+    }
+  });
 }
 
 function escapeHtml(value: string): string {
@@ -314,10 +341,10 @@ const isSourceAllowed = (id: string): boolean => {
 for (const p of ['manuals', 'knowledge', 'projects', 'technical-index', 'llms', 'about']) {
   await fs.rm(path.join(docs, p), { recursive: true, force: true });
 }
-for (const f of ['index.mdx', 'search.mdx', 'diagnostics-hub.mdx', '.manuals-sidebar.json']) {
+for (const f of ['index.mdx', 'search.mdx', 'diagnostics-hub.mdx', '404.mdx', '.manuals-sidebar.json']) {
   await fs.rm(path.join(docs, f), { force: true });
 }
-for (const p of ['md', 'index', 'media', 'overrides', 'llms.txt']) {
+for (const p of ['md', 'index', 'media', 'overrides', 'llms.txt', '_headers', 'robots.txt']) {
   await fs.rm(path.join(pub, p), { recursive: true, force: true });
 }
 
@@ -354,25 +381,133 @@ for (const file of corpusFiles.filter((f) => /\/tables\/[^/]+\.json$/.test(f))) 
   }
 }
 
-function assetUrl(assetPath: string): string {
-  const clean = assetPath.replaceAll('\\', '/').replace(/^\.\//, '');
-  if (!/^(corpus|knowledge)\//.test(clean) || clean.split('/').includes('..')) {
-    throw new Error(`Invalid asset path: ${assetPath}`);
+interface RegisteredMediaEntry {
+  sourceRelPath: string;
+  sha256: string;
+  sizeBytes: number;
+  sourceId: string;
+  kind: 'page_master' | 'page_web' | 'figure_master' | 'figure_web' | 'other';
+  contentType: string;
+}
+
+interface EmittedMediaManifestEntry extends RegisteredMediaEntry {
+  mediaKey: string;
+}
+
+const mediaRegistry = new Map<string, RegisteredMediaEntry>();
+const emittedMedia = new Map<string, EmittedMediaManifestEntry>();
+
+function inferContentType(relPath: string): string {
+  const lower = relPath.toLowerCase();
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  if (lower.endsWith('.svg')) return 'image/svg+xml';
+  return 'application/octet-stream';
+}
+
+async function registerMediaAsset(
+  assetPath: string,
+  meta: {
+    sourceId: string;
+    kind: RegisteredMediaEntry['kind'];
+    sha256?: string;
+    sizeBytes?: number;
+  },
+): Promise<RegisteredMediaEntry | null> {
+  const clean = normalizeMediaRelativePath(assetPath);
+  const existing = mediaRegistry.get(clean);
+  if (existing) return existing;
+
+  const abs = path.join(root, clean);
+  if (!existsSync(abs)) return null;
+
+  let sha = meta.sha256;
+  let sizeBytes = meta.sizeBytes;
+  if (!sha || sizeBytes === undefined) {
+    const buf = await fs.readFile(abs);
+    sha = sha ?? createHash('sha256').update(buf).digest('hex');
+    sizeBytes = sizeBytes ?? buf.length;
   }
-  return `${mediaBase}/media/${clean}`;
+
+  const entry: RegisteredMediaEntry = {
+    sourceRelPath: clean,
+    sha256: sha,
+    sizeBytes,
+    sourceId: meta.sourceId,
+    kind: meta.kind,
+    contentType: inferContentType(clean),
+  };
+  mediaRegistry.set(clean, entry);
+  return entry;
+}
+
+for (const f of figures.values()) {
+  await registerMediaAsset(f.masterAsset.path, {
+    sourceId: f.sourceId,
+    kind: 'figure_master',
+    sha256: f.masterAsset.sha256,
+    sizeBytes: f.masterAsset.sizeBytes,
+  });
+  await registerMediaAsset(f.webAsset.path, {
+    sourceId: f.sourceId,
+    kind: 'figure_web',
+    sha256: f.webAsset.sha256,
+    sizeBytes: f.webAsset.sizeBytes,
+  });
+}
+
+for (const page of pageRecords) {
+  if (page.pageImageMasterPath) {
+    await registerMediaAsset(page.pageImageMasterPath, {
+      sourceId: page.sourceId,
+      kind: 'page_master',
+      sha256: page.pageImageMasterSha256,
+    });
+  }
+  if (page.pageImageWebPath) {
+    await registerMediaAsset(page.pageImageWebPath, {
+      sourceId: page.sourceId,
+      kind: 'page_web',
+      sha256: page.pageImageWebSha256,
+    });
+  }
+}
+
+function versionedRelMediaPath(assetPath: string): string {
+  const clean = normalizeMediaRelativePath(assetPath);
+  const entry = mediaRegistry.get(clean);
+  const relWithSlash = formatVersionedMediaPath(clean, entry?.sha256, mediaVersioning);
+  if (entry) {
+    emittedMedia.set(clean, {
+      ...entry,
+      mediaKey: relWithSlash.slice(1),
+    });
+  }
+  return relWithSlash;
+}
+
+function assetUrl(assetPath: string): string {
+  return resolvePublicMediaUrl(versionedRelMediaPath(assetPath), mediaBase);
 }
 
 async function copyAsset(asset: string): Promise<void> {
+  const clean = normalizeMediaRelativePath(asset);
+  if (!mediaRegistry.has(clean)) {
+    const srcId = clean.split('/')[1] ?? 'unknown';
+    await registerMediaAsset(clean, { sourceId: srcId, kind: 'other' });
+  }
+  const relUrl = versionedRelMediaPath(clean);
   if (mediaBase) return;
-  const target = path.join(pub, assetUrl(asset).slice(1));
+  const target = path.join(pub, relUrl.slice(1));
   await fs.mkdir(path.dirname(target), { recursive: true });
   try {
-    await fs.link(path.join(root, asset), target);
+    await fs.link(path.join(root, clean), target);
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'EEXIST') return;
     if (code === 'ENOENT') throw error;
-    await fs.copyFile(path.join(root, asset), target);
+    await fs.copyFile(path.join(root, clean), target);
   }
 }
 
@@ -472,7 +607,12 @@ for (const file of unitFiles) {
     const chunkMd = rewriteMediaUrlsInMarkdown(formatChunkMarkdownForExport(chk, u));
     await write(path.join(pub, chk.markdownUrl.slice(1)), chunkMd);
     const { bodyMarkdown: _bodyMarkdown, ...metadata } = chk;
-    chunkIndex.push(ChunkIndexItemSchema.parse(metadata));
+    chunkIndex.push(
+      ChunkIndexItemSchema.parse({
+        ...metadata,
+        excerpt: rewriteMediaUrlsInMarkdown(metadata.excerpt),
+      }),
+    );
   }
 
   const figs = u.figureIds.map((id) => figures.get(id)).filter((x): x is FigureRecord => Boolean(x));
@@ -650,7 +790,7 @@ for (const task of parsedUnitTasks) {
       '',
       ...chunks.map(
         (c) =>
-          `<section id="chunk-${String(c.chunkIndex).padStart(3, '0')}" class="probe-chunk-anchor"><a href="${c.markdownUrl}">Chunk ${c.chunkIndex}: ${escapeHtml(c.sectionTitle)}</a></section>`,
+          `<section id="chunk-${String(c.chunkIndex).padStart(3, '0')}" class="probe-chunk-anchor"><a href="${c.markdownUrl}">Fragmento ${c.chunkIndex}: ${escapeHtml(c.sectionTitle)}</a></section>`,
       ),
       figs.length
         ? '\n' +
@@ -678,7 +818,14 @@ for (const task of parsedUnitTasks) {
 
     await write(
       path.join(docs, `${route}.mdx`),
-      mdxFrontmatter({ title: u.title, tableOfContents: false }) + imports + '\n' + render,
+      mdxFrontmatter({
+        title: u.title,
+        description: `${sourceRec?.title ?? u.sourceId} — ${u.title}. ${formatApplicabilityLine(u.applicability)}.`,
+        tableOfContents: false,
+      }) +
+        imports +
+        '\n' +
+        render,
     );
   } else {
     const localPageRoutes: Array<{ sourceId: string; physicalPage: number; webUrl?: string; label?: string }> = [];
@@ -709,7 +856,7 @@ for (const task of parsedUnitTasks) {
       '',
       ...chunks.map(
         (c) =>
-          `<section id="chunk-${String(c.chunkIndex).padStart(3, '0')}" class="probe-chunk-anchor"><a href="${c.markdownUrl}">Chunk ${c.chunkIndex}: ${escapeHtml(c.sectionTitle)}</a></section>`,
+          `<section id="chunk-${String(c.chunkIndex).padStart(3, '0')}" class="probe-chunk-anchor"><a href="${c.markdownUrl}">Fragmento ${c.chunkIndex}: ${escapeHtml(c.sectionTitle)}</a></section>`,
       ),
       figs.length
         ? '\n' +
@@ -807,7 +954,11 @@ for (const s of spec.includeCorpusManuals ? registry.sources.filter((src) => isS
 
   await write(
     path.join(docs, `manuals/${s.sourceId}/index.mdx`),
-    mdxFrontmatter({ title: s.title, tableOfContents: false }) +
+    mdxFrontmatter({
+      title: s.title,
+      description: `Ficha bibliográfica e índice completo de ${s.title} (${s.edition}, ${s.pageCount} páginas).`,
+      tableOfContents: false,
+    }) +
       componentImport('ManualDetailView') +
       `\n<ManualDetailView source={${JSON.stringify(s)}} sections={${JSON.stringify(
         own.map((x) => ({
@@ -900,7 +1051,11 @@ if (spec.includeCorpusManuals) {
 
   await write(
     path.join(docs, 'manuals/index.mdx'),
-    mdxFrontmatter({ title: 'Biblioteca de manuales y fuentes', tableOfContents: false }) +
+    mdxFrontmatter({
+      title: 'Biblioteca de manuales y fuentes',
+      description: 'Catálogo completo de manuales registrados en Probe Archive con acceso a secciones, páginas físicas y esquemas.',
+      tableOfContents: false,
+    }) +
       componentImport('ManualCatalogView') +
       `\n<ManualCatalogView sources={${JSON.stringify(registry.sources.filter((s) => isSourceAllowed(s.sourceId)))}} sections={${JSON.stringify(
         sections
@@ -939,10 +1094,10 @@ for (const [route, title, prefix] of generatedIndices) {
 }
 
 const { records } = await loadTechnicalRecords({ repoRoot: root });
-const filteredTech: TechnicalRecord[] = filterTechnicalRecordsForProfile(records, spec);
+const baseFilteredTech: TechnicalRecord[] = filterTechnicalRecordsForProfile(records, spec);
 const copiedOverrides = new Set<string>();
 if (spec.includeCorpusManuals) {
-  for (const rec of filteredTech) {
+  for (const rec of baseFilteredTech) {
     for (const asset of rec.evidenceAssets) {
       if (asset.relativePath.startsWith('overrides/')) {
         if (copiedOverrides.has(asset.relativePath)) continue;
@@ -953,12 +1108,35 @@ if (spec.includeCorpusManuals) {
           await fs.mkdir(path.dirname(dstAbs), { recursive: true });
           await fs.copyFile(srcAbs, dstAbs);
         }
-      } else if (asset.relativePath.startsWith('corpus/')) {
+      } else if (/^(corpus|knowledge)\//.test(asset.relativePath)) {
         await copyAsset(asset.relativePath);
       }
     }
   }
 }
+
+const filteredTech: TechnicalRecord[] = enrichTechnicalRecordsForExport({
+  records: baseFilteredTech,
+  includeCorpusManuals: spec.includeCorpusManuals,
+  resolveMediaUrl: (relPath) => {
+    const clean = normalizeMediaRelativePath(relPath);
+    if (!mediaRegistry.has(clean) && !existsSync(path.join(root, clean))) {
+      return undefined;
+    }
+    return assetUrl(clean);
+  },
+  resolveSectionUrl: (sourceId, physicalPage, pageIds) => {
+    if (pageIds) {
+      for (const pid of pageIds) {
+        if (pageRoutesFull[pid]) return pageRoutesFull[pid]!.webUrl;
+      }
+    }
+    const spHit = pageRoutesFull[`${sourceId}:${physicalPage}`];
+    if (spHit) return spHit.webUrl;
+    const padHit = pageRoutesFull[`page:${sourceId}:p${padPage(physicalPage)}`];
+    return padHit?.webUrl;
+  },
+});
 
 const manifest = buildTechnicalIndexManifest(filteredTech, profile);
 await write(
@@ -992,7 +1170,11 @@ for (const domain of TECHNICAL_DOMAINS) {
 
   await write(
     path.join(docs, `technical-index/${domain}.mdx`),
-    mdxFrontmatter({ title: TECHNICAL_DOMAIN_LABELS[domain].title, tableOfContents: false }) +
+    mdxFrontmatter({
+      title: TECHNICAL_DOMAIN_LABELS[domain].title,
+      description: TECHNICAL_DOMAIN_LABELS[domain].description,
+      tableOfContents: false,
+    }) +
       componentImport('TechnicalIndexList') +
       `\n<div data-pagefind-filter=${JSON.stringify('tipo:Registro técnico')}></div>\n` +
       `<TechnicalIndexList records={${JSON.stringify(items)}} mediaBase={${JSON.stringify(mediaBase)}} domain=${JSON.stringify(domain)} pageRoutes={${JSON.stringify(domainPageRoutes)}} />\n\n[Descargar JSONL de este dominio](/index/technical/${domain}.jsonl)\n`,
@@ -1001,7 +1183,11 @@ for (const domain of TECHNICAL_DOMAINS) {
 
 await write(
   path.join(docs, 'technical-index/index.mdx'),
-  mdxFrontmatter({ title: 'Referencia técnica estructurada', tableOfContents: false }) +
+  mdxFrontmatter({
+    title: 'Referencia técnica estructurada',
+    description: 'Índice técnico de 10 dominios del Ford Probe con separación por variante, preservación de discrepancias y descarga JSONL.',
+    tableOfContents: false,
+  }) +
     componentImport('TechnicalReferenceHub') +
     `\n<TechnicalReferenceHub manifest={${JSON.stringify(manifest)}} records={${JSON.stringify(filteredTech)}} domainDescriptions={${JSON.stringify(
       Object.fromEntries(TECHNICAL_DOMAINS.map((d) => [d, TECHNICAL_DOMAIN_LABELS[d].description])),
@@ -1353,6 +1539,76 @@ for (const [name, items] of [
     items.map((x) => JSON.stringify(x)).join('\n') + (items.length ? '\n' : ''),
   );
 }
+
+await write(
+  path.join(docs, '404.mdx'),
+  mdxFrontmatter({
+    title: 'Página no encontrada (404)',
+    description: 'La ruta solicitada no existe en esta edición de Probe Archive.',
+    tableOfContents: false,
+    pagefind: false,
+  }) +
+    [
+      'La página solicitada no existe o corresponde a una sección no incluida en esta edición.',
+      '',
+      '- [Volver a la portada](/)' ,
+      ...(spec.includeCorpusManuals ? ['- [Explorar la biblioteca de manuales](/manuals/)'] : []),
+      '- [Abrir buscador global](/search/)',
+      '- [Conocimiento por sistemas del vehículo](/knowledge/)',
+      '- [Referencia técnica estructurada](/technical-index/)',
+      '- [Acceso para asistentes y formatos planos](/llms/)',
+      '',
+    ].join('\n'),
+);
+
+await write(
+  path.join(pub, 'robots.txt'),
+  buildRobotsTxt(siteUrl, indexingPolicy),
+);
+
+await write(
+  path.join(pub, '_headers'),
+  buildCloudflareHeadersFile({ mediaBaseUrl: mediaBase, indexingPolicy }),
+);
+
+const emittedMediaList = [...emittedMedia.values()].sort((a, b) => a.mediaKey.localeCompare(b.mediaKey));
+await write(
+  path.join(astroMetaDir, 'media-manifest.json'),
+  JSON.stringify(
+    {
+      schemaVersion: '1.0.0',
+      generatedAt: new Date().toISOString(),
+      profile,
+      mediaVersioning,
+      mediaBaseUrl: mediaBase,
+      count: emittedMediaList.length,
+      items: emittedMediaList,
+    },
+    null,
+    2,
+  ) + '\n',
+);
+await write(
+  path.join(astroMetaDir, 'build-summary.json'),
+  JSON.stringify(
+    {
+      schemaVersion: '1.0.0',
+      generatedAt: new Date().toISOString(),
+      profile,
+      editionKind: spec.editionKind ?? (spec.includeCorpusManuals ? 'work_local' : 'curated_ci'),
+      mediaVersioning,
+      indexingPolicy,
+      siteUrl,
+      mediaBaseUrl: mediaBase,
+      counts: {
+        ...homeStats,
+        mediaObjects: emittedMediaList.length,
+      },
+    },
+    null,
+    2,
+  ) + '\n',
+);
 
 // Strict public profile privacy assertions
 if (!spec.includeCorpusManuals) {

@@ -11,7 +11,7 @@ export function formatBytes(bytes: number): string {
 }
 
 export function formatYearsRange(years: Applicability['years']): string {
-  if (!years || years === 'unknown') return 'Sin especificar (unknown)';
+  if (!years || years === 'unknown') return 'Sin especificar';
   return years.from === years.to ? `${years.from}` : `${years.from}–${years.to}`;
 }
 
@@ -57,7 +57,15 @@ export function formatPrintedRange(
 ): string {
   if (!printed || printed === 'unknown') return 'Folio impreso: sin verificar';
   const span = printed.start === printed.end ? printed.start : `${printed.start}–${printed.end}`;
-  const conf = printed.confidence ? ` (${printed.confidence})` : '';
+  const confLabels: Record<string, string> = {
+    verified: 'verificada',
+    inferred: 'inferida',
+    high: 'alta',
+  };
+  const conf =
+    printed.confidence && printed.confidence !== 'unknown'
+      ? ` (${confLabels[printed.confidence] ?? printed.confidence})`
+      : '';
   return `Impresa ${span}${conf}`;
 }
 

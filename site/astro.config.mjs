@@ -21,7 +21,7 @@ if (existsSync(manualsDirUrl) && existsSync(manualsSidebarUrl)) {
 }
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://probe-kb.example',
+  site: (process.env.SITE_URL || 'https://probe-archive.example').replace(/\/+$/, ''),
   trailingSlash: 'always',
   integrations: [
     starlight({
@@ -106,6 +106,8 @@ export default defineConfig({
         },
       ],
     }),
-    sitemap(),
+    sitemap({
+      filter: (page) => !page.endsWith('/404/') && !page.endsWith('/404.html'),
+    }),
   ],
 });

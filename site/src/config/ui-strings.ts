@@ -96,7 +96,7 @@ export const UI_STRINGS = {
         label: 'Verificado por una persona',
         short: 'Verif. humana',
         tone: 'success',
-        explanation: 'Cotejado y firmado explícitamente por revisor humano en overrides/ tras comprobar el original físico.',
+        explanation: 'Cotejado y firmado explícitamente por revisor humano en el registro de correcciones tras comprobar el original físico.',
       },
       reviewed: {
         label: 'Revisado (legado)',
@@ -118,8 +118,8 @@ export const UI_STRINGS = {
       },
     },
     labels: {
-      profilePublicNotice: 'Compilación pública: únicamente se publican las síntesis curadas y el índice técnico verificable sin material con derechos de autor.',
-      profilePrivateNotice: 'Archivo local completo: incluye manuales escaneados, visor lado a lado de páginas originales, figuras y tablas.',
+      profilePublicNotice: 'Edición curada pública: se publican las síntesis técnicas y el índice verificable sin material protegido por derechos.',
+      profilePrivateNotice: 'Edición documental completa: incluye manuales digitalizados, visor paralelo de páginas originales, figuras y tablas.',
       unknownApplicability: 'Aplicabilidad sin especificar (no se excluye en búsqueda)',
       copyCitation: 'Copiar cita y enlace',
       copied: 'Copiado',

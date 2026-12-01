@@ -37,21 +37,21 @@ const {
 const manualHref = `/manuals/${source.sourceId}/`;
 const publicationDateLabel =
   source.publicationDate === 'unknown'
-    ? 'Sin fecha confirmada (unknown)'
+    ? 'Sin fecha confirmada'
     : source.publicationDate;
 const scanDateLabel =
   source.scanOrCreationDate === 'unknown'
-    ? 'Sin fecha confirmada (unknown)'
+    ? 'Sin fecha confirmada'
     : source.scanOrCreationDate;
 const yearsLabel = formatYearsRange(source.applicability.years);
 const applicabilityLine = formatApplicabilityLine(source.applicability);
 const unknownApplicability = isApplicabilityPartialOrUnknown(source.applicability);
 
 const ocrStatusLabels: Record<string, string> = {
-  none: 'Sin capa OCR original (requiere pipeline)',
+  none: 'Sin capa OCR original',
   partial: 'OCR parcial en origen',
   full: 'OCR completo en origen',
-  unknown: 'Sin verificar (unknown)',
+  unknown: 'Sin verificar',
 };
 ---
 

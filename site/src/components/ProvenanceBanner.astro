@@ -146,12 +146,12 @@ function matchingPageRoutes(sourceId: string, start: number, end: number): PageR
 
   {chunks.length > 0 && (
     <details class="probe-prov-chunks" data-pagefind-ignore>
-      <summary>Chunks semánticos para consulta directa ({chunks.length})</summary>
+      <summary>Fragmentos de consulta directa ({chunks.length})</summary>
       <ul>
         {chunks.map((c) => (
           <li>
             <a href={c.markdownUrl}>
-              Chunk #{c.chunkIndex}
+              Fragmento #{c.chunkIndex}
               {c.physicalPages ? ` (PDF ${c.physicalPages.start}–${c.physicalPages.end})` : ''}
               {' · ~'}{c.tokenEstimate} tok
             </a>

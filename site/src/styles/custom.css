@@ -157,6 +157,27 @@ body {
   min-width: 0;
 }
 
+.content-panel h1 {
+  font-size: clamp(1.35rem, 3.8vw, 2.05rem);
+  line-height: 1.2;
+}
+
+@media (max-width: 50rem) {
+  .content-panel {
+    padding-top: 0.75rem;
+  }
+
+  .content-panel h1 {
+    font-size: clamp(1.2rem, 4.6vw, 1.55rem);
+    line-height: 1.18;
+    margin-bottom: 0.35rem;
+  }
+
+  html:has(.probe-home) .content-panel h1 {
+    font-size: 1.18rem;
+  }
+}
+
 img,
 svg,
 video,

@@ -115,7 +115,7 @@ const displayStats = [
             <dt>Identificador</dt>
             <dd><code>{src.sourceId}</code> · Estado editorial: <code>{src.publicationStatus}</code></dd>
             <dt>Edición / Editorial</dt>
-            <dd>{src.edition} · {src.publisher} ({src.publicationDate})</dd>
+            <dd>{src.edition} · {src.publisher} ({src.publicationDate === 'unknown' ? 'fecha sin confirmar' : src.publicationDate})</dd>
             <dt>Extensión e idioma</dt>
             <dd>{src.pageCount.toLocaleString('es-ES')} páginas físicas · Idioma(s): {src.languages.join(', ')}</dd>
             {src.applicabilitySummary && (
@@ -138,32 +138,37 @@ const displayStats = [
   </section>
 
   <section aria-labelledby="about-profiles-heading">
-    <h2 id="about-profiles-heading">Perfiles de publicación (<code>public</code> vs <code>private</code>)</h2>
-    <p>Perfil activo en esta compilación: <code>{profile}</code>.</p>
+    <h2 id="about-profiles-heading">Perfiles de publicación y entornos</h2>
+    <p>Perfil de contenido activo en esta compilación: <code>{profile}</code>.</p>
     <div class="probe-table-wrap">
       <table>
         <thead>
           <tr>
             <th scope="col">Perfil</th>
             <th scope="col">Contenido emitido</th>
-            <th scope="col">Material protegido (<code>private_only</code>)</th>
+            <th scope="col">Uso y política de acceso</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><code>public</code></td>
             <td>Conocimiento curado (<code>knowledge/</code>), proyectos (<code>projects/</code>), índice técnico de 10 dominios y sus espejos Markdown / JSONL / <code>llms.txt</code>.</td>
-            <td>Excluido estrictamente. No se emiten rutas <code>manuals/</code>, <code>md/manuals/</code>, <code>overrides/</code> ni imágenes bajo <code>media/corpus/</code>.</td>
+            <td>Excluye estrictamente manuales, <code>md/manuals/</code>, <code>overrides/</code> y medios bajo <code>media/corpus/</code>. Ideal para CI abierta o publicación pública sin derechos.</td>
+          </tr>
+          <tr>
+            <td><code>complete</code></td>
+            <td>Edición documental completa: conocimiento curado más las 3 fuentes registradas, visor paralelo, medios versionados por hash y evidencia en el índice técnico.</td>
+            <td>Diseñado para previsualización local y despliegue web con Cloudflare R2 y acceso controlado (Cloudflare Access) sin alterar <code>publicationStatus: private_only</code>.</td>
           </tr>
           <tr>
             <td><code>private</code></td>
-            <td>Todo lo público más todas las secciones extraídas del corpus (<code>{stats.corpusSectionsCount ?? 0}</code>), páginas maestro/web (<code>{(stats.pagesCount ?? 0).toLocaleString('es-ES')}</code>), figuras (<code>{(stats.figuresCount ?? 0).toLocaleString('es-ES')}</code>) y tablas (<code>{(stats.tablesCount ?? 0).toLocaleString('es-ES')}</code>) para consulta local autenticada.</td>
-            <td>Incluido únicamente en entorno local o despliegue privado protegido (p. ej. Cloudflare Access + R2).</td>
+            <td>Archivo de trabajo local completo (<code>{stats.corpusSectionsCount ?? 0}</code> secciones, <code>{(stats.pagesCount ?? 0).toLocaleString('es-ES')}</code> páginas, <code>{(stats.figuresCount ?? 0).toLocaleString('es-ES')}</code> figuras y <code>{(stats.tablesCount ?? 0).toLocaleString('es-ES')}</code> tablas).</td>
+            <td>Uso local rápido sin versionado por hash en URLs de desarrollo.</td>
           </tr>
           <tr>
             <td><code>full_public_corpus</code></td>
-            <td>Perfil configurable reservado para futuro uso.</td>
-            <td>Solo permitiría publicar manuales si su <code>publicationStatus</code> en <code>sources/registry.yaml</code> cambiase explícitamente a <code>public</code>.</td>
+            <td>Perfil configurable reservado para uso futuro con corpus completo abierto.</td>
+            <td>Solo emitiría manuales si su <code>publicationStatus</code> en <code>sources/registry.yaml</code> cambiase explícitamente a <code>public</code>.</td>
           </tr>
         </tbody>
       </table>

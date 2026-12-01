@@ -38,25 +38,33 @@ const verificationDict = UI_STRINGS.es.verification as Record<string, { label: s
 
 const cleanMediaBase = mediaBase.replace(/\/+$/, '');
 
-function resolveAssetUrls(relativePath: string): { webUrl: string; masterUrl: string; isOverride: boolean; isImage: boolean } {
-  const clean = relativePath.replaceAll('\\', '/').replace(/^\.\//, '');
+function resolveAssetUrls(
+  asset: TechnicalRecord['evidenceAssets'][number],
+): { webUrl: string; masterUrl: string; isOverride: boolean; isImage: boolean } {
+  const clean = asset.relativePath.replaceAll('\\', '/').replace(/^\.\//, '');
   if (clean.startsWith('overrides/')) {
+    const resolvedUrl = asset.webUrl ?? `/${clean}`;
     return {
-      webUrl: `/${clean}`,
-      masterUrl: `/${clean}`,
+      webUrl: resolvedUrl,
+      masterUrl: asset.masterUrl ?? resolvedUrl,
       isOverride: true,
       isImage: false,
     };
   }
-  const masterUrl = `${cleanMediaBase}/media/${clean}`;
-  let webUrl = masterUrl;
+  const fallbackMasterUrl = `${cleanMediaBase}/media/${clean}`;
+  let fallbackWebUrl = fallbackMasterUrl;
   if (/\/pages\/(p\d+)\.master\.png$/.test(clean)) {
-    webUrl = `${cleanMediaBase}/media/${clean.replace(/\/pages\/(p\d+)\.master\.png$/, '/pages/web/$1.web.webp')}`;
+    fallbackWebUrl = `${cleanMediaBase}/media/${clean.replace(/\/pages\/(p\d+)\.master\.png$/, '/pages/web/$1.web.webp')}`;
   } else if (/\.master\.png$/.test(clean)) {
-    webUrl = `${cleanMediaBase}/media/${clean.replace(/\.master\.png$/, '.web.webp')}`;
+    fallbackWebUrl = `${cleanMediaBase}/media/${clean.replace(/\.master\.png$/, '.web.webp')}`;
   }
   const isImage = /\.(png|webp|jpe?g|tiff?)$/i.test(clean);
-  return { webUrl, masterUrl, isOverride: false, isImage };
+  return {
+    webUrl: asset.webUrl ?? fallbackWebUrl,
+    masterUrl: asset.masterUrl ?? fallbackMasterUrl,
+    isOverride: false,
+    isImage,
+  };
 }
 
 function buildSearchBlob(r: TechnicalRecord): string {
@@ -313,7 +321,7 @@ const INITIAL_PAGE_SIZE = 40;
               <strong>Evidencia vinculada:</strong>
               <ul class="probe-evidence-list">
                 {r.evidenceAssets.map((a) => {
-                  const resolved = resolveAssetUrls(a.relativePath);
+                  const resolved = resolveAssetUrls(a);
                   const titleText = `${r.title} (${a.sourceId} · PDF ${a.physicalPage})`;
                   const metaText = `${r.recordId} · ${a.kind} · ${a.sourceId} · PDF ${a.physicalPage}`;
                   return (
@@ -337,11 +345,23 @@ const INITIAL_PAGE_SIZE = 40;
                           <a href={resolved.masterUrl} target="_blank" rel="noopener">
                             Maestro sin pérdida
                           </a>
+                          {a.sectionUrl && (
+                            <a href={a.sectionUrl}>
+                              Sección
+                            </a>
+                          )}
                         </span>
                       ) : (
-                        <a href={resolved.masterUrl} target="_blank" rel="noopener">
-                          {a.kind} · <code>{a.sourceId}</code> · PDF {a.physicalPage} ({a.relativePath})
-                        </a>
+                        <span class="probe-evidence-actions">
+                          <a href={resolved.webUrl} target="_blank" rel="noopener">
+                            {a.kind} · <code>{a.sourceId}</code> · PDF {a.physicalPage} ({a.relativePath})
+                          </a>
+                          {a.sectionUrl && (
+                            <a href={a.sectionUrl}>
+                              Abrir en manual
+                            </a>
+                          )}
+                        </span>
                       )}
                     </li>
                   );
