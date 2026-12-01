@@ -81,11 +81,12 @@ Además del sitio HTML navegable con búsqueda local **Pagefind** y sitemap (`@a
 - **`/llms.txt`**: mapa de entrada legible por modelos con índices estructurales, índice técnico y enlaces Markdown públicos.
 - **`/md/...` y `/md/chunks/...`**: espejos Markdown de unidades completas y **chunks semánticos** (`500–2,000` tokens objetivo, generados por [`packages/pipeline/src/chunking/index.ts`](../packages/pipeline/src/chunking/index.ts) sin romper tablas Markdown ni pasos numerados y sin duplicar medios).
 - **`/index/*.json` y `/index/*.jsonl`**: índices de documentos, secciones, **chunks (`chunks.jsonl`)**, catálogo ligero de búsqueda (**`search-catalog.json`**), rutas por página física (**`page-routes.json`**), páginas, figuras y tablas conforme a [`schemas/v1/index-items.schema.json`](../schemas/v1/index-items.schema.json).
-- **`/index/technical/*.jsonl` + `/technical-index/`**: 10 dominios técnicos (`obd1_dtc`, `diagnostic_connector`, `sensor_actuator`, `ecu_terminal`, `relay_fuse`, `cooling_system`, `tightening_torque`, `fluid_capacity`, `mechanical_tolerance`, `component_ref`) renderizados estáticamente sin JavaScript (`TechnicalIndexList`) con `variantScope`, discrepancias preservadas y filtrado estricto de `evidenceAssets` privadas en `PROBE_PROFILE=public`.
+- **`/index/technical/*.jsonl` + `/technical-index/`**: 10 dominios técnicos (`obd1_dtc`, `diagnostic_connector`, `sensor_actuator`, `ecu_terminal`, `relay_fuse`, `cooling_system`, `tightening_torque`, `fluid_capacity`, `mechanical_tolerance`, `component_ref`) renderizados estáticamente sin JavaScript (`TechnicalIndexList`) con `variantScope`, discrepancias preservadas, filtrado estricto de `evidenceAssets` privadas en `PROBE_PROFILE=public` y enlaces HTTP resolubles (`webUrl`, `masterUrl`, `sectionUrl`, más `webUrl` de ficha) junto al `relativePath` canónico en `complete`/`private`.
 - **Interfaz especializada `Probe Archive` (`site/src/components/`)**:
   - **`DocumentWorkspace` + `ZoomLightbox`**: visor paralelo (texto con anclas `#page-pXXXX` + escaneo original sincronizado por `IntersectionObserver`, conmutador móvil `Transcripción ⇄ Página original`, carga diferida WebP y maestro PNG bajo demanda).
   - **`SearchExplorer` (`/search/`)**: búsqueda híbrida estática sobre Pagefind WASM + `/index/search-catalog.json` con 6 filtros (`fuente`, `sistema`, `anio`, `motor`, `idioma`, `tipo`) y preservación explícita de aplicabilidad `unknown`.
   - **Transparencia ortogonal y hubs**: `QualityBadge`, `/diagnostics-hub/`, `/llms/` y `/about/methodology/#estados`.
+  - **Infraestructura de release (`packages/pipeline/src/release/`)**: staging inmutable en `workspace/releases/<releaseId>/` con hardlinks (`0 B` duplicados) de medios versionados por hash (`<stem>.<sha12>.<ext>`), generación de `release-manifest.json` ([`schemas/v1/release-manifest.schema.json`](../schemas/v1/release-manifest.schema.json)), `_headers` / `robots.txt` / `404.html` y previsualización local en dos orígenes (`startTwoOriginPreviewServers`).
 - **Evaluación reproducible sin servicios externos**: [`benchmarks/queries-v1.json`](../benchmarks/queries-v1.json) y `pnpm probe eval-queries` ([`packages/pipeline/src/query-eval/index.ts`](../packages/pipeline/src/query-eval/index.ts)) evalúan localmente 20 consultas reales (`sections` vs `chunks` vs `hybrid_technical_plus_chunks`).
 
 ---
@@ -104,11 +105,10 @@ Consulta [`LICENSE`](../LICENSE) para la exclusión explícita de los manuales d
 
 ### Compatibilidad de despliegue estático
 
-La salida de `@probe/site` (`site/dist/`) es 100 % estática (HTML, CSS, JS, JSON, JSONL y Markdown), sin funciones serverless obligatorias ni base de datos. Es compatible directamente con:
+La salida de `@probe/site` (`site/dist/` y `workspace/releases/<releaseId>/web/`) es 100 % estática (HTML, CSS, JS, JSON, JSONL y Markdown), sin funciones serverless obligatorias ni base de datos. Es compatible directamente con:
 
-- **Cloudflare Pages**
-- **Vercel** (preset estático)
-- **GitHub Pages**
+- **Cloudflare Workers Static Assets** (objetivo principal definido en [`wrangler.jsonc`](../wrangler.jsonc), asset-only sin script Worker + `_headers` + `404-page`) + **Cloudflare R2 Standard** para los activos multimedia versionados por hash
+- **Vercel / Netlify / GitHub Pages** (para la edición curada `public`)
 - Cualquier servidor HTTP estático (Nginx, Caddy, S3/R2 + CDN)
 
-Para despliegues públicos debe compilarse siempre con `PROBE_PROFILE=public`.
+Para despliegues abiertos sin autenticación debe compilarse siempre con `PROBE_PROFILE=public`; la edición completa (`complete`) requiere Cloudflare Access si contiene fuentes `private_only`.

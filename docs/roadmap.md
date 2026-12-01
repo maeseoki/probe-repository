@@ -56,10 +56,23 @@ Plan evolutivo por fases para la preservación, curación y aplicación práctic
 
 ---
 
-## Fase 5 — Hardware y diagnóstico OBD-I en vehículo (`MECS` / `EEC-IV`)
+## Fase 5 — Infraestructura de producción, releases y despliegue en Cloudflare (`Completada en local, lista para despliegue en Cloudflare`)
 
-**Objetivo**: Aplicar el conocimiento curado y verificado al diagnóstico real de vehículos en [`projects/obd1-diagnostics/`](../projects/obd1-diagnostics/).
+**Objetivo**: Preparar `Probe Archive` para despliegue determinista, incremental y casi gratuito sobre **Cloudflare Workers Static Assets** + **Cloudflare R2** + **Cloudflare Access**, con CI reproducible, UX móvil pulida y runbooks de recuperación.
+
+- [x] **Corrección de CI y estratificación de pruebas**: instalación de `qpdf`, `poppler-utils`, `tesseract-ocr` (`spa`/`eng`/`osd`), `fonts-dejavu-core` y `fontconfig` en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), fallback de `sysroot` en [`packages/pipeline/src/adapters/tool-resolver.ts`](../packages/pipeline/src/adapters/tool-resolver.ts) y scripts `test:unit`, `test:integration` y `test:site-build`.
+- [x] **Contratos de perfiles, medios por content-hash y enlaces técnicos**: `17` esquemas en `schemas/v1/` (incluyendo `release-manifest.schema.json`), perfil `complete` en `sources/export-profiles.yaml`, [`packages/core/src/media.ts`](../packages/core/src/media.ts) y enriquecimiento `webUrl`/`masterUrl` para registros del índice técnico.
+- [x] **Pulido de UX móvil y navegación**: hero de portada compacto en `390x844` (`h1` `18,88 px`, buscador por encima del pliegue en `465 px`), enlace directo `Manuales`, tarjetas compactas sin jerga interna (`PROBE_PROFILE=`) y verificación visual en Chromium headless en dos orígenes (`0` errores de consola o red).
+- [x] **Cloudflare Workers Static Assets, cabeceras y SEO**: [`wrangler.jsonc`](../wrangler.jsonc), `wrangler 4.169.1`, `_headers`, `robots.txt` configurables (`noindex` por defecto), `404.html` nativa y separación limpia entre `web/` (`1.494` archivos / `85,28 MiB`) y `media/` (`9.680` objetos / `2,48 GiB`).
+- [x] **CLI de releases, copias de seguridad y documentación operativa**: módulo `packages/pipeline/src/release/` (`release:prepare`, `validate`, `preview`, `plan`, `upload-media`, `deploy`, `verify`, `rollback`, `prune-media`), `backup:manifest` / `backup:verify`, pruebas en [`tests/phase5-release-and-deploy.test.ts`](../tests/phase5-release-and-deploy.test.ts), [`docs/cloudflare-deployment-guide.md`](./cloudflare-deployment-guide.md) y [`reports/phase5-storage-and-cost-report.md`](../reports/phase5-storage-and-cost-report.md).
+
+---
+
+## Fase 6 — Hardware y diagnóstico OBD-I en vehículo (`MECS` / `EEC-IV`)
+
+**Objetivo**: Aplicar el conocimiento curado y verificado al diagnóstico real de vehículos en [`projects/obd1-diagnostics/`](../projects/obd1-diagnostics/) y habilitar extensiones futuras de automatización segura.
 
 - [ ] Guías de lectura de códigos por destellos (LED / MIL / puenteo seguro) validadas frente a esquemas verificados.
 - [ ] Protocolos de captura de señal y medición eléctrica con trazabilidad completa a esquemas y pinouts de origen.
 - [ ] Integración con herramientas de hardware o analizadores lógicos de bajo nivel documentados con procedimientos reproducibles y seguros para la ECU.
+- [ ] Despliegue real supervisado en Cloudflare (Workers + R2 + Access) ejecutado por el operador con sus credenciales Zero Trust siguiendo [`docs/cloudflare-deployment-guide.md`](./cloudflare-deployment-guide.md).

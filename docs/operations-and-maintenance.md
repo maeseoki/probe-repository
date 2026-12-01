@@ -167,8 +167,10 @@ Comprobaciones obligatorias (automatizadas también en [`.github/workflows/ci.ym
 Para inspeccionar en navegador la aplicación web completa con los 3 manuales, el visor paralelo y Pagefind local:
 
 ```bash
-# 1. Compilar el sitio completo en perfil local privado
-pnpm site:build:private
+# 1. Compilar el sitio completo en perfil completo de producción (o private local)
+pnpm site:build:complete
+# Alternativa sin versionado content-hash:
+# pnpm site:build:private
 
 # 2. Servir site/dist/ localmente en modo solo lectura
 pnpm site:preview
@@ -182,3 +184,95 @@ Para desarrollo en vivo o validación estrictamente pública:
 pnpm site:dev          # Desarrollo local (prepara contenido private y abre astro dev)
 pnpm site:build:public # Compilación estrictamente pública para verificar cero fugas
 ```
+
+---
+
+## 8. Operación de releases inmutables, Cloudflare Workers Static Assets y R2
+
+Todo el ciclo de empaquetado, validación, vista previa en dos orígenes, subida incremental a R2, despliegue, rollback y poda segura se ejecuta mediante comandos TypeScript idempotentes sobre `workspace/releases/<releaseId>/` (sin Python ni scripts shell complejos).
+
+### 8.1. Flujo estándar de release completo (`complete`)
+
+```bash
+# 1. Preparar snapshot inmutable (compila sitio completo y enlaza media content-hash sin duplicar disco)
+pnpm release:prepare --profile complete --media-base-url https://media.probe-kb.example --site-url https://kb.probe-kb.example
+
+# 2. Validar invariantes del release (tamaños Workers < 25 MiB, <= 20.000 archivos, URLs R2 y manifest.json)
+pnpm release:validate --release-id <releaseId>
+
+# 3. Inspeccionar en dos orígenes locales simulando Workers (:4321) + R2 (:4322)
+pnpm release:preview --release-id <releaseId>
+
+# 4. Verificar delta contra R2 sin borrar versiones anteriores
+pnpm release:plan --release-id <releaseId> --remote r2-probe --bucket probe-archive-media
+
+# 5. Subir solo los objetos multimedia nuevos (rclone copy --ignore-existing)
+pnpm release:upload-media --release-id <releaseId> --remote r2-probe --bucket probe-archive-media
+
+# 6. Desplegar web/ mediante Wrangler Static Assets (requiere PROBE_ENV=production-access para fuentes privadas; --dry-run simula sin red)
+pnpm release:deploy --release-id <releaseId> --dry-run
+
+# 7. Verificar el despliegue activo (o probar localmente con --spawn-local; en producción usar CF_ACCESS_CLIENT_ID/SECRET)
+pnpm release:verify --release-id <releaseId> --spawn-local
+```
+
+### 8.2. Rollback y poda segura de medios (`prune-media`)
+
+- **Rollback instantáneo**: cada release usa nombres `<stem>.<sha256_12>.<ext>` en R2 y nunca borra objetos al desplegar. Para volver a un snapshot previo sin re-subir medios:
+  ```bash
+  pnpm release:rollback --to <releaseIdAnterior> --dry-run
+  ```
+  (Omite `--dry-run` solo cuando quieras ejecutar el despliegue de rollback en Cloudflare Workers con `PROBE_ENV=production-access`).
+- **Poda controlada**: para limpiar objetos R2 bajo `media/` que ya no referencia ninguno de los últimos `N` releases ni ningún release actualmente desplegado:
+  ```bash
+  pnpm release:prune-media --remote r2-probe --bucket probe-archive-media --keep-last 5 --dry-run
+  ```
+  Ejecuta siempre primero con `--dry-run` y confirma que `deleteCount` coincide con lo esperado antes de aplicar cambios reales.
+
+---
+
+## 9. Copias de seguridad (3-2-1) y recuperación ante desastre total
+
+Consulta el desglose completo por niveles en [`docs/storage-and-deployment.md`](./storage-and-deployment.md) y [`reports/phase5-storage-and-cost-report.md`](../reports/phase5-storage-and-cost-report.md).
+
+### 9.1. Generación y verificación regular de backups
+
+```bash
+# Generar/actualizar workspace/backups/recovery-manifest.json (Niveles 1, 2 y 3)
+pnpm backup:manifest
+
+# Verificar integridad SHA-256 de Tier 1 (irreemplazable) contra el manifiesto
+pnpm backup:verify --tier1-only
+
+# Verificación completa incluyendo Tier 2 (corpus/ regenerable costoso)
+pnpm backup:verify
+```
+
+### 9.2. Runbook de recuperación ante pérdida total del equipo local
+
+1. **Preparar entorno y herramientas nativas**:
+   ```bash
+   git clone <url-del-repositorio-git> probe-repository
+   cd probe-repository
+   pnpm install --frozen-lockfile
+   pnpm bootstrap:tools
+   pnpm probe doctor
+   ```
+2. **Restaurar el Nivel 1 irreemplazable desde copia externa cifrada**:
+   - Restaurar `sources/originals/*.pdf` y protegerlos de inmediato (`chmod 0444 sources/originals/*.pdf`).
+   - Verificar que `sources/registry.yaml`, `sources/export-profiles.yaml`, `overrides/`, `knowledge/`, `projects/` y `benchmarks/` coinciden con el repositorio Git y/o copia de seguridad.
+   - Comprobar los digests SHA-256 bit a bit:
+     ```bash
+     pnpm probe validate --verify-originals
+     ```
+3. **Restaurar o regenerar el Nivel 2 (`corpus/`)**:
+   - **Vía rápida** (recomendada): restaurar `corpus/` desde NAS/backup cifrado y verificar con `pnpm backup:verify`.
+   - **Vía desde cero** (si solo sobrevive el Nivel 1): regenerar el corpus completo a partir de los PDFs originales con las etapas `inventory`, `segment`, `extract`, `ocr`, `figures`, `convert` y reaplicar automáticamente los `93` `overrides/` por digest SHA-256.
+4. **Reconstruir el Nivel 3 (`site/dist/` y `workspace/releases/`) y validar**:
+   ```bash
+   pnpm typecheck
+   pnpm test
+   pnpm release:prepare --profile complete --media-base-url https://media.probe-kb.example --site-url https://kb.probe-kb.example
+   pnpm release:validate
+   pnpm release:verify --spawn-local
+   ```

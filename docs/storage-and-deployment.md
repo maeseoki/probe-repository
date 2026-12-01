@@ -1,6 +1,6 @@
 # Almacenamiento y Despliegue Estático (`docs/storage-and-deployment.md`)
 
-Este documento define la estrategia de almacenamiento, separación Git vs. activos binarios y despliegue estático de `probe-repository` sobre **Cloudflare Pages + Cloudflare R2** (compatible S3), sin bases de datos ni servicios residentes.
+Este documento define la estrategia de almacenamiento, separación Git vs. activos binarios y despliegue estático de `probe-repository` sobre **Cloudflare Workers Static Assets (`wrangler.jsonc`) + Cloudflare R2** (compatible S3), sin bases de datos ni servicios residentes. Para la guía paso a paso en Cloudflare (Access, tokens mínimos, buckets y comandos), consulta [`docs/cloudflare-deployment-guide.md`](./cloudflare-deployment-guide.md) y el informe [`reports/phase5-storage-and-cost-report.md`](../reports/phase5-storage-and-cost-report.md).
 
 ---
 
@@ -11,7 +11,7 @@ Conforme a [`AGENTS.md`](../AGENTS.md) y [`.gitignore`](../.gitignore), el repos
 | Plano | Directorios y archivos | Versionado en Git | Propósito |
 | :--- | :--- | :--- | :--- |
 | **Git ligero (canónico y auditable)** | `sources/registry.yaml`, `sources/export-profiles.yaml`, `overrides/`, `knowledge/` (incl. `_technical-index/`), `benchmarks/`, `projects/`, `packages/`, `site/`, `schemas/`, `reports/`, `docs/`, `scripts/`, `tests/` | **Sí** | Contratos Zod/JSON Schema, pipeline, conocimiento curado, índice técnico de 10 dominios (`61` registros), correcciones declarativas (`93` JSON) y reportes de auditoría. |
-| **Almacén binario externo (privado)** | `sources/originals/` (`585M` / `584,40 MiB` lógicos, `612,79 MB`), `corpus/` (`3,7G` físicos), `workspace/` (`27M` físicos incrementales sobre `corpus/` en `exports/private/`) | **No** (excluido en `.gitignore`) | PDFs originales `chmod 0444`, segmentos `qpdf`, maestros `.master.png`, derivados `.web.webp`, OCR TSV/TXT, cachés y exportaciones locales. |
+| **Almacén binario externo (privado)** | `sources/originals/` (`612.786.914 B` / `584,40 MiB`), `corpus/` (`3.848.683.996 B` / `3,58 GiB`), `workspace/` (`622.196.244 B` / `593,37 MiB` físicos en disco; `releases/` enlaza en duro `media/` sobre `corpus/`) | **No** (excluido en `.gitignore`) | PDFs originales `chmod 0444`, segmentos `qpdf`, maestros `.master.png`, derivados `.web.webp`, OCR TSV/TXT, cachés, artefactos de release (`workspace/releases/`) y manifiestos de backup (`workspace/backups/`). |
 
 > **Portabilidad de correcciones**: las correcciones visuales humanas viven en [`overrides/`](../overrides/README.md) como archivos JSON ligeros versionados en Git (`overrides/<sourceId>/{pages,tables}/*.override.json`). Al regenerar `corpus/` en otra máquina tras un `git clone`, el pipeline reaplica estas correcciones automáticamente en `figures` y `convert`.
 
@@ -21,73 +21,76 @@ Conforme a [`AGENTS.md`](../AGENTS.md) y [`.gitignore`](../.gitignore), el repos
 
 La visibilidad del contenido se controla de forma declarativa en [`sources/export-profiles.yaml`](../sources/export-profiles.yaml) mediante `PROBE_PROFILE`:
 
-- **`public`** (perfil por defecto): incluye únicamente `publicationStatus: "public"` (`knowledge/` y `projects/`), excluye `corpus/` (`includeCorpusManuals: false`) y etiquetas `personal_note` / `do_not_publish`. Permite citas bibliográficas a fuentes registradas en `sources/registry.yaml` sin exponer cuerpos privados ni imágenes.
-- **`private`**: exportación local completa (`public`, `private_only`, `restricted_unknown`), incluyendo `corpus/`, páginas maestras/web, figuras y tablas.
-- **`full_public_corpus`**: perfil futuro configurable para publicar el corpus documental junto a conocimiento y proyectos **únicamente** cuando las fuentes correspondientes en `sources/registry.yaml` hayan sido autorizadas y promocionadas explícitamente a `publicationStatus: "public"` (restringido a `allowedPublicationStatuses: ["public"]` y manteniendo excluidas `personal_note` y `do_not_publish`).
+- **`public`** (perfil por defecto, `editionKind: "curated_ci"`, `mediaVersioning: "none"`, `accessRecommendation: "open_public"`): incluye únicamente `publicationStatus: "public"` (`knowledge/` y `projects/`), excluye `corpus/` (`includeCorpusManuals: false`) y etiquetas `personal_note` / `do_not_publish`. Permite citas bibliográficas a fuentes registradas en `sources/registry.yaml` sin exponer cuerpos privados ni imágenes.
+- **`complete`** (`editionKind: "complete_edition"`, `mediaVersioning: "content-hash"`, `accessRecommendation: "authenticated_or_authorized"`): perfil canónico de producción privada/autorizada con los 3 manuales (`ford-training-es`, `ford-workshop-es`, `haynes`), conocimiento curado, proyectos, `/overrides/` y medios versionados por hash de contenido (`<stem>.<sha256_12>.<ext>`) para despliegue en Cloudflare Workers Static Assets (`"workers_dev": false`, `"preview_urls": false`) + R2 detrás de Cloudflare Access.
+- **`private`** (`editionKind: "work_local"`, `mediaVersioning: "none"`, `accessRecommendation: "local_only"`): exportación local completa (`public`, `private_only`, `restricted_unknown`), incluyendo `corpus/`, páginas maestras/web, figuras y tablas.
+- **`full_public_corpus`** (`editionKind: "complete_edition"`, `mediaVersioning: "content-hash"`, `accessRecommendation: "open_public"`): perfil futuro configurable para publicar el corpus documental junto a conocimiento y proyectos **únicamente** cuando las fuentes correspondientes en `sources/registry.yaml` hayan sido autorizadas y promocionadas explícitamente a `publicationStatus: "public"` (restringido a `allowedPublicationStatuses: ["public"]` y manteniendo excluidas `personal_note` y `do_not_publish`).
 
 ---
 
-## 3. Estrategia Cloudflare Pages + Cloudflare R2
+## 3. Estrategia Cloudflare Workers Static Assets + Cloudflare R2
 
-### 3.1. Por qué `public` va directo a Cloudflare Pages
+### 3.1. Por qué `public` va directo a Workers Static Assets
 
-La compilación pública (`PROBE_PROFILE=public pnpm --filter @probe/site build`) genera en Fase 4 **34 páginas HTML** (`16` chunks públicos, `61` registros del índice técnico de 10 dominios, hubs `/search/`, `/diagnostics-hub/`, `/llms/`, `/about/methodology/` e índice Pagefind; **`155` archivos / `3.714.109 B` / `3,54 MiB`** en `site/dist/`, con mayor archivo `index/search-catalog.json` de `192.124 B`) en **`~6,5–7,2 s`**, sin rutas `manuals/`, `overrides/`, `md/manuals/`, `md/chunks/manuals/`, activos `media/corpus/` ni rutas `corpus/` u `overrides/` dentro de `/index/technical/*.jsonl`. Al no contener binarios pesados ni miles de imágenes, puede desplegarse directamente en **Cloudflare Pages** dentro de los límites gratuitos estándar y se valida automáticamente en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+La compilación pública (`PROBE_PROFILE=public pnpm --filter @probe/site build`) genera **34 páginas HTML** (`16` chunks públicos, `61` registros del índice técnico de 10 dominios, hubs `/search/`, `/diagnostics-hub/`, `/llms/`, `/about/methodology/` e índice Pagefind; **`158` archivos / `3.747.821 B` / `3,57 MiB`** en `site/dist/`) sin rutas `manuals/`, `overrides/`, `md/manuals/`, `md/chunks/manuals/`, activos `media/corpus/` ni rutas `corpus/` u `overrides/` dentro de `/index/technical/*.jsonl`. Al no contener binarios pesados ni miles de imágenes, cabe holgadamente en los límites gratuitos de **Cloudflare Workers Static Assets** (`20.000` archivos y `25 MiB` por archivo) y se valida automáticamente en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
-### 3.2. Por qué un despliegue completo usa Cloudflare R2 + `PUBLIC_MEDIA_BASE_URL`
+### 3.2. Por qué la edición completa usa Cloudflare R2 + versionado por content-hash
 
-La compilación completa local (`PROBE_PROFILE=private`) genera **164 páginas HTML** y **11.171 archivos** (**`2.746.691.914 B` / `2,56 GiB`** lógicos en `site/dist/`), de los cuales **`9.680` son archivos multimedia** (`p*.master.png`, `p*.web.webp` y recortes de figuras, `2.659.650.645 B`). Al activar `PUBLIC_MEDIA_BASE_URL` (p. ej. `"https://media.probe-kb.example"`), `site/dist/` omite los medios binarios y ocupa únicamente **`88.988.953 B` (`84,87 MiB`) en `1.491` archivos**, manteniendo `/overrides/` por tratarse de perfil `private`, con todos los archivos muy por debajo del límite de `25 MiB` por archivo de Cloudflare Pages (mayor archivo: `2.403.901 B`). En local, el visor carga por defecto solo la página WebP activa y descarga `.master.png` únicamente bajo petición explícita del usuario.
+El release completo de producción (`complete`) genera **164 páginas HTML** y **11.174 archivos totales** desacoplados en dos artefactos dentro de `workspace/releases/<releaseId>/`:
 
-Para resolverlo, [`site/scripts/prepare-content.ts`](../site/scripts/prepare-content.ts) y `pnpm probe export` / `pnpm probe index` soportan la variable de entorno **`PUBLIC_MEDIA_BASE_URL`** (o la opción `--media-base-url <url>` en CLI, o `mediaBaseUrl` en `export-profiles.yaml`):
+1. **`web/` (`site/dist/` sin `media/`)**: **`1.494` archivos (`89.423.039 B` / `85,28 MiB`)**, archivo mayor **`2.414.722 B` (`2,30 MiB`)**, muy por debajo de los límites gratuitos de **Cloudflare Workers Static Assets** (`<= 20.000` archivos y `<= 25 MiB` por archivo; sin Worker JS dinámico mediante [`wrangler.jsonc`](../wrangler.jsonc) con `assets.not_found_handling: "404-page"`, `"workers_dev": false`, `"preview_urls": false` y [`site/public/.assetsignore`](../site/public/.assetsignore)). Incluye HTML, Pagefind, `1.003` Markdown (`/md/...`, con `859` chunks), `20` índices JSON/JSONL (`/index/*.json(l)` e `/index/technical/*.jsonl`), `/overrides/`, `robots.txt`, `_headers` y `404.html`.
+2. **`media/` (bucket privado R2 detrás de Cloudflare Access)**: **`9.680` objetos multimedia** (`4.840` maestros `.master.png` = `1.576.935.103 B` + `4.840` derivados `.web.webp` = `1.082.715.542 B`, total **`2.659.650.645 B` / `2,48 GiB` / `2,660 GB` decimales**) enlazados en duro (`0 B` duplicados en local). Cada archivo usa nombre inmutable por hash (`<stem>.<sha256_12>.<ext>`) generado por [`packages/core/src/media.ts`](../packages/core/src/media.ts) y [`site/scripts/prepare-content.ts`](../site/scripts/prepare-content.ts); `rclone copy --header-upload` fija `Cache-Control: public, max-age=31536000, immutable` en objetos inmutables servidos bajo Cloudflare Access y **evita re-subir medios sin cambios** entre releases (`0` objetos nuevos y `9.680` reutilizados en releases consecutivos sin cambios multimedia).
 
-1. Cuando `PUBLIC_MEDIA_BASE_URL` está definida (por ejemplo `https://media.probe-kb.example`), `prepare-content.ts`:
-   - Prefija todas las URLs `/media/...` de imágenes y maestros en HTML, MDX, `/md/...`, `/md/chunks/...`, `/index/{sections,chunks,figures,tables,pages}.jsonl` y `llms.txt` con `${PUBLIC_MEDIA_BASE_URL}/media/...` (mientras `/index/technical/*.jsonl` conserva las rutas canónicas relativas al repositorio `corpus/` y `overrides/` para trazabilidad).
-   - **Omite el enlace/copia** de los **9.680** binarios dentro de `site/public/media/` (`if (mediaBase) return;` en `copyAsset`).
-2. De este modo, **Cloudflare Pages** aloja únicamente el sitio HTML, `/technical-index/`, CSS/JS, Pagefind, `/md/...`, `/index/*.json(l)`, `/overrides/` (solo en `private`) y `/llms.txt` (`~84,87 MiB` en `site/dist/` sin `media/`), mientras **Cloudflare R2** (compatible S3, sin cargos de egress público) sirve los activos multimedia estáticos bajo `/media/corpus/...`. Consulta las mediciones completas en [`reports/phase4-performance-and-limitations.md`](../reports/phase4-performance-and-limitations.md).
-3. Para un despliegue privado autenticado (`private` o `full_public_corpus` privado), el sitio en Pages y el bucket/worker de R2 deben protegerse detrás de **Cloudflare Access** (Zero Trust) para no exponer material `private_only` al público general.
+Cuando `PUBLIC_MEDIA_BASE_URL` está definida:
+- HTML, MDX, `/md/...`, `/md/chunks/...`, `/index/{sections,chunks,figures,tables,pages,technical/*}.jsonl` y `/llms.txt` resuelven `webUrl`/`masterUrl` hacia `${PUBLIC_MEDIA_BASE_URL}/media/...--<hash12>.<ext>`.
+- Los registros técnicos en `/index/technical/*.jsonl` conservan además los identificadores y rutas canónicas de procedencia (`corpus/...`, `overrides/...`) para trazabilidad auditable.
+- En el visor paralelo, el navegador carga únicamente el `.web.webp` activo y descarga el `.master.png` solo bajo petición explícita (zoom/enlace al maestro).
 
-### 3.3. Comandos de referencia con `rclone` y `wrangler`
+Para proteger material `private_only`, tanto el sitio estático de Workers como el dominio personalizado del bucket R2 deben quedar detrás de **Cloudflare Access** (Zero Trust). Consulta [`docs/cloudflare-deployment-guide.md`](./cloudflare-deployment-guide.md) y [`reports/phase5-storage-and-cost-report.md`](../reports/phase5-storage-and-cost-report.md).
 
-#### Subida de activos multimedia a Cloudflare R2
+### 3.3. Flujo automatizado de release (`pnpm release:*` con `rclone` y `wrangler`)
 
-Primero genera una exportación local o sincroniza el árbol `media/` hacia el bucket R2 (requiere remote `r2:` configurado con credenciales S3 de R2 en `rclone`):
-
-```bash
-# 1. Exportar el perfil completo en un directorio temporal (hardlinks locales sin duplicar disco)
-pnpm probe export --profile private --out-dir workspace/exports/private
-
-# 2. Sincronizar solo los activos multimedia hacia R2 (bucket ejemplo: probe-media)
-rclone sync workspace/exports/private/media/ r2:probe-media/media/ \
-  --transfers 16 \
-  --checkers 32 \
-  --fast-list \
-  --progress
-```
-
-#### Compilación y despliegue en Cloudflare Pages
+El repositorio proporciona una CLI determinista en TypeScript (`packages/pipeline/src/release/`) sobre `rclone` (`v1.60.1-DEV`) y `wrangler` (`4.169.1`) sin dependencias Python ni shells intermedios:
 
 ```bash
-# Despliegue estrictamente público (sin corpus privado)
-PROBE_PROFILE=public pnpm --filter @probe/site build
-npx wrangler pages deploy site/dist --project-name probe-kb
+# 1. Preparar un release inmutable completo (hardlinks media/ + web/ + manifest.json)
+pnpm release:prepare --profile complete --media-base-url https://media.probe-kb.example --site-url https://kb.probe-kb.example
 
-# Despliegue completo (protegido tras Cloudflare Access) apuntando medios a R2
-PROBE_PROFILE=private PUBLIC_MEDIA_BASE_URL="https://media.probe-kb.example" \
-  pnpm --filter @probe/site build
-npx wrangler pages deploy site/dist --project-name probe-kb-private
+# 2. Validar invariantes de release (tamaños, _headers sin concatenaciones, ausencia de /home/, manifest y URLs)
+pnpm release:validate --release-id <releaseId>
+
+# 3. Calcular plan incremental contra el remoto R2 (rclone copy --ignore-existing, nunca sync destructivo)
+pnpm release:plan --release-id <releaseId> --remote r2-probe --bucket probe-archive-media
+
+# 4. Previsualizar localmente en dos orígenes (web :4321 + media :4322 con CORS/headers)
+pnpm release:preview --release-id <releaseId>
+
+# 5. Subir únicamente objetos multimedia nuevos a R2 y desplegar web/ con Wrangler (requiere PROBE_ENV=production-access para fuentes privadas)
+pnpm release:upload-media --release-id <releaseId> --remote r2-probe --bucket probe-archive-media --dry-run
+pnpm release:deploy --release-id <releaseId> --dry-run
+
+# 6. Verificar HTTP tras el despliegue y gestionar rollback / poda segura de medios huérfanos
+pnpm release:verify --release-id <releaseId> --spawn-local
+pnpm release:rollback --to <releaseIdAnterior> --dry-run
+pnpm release:prune-media --remote r2-probe --bucket probe-archive-media --keep-last 5 --dry-run
 ```
+
+> **Invariante crítica**: la subida a R2 usa **siempre `rclone copy --ignore-existing`** (nunca `sync` ni borrado automático durante un despliegue), garantizando que los releases anteriores en Workers Static Assets sigan teniendo sus objetos `content-hash` intactos para rollback instantáneo con cero re-subidas.
 
 ---
 
-## 4. Política de copias de seguridad (regla 3-2-1)
+## 4. Política de copias de seguridad (regla 3-2-1 en 3 niveles)
 
-Dado que `sources/originals/` (`584,40 MiB`) y `corpus/` (`3,7 GiB` en disco) no se versionan en Git:
+Dado que `sources/originals/` (`584,40 MiB`) y `corpus/` (`3,58 GiB` en disco) no se versionan en Git, la estrategia distingue **3 niveles de criticidad** medidos con `pnpm backup:manifest` (`workspace/backups/recovery-manifest.json`):
 
-- **3 copias** del conjunto `sources/originals/` + `corpus/` + `overrides/`: copia de trabajo local, copia en NAS/unidad externa cifrada y copia remota fuera de sitio (por ejemplo bucket privado en R2 o almacenamiento S3 compatible con cifrado en reposo).
-- **2 soportes distintos**: SSD local de trabajo + almacenamiento externo/objeto.
-- **1 copia externa (off-site)**: sincronizada tras cada hito de ingesta o lote de overrides verificados.
+- **Nivel 1 — Irreemplazable (`275` archivos, `~588,7 MiB` en `recovery-manifest.json`, excluyendo `.git/` y `node_modules/`)**: `sources/originals/` (`chmod 0444`), `sources/registry.yaml`, `sources/export-profiles.yaml`, `overrides/`, `knowledge/`, `projects/`, `benchmarks/`, `schemas/`, `packages/`, `docs/`, `scripts/`, `tests/`, `.github/` y configuraciones raíz (`wrangler.jsonc`, `.env.example`, etc.); además, respaldar el historial `.git/` en remoto Git privado/espejo. Debe replicarse con **regla 3-2-1** (SSD local + NAS/unidad externa cifrada + copia externa privada cifrada).
+- **Nivel 2 — Regenerable costoso (`20.830` archivos, `3,59 GiB` en `recovery-manifest.json`)**: artefactos de `corpus/` (maestros `.master.png`, `.web.webp`, OCR TSV/TXT, recortes y árbol documental) junto con `reports/`. Se recomienda incluirlo en la copia externa/NAS para acelerar restauraciones sin depender de recomputar OCR.
+- **Nivel 3 — Regenerable rápido**: `workspace/exports/`, `workspace/releases/` y `site/dist/` (se reconstruyen íntegramente con `pnpm release:prepare` en `< 30 s`).
 
-Antes y después de restaurar o migrar una copia de `sources/originals/`, verifica siempre la integridad bit a bit contra `sources/registry.yaml`:
+Para auditar el estado e integridad bit a bit de los backups y originales:
 
 ```bash
+pnpm backup:manifest
+pnpm backup:verify --tier1-only
 pnpm probe validate --verify-originals
 ```

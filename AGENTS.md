@@ -46,12 +46,13 @@ Los metadatos de publicación se rigen por `PublicationStatusSchema` (`public` |
 - **`private_only` / `restricted_unknown`**: contenido procedente de manuales comerciales o de fabricante con derechos de autor (`sources/originals/` y `corpus/`). **Prohibido** incluirlo en commits de Git o en despliegues públicos.
 - **`public`**: conocimiento técnico curado, síntesis propias y documentación del proyecto en `knowledge/`, `projects/` y `docs/`.
 - En compilaciones públicas (`PROBE_PROFILE=public`), el sitio estático **no debe** emitir rutas `manuals/` con secciones privadas, `/md/manuals/`, `/md/chunks/manuals/`, `/overrides/`, activos bajo `media/corpus/` ni rutas `corpus/` u `overrides/` dentro de `/index/technical/*.jsonl`. La CI verifica estas invariantes automáticamente en [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
+- Para despliegues productivos de la edición completa (`PROBE_PROFILE=complete`, con `mediaVersioning: content-hash`), el sitio en Cloudflare Workers Static Assets y el dominio R2 deben quedar protegidos mediante Cloudflare Access mientras existan fuentes `private_only` en `sources/registry.yaml`.
 
 ---
 
 ## 4. Contratos de datos (`schemas/v1/`)
 
-Los esquemas canónicos se definen en Zod dentro de [`packages/core/src/schemas.ts`](./packages/core/src/schemas.ts) y se exportan a JSON Schema (Draft 7) mediante `pnpm --filter @probe/core generate:schemas` (`16` esquemas):
+Los esquemas canónicos se definen en Zod dentro de [`packages/core/src/schemas.ts`](./packages/core/src/schemas.ts) y se exportan a JSON Schema (Draft 7) mediante `pnpm --filter @probe/core generate:schemas` (`17` esquemas):
 
 | Esquema | Propósito |
 | :--- | :--- |
@@ -71,6 +72,7 @@ Los esquemas canónicos se definen en Zod dentro de [`packages/core/src/schemas.
 | [`review-queue-item.schema.json`](./schemas/v1/review-queue-item.schema.json) | Ítems priorizados de `reports/review-queue.jsonl` |
 | [`index-items.schema.json`](./schemas/v1/index-items.schema.json) | Contratos de índices JSON/JSONL para búsqueda y LLMs |
 | [`query-benchmark-item.schema.json`](./schemas/v1/query-benchmark-item.schema.json) | Consultas del benchmark automotriz `benchmarks/queries-v1.json` |
+| [`release-manifest.schema.json`](./schemas/v1/release-manifest.schema.json) | Manifiesto criptográfico de release reproducible (Workers Static Assets + R2) |
 
 Si modificas un esquema Zod en `@probe/core`, debes regenerar `schemas/v1/` antes de cerrar tu cambio (`git diff --exit-code schemas/` debe pasar).
 

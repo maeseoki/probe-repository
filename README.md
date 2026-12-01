@@ -6,19 +6,21 @@ Base de conocimiento técnico del **Ford Probe**, pipeline reproducible de archi
 
 El proyecto separa estrictamente los **documentos fuente inmutables** ([`sources/`](./sources/originals/README.md)), la **extracción fiel privada** ([`corpus/`](./corpus/README.md)), las **correcciones verificadas versionadas** ([`overrides/`](./overrides/README.md)), el **conocimiento temático curado** ([`knowledge/`](./knowledge/)) y la **capa de presentación estática** (`site/`). Todo el contenido canónico se almacena en formatos abiertos y auditables (**Markdown + YAML frontmatter + JSON Schema**), sin bases de datos ni servicios permanentes.
 
-- **Cobertura y estado actual (Fase 4 completada)**: **1.935 / 1.935** páginas físicas ingeridas (`100 %`), **126** secciones del corpus (`141` unidades totales con conocimiento/proyectos, segmentadas en **859** chunks semánticos), **2.905** figuras, **298** tablas estructuradas, **61** registros técnicos en **10** dominios ([`knowledge/_technical-index/`](./knowledge/_technical-index/)), **93** overrides declarativos verificados visualmente (`41` `multi_agent_cross_checked`, `48` `agent_reviewed`, `4` `unresolved_illegible`, `0` `human_verified`) y **1.834** ítems abiertos en [`reports/review-queue-summary.md`](./reports/review-queue-summary.md) accesibles a través de la aplicación web estática **`Probe Archive`** (`site/`, `164` páginas HTML en compilación local completa / `34` en perfil `public`).
-- Consulta [`AGENTS.md`](./AGENTS.md) para las reglas de gobernanza, rigor técnico y política de publicación (`public` vs `private_only`).
+- **Cobertura y estado actual (Fase 5 lista para despliegue en Cloudflare)**: **1.935 / 1.935** páginas físicas ingeridas (`100 %`), **126** secciones del corpus (`141` unidades totales con conocimiento/proyectos, segmentadas en **859** chunks semánticos), **2.905** figuras, **298** tablas estructuradas, **61** registros técnicos en **10** dominios ([`knowledge/_technical-index/`](./knowledge/_technical-index/)), **93** overrides declarativos verificados visualmente (`41` `multi_agent_cross_checked`, `48` `agent_reviewed`, `4` `unresolved_illegible`, `0` `human_verified`) y **1.834** ítems abiertos en [`reports/review-queue-summary.md`](./reports/review-queue-summary.md). El sistema de releases prepara la edición completa **`Probe Archive`** (`164` HTML, `1.494` archivos web en **`85,28 MiB`** para **Cloudflare Workers Static Assets** + `9.680` medios versionados por hash en **`2,66 GB` decimales** para **Cloudflare R2 Standard**) y la edición curada `public` verificada en CI (`34` HTML, `0` fugas privadas).
+- Consulta [`AGENTS.md`](./AGENTS.md) para las reglas de gobernanza, rigor técnico y política de publicación (`public` vs `private_only`), y [`docs/cloudflare-deployment-guide.md`](./docs/cloudflare-deployment-guide.md) para el despliegue productivo paso a paso.
 
 ---
 
 ## Requisitos del sistema
 
 - **Node.js 24** (`engines: >=22.0.0`)
-- **pnpm** (`pnpm@11.5.1`)
+- **pnpm** (`pnpm@11.5.1`) + **Wrangler** (`wrangler@4.169.1` fijado en `devDependencies`)
 - **Herramientas nativas** (sin Python ni dependencias `pip` en el pipeline ordinario):
   - `qpdf`
   - `poppler-utils` (`pdfinfo`, `pdftotext`, `pdfimages`, `pdftoppm`, `pdftocairo`)
   - `tesseract-ocr` con idiomas `spa`, `eng` y `osd`
+  - `fonts-dejavu-core` + `fontconfig` (necesarios para pruebas de rasterizado SVG de `sharp` en CI limpia)
+  - `rclone` (subida incremental S3 a Cloudflare R2 en `pnpm bootstrap:tools` -> `workspace/.tools/sysroot/usr/bin/rclone`)
   - `sharp` (gestionado como dependencia npm de `@probe/pipeline` y `@probe/site`)
 
 ### Instalación de herramientas nativas
@@ -106,33 +108,42 @@ sudo apt update && sudo apt install -y \
 
 Flags principales para etapas (`segment`, `extract`, `ocr`, `figures`, `convert`, `pilot`, `ingest`): `--source <ids>`, `--chapter <slug>`, `--pages <range>`, `--full`, `--batch-size <n>`, `--concurrency <n>`, `--resume`, `--force`, `--dry-run`.
 
-### Comandos de workspace y sitio
+### Comandos de workspace, releases y recuperación (`pnpm release:*` / `backup:*`)
 
 ```bash
-# Instalar dependencias del monorepo
+# Instalar dependencias y verificar herramientas nativas
 pnpm install --frozen-lockfile
-
-# Verificar tipos TypeScript en todos los paquetes
+pnpm probe doctor
 pnpm typecheck
-
-# Regenerar JSON Schemas en schemas/v1/
 pnpm generate:schemas
 
-# Ejecutar suite de pruebas (Vitest)
-pnpm test
+# Suite de pruebas estratificada (también ejecutada por CI)
+pnpm test              # Suite completa
+pnpm test:unit         # Core, integridad de registro y seguridad de exportación
+pnpm test:integration  # Pipeline PDF/OCR/figures/convert/chunks/eval
+pnpm test:site-build   # Artefactos compilados site/dist y releases (Fases 4 y 5)
 
-# Compilar paquetes y sitio estático
-pnpm build
+# Compilaciones de sitio estático y configuración centralizada (.env)
+cp .env.example .env   # Configura SITE_URL y PUBLIC_MEDIA_BASE_URL antes de producción
+pnpm site:build:public # Edición reducida CI/pública sin material privado
+pnpm site:build:complete
 
-# Compilar el sitio en perfil estrictamente público (seguro para Cloudflare Pages)
-pnpm site:build:public
+# Ciclo completo de release en Cloudflare Workers Static Assets + R2
+pnpm release:prepare --verify-originals
+pnpm release:validate
+pnpm release:preview   # Lanza dos orígenes locales (web :4321 + medios R2 :4322)
+pnpm release:plan
+pnpm release:upload-media --dry-run
+pnpm release:upload-media
+pnpm release:deploy --dry-run
+pnpm release:deploy
+pnpm release:verify --spawn-local
+pnpm release:rollback --to <releaseId> --dry-run
+pnpm release:prune-media --dry-run
 
-# Compilar y previsualizar el sitio completo local (incluye manuales, visor paralelo y búsqueda Pagefind)
-pnpm site:build:private
-pnpm site:preview
-
-# Compilar el sitio completo apuntando activos multimedia a un bucket R2 externo
-PROBE_PROFILE=private PUBLIC_MEDIA_BASE_URL="https://media.probe-kb.example" pnpm --filter @probe/site build
+# Inventario y verificación criptográfica de backups (Tier 1 + Tier 2)
+pnpm backup:manifest
+pnpm backup:verify --tier1-only
 ```
 
 ---
@@ -140,9 +151,11 @@ PROBE_PROFILE=private PUBLIC_MEDIA_BASE_URL="https://media.probe-kb.example" pnp
 ## Documentación relacionada
 
 - [`AGENTS.md`](./AGENTS.md) — Principios arquitectónicos, reglas de rigor técnico y alta de fuentes.
-- [`docs/architecture.md`](./docs/architecture.md) — Diseño técnico profundo del pipeline y sitio estático.
-- [`docs/storage-and-deployment.md`](./docs/storage-and-deployment.md) — Almacenamiento externo, Cloudflare Pages + R2, `export-profiles.yaml` y copias 3-2-1.
-- [`docs/operations-and-maintenance.md`](./docs/operations-and-maintenance.md) — Runbook operativo de ingesta, `review-queue`, `overrides/` y validación.
+- [`docs/architecture.md`](./docs/architecture.md) — Diseño técnico profundo del pipeline, releases y sitio estático.
+- [`docs/cloudflare-deployment-guide.md`](./docs/cloudflare-deployment-guide.md) — Guía completa de despliegue en Cloudflare Workers Static Assets + R2 + Access + tokens mínimos.
+- [`docs/storage-and-deployment.md`](./docs/storage-and-deployment.md) — Almacenamiento externo, Workers Static Assets + R2 por hash, `export-profiles.yaml` y copias 3-2-1.
+- [`docs/operations-and-maintenance.md`](./docs/operations-and-maintenance.md) — Runbook operativo de ingesta, `overrides/`, releases y recuperación ante desastres desde cero.
+- [`reports/phase5-storage-and-cost-report.md`](./reports/phase5-storage-and-cost-report.md) — Mediciones post-Fase 5 y proyecciones de coste Cloudflare R2 hasta `250 GB`.
 - [`reports/phase3-quality-storage-and-performance.md`](./reports/phase3-quality-storage-and-performance.md) — Mediciones reales de almacenamiento (Fase 3), calibración, chunks y evaluación de consultas.
 - [`reports/multiagent-review-report.md`](./reports/multiagent-review-report.md) — Auditoría multi-agente de los 93 overrides y 44 cross-checks de Wave 2.
 - [`reports/query-evaluation.md`](./reports/query-evaluation.md) — Benchmark empírico de 20 consultas (`sections` vs `chunks` vs híbrido).
