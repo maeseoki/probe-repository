@@ -410,6 +410,18 @@
                   "private_only",
                   "restricted_unknown"
                 ]
+              },
+              "webUrl": {
+                "type": "string",
+                "minLength": 1
+              },
+              "masterUrl": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sectionUrl": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "required": [
@@ -422,6 +434,10 @@
             "additionalProperties": false
           },
           "default": []
+        },
+        "webUrl": {
+          "type": "string",
+          "minLength": 1
         },
         "verificationStatus": {
           "type": "string",

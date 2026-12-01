@@ -22,6 +22,14 @@
                 "type": "string",
                 "minLength": 1
               },
+              "editionKind": {
+                "type": "string",
+                "enum": [
+                  "work_local",
+                  "complete_edition",
+                  "curated_ci"
+                ]
+              },
               "allowedPublicationStatuses": {
                 "type": "array",
                 "items": {
@@ -80,6 +88,22 @@
               "mediaBaseUrl": {
                 "type": "string",
                 "default": ""
+              },
+              "mediaVersioning": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "content-hash"
+                ],
+                "default": "none"
+              },
+              "accessRecommendation": {
+                "type": "string",
+                "enum": [
+                  "local_only",
+                  "authenticated_or_authorized",
+                  "open_public"
+                ]
               },
               "allowBibliographicCitationsToExcludedSources": {
                 "type": "boolean",

@@ -11,7 +11,10 @@ import {
   SectionIndexItemSchema,
   TableIndexItemSchema,
   TableRecordSchema,
+  formatVersionedMediaPath,
+  normalizeMediaRelativePath,
   parseMarkdownUnit,
+  resolvePublicMediaUrl,
   serializeMarkdownUnit,
   slugify,
   type ChunkIndexItem,
@@ -19,6 +22,7 @@ import {
   type ExportProfileSpec,
   type FigureIndexItem,
   type FigureRecord,
+  type MediaVersioningMode,
   type PageIndexItem,
   type PageRecord,
   type SectionUnitFrontmatter,
@@ -26,13 +30,14 @@ import {
   type TableRecord,
   type SectionIndexItem,
 } from "@probe/core";
-import { sha256Buffer, writeFileAtomic, writeJsonAtomic } from "../adapters/fs-atomic.js";
+import { sha256Buffer, sha256File, writeFileAtomic, writeJsonAtomic } from "../adapters/fs-atomic.js";
 import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
 import { buildSemanticChunks, formatChunkMarkdownForExport } from "../chunking/index.js";
 import { loadExportProfilesConfig, loadSourceRegistry } from "../shared.js";
 import {
   TECHNICAL_DOMAINS,
   buildTechnicalIndexManifest,
+  enrichTechnicalRecordsForExport,
   filterTechnicalRecordsForProfile,
   loadTechnicalRecords,
 } from "../technical-index/index.js";
@@ -68,20 +73,6 @@ async function walkFiles(dir: string): Promise<string[]> {
   return nested.flat().sort();
 }
 
-function normalizeRelMediaPath(assetPath: string): string {
-  const clean = assetPath.replace(/\\/g, "/").replace(/^\.\//, "");
-  if (!/^(corpus|knowledge)\//.test(clean) || clean.split("/").includes("..")) {
-    throw new Error(`Invalid asset path: ${assetPath}`);
-  }
-  return `/media/${clean}`;
-}
-
-function formatPublicMediaUrl(relMediaUrl: string, mediaBaseUrl: string): string {
-  if (!mediaBaseUrl) return relMediaUrl;
-  const trimmed = mediaBaseUrl.replace(/\/+$/, "");
-  return `${trimmed}${relMediaUrl}`;
-}
-
 async function copyOrLinkMedia(
   srcAbs: string,
   targetAbs: string,
@@ -109,6 +100,7 @@ export async function runExport(options: {
   profile?: ExportProfile;
   outDir?: string;
   mediaBaseUrl?: string;
+  mediaVersioning?: MediaVersioningMode;
 } = {}): Promise<ExportResult> {
   const repoRoot = options.repoRoot ?? DEFAULT_REPO_ROOT;
   const profilesCfg = await loadExportProfilesConfig(repoRoot);
@@ -131,6 +123,13 @@ export async function runExport(options: {
     profileSpec.mediaBaseUrl ??
     ""
   ).replace(/\/+$/, "");
+  const rawVersioning =
+    options.mediaVersioning ??
+    (process.env.PROBE_MEDIA_VERSIONING as MediaVersioningMode | undefined) ??
+    profileSpec.mediaVersioning ??
+    "none";
+  const mediaVersioning: MediaVersioningMode =
+    rawVersioning === "content-hash" ? "content-hash" : "none";
 
   const allowedStatuses = new Set<string>(profileSpec.allowedPublicationStatuses);
   const isAllowedStatus = (status: string): boolean => allowedStatuses.has(status);
@@ -190,11 +189,57 @@ export async function runExport(options: {
 
   let mediaFilesCopied = 0;
   const seenMediaTargets = new Set<string>();
+  const mediaShaByRelPath = new Map<string, string>();
 
   for (const fig of figures.values()) {
     for (const asset of [fig.masterAsset, fig.webAsset]) {
-      const relMediaUrl = normalizeRelMediaPath(asset.path);
-      const target = path.join(outputDir, relMediaUrl.slice(1));
+      mediaShaByRelPath.set(normalizeMediaRelativePath(asset.path), asset.sha256);
+    }
+  }
+  for (const page of pagesBySourceAndNum.values()) {
+    if (page.pageImageMasterPath && page.pageImageMasterSha256) {
+      mediaShaByRelPath.set(normalizeMediaRelativePath(page.pageImageMasterPath), page.pageImageMasterSha256);
+    }
+    if (page.pageImageWebPath && page.pageImageWebSha256) {
+      mediaShaByRelPath.set(normalizeMediaRelativePath(page.pageImageWebPath), page.pageImageWebSha256);
+    }
+  }
+
+  async function ensureMediaSha(assetPath: string): Promise<string | undefined> {
+    const clean = normalizeMediaRelativePath(assetPath);
+    const cached = mediaShaByRelPath.get(clean);
+    if (cached) return cached;
+    const abs = path.join(repoRoot, clean);
+    if (!fs.existsSync(abs)) return undefined;
+    const digest = await sha256File(abs);
+    mediaShaByRelPath.set(clean, digest);
+    return digest;
+  }
+
+  function mediaRelUrl(assetPath: string): string {
+    const clean = normalizeMediaRelativePath(assetPath);
+    const sha = mediaShaByRelPath.get(clean);
+    return formatVersionedMediaPath(clean, sha, mediaVersioning);
+  }
+
+  function mediaUrl(relPath: string): string {
+    return resolvePublicMediaUrl(mediaRelUrl(relPath), effectiveMediaBaseUrl);
+  }
+
+  function rewriteMediaLinksInMarkdown(markdown: string): string {
+    return markdown.replace(/\]\(\/media\/([^)\s]+)\)/g, (full, rawRel: string) => {
+      try {
+        return `](${mediaUrl(rawRel)})`;
+      } catch {
+        return full;
+      }
+    });
+  }
+
+  for (const fig of figures.values()) {
+    for (const asset of [fig.masterAsset, fig.webAsset]) {
+      await ensureMediaSha(asset.path);
+      const target = path.join(outputDir, mediaRelUrl(asset.path).slice(1));
       if (await copyOrLinkMedia(path.join(repoRoot, asset.path), target, seenMediaTargets)) {
         mediaFilesCopied++;
       }
@@ -204,8 +249,8 @@ export async function runExport(options: {
   for (const page of pagesBySourceAndNum.values()) {
     for (const relPath of [page.pageImageMasterPath, page.pageImageWebPath]) {
       if (!relPath) continue;
-      const relMediaUrl = normalizeRelMediaPath(relPath);
-      const target = path.join(outputDir, relMediaUrl.slice(1));
+      await ensureMediaSha(relPath);
+      const target = path.join(outputDir, mediaRelUrl(relPath).slice(1));
       if (await copyOrLinkMedia(path.join(repoRoot, relPath), target, seenMediaTargets)) {
         mediaFilesCopied++;
       }
@@ -234,6 +279,8 @@ export async function runExport(options: {
   ];
 
   const sectionMdUrlById = new Map<string, string>();
+  const sectionWebUrlById = new Map<string, string>();
+  const pageWebUrlBySourceAndPage = new Map<string, string>();
   const exportedUnitsById = new Map<string, SectionUnitFrontmatter>();
   const knowledgeLinksByDomain = new Map<string, string[]>();
   const projectLinks: string[] = [];
@@ -283,6 +330,7 @@ export async function runExport(options: {
     const webRoute = route.replace(/(?:^|\/)index$/, "");
     const webUrl = webRoute ? `/${webRoute}/` : "/";
     sectionMdUrlById.set(u.id, mdUrl);
+    sectionWebUrlById.set(u.id, webUrl);
     exportedUnitsById.set(u.id, u);
 
     const figs = u.figureIds
@@ -295,13 +343,14 @@ export async function runExport(options: {
     const matchingPages: PageRecord[] = [];
     if (u.kind === "corpus_section" && u.sourceId && u.physicalPages) {
       for (let p = u.physicalPages.start; p <= u.physicalPages.end; p++) {
+        const padded = String(p).padStart(4, "0");
+        const anchoredUrl = `${webUrl}#page-p${padded}`;
+        pageWebUrlBySourceAndPage.set(`${u.sourceId}:${p}`, anchoredUrl);
+        pageWebUrlBySourceAndPage.set(`page:${u.sourceId}:p${padded}`, anchoredUrl);
         const rec = pagesBySourceAndNum.get(`${u.sourceId}:${p}`);
         if (rec) matchingPages.push(rec);
       }
     }
-
-    const mediaUrl = (relPath: string): string =>
-      formatPublicMediaUrl(normalizeRelMediaPath(relPath), effectiveMediaBaseUrl);
 
     const contextHeader = [
       "## Procedencia y aplicabilidad",
@@ -341,7 +390,10 @@ export async function runExport(options: {
       "",
     ].join("\n");
 
-    const serializedMd = serializeMarkdownUnit(u, `${contextHeader}\n${body}`);
+    const serializedMd = serializeMarkdownUnit(
+      u,
+      rewriteMediaLinksInMarkdown(`${contextHeader}\n${body}`),
+    );
     await writeFileAtomic(path.join(outputDir, mdUrl.slice(1)), serializedMd);
     markdownFilesWritten++;
 
@@ -398,14 +450,8 @@ export async function runExport(options: {
     figureIndex.push(
       FigureIndexItemSchema.parse({
         ...fig,
-        webAssetUrl: formatPublicMediaUrl(
-          normalizeRelMediaPath(fig.webAsset.path),
-          effectiveMediaBaseUrl,
-        ),
-        masterAssetUrl: formatPublicMediaUrl(
-          normalizeRelMediaPath(fig.masterAsset.path),
-          effectiveMediaBaseUrl,
-        ),
+        webAssetUrl: mediaUrl(fig.webAsset.path),
+        masterAssetUrl: mediaUrl(fig.masterAsset.path),
         markdownSectionUrl: fig.sectionId ? sectionMdUrlById.get(fig.sectionId) : undefined,
       }),
     );
@@ -430,12 +476,7 @@ export async function runExport(options: {
         verificationStatus: tbl.verificationStatus,
         reconstructionQuality: tbl.reconstructionQuality,
         publicationStatus: tbl.publicationStatus,
-        visualFigureUrl: refFig
-          ? formatPublicMediaUrl(
-              normalizeRelMediaPath(refFig.webAsset.path),
-              effectiveMediaBaseUrl,
-            )
-          : undefined,
+        visualFigureUrl: refFig ? mediaUrl(refFig.webAsset.path) : undefined,
         markdownSectionUrl: tbl.sectionId ? sectionMdUrlById.get(tbl.sectionId) : undefined,
       }),
     );
@@ -458,18 +499,8 @@ export async function runExport(options: {
         verificationStatus: page.verificationStatus,
         ocrMeanConfidence: page.ocrMeanConfidence,
         anomalies: page.anomalies,
-        pageWebUrl: page.pageImageWebPath
-          ? formatPublicMediaUrl(
-              normalizeRelMediaPath(page.pageImageWebPath),
-              effectiveMediaBaseUrl,
-            )
-          : undefined,
-        pageMasterUrl: page.pageImageMasterPath
-          ? formatPublicMediaUrl(
-              normalizeRelMediaPath(page.pageImageMasterPath),
-              effectiveMediaBaseUrl,
-            )
-          : undefined,
+        pageWebUrl: page.pageImageWebPath ? mediaUrl(page.pageImageWebPath) : undefined,
+        pageMasterUrl: page.pageImageMasterPath ? mediaUrl(page.pageImageMasterPath) : undefined,
         markdownSectionUrl: page.sectionId ? sectionMdUrlById.get(page.sectionId) : undefined,
       }),
     );
@@ -518,20 +549,25 @@ export async function runExport(options: {
       }
     }
     const { bodyMarkdown: _ignoredBody, ...chunkMeta } = chunk;
-    chunkIndex.push(ChunkIndexItemSchema.parse(chunkMeta));
+    chunkIndex.push(
+      ChunkIndexItemSchema.parse({
+        ...chunkMeta,
+        excerpt: rewriteMediaLinksInMarkdown(chunkMeta.excerpt),
+      }),
+    );
     await writeFileAtomic(
       path.join(outputDir, chunk.markdownUrl.slice(1)),
-      formatChunkMarkdownForExport(chunk, parentUnit),
+      rewriteMediaLinksInMarkdown(formatChunkMarkdownForExport(chunk, parentUnit)),
     );
     markdownFilesWritten++;
   }
 
   // 10-domain technical index filtered strictly for the active profile
   const loadedTech = await loadTechnicalRecords({ repoRoot });
-  const filteredTech = filterTechnicalRecordsForProfile(loadedTech.records, profileSpec);
+  const baseFilteredTech = filterTechnicalRecordsForProfile(loadedTech.records, profileSpec);
   const copiedOverrides = new Set<string>();
   if (profileSpec.includeCorpusManuals) {
-    for (const rec of filteredTech) {
+    for (const rec of baseFilteredTech) {
       for (const asset of rec.evidenceAssets) {
         if (asset.relativePath.startsWith("overrides/") && !copiedOverrides.has(asset.relativePath)) {
           copiedOverrides.add(asset.relativePath);
@@ -541,10 +577,36 @@ export async function runExport(options: {
             await fsp.mkdir(path.dirname(dstAbs), { recursive: true });
             await fsp.copyFile(srcAbs, dstAbs);
           }
+        } else if (/^(corpus|knowledge)\//.test(asset.relativePath)) {
+          await ensureMediaSha(asset.relativePath);
+          const target = path.join(outputDir, mediaRelUrl(asset.relativePath).slice(1));
+          if (await copyOrLinkMedia(path.join(repoRoot, asset.relativePath), target, seenMediaTargets)) {
+            mediaFilesCopied++;
+          }
         }
       }
     }
   }
+  const filteredTech = enrichTechnicalRecordsForExport({
+    records: baseFilteredTech,
+    includeCorpusManuals: profileSpec.includeCorpusManuals,
+    resolveMediaUrl: (relPath) => {
+      const clean = normalizeMediaRelativePath(relPath);
+      if (!mediaShaByRelPath.has(clean) && !fs.existsSync(path.join(repoRoot, clean))) {
+        return undefined;
+      }
+      return mediaUrl(clean);
+    },
+    resolveSectionUrl: (sourceId, physicalPage, pageIds) => {
+      if (pageIds) {
+        for (const pid of pageIds) {
+          const hit = pageWebUrlBySourceAndPage.get(pid);
+          if (hit) return hit;
+        }
+      }
+      return pageWebUrlBySourceAndPage.get(`${sourceId}:${physicalPage}`);
+    },
+  });
   const techManifest = buildTechnicalIndexManifest(filteredTech, profileName);
 
   await writeJsonAtomic(path.join(outputDir, "index", "documents.json"), documents);

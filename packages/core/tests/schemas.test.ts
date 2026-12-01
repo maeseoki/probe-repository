@@ -26,6 +26,9 @@ import {
   SemanticChunkSchema,
   TechnicalRecordSchema,
   QueryBenchmarkItemSchema,
+  ReleaseManifestSchema,
+  formatVersionedMediaPath,
+  derivePairedAssetRelativePaths,
   makeChunkId,
   makeTechRecordId,
   makeOverrideId,
@@ -108,7 +111,82 @@ describe("canonical schemas and identifiers", () => {
       const actual = JSON.parse(fs.readFileSync(path.join(repoRoot, "schemas/v1", filename), "utf8"));
       expect(actual, filename).toEqual(jsonSchema);
     }
-    expect(buildJsonSchemaObjects()).toHaveLength(16);
+    expect(buildJsonSchemaObjects()).toHaveLength(17);
+  });
+
+  it("formats deterministic content-hash versioned media keys without double-hashing", () => {
+    const hash = "0123456789abcdef".repeat(4);
+    expect(formatVersionedMediaPath("corpus/ford-training-es/pages/p0060.master.png", hash, "content-hash")).toBe(
+      "/media/corpus/ford-training-es/pages/p0060.0123456789ab.master.png",
+    );
+    expect(formatVersionedMediaPath("corpus/ford-training-es/pages/web/p0060.web.webp", hash, "content-hash")).toBe(
+      "/media/corpus/ford-training-es/pages/web/p0060.0123456789ab.web.webp",
+    );
+    expect(
+      formatVersionedMediaPath("corpus/ford-training-es/pages/web/p0060.0123456789ab.web.webp", hash, "content-hash"),
+    ).toBe("/media/corpus/ford-training-es/pages/web/p0060.0123456789ab.web.webp");
+    expect(formatVersionedMediaPath("corpus/haynes/figures/fig_haynes_p0004-01.png", hash, "none")).toBe(
+      "/media/corpus/haynes/figures/fig_haynes_p0004-01.png",
+    );
+    expect(derivePairedAssetRelativePaths("corpus/ford-workshop-es/pages/p1465.master.png")).toEqual({
+      masterRelPath: "corpus/ford-workshop-es/pages/p1465.master.png",
+      webRelPath: "corpus/ford-workshop-es/pages/web/p1465.web.webp",
+    });
+  });
+
+  it("validates ReleaseManifestSchema", () => {
+    const manifest = ReleaseManifestSchema.parse({
+      schemaVersion: "1.0.0",
+      releaseId: "20261201t220000z-complete-e932db6",
+      createdAt: "2026-12-01T22:00:00Z",
+      environment: "local-preview",
+      indexingPolicy: "noindex",
+      profile: "complete",
+      editionKind: "complete_edition",
+      mediaVersioning: "content-hash",
+      git: { commitSha: "e932db6", branch: "main", dirty: false, dirtyFilesCount: 0 },
+      urls: { siteUrl: "http://127.0.0.1:4321", mediaBaseUrl: "http://127.0.0.1:4322" },
+      cloudflareTarget: { workerName: "probe-archive", r2BucketName: "probe-archive-media" },
+      sources: [],
+      toolVersions: { node: "v24.16.0" },
+      contractVersions: { coreSchemaVersion: "1.0.0", schemaCount: 17, schemasSha256: "a".repeat(64) },
+      counts: {
+        htmlPages: 165,
+        staticWebFiles: 1500,
+        markdownFiles: 141,
+        chunkFiles: 859,
+        indexFiles: 19,
+        mediaObjects: 9680,
+        mediaMasterPngs: 4840,
+        mediaWebps: 4840,
+        sections: 141,
+        figures: 2905,
+        tables: 298,
+        technicalRecords: 61,
+        overridesApplied: 93,
+      },
+      sizes: {
+        webTotalBytes: 89000000,
+        webMaxFileBytes: 2500000,
+        webMaxFilePath: "_astro/app.js",
+        mediaTotalBytes: 2856000000,
+        mediaMasterBytes: 2682000000,
+        mediaWebpBytes: 174000000,
+        combinedTotalBytes: 2945000000,
+      },
+      cloudflareLimits: {
+        workersStaticMaxFiles: 20000,
+        workersStaticMaxFileBytes: 26214400,
+        withinWorkersFreeLimits: true,
+      },
+      webArtifactsHash: "b".repeat(64),
+      mediaArtifactsHash: "c".repeat(64),
+      webManifestPath: "web-files.jsonl",
+      mediaManifestPath: "media-objects.jsonl",
+      validation: { ok: true, corpusValidationOk: true, errors: [], warnings: [] },
+      deployment: { mediaUploaded: false, webDeployed: false, notes: [] },
+    });
+    expect(manifest.counts.htmlPages).toBe(165);
   });
 
   it("validates Phase 3 separated states, declarative overrides, chunks, and technical records", () => {

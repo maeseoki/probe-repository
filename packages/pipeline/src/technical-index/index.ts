@@ -3,6 +3,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import YAML from "yaml";
 import {
+  derivePairedAssetRelativePaths,
   SCHEMA_VERSION,
   TechnicalDomainSchema,
   TechnicalRecordSchema,
@@ -159,6 +160,61 @@ export function filterTechnicalRecordsForProfile(
         ),
       };
     });
+}
+
+export function enrichTechnicalRecordsForExport(options: {
+  records: TechnicalRecord[];
+  includeCorpusManuals: boolean;
+  resolveMediaUrl: (relPath: string) => string | undefined;
+  resolveSectionUrl: (sourceId: string, physicalPage: number, pageIds?: string[]) => string | undefined;
+}): TechnicalRecord[] {
+  const { records, includeCorpusManuals, resolveMediaUrl, resolveSectionUrl } = options;
+
+  return records.map((rec) => {
+    const recordWebUrl = `/technical-index/${rec.domain}/#${rec.recordId}`;
+    const firstProv = rec.provenance[0];
+    const provenanceSectionUrl = firstProv
+      ? resolveSectionUrl(firstProv.sourceId, firstProv.physicalPages.start, firstProv.pageIds)
+      : undefined;
+
+    const enrichedAssets = rec.evidenceAssets.map((asset) => {
+      const cleanRel = asset.relativePath.replace(/\\/g, "/").replace(/^\.\//, "");
+      const sectionUrl = includeCorpusManuals
+        ? (resolveSectionUrl(asset.sourceId, asset.physicalPage) ?? provenanceSectionUrl)
+        : undefined;
+
+      if (cleanRel.startsWith("overrides/")) {
+        return {
+          ...asset,
+          webUrl: `/${cleanRel}`,
+          ...(sectionUrl ? { sectionUrl } : {}),
+        };
+      }
+
+      if (/^(corpus|knowledge)\//.test(cleanRel)) {
+        const paired = derivePairedAssetRelativePaths(cleanRel);
+        const masterUrl = resolveMediaUrl(paired.masterRelPath) ?? resolveMediaUrl(cleanRel);
+        const webUrl = resolveMediaUrl(paired.webRelPath) ?? masterUrl;
+        return {
+          ...asset,
+          ...(webUrl ? { webUrl } : {}),
+          ...(masterUrl ? { masterUrl } : {}),
+          ...(sectionUrl ? { sectionUrl } : {}),
+        };
+      }
+
+      return {
+        ...asset,
+        ...(sectionUrl ? { sectionUrl } : {}),
+      };
+    });
+
+    return TechnicalRecordSchema.parse({
+      ...rec,
+      webUrl: recordWebUrl,
+      evidenceAssets: enrichedAssets,
+    });
+  });
 }
 
 export function buildTechnicalIndexManifest(

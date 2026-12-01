@@ -2,7 +2,8 @@ schemaVersion: "1.0.0"
 defaultProfile: "public"
 profiles:
   public:
-    description: "Publicacion segura por defecto: solo conocimiento curado y proyectos publicos; excluye corpus privado y notas personales."
+    description: "Edicion curada reducida (CI y publicacion abierta sin corpus con derechos): solo conocimiento curado, proyectos publicos e indice tecnico publico."
+    editionKind: "curated_ci"
     allowedPublicationStatuses:
       - "public"
     includeCorpusManuals: false
@@ -14,10 +15,13 @@ profiles:
       - "do_not_publish"
     excludeDomains: []
     mediaBaseUrl: ""
+    mediaVersioning: "none"
+    accessRecommendation: "open_public"
     allowBibliographicCitationsToExcludedSources: true
 
   private:
-    description: "Exportacion local completa: incluye corpus extraido de los manuales, paginas maestras/web, figuras, tablas, conocimiento y proyectos."
+    description: "Archivo de trabajo local completo: incluye manuales extraidos locales, paginas maestras/web, figuras, tablas, conocimiento, proyectos y trazabilidad directa."
+    editionKind: "work_local"
     allowedPublicationStatuses:
       - "public"
       - "private_only"
@@ -30,10 +34,36 @@ profiles:
       - "do_not_publish"
     excludeDomains: []
     mediaBaseUrl: ""
+    mediaVersioning: "none"
+    accessRecommendation: "local_only"
+    allowBibliographicCitationsToExcludedSources: true
+
+  complete:
+    description: "Edicion documental completa para previsualizacion de produccion y despliegue bajo acceso controlado o autorizado: incluye las fuentes seleccionadas con medios versionados por hash de contenido (R2)."
+    editionKind: "complete_edition"
+    allowedPublicationStatuses:
+      - "public"
+      - "private_only"
+    includeCorpusManuals: true
+    includeKnowledge: true
+    includeProjects: true
+    includeSourceIds:
+      - "ford-training-es"
+      - "ford-workshop-es"
+      - "haynes"
+    excludeSourceIds: []
+    excludeTags:
+      - "personal_note"
+      - "do_not_publish"
+    excludeDomains: []
+    mediaBaseUrl: ""
+    mediaVersioning: "content-hash"
+    accessRecommendation: "authenticated_or_authorized"
     allowBibliographicCitationsToExcludedSources: true
 
   full_public_corpus:
-    description: "Perfil futuro configurable para publicar el corpus junto a conocimiento y proyectos UNA VEZ que las fuentes en sources/registry.yaml hayan sido autorizadas y cambiadas explícitamente a publicationStatus: public (conservando exclusion de notas personales)."
+    description: "Perfil futuro configurable para publicar el corpus completo como edicion abierta UNA VEZ que las fuentes en sources/registry.yaml hayan sido autorizadas y cambiadas explicitamente a publicationStatus: public."
+    editionKind: "complete_edition"
     allowedPublicationStatuses:
       - "public"
     includeCorpusManuals: true
@@ -45,4 +75,6 @@ profiles:
       - "do_not_publish"
     excludeDomains: []
     mediaBaseUrl: ""
+    mediaVersioning: "content-hash"
+    accessRecommendation: "open_public"
     allowBibliographicCitationsToExcludedSources: true

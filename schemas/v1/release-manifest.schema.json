@@ -1,0 +1,485 @@
+{
+  "$ref": "definitions/ReleaseManifest",
+  "definitions": {
+    "ReleaseManifest": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0",
+          "default": "1.0.0"
+        },
+        "releaseId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{2,}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment": {
+          "type": "string",
+          "enum": [
+            "local-preview",
+            "staging",
+            "production-access",
+            "production-public"
+          ]
+        },
+        "indexingPolicy": {
+          "type": "string",
+          "enum": [
+            "noindex",
+            "allow"
+          ]
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "editionKind": {
+          "type": "string",
+          "enum": [
+            "work_local",
+            "complete_edition",
+            "curated_ci"
+          ]
+        },
+        "mediaVersioning": {
+          "type": "string",
+          "enum": [
+            "none",
+            "content-hash"
+          ]
+        },
+        "git": {
+          "type": "object",
+          "properties": {
+            "commitSha": {
+              "type": "string",
+              "minLength": 7
+            },
+            "branch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dirty": {
+              "type": "boolean"
+            },
+            "dirtyFilesCount": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "commitSha",
+            "branch",
+            "dirty",
+            "dirtyFilesCount"
+          ],
+          "additionalProperties": false
+        },
+        "urls": {
+          "type": "object",
+          "properties": {
+            "siteUrl": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mediaBaseUrl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "siteUrl",
+            "mediaBaseUrl"
+          ],
+          "additionalProperties": false
+        },
+        "cloudflareTarget": {
+          "type": "object",
+          "properties": {
+            "accountId": {
+              "type": "string"
+            },
+            "workerName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "r2BucketName": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "workerName"
+          ],
+          "additionalProperties": false
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "edition": {
+                "type": "string",
+                "minLength": 1
+              },
+              "publicationStatus": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "private_only",
+                  "restricted_unknown"
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "sizeBytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pageCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "originalVerifiedOnDisk": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "sourceId",
+              "title",
+              "edition",
+              "publicationStatus",
+              "sha256",
+              "sizeBytes",
+              "pageCount",
+              "originalVerifiedOnDisk"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "toolVersions": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pnpm": {
+              "type": "string"
+            },
+            "astro": {
+              "type": "string"
+            },
+            "starlight": {
+              "type": "string"
+            },
+            "wrangler": {
+              "type": "string"
+            },
+            "rclone": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "node"
+          ],
+          "additionalProperties": false
+        },
+        "contractVersions": {
+          "type": "object",
+          "properties": {
+            "coreSchemaVersion": {
+              "$ref": "3/schemaVersion"
+            },
+            "schemaCount": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "schemasSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "coreSchemaVersion",
+            "schemaCount",
+            "schemasSha256"
+          ],
+          "additionalProperties": false
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "htmlPages": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "staticWebFiles": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "markdownFiles": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "chunkFiles": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "indexFiles": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mediaObjects": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mediaMasterPngs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mediaWebps": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sections": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "figures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tables": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "technicalRecords": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "overridesApplied": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "htmlPages",
+            "staticWebFiles",
+            "markdownFiles",
+            "chunkFiles",
+            "indexFiles",
+            "mediaObjects",
+            "mediaMasterPngs",
+            "mediaWebps",
+            "sections",
+            "figures",
+            "tables",
+            "technicalRecords",
+            "overridesApplied"
+          ],
+          "additionalProperties": false
+        },
+        "sizes": {
+          "type": "object",
+          "properties": {
+            "webTotalBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "webMaxFileBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "webMaxFilePath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mediaTotalBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mediaMasterBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mediaWebpBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "combinedTotalBytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "webTotalBytes",
+            "webMaxFileBytes",
+            "webMaxFilePath",
+            "mediaTotalBytes",
+            "mediaMasterBytes",
+            "mediaWebpBytes",
+            "combinedTotalBytes"
+          ],
+          "additionalProperties": false
+        },
+        "cloudflareLimits": {
+          "type": "object",
+          "properties": {
+            "workersStaticMaxFiles": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "workersStaticMaxFileBytes": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "withinWorkersFreeLimits": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "workersStaticMaxFiles",
+            "workersStaticMaxFileBytes",
+            "withinWorkersFreeLimits"
+          ],
+          "additionalProperties": false
+        },
+        "webArtifactsHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mediaArtifactsHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "webManifestPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mediaManifestPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "corpusValidationOk": {
+              "type": "boolean"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "corpusValidationOk",
+            "errors",
+            "warnings"
+          ],
+          "additionalProperties": false
+        },
+        "deployment": {
+          "type": "object",
+          "properties": {
+            "mediaUploaded": {
+              "type": "boolean",
+              "default": false
+            },
+            "mediaTarget": {
+              "type": "string"
+            },
+            "mediaUploadedAt": {
+              "type": "string"
+            },
+            "mediaNewObjects": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mediaReusedObjects": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "webDeployed": {
+              "type": "boolean",
+              "default": false
+            },
+            "webDeployedAt": {
+              "type": "string"
+            },
+            "webDeploymentUrl": {
+              "type": "string"
+            },
+            "verifiedOk": {
+              "type": "boolean"
+            },
+            "verifiedAt": {
+              "type": "string"
+            },
+            "rolledBackFromReleaseId": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "releaseId",
+        "createdAt",
+        "environment",
+        "indexingPolicy",
+        "profile",
+        "editionKind",
+        "mediaVersioning",
+        "git",
+        "urls",
+        "cloudflareTarget",
+        "sources",
+        "toolVersions",
+        "contractVersions",
+        "counts",
+        "sizes",
+        "cloudflareLimits",
+        "webArtifactsHash",
+        "mediaArtifactsHash",
+        "webManifestPath",
+        "mediaManifestPath",
+        "validation",
+        "deployment"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

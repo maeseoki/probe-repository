@@ -648,6 +648,7 @@ export const CorpusManifestSchema = z.object({
 
 export const ExportProfileSpecSchema = z.object({
   description: z.string().min(1),
+  editionKind: z.enum(["work_local", "complete_edition", "curated_ci"]).optional(),
   allowedPublicationStatuses: z.array(PublicationStatusSchema).min(1),
   includeCorpusManuals: z.boolean().default(false),
   includeKnowledge: z.boolean().default(true),
@@ -657,6 +658,10 @@ export const ExportProfileSpecSchema = z.object({
   excludeTags: z.array(z.string()).default(["personal_note", "do_not_publish"]),
   excludeDomains: z.array(z.string()).default([]),
   mediaBaseUrl: z.string().default(""),
+  mediaVersioning: z.enum(["none", "content-hash"]).default("none"),
+  accessRecommendation: z
+    .enum(["local_only", "authenticated_or_authorized", "open_public"])
+    .optional(),
   allowBibliographicCitationsToExcludedSources: z.boolean().default(true),
 });
 
@@ -776,6 +781,9 @@ export const TechnicalEvidenceAssetSchema = z.object({
   physicalPage: z.number().int().min(1),
   relativePath: z.string().min(1),
   publicationStatus: PublicationStatusSchema,
+  webUrl: z.string().min(1).optional(),
+  masterUrl: z.string().min(1).optional(),
+  sectionUrl: z.string().min(1).optional(),
 });
 
 export const TechnicalRecordSchema = z.object({
@@ -805,9 +813,123 @@ export const TechnicalRecordSchema = z.object({
   uncertainties: z.array(z.string()).default([]),
   provenance: z.array(ProvenanceRefSchema).min(1),
   evidenceAssets: z.array(TechnicalEvidenceAssetSchema).default([]),
+  webUrl: z.string().min(1).optional(),
   verificationStatus: VerificationStatusSchema,
   publicationStatus: PublicationStatusSchema,
   tags: z.array(z.string()).default([]),
+});
+
+export const ReleaseEnvironmentSchema = z.enum([
+  "local-preview",
+  "staging",
+  "production-access",
+  "production-public",
+]);
+
+export const ReleaseIndexingPolicySchema = z.enum(["noindex", "allow"]);
+
+export const ReleaseSourceEntrySchema = z.object({
+  sourceId: SourceSlugSchema,
+  title: z.string().min(1),
+  edition: z.string().min(1),
+  publicationStatus: PublicationStatusSchema,
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  sizeBytes: z.number().int().nonnegative(),
+  pageCount: z.number().int().min(1),
+  originalVerifiedOnDisk: z.boolean(),
+});
+
+export const ReleaseManifestSchema = z.object({
+  schemaVersion: SchemaVersionSchema.default(SCHEMA_VERSION),
+  releaseId: z.string().regex(/^[a-z0-9][a-z0-9._-]{2,}$/),
+  createdAt: z.string().min(1),
+  environment: ReleaseEnvironmentSchema,
+  indexingPolicy: ReleaseIndexingPolicySchema,
+  profile: z.string().min(1),
+  editionKind: z.enum(["work_local", "complete_edition", "curated_ci"]),
+  mediaVersioning: z.enum(["none", "content-hash"]),
+  git: z.object({
+    commitSha: z.string().min(7),
+    branch: z.string().min(1),
+    dirty: z.boolean(),
+    dirtyFilesCount: z.number().int().nonnegative(),
+  }),
+  urls: z.object({
+    siteUrl: z.string().min(1),
+    mediaBaseUrl: z.string(),
+  }),
+  cloudflareTarget: z.object({
+    accountId: z.string().optional(),
+    workerName: z.string().min(1),
+    r2BucketName: z.string().optional(),
+  }),
+  sources: z.array(ReleaseSourceEntrySchema),
+  toolVersions: z.object({
+    node: z.string().min(1),
+    pnpm: z.string().optional(),
+    astro: z.string().optional(),
+    starlight: z.string().optional(),
+    wrangler: z.string().optional(),
+    rclone: z.string().optional(),
+  }),
+  contractVersions: z.object({
+    coreSchemaVersion: SchemaVersionSchema,
+    schemaCount: z.number().int().positive(),
+    schemasSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }),
+  counts: z.object({
+    htmlPages: z.number().int().nonnegative(),
+    staticWebFiles: z.number().int().nonnegative(),
+    markdownFiles: z.number().int().nonnegative(),
+    chunkFiles: z.number().int().nonnegative(),
+    indexFiles: z.number().int().nonnegative(),
+    mediaObjects: z.number().int().nonnegative(),
+    mediaMasterPngs: z.number().int().nonnegative(),
+    mediaWebps: z.number().int().nonnegative(),
+    sections: z.number().int().nonnegative(),
+    figures: z.number().int().nonnegative(),
+    tables: z.number().int().nonnegative(),
+    technicalRecords: z.number().int().nonnegative(),
+    overridesApplied: z.number().int().nonnegative(),
+  }),
+  sizes: z.object({
+    webTotalBytes: z.number().int().nonnegative(),
+    webMaxFileBytes: z.number().int().nonnegative(),
+    webMaxFilePath: z.string().min(1),
+    mediaTotalBytes: z.number().int().nonnegative(),
+    mediaMasterBytes: z.number().int().nonnegative(),
+    mediaWebpBytes: z.number().int().nonnegative(),
+    combinedTotalBytes: z.number().int().nonnegative(),
+  }),
+  cloudflareLimits: z.object({
+    workersStaticMaxFiles: z.number().int().positive(),
+    workersStaticMaxFileBytes: z.number().int().positive(),
+    withinWorkersFreeLimits: z.boolean(),
+  }),
+  webArtifactsHash: z.string().regex(/^[a-f0-9]{64}$/),
+  mediaArtifactsHash: z.string().regex(/^[a-f0-9]{64}$/),
+  webManifestPath: z.string().min(1),
+  mediaManifestPath: z.string().min(1),
+  validation: z.object({
+    ok: z.boolean(),
+    corpusValidationOk: z.boolean(),
+    errors: z.array(z.string()),
+    warnings: z.array(z.string()),
+  }),
+  deployment: z.object({
+    mediaUploaded: z.boolean().default(false),
+    mediaTarget: z.string().optional(),
+    mediaUploadedAt: z.string().optional(),
+    mediaNewObjects: z.number().int().nonnegative().optional(),
+    mediaReusedObjects: z.number().int().nonnegative().optional(),
+    webDeployed: z.boolean().default(false),
+    webDeployedAt: z.string().optional(),
+    webDeploymentUrl: z.string().optional(),
+    verifiedOk: z.boolean().optional(),
+    verifiedAt: z.string().optional(),
+    rolledBackFromReleaseId: z.string().optional(),
+    notes: z.array(z.string()).default([]),
+  }),
 });
 
 export const QueryBenchmarkItemSchema = z.object({
@@ -858,3 +980,6 @@ export type SemanticChunk = z.infer<typeof SemanticChunkSchema>;
 export type TechnicalDomain = z.infer<typeof TechnicalDomainSchema>;
 export type TechnicalRecord = z.infer<typeof TechnicalRecordSchema>;
 export type QueryBenchmarkItem = z.infer<typeof QueryBenchmarkItemSchema>;
+export type ReleaseEnvironment = z.infer<typeof ReleaseEnvironmentSchema>;
+export type ReleaseIndexingPolicy = z.infer<typeof ReleaseIndexingPolicySchema>;
+export type ReleaseManifest = z.infer<typeof ReleaseManifestSchema>;
