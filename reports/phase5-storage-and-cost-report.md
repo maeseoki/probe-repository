@@ -1,6 +1,6 @@
 # Informe de Almacenamiento y Costes en Cloudflare (Fase 5 — `Probe Archive`)
 
-Este informe recoge las mediciones exactas tras implementar la infraestructura de releases de Fase 5 (`release:prepare`, versionado de medios por hash de contenido, Workers Static Assets + R2 y manifiesto criptográfico de recuperación `backup:manifest`), así como proyecciones de coste verificadas frente a las tarifas oficiales de Cloudflare **sin haber realizado todavía ningún despliegue ni consumo externo**.
+Este informe recoge las mediciones exactas tras implementar la infraestructura de releases de Fase 5 (`release:prepare`, versionado de medios por hash de contenido, Workers Static Assets + R2 y manifiesto criptográfico de recuperación `backup:manifest`), actualizadas con la **release real desplegada en producción (`20261202t153507z-complete-63007ed`)**, así como las proyecciones de coste frente a las tarifas oficiales de Cloudflare. Para la auditoría en vivo posterior al despliegue, consulta [`phase5-closure-and-production-audit.md`](./phase5-closure-and-production-audit.md).
 
 ---
 
@@ -8,14 +8,14 @@ Este informe recoge las mediciones exactas tras implementar la infraestructura d
 
 ### 1.1. Artefactos de release web (`Cloudflare Workers Static Assets`) y multimedia (`Cloudflare R2`)
 
-Datos medidos directamente sobre `release-manifest.json` de edición completa (`complete` con `PROBE_MEDIA_VERSIONING=content-hash` y `PUBLIC_MEDIA_BASE_URL` externo, reproducido tras los parches finales sobre `main`) frente al perfil reducido `public` (`CI`):
+Datos medidos directamente sobre el `release-manifest.json` desplegado en producción (`20261202t153507z-complete-63007ed`, perfil `complete` con `PROBE_MEDIA_VERSIONING=content-hash` y `PUBLIC_MEDIA_BASE_URL=https://media.probearchive.org`) frente al perfil reducido `public` (`CI`):
 
-| Métrica | Edición completa (`complete`) | Edición curada CI (`public`) | Límite Cloudflare Workers Free |
+| Métrica | Edición completa en producción (`complete`) | Edición curada CI (`public`) | Límite Cloudflare Workers Free |
 | :--- | :---: | :---: | :---: |
 | **Páginas HTML (`404.html` incluida)** | `164` (`163` + `404.html`) | `34` (`33` + `404.html`) | Sin límite específico de HTML |
-| **Archivos estáticos en `web/`** | `1.494` | `158` (excl. internos) | `20.000` archivos (`7,47 %` usado) |
-| **Peso total `web/` (Worker Assets)** | `89.423.039 B` (`85,28 MiB`) | `3.747.821 B` (`3,57 MiB`) | Sin límite de peso agregado publicado en Free; `$0/mes` almacenamiento estático |
-| **Archivo individual máximo en `web/`** | `2.414.722 B` (`2,30 MiB`, `sec-03-01b/index.html`) | `< 0,5 MiB` | `25 MiB` (`26.214.400 B`, `9,21 %` usado) |
+| **Archivos estáticos en `web/`** | `1.495` | `158` (excl. internos) | `20.000` archivos (`7,48 %` usado) |
+| **Peso total `web/` (Worker Assets)** | `90.012.643 B` (`85,84 MiB`) | `3.747.821 B` (`3,57 MiB`) | Sin límite de peso agregado publicado en Free; `$0/mes` almacenamiento estático |
+| **Archivo individual máximo en `web/`** | `2.450.968 B` (`2,34 MiB`, `index/figures.jsonl`) | `< 0,5 MiB` | `25 MiB` (`26.214.400 B`, `9,35 %` usado) |
 | **Documentos Markdown (`/md/...`)** | `1.003` (`141` unidades + `3` índices + `859` chunks) | `30` (`14` + `16` chunks) | — |
 | **Índices JSON / JSONL (`/index/...`)** | `20` (incl. `10` dominios técnicos + `manifest.json`) | `20` | — |
 | **Registros técnicos / Discrepancias** | `61` registros en `10` dominios | `61` registros (`publicationStatus: public`) | — |
@@ -111,4 +111,4 @@ Supuestos explícitos de la proyección:
 2. **Cuota gratuita compartida por cuenta**:
    - Todo bucket R2 y despliegue Workers dentro de la misma `CLOUDFLARE_ACCOUNT_ID` comparte `10 GB`, `1M Clase A` y `10M Clase B` al mes. Evita mezclar proyectos externos no relacionados en la misma cuenta si deseas conservar el margen completo en `$0,00`.
 3. **Resiliencia en Workers Static Assets Free**:
-   - La edición completa ocupa **`1.494` archivos (`7,47 %` del límite de `20.000`)**, dejando amplio margen para futuros manuales antes de requerir Workers Paid (`$5/mes`, hasta `100.000` archivos).
+   - La edición completa desplegada ocupa **`1.495` archivos (`7,48 %` del límite de `20.000`)**, dejando amplio margen para futuros manuales antes de requerir Workers Paid (`$5/mes`, hasta `100.000` archivos).

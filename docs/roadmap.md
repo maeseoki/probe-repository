@@ -39,7 +39,7 @@ Plan evolutivo por fases para la preservación, curación y aplicación práctic
 - [x] **Chunks semánticos (`859` unidades)**: [`packages/pipeline/src/chunking/index.ts`](../packages/pipeline/src/chunking/index.ts) (`500–2,000` tokens sin partir tablas ni pasos, [`reports/chunk-distribution.md`](../reports/chunk-distribution.md)) con `/md/chunks/...` y `/index/chunks.jsonl`.
 - [x] **Índice técnico de 10 dominios (`61` registros) y evaluación de 20 consultas**: [`knowledge/_technical-index/`](../knowledge/_technical-index/) (`obd1_dtc`..`component_ref`) con `variantScope` y discrepancias preservadas; [`benchmarks/queries-v1.json`](../benchmarks/queries-v1.json) + `pnpm probe eval-queries` ([`reports/query-evaluation.md`](../reports/query-evaluation.md), `hybrid_technical_plus_chunks` sin campos oráculo alcanza `Hit@1 100.0%`, `KeywordRecall@3 99.2%`, `VariantPrecision@3 66.7%` en coincidencia estática de metadatos de variante y `BoundaryHonestyRate 100.0%`, con `1.109` tokens medios frente a `30.666` en secciones).
 - [x] **Mejoras en `@probe/site` y auditorías de cierre**: páginas estáticas consultables `/technical-index/`, badges duales Extracción/Verificación, cero fugas verificado en `PROBE_PROFILE=public` (incluyendo exclusión de `/overrides/`) y `private`, [`reports/phase3-quality-storage-and-performance.md`](../reports/phase3-quality-storage-and-performance.md) y [`reports/phase3-independent-final-audit.md`](../reports/phase3-independent-final-audit.md).
-- [ ] **Trabajo continuo futuro**: resolución progresiva de los `1.834` ítems restantes de [`review-queue.jsonl`](../reports/review-queue.jsonl), verificación física humana (`human_verified`) y despliegue productivo externo en Cloudflare Pages + R2 cuando se decida publicar.
+- [x] **Despliegue productivo inicial (completado en Fase 5 sobre Workers Static Assets + R2)**: evolución desde el diseño preliminar Pages + R2 hacia [`probearchive.org`](https://probearchive.org) y [`media.probearchive.org`](https://media.probearchive.org) en Fase 5 (la curación de los `1.834` ítems restantes de [`review-queue.jsonl`](../reports/review-queue.jsonl) y la verificación humana `human_verified` continúan en la línea de curación continua del corpus).
 
 ---
 
@@ -52,27 +52,48 @@ Plan evolutivo por fases para la preservación, curación y aplicación práctic
 - [x] **Visor documental paralelo y Zoom High-Res (`DocumentWorkspace` + `ZoomLightbox`)**: lectura Markdown con anclas `#page-pXXXX` sincronizadas por `IntersectionObserver`, vista paralela en escritorio, conmutador `Transcripción ⇄ Página original` en móvil `390px`, carga diferida WebP y maestro PNG bajo demanda, más modal accesible con zoom `100%–400%`, paneo y conmutador «Fondo papel».
 - [x] **Buscador híbrido estático (`/search/` con `SearchExplorer`)**: Pagefind WASM (`162` páginas) + `/index/search-catalog.json` (`202` entradas), 6 facetas (`fuente`, `sistema`, `anio`, `motor`, `idioma`, `tipo`), preservación explícita de ítems `unknown` y validación empírica en navegador frente a 6 consultas prioritarias (`tacometro rpm`, `ventilador ectf`, `EGR`, `ECU 1993 1994`, `par de apriete`, `bomba de freno`).
 - [x] **Hubs especializados, transparencia dual y acceso HTTP para LLMs**: `/diagnostics-hub/`, `/technical-index/` (`61` registros estáticos sin JS), `/about/methodology/#estados` (`0` registros promovidos a `human_verified`), `/llms/`, `/llms.txt`, `/md/...` y `/index/*.json(l)`.
-- [x] **Despliegue Pages + R2, pruebas y reportes**: validación de cero fugas en `PROBE_PROFILE=public`, modo `PUBLIC_MEDIA_BASE_URL` (`84,87 MiB`, `0` archivos >= `25 MiB`), suite [`tests/site-phase4.test.ts`](../tests/site-phase4.test.ts), capturas en [`docs/screenshots/phase4/`](../docs/screenshots/phase4/), [`reports/phase4-visual-and-ux-review.md`](../reports/phase4-visual-and-ux-review.md) y [`reports/phase4-performance-and-limitations.md`](../reports/phase4-performance-and-limitations.md).
+- [x] **Preparación preliminar para despliegue desacoplado (`PUBLIC_MEDIA_BASE_URL`)**: pruebas de cero fugas en `PROBE_PROFILE=public`, modo externo (`84,87 MiB`, `0` archivos >= `25 MiB`), suite [`tests/site-phase4.test.ts`](../tests/site-phase4.test.ts), capturas en [`docs/screenshots/phase4/`](../docs/screenshots/phase4/), [`reports/phase4-visual-and-ux-review.md`](../reports/phase4-visual-and-ux-review.md) y [`reports/phase4-performance-and-limitations.md`](../reports/phase4-performance-and-limitations.md) (infraestructura productiva consolidada posteriormente sobre Cloudflare Workers Static Assets + R2 en Fase 5).
 
 ---
 
-## Fase 5 — Infraestructura de producción, releases y despliegue en Cloudflare (`Completada en local, lista para despliegue en Cloudflare`)
+## Fase 5 — Infraestructura de producción, releases y despliegue en Cloudflare (`Completada y desplegada en producción`)
 
-**Objetivo**: Preparar `Probe Archive` para despliegue determinista, incremental y casi gratuito sobre **Cloudflare Workers Static Assets** + **Cloudflare R2** + **Cloudflare Access**, con CI reproducible, UX móvil pulida y runbooks de recuperación.
+**Objetivo**: Desplegar `Probe Archive` con operación determinista, incremental y coste mínimo sobre **Cloudflare Workers Static Assets** (`probe-archive` en `https://probearchive.org`) + **Cloudflare R2** (`probe-archive-media` en `https://media.probearchive.org`), con CI reproducible y auditoría completa en producción.
 
-- [x] **Corrección de CI y estratificación de pruebas**: instalación de `qpdf`, `poppler-utils`, `tesseract-ocr` (`spa`/`eng`/`osd`), `fonts-dejavu-core` y `fontconfig` en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), fallback de `sysroot` en [`packages/pipeline/src/adapters/tool-resolver.ts`](../packages/pipeline/src/adapters/tool-resolver.ts) y scripts `test:unit`, `test:integration` y `test:site-build`.
-- [x] **Contratos de perfiles, medios por content-hash y enlaces técnicos**: `17` esquemas en `schemas/v1/` (incluyendo `release-manifest.schema.json`), perfil `complete` en `sources/export-profiles.yaml`, [`packages/core/src/media.ts`](../packages/core/src/media.ts) y enriquecimiento `webUrl`/`masterUrl` para registros del índice técnico.
-- [x] **Pulido de UX móvil y navegación**: hero de portada compacto en `390x844` (`h1` `18,88 px`, buscador por encima del pliegue en `465 px`), enlace directo `Manuales`, tarjetas compactas sin jerga interna (`PROBE_PROFILE=`) y verificación visual en Chromium headless en dos orígenes (`0` errores de consola o red).
-- [x] **Cloudflare Workers Static Assets, cabeceras y SEO**: [`wrangler.jsonc`](../wrangler.jsonc), `wrangler 4.169.1`, `_headers`, `robots.txt` configurables (`noindex` por defecto), `404.html` nativa y separación limpia entre `web/` (`1.494` archivos / `85,28 MiB`) y `media/` (`9.680` objetos / `2,48 GiB`).
-- [x] **CLI de releases, copias de seguridad y documentación operativa**: módulo `packages/pipeline/src/release/` (`release:prepare`, `validate`, `preview`, `plan`, `upload-media`, `deploy`, `verify`, `rollback`, `prune-media`), `backup:manifest` / `backup:verify`, pruebas en [`tests/phase5-release-and-deploy.test.ts`](../tests/phase5-release-and-deploy.test.ts), [`docs/cloudflare-deployment-guide.md`](./cloudflare-deployment-guide.md) y [`reports/phase5-storage-and-cost-report.md`](../reports/phase5-storage-and-cost-report.md).
+- [x] **Corrección de CI, herramientas nativas y `rclone 1.76.0` oficial**: instalación de `qpdf`, `poppler-utils`, `tesseract-ocr` (`spa`/`eng`/`osd`), `fonts-dejavu-core` y `fontconfig` más instalador oficial verificable por GPG y SHA-256 [`scripts/install-rclone.mjs`](../scripts/install-rclone.mjs) (`rclone v1.76.0`, reemplazando Ubuntu `1.60.1-DEV` incompatible con R2) en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) y [`scripts/bootstrap-native-tools.mjs`](../scripts/bootstrap-native-tools.mjs).
+- [x] **Contratos de perfiles, medios por content-hash y enlaces técnicos**: `17` esquemas en `schemas/v1/`, perfil `complete` en `sources/export-profiles.yaml`, [`packages/core/src/media.ts`](../packages/core/src/media.ts) y enriquecimiento `webUrl`/`masterUrl`/`sectionUrl` para registros del índice técnico.
+- [x] **Pulido de UX móvil y navegación**: hero de portada compacto en `390x844`, enlace directo `Manuales`, tarjetas compactas sin jerga interna y verificación visual en Chromium headless (`0` errores).
+- [x] **Cloudflare Workers Static Assets, cabeceras y SEO**: [`wrangler.jsonc`](../wrangler.jsonc) (`"workers_dev": false`, `"preview_urls": false`, `404-page`), `wrangler 4.169.1`, `_headers` sin concatenaciones duplicadas (`! Cache-Control`), `robots.txt` configurables (`noindex` por defecto) y `404.html`.
+- [x] **CLI de releases, despliegue real verificado y cierre de fase**: módulo `packages/pipeline/src/release/`, release productiva `20261202t153507z-complete-63007ed` (`1.495` archivos web / `85,84 MiB` + `9.680` objetos R2 / `2,660 GB` decimales), verificación en vivo `pnpm release:verify` (`60/60` HTTP checks OK), reutilización incremental `9.680/9.680`, pruebas en [`tests/phase5-release-and-deploy.test.ts`](../tests/phase5-release-and-deploy.test.ts), [`docs/cloudflare-deployment-guide.md`](./cloudflare-deployment-guide.md), [`reports/phase5-storage-and-cost-report.md`](../reports/phase5-storage-and-cost-report.md) y [`reports/phase5-closure-and-production-audit.md`](../reports/phase5-closure-and-production-audit.md).
 
 ---
 
-## Fase 6 — Hardware y diagnóstico OBD-I en vehículo (`MECS` / `EEC-IV`)
+## Evolución futura de la plataforma `Probe Archive` (`No iniciada`)
 
-**Objetivo**: Aplicar el conocimiento curado y verificado al diagnóstico real de vehículos en [`projects/obd1-diagnostics/`](../projects/obd1-diagnostics/) y habilitar extensiones futuras de automatización segura.
+### Fase 6 — API de recuperación documental (`Planificada`)
 
-- [ ] Guías de lectura de códigos por destellos (LED / MIL / puenteo seguro) validadas frente a esquemas verificados.
-- [ ] Protocolos de captura de señal y medición eléctrica con trazabilidad completa a esquemas y pinouts de origen.
-- [ ] Integración con herramientas de hardware o analizadores lógicos de bajo nivel documentados con procedimientos reproducibles y seguros para la ECU.
-- [ ] Despliegue real supervisado en Cloudflare (Workers + R2 + Access) ejecutado por el operador con sus credenciales Zero Trust siguiendo [`docs/cloudflare-deployment-guide.md`](./cloudflare-deployment-guide.md).
+**Objetivo**: Exponer una capa de consulta documental estructurada y trazable sobre el corpus curado, chunks semánticos e índice técnico de `Probe Archive`, manteniendo trazabilidad por página física/impresa, separación de variantes y estados duales de verificación.
+
+- [ ] Diseño contractual de endpoints de lectura, filtrado por aplicabilidad/variante (`FS 2.0`, `KL-DE 2.5`, año, mercado) y resolución de evidencias visuales.
+- [ ] Integración de búsqueda léxica/estructurada sobre el índice técnico de 10 dominios, tablas y chunks semánticos (sin inventar datos ni mezclar variantes).
+- [ ] Control de acceso, autenticación y cuotas coherentes con la política de publicación definida por el propietario.
+
+### Fase 7 — Integración MCP (`Model Context Protocol`, `Planificada`)
+
+**Objetivo**: Exponer herramientas y recursos estandarizados para asistentes de IA y flujos agénticos independientes de proveedor sobre la base verificada de `Probe Archive`.
+
+- [ ] Definición de servidor/herramientas MCP de solo lectura con citación obligatoria de `sourceId`, páginas físicas, figuras/tablas y nivel de verificación.
+- [ ] Integración sobre la capa de recuperación documental (Fase 6) con pruebas empíricas de abstención honesta y preservación de discrepancias.
+
+---
+
+## Línea paralela — Curación continua y proyectos aplicados (`projects/obd1-diagnostics/`)
+
+Las iniciativas de diagnóstico real en vehículo y la curación manual del corpus avanzan como proyectos aplicados independientes de las fases de plataforma (`Probe Archive` API / MCP):
+
+- **Curación progresiva y validación física humana**: resolución gradual de los `1.834` ítems pendientes en [`reports/review-queue.jsonl`](../reports/review-queue.jsonl) y registro de cotejos presenciales reales en `overrides/` (`human_verified` reservado exclusivamente a revisión humana).
+- **Diagnóstico OBD-I en vehículo (`projects/obd1-diagnostics/`, `MECS` / `EEC-IV`)**:
+  - [ ] Guías de lectura de códigos por destellos (LED / MIL / puenteo seguro) validadas frente a esquemas verificados.
+  - [ ] Protocolos de captura de señal y medición eléctrica con trazabilidad completa a esquemas y pinouts de origen.
+  - [ ] Integración con herramientas de hardware o analizadores lógicos de bajo nivel documentados con procedimientos reproducibles y seguros para la ECU.
+- **Decisiones operativas pendientes del propietario en Cloudflare**: resolución de acceso HTTP (Cloudflare Access vs perfil público), activación de *Always Use HTTPS* / *HSTS*, coherencia SEO/sitemap y verificación práctica de copias 3-2-1 fuera de sitio (ver [`reports/phase5-closure-and-production-audit.md`](../reports/phase5-closure-and-production-audit.md)).

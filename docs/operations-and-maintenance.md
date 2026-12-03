@@ -256,7 +256,7 @@ pnpm backup:verify
    cd probe-repository
    pnpm install --frozen-lockfile
    pnpm bootstrap:tools
-   pnpm probe doctor
+   pnpm probe doctor --require-release-tools
    ```
 2. **Restaurar el Nivel 1 irreemplazable desde copia externa cifrada**:
    - Restaurar `sources/originals/*.pdf` y protegerlos de inmediato (`chmod 0444 sources/originals/*.pdf`).
@@ -272,7 +272,11 @@ pnpm backup:verify
    ```bash
    pnpm typecheck
    pnpm test
-   pnpm release:prepare --profile complete --media-base-url https://media.probe-kb.example --site-url https://kb.probe-kb.example
-   pnpm release:validate
+   # Simulación local en dos orígenes (por defecto PROBE_ENV=local-preview)
+   PROBE_ENV=local-preview pnpm release:prepare --profile complete --site-url http://127.0.0.1:4321 --media-base-url http://127.0.0.1:4322
+   pnpm release:validate --allow-local-urls
    pnpm release:verify --spawn-local
+   # En entorno real de producción, carga tus dominios efectivos en .env y ejecuta sin --spawn-local:
+   # pnpm release:verify --release-id <releaseId>
    ```
+   > **Nota:** `pnpm backup:manifest` y `pnpm backup:verify` auditan únicamente hashes SHA-256 locales en este equipo; conserva aparte tus copias 3-2-1 externas cifradas (incluidos `.git/` y credenciales `.env` / `rclone.conf`).

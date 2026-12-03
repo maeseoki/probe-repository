@@ -6,7 +6,7 @@ Base de conocimiento técnico del **Ford Probe**, pipeline reproducible de archi
 
 El proyecto separa estrictamente los **documentos fuente inmutables** ([`sources/`](./sources/originals/README.md)), la **extracción fiel privada** ([`corpus/`](./corpus/README.md)), las **correcciones verificadas versionadas** ([`overrides/`](./overrides/README.md)), el **conocimiento temático curado** ([`knowledge/`](./knowledge/)) y la **capa de presentación estática** (`site/`). Todo el contenido canónico se almacena en formatos abiertos y auditables (**Markdown + YAML frontmatter + JSON Schema**), sin bases de datos ni servicios permanentes.
 
-- **Cobertura y estado actual (Fase 5 lista para despliegue en Cloudflare)**: **1.935 / 1.935** páginas físicas ingeridas (`100 %`), **126** secciones del corpus (`141` unidades totales con conocimiento/proyectos, segmentadas en **859** chunks semánticos), **2.905** figuras, **298** tablas estructuradas, **61** registros técnicos en **10** dominios ([`knowledge/_technical-index/`](./knowledge/_technical-index/)), **93** overrides declarativos verificados visualmente (`41` `multi_agent_cross_checked`, `48` `agent_reviewed`, `4` `unresolved_illegible`, `0` `human_verified`) y **1.834** ítems abiertos en [`reports/review-queue-summary.md`](./reports/review-queue-summary.md). El sistema de releases prepara la edición completa **`Probe Archive`** (`164` HTML, `1.494` archivos web en **`85,28 MiB`** para **Cloudflare Workers Static Assets** + `9.680` medios versionados por hash en **`2,66 GB` decimales** para **Cloudflare R2 Standard**) y la edición curada `public` verificada en CI (`34` HTML, `0` fugas privadas).
+- **Cobertura y estado actual (Fase 5 completada y desplegada en producción)**: **1.935 / 1.935** páginas físicas ingeridas (`100 %`), **126** secciones del corpus (`141` unidades totales con conocimiento/proyectos, segmentadas en **859** chunks semánticos), **2.905** figuras, **298** tablas estructuradas, **61** registros técnicos en **10** dominios ([`knowledge/_technical-index/`](./knowledge/_technical-index/)), **93** overrides declarativos verificados visualmente (`41` `multi_agent_cross_checked`, `48` `agent_reviewed`, `4` `unresolved_illegible`, `0` `human_verified`) y **1.834** ítems abiertos en [`reports/review-queue-summary.md`](./reports/review-queue-summary.md). La release completa de producción **`20261202t153507z-complete-63007ed`** sirve **`Probe Archive`** en [`https://probearchive.org`](https://probearchive.org) (`164` HTML, `1.495` archivos web en **`85,84 MiB`** sobre **Cloudflare Workers Static Assets**, Worker `probe-archive`) + [`https://media.probearchive.org`](https://media.probearchive.org) (`9.680` medios versionados por hash en **`2,660 GB` decimales** sobre **Cloudflare R2 Standard**, bucket `probe-archive-media`); la edición curada `public` se compila y audita en CI (`34` HTML, `0` fugas privadas). Consulta el cierre y las decisiones de acceso/indexación pendientes en [`reports/phase5-closure-and-production-audit.md`](./reports/phase5-closure-and-production-audit.md).
 - Consulta [`AGENTS.md`](./AGENTS.md) para las reglas de gobernanza, rigor técnico y política de publicación (`public` vs `private_only`), y [`docs/cloudflare-deployment-guide.md`](./docs/cloudflare-deployment-guide.md) para el despliegue productivo paso a paso.
 
 ---
@@ -20,7 +20,7 @@ El proyecto separa estrictamente los **documentos fuente inmutables** ([`sources
   - `poppler-utils` (`pdfinfo`, `pdftotext`, `pdfimages`, `pdftoppm`, `pdftocairo`)
   - `tesseract-ocr` con idiomas `spa`, `eng` y `osd`
   - `fonts-dejavu-core` + `fontconfig` (necesarios para pruebas de rasterizado SVG de `sharp` en CI limpia)
-  - `rclone` (subida incremental S3 a Cloudflare R2 en `pnpm bootstrap:tools` -> `workspace/.tools/sysroot/usr/bin/rclone`)
+  - `rclone` (**versión oficial fijada `v1.76.0`** verificada por GPG y SHA-256 mediante [`scripts/install-rclone.mjs`](./scripts/install-rclone.mjs) / `pnpm bootstrap:tools` → `workspace/.tools/sysroot/usr/bin/rclone`; evitar `rclone 1.60.1-DEV` de Ubuntu `apt` por errores HTTP 501 S3 en R2 y fallo de firma en `selfupdate`)
   - `sharp` (gestionado como dependencia npm de `@probe/pipeline` y `@probe/site`)
 
 ### Instalación de herramientas nativas
@@ -31,7 +31,7 @@ El proyecto separa estrictamente los **documentos fuente inmutables** ([`sources
 pnpm bootstrap:tools
 ```
 
-Ejecuta [`scripts/bootstrap-native-tools.mjs`](./scripts/bootstrap-native-tools.mjs), que descarga e instala `poppler-utils` y `tesseract-ocr` (`spa`, `eng`, `osd`) dentro de `workspace/.tools/sysroot/` sin modificar el sistema operativo global.
+Ejecuta [`scripts/bootstrap-native-tools.mjs`](./scripts/bootstrap-native-tools.mjs), que descarga e instala `qpdf`, `poppler-utils`, `tesseract-ocr` (`spa`, `eng`, `osd`) y `fonts-dejavu-core` junto con la distribución oficial verificada de `rclone v1.76.0` ([`scripts/install-rclone.mjs`](./scripts/install-rclone.mjs)) dentro de `workspace/.tools/sysroot/` sin modificar el sistema operativo global.
 
 #### Opción B: Instalación global en Ubuntu / WSL2
 
@@ -56,9 +56,10 @@ sudo apt update && sudo apt install -y \
 ├── LICENSE                   # Licencia MIT para código (excluye manuales de terceros)
 ├── docs/
 │   ├── architecture.md               # Diseño técnico, adaptadores, memoria y exportación LLM
-│   ├── storage-and-deployment.md     # Separación Git/binarios, Cloudflare Pages + R2 y copias 3-2-1
+│   ├── cloudflare-deployment-guide.md # Despliegue Workers Static Assets + R2 + Access y tokens mínimos
+│   ├── storage-and-deployment.md     # Separación Git/binarios, Cloudflare Workers Static Assets + R2 y copias 3-2-1
 │   ├── operations-and-maintenance.md # Runbook de ingesta, overrides y validación
-│   └── roadmap.md                    # Plan evolutivo por fases (Fases 1 a 4)
+│   └── roadmap.md                    # Hoja de ruta (Fases 1–5 completadas; Fases 6–7 API/MCP y proyectos OBD-I)
 ├── overrides/                # Correcciones manuales verificadas (JSON ligeros en Git)
 ├── packages/
 │   ├── core/                 # @probe/core: esquemas Zod v3.24 y generador JSON Schema
@@ -137,7 +138,7 @@ pnpm release:upload-media --dry-run
 pnpm release:upload-media
 pnpm release:deploy --dry-run
 pnpm release:deploy
-pnpm release:verify --spawn-local
+pnpm release:verify --release-id <releaseId> # En vivo contra SITE_URL + MEDIA; añadir --spawn-local en local
 pnpm release:rollback --to <releaseId> --dry-run
 pnpm release:prune-media --dry-run
 
@@ -155,6 +156,7 @@ pnpm backup:verify --tier1-only
 - [`docs/cloudflare-deployment-guide.md`](./docs/cloudflare-deployment-guide.md) — Guía completa de despliegue en Cloudflare Workers Static Assets + R2 + Access + tokens mínimos.
 - [`docs/storage-and-deployment.md`](./docs/storage-and-deployment.md) — Almacenamiento externo, Workers Static Assets + R2 por hash, `export-profiles.yaml` y copias 3-2-1.
 - [`docs/operations-and-maintenance.md`](./docs/operations-and-maintenance.md) — Runbook operativo de ingesta, `overrides/`, releases y recuperación ante desastres desde cero.
+- [`reports/phase5-closure-and-production-audit.md`](./reports/phase5-closure-and-production-audit.md) — Informe final de cierre de Fase 5, verificación HTTP real en `probearchive.org` y `media.probearchive.org`, auditoría de acceso/indexación y decisiones pendientes.
 - [`reports/phase5-storage-and-cost-report.md`](./reports/phase5-storage-and-cost-report.md) — Mediciones post-Fase 5 y proyecciones de coste Cloudflare R2 hasta `250 GB`.
 - [`reports/phase3-quality-storage-and-performance.md`](./reports/phase3-quality-storage-and-performance.md) — Mediciones reales de almacenamiento (Fase 3), calibración, chunks y evaluación de consultas.
 - [`reports/multiagent-review-report.md`](./reports/multiagent-review-report.md) — Auditoría multi-agente de los 93 overrides y 44 cross-checks de Wave 2.

@@ -37,11 +37,12 @@ Esta guía describe paso a paso cómo preparar una cuenta de Cloudflare, crear l
 
 ## 2. Creación paso a paso en el panel de Cloudflare
 
-### 2.1. Zona DNS y dominio personalizado
-1. Añade tu dominio raíz (p. ej. `tudominio.example`) a Cloudflare DNS y espera a que el estado sea **Active**.
-2. Define los dos subdominios separados que exige el despliegue de dos orígenes:
-   - Web estática (Workers Static Assets): `https://archive.tudominio.com`
-   - Medios binarios R2: `https://media.tudominio.com`
+### 2.1. Zona DNS, dominio personalizado y SSL/TLS en Cloudflare Edge
+1. Añade tu dominio raíz en Cloudflare DNS y espera a que el estado sea **Active** (instancia real desplegada en producción: Worker `probe-archive` en `https://probearchive.org` y bucket `probe-archive-media` en `https://media.probearchive.org`).
+2. Define los dos subdominios/orígenes separados que exige el despliegue:
+   - Web estática (Workers Static Assets): `https://probearchive.org` (o `https://archive.tudominio.com`)
+   - Medios binarios R2: `https://media.probearchive.org` (o `https://media.tudominio.com`)
+3. En **SSL/TLS → Edge Certificates**, activa **Always Use HTTPS** (redirección `301`/`308` de `http://` a `https://`) y configura **HSTS** (*Strict-Transport-Security*) tras verificar el correcto funcionamiento de TLS en ambos orígenes (en la auditoría inicial sin esta regla edge, `http://` respondía `200 OK` sin redirección).
 
 ### 2.2. Crear el bucket Cloudflare R2 (medios inmutables)
 1. En el panel de Cloudflare: **R2 Object Storage → Create bucket**.
@@ -147,8 +148,16 @@ Y exporta en tu sesión (sin guardarlo en archivos rastreados):
 export CLOUDFLARE_API_TOKEN="<token-deploy-workers-minimo>"
 ```
 
-### 4.2. Configuración segura de `rclone` (`~/.config/rclone/rclone.conf`)
-Verifica que `rclone` está disponible en el entorno (incluido vía `pnpm bootstrap:tools` en `workspace/.tools/sysroot/usr/bin/rclone`):
+### 4.2. Configuración segura de `rclone` oficial `v1.76.0` (`~/.config/rclone/rclone.conf`)
+Verifica que dispones de **`rclone` oficial `v1.76.0` o superior** (no `rclone 1.60.1-DEV` de Ubuntu `apt`, que falla con **HTTP 501** en comprobaciones S3 de Cloudflare R2 y falla al actualizarse con `selfupdate` por firma inválida). Puedes instalar y verificar por GPG + SHA-256 la versión oficial `1.76.0`:
+
+```bash
+# En local dentro de workspace/.tools/sysroot (sin sudo) o vía pnpm bootstrap:tools:
+node scripts/install-rclone.mjs --sysroot workspace/.tools/sysroot
+# O a nivel de sistema (como usa GitHub Actions CI):
+# node scripts/install-rclone.mjs --system
+pnpm probe doctor --require-release-tools
+```
 
 ```bash
 mkdir -p ~/.config/rclone

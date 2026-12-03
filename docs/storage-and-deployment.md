@@ -36,21 +36,21 @@ La compilación pública (`PROBE_PROFILE=public pnpm --filter @probe/site build`
 
 ### 3.2. Por qué la edición completa usa Cloudflare R2 + versionado por content-hash
 
-El release completo de producción (`complete`) genera **164 páginas HTML** y **11.174 archivos totales** desacoplados en dos artefactos dentro de `workspace/releases/<releaseId>/`:
+El release completo desplegado en producción (`20261202t153507z-complete-63007ed`, perfil `complete` sobre [`https://probearchive.org`](https://probearchive.org) y [`https://media.probearchive.org`](https://media.probearchive.org)) genera **164 páginas HTML** y **11.175 archivos totales** desacoplados en dos artefactos dentro de `workspace/releases/<releaseId>/`:
 
-1. **`web/` (`site/dist/` sin `media/`)**: **`1.494` archivos (`89.423.039 B` / `85,28 MiB`)**, archivo mayor **`2.414.722 B` (`2,30 MiB`)**, muy por debajo de los límites gratuitos de **Cloudflare Workers Static Assets** (`<= 20.000` archivos y `<= 25 MiB` por archivo; sin Worker JS dinámico mediante [`wrangler.jsonc`](../wrangler.jsonc) con `assets.not_found_handling: "404-page"`, `"workers_dev": false`, `"preview_urls": false` y [`site/public/.assetsignore`](../site/public/.assetsignore)). Incluye HTML, Pagefind, `1.003` Markdown (`/md/...`, con `859` chunks), `20` índices JSON/JSONL (`/index/*.json(l)` e `/index/technical/*.jsonl`), `/overrides/`, `robots.txt`, `_headers` y `404.html`.
-2. **`media/` (bucket privado R2 detrás de Cloudflare Access)**: **`9.680` objetos multimedia** (`4.840` maestros `.master.png` = `1.576.935.103 B` + `4.840` derivados `.web.webp` = `1.082.715.542 B`, total **`2.659.650.645 B` / `2,48 GiB` / `2,660 GB` decimales**) enlazados en duro (`0 B` duplicados en local). Cada archivo usa nombre inmutable por hash (`<stem>.<sha256_12>.<ext>`) generado por [`packages/core/src/media.ts`](../packages/core/src/media.ts) y [`site/scripts/prepare-content.ts`](../site/scripts/prepare-content.ts); `rclone copy --header-upload` fija `Cache-Control: public, max-age=31536000, immutable` en objetos inmutables servidos bajo Cloudflare Access y **evita re-subir medios sin cambios** entre releases (`0` objetos nuevos y `9.680` reutilizados en releases consecutivos sin cambios multimedia).
+1. **`web/` (`site/dist/` sin `media/`)**: **`1.495` archivos (`90.012.643 B` / `85,84 MiB`)**, archivo mayor **`2.450.968 B` (`2,34 MiB`, `index/figures.jsonl`)**, muy por debajo de los límites gratuitos de **Cloudflare Workers Static Assets** (`<= 20.000` archivos y `<= 25 MiB` por archivo; sin Worker JS dinámico mediante [`wrangler.jsonc`](../wrangler.jsonc) con `assets.not_found_handling: "404-page"`, `"workers_dev": false`, `"preview_urls": false` y [`site/public/.assetsignore`](../site/public/.assetsignore)). Incluye HTML, Pagefind, `1.003` Markdown (`/md/...`, con `859` chunks), `20` índices JSON/JSONL (`/index/*.json(l)` e `/index/technical/*.jsonl`), `/overrides/`, `robots.txt`, `_headers` y `404.html`.
+2. **`media/` (bucket privado R2 `probe-archive-media`)**: **`9.680` objetos multimedia** (`4.840` maestros `.master.png` = `1.576.935.103 B` + `4.840` derivados `.web.webp` = `1.082.715.542 B`, total **`2.659.650.645 B` / `2,48 GiB` / `2,660 GB` decimales**) enlazados en duro (`0 B` duplicados en local). Cada archivo usa nombre inmutable por hash (`<stem>.<sha256_12>.<ext>`) generado por [`packages/core/src/media.ts`](../packages/core/src/media.ts) y [`site/scripts/prepare-content.ts`](../site/scripts/prepare-content.ts); `rclone copy --header-upload` fija `Cache-Control: public, max-age=31536000, immutable` en cada objeto y **evita re-subir medios sin cambios** entre releases (`9.680/9.680` objetos reutilizados en `pnpm release:plan --prev`).
 
 Cuando `PUBLIC_MEDIA_BASE_URL` está definida:
-- HTML, MDX, `/md/...`, `/md/chunks/...`, `/index/{sections,chunks,figures,tables,pages,technical/*}.jsonl` y `/llms.txt` resuelven `webUrl`/`masterUrl` hacia `${PUBLIC_MEDIA_BASE_URL}/media/...--<hash12>.<ext>`.
+- HTML, MDX, `/md/...`, `/md/chunks/...`, `/index/{sections,chunks,figures,tables,pages,technical/*}.jsonl` y `/llms.txt` resuelven `webUrl`/`masterUrl` hacia `${PUBLIC_MEDIA_BASE_URL}/media/...<hash12>.<ext>`.
 - Los registros técnicos en `/index/technical/*.jsonl` conservan además los identificadores y rutas canónicas de procedencia (`corpus/...`, `overrides/...`) para trazabilidad auditable.
 - En el visor paralelo, el navegador carga únicamente el `.web.webp` activo y descarga el `.master.png` solo bajo petición explícita (zoom/enlace al maestro).
 
-Para proteger material `private_only`, tanto el sitio estático de Workers como el dominio personalizado del bucket R2 deben quedar detrás de **Cloudflare Access** (Zero Trust). Consulta [`docs/cloudflare-deployment-guide.md`](./cloudflare-deployment-guide.md) y [`reports/phase5-storage-and-cost-report.md`](../reports/phase5-storage-and-cost-report.md).
+Para proteger material `private_only`, la política normativa de [`AGENTS.md`](../AGENTS.md) §3 requiere que tanto el Worker como el dominio R2 operen tras **Cloudflare Access** (Zero Trust). La auditoría del estado abierto temporal actual y las decisiones pendientes constan en [`reports/phase5-closure-and-production-audit.md`](../reports/phase5-closure-and-production-audit.md), y la guía operativa en [`docs/cloudflare-deployment-guide.md`](./cloudflare-deployment-guide.md) y [`reports/phase5-storage-and-cost-report.md`](../reports/phase5-storage-and-cost-report.md).
 
 ### 3.3. Flujo automatizado de release (`pnpm release:*` con `rclone` y `wrangler`)
 
-El repositorio proporciona una CLI determinista en TypeScript (`packages/pipeline/src/release/`) sobre `rclone` (`v1.60.1-DEV`) y `wrangler` (`4.169.1`) sin dependencias Python ni shells intermedios:
+El repositorio proporciona una CLI determinista en TypeScript (`packages/pipeline/src/release/`) sobre **`rclone` oficial fijado (`v1.76.0`)** y `wrangler` (`4.169.1`) sin dependencias Python ni shells intermedios (no usar `rclone 1.60.1-DEV` de Ubuntu `apt`):
 
 ```bash
 # 1. Preparar un release inmutable completo (hardlinks media/ + web/ + manifest.json)
@@ -87,10 +87,12 @@ Dado que `sources/originals/` (`584,40 MiB`) y `corpus/` (`3,58 GiB` en disco) n
 - **Nivel 2 — Regenerable costoso (`20.830` archivos, `3,59 GiB` en `recovery-manifest.json`)**: artefactos de `corpus/` (maestros `.master.png`, `.web.webp`, OCR TSV/TXT, recortes y árbol documental) junto con `reports/`. Se recomienda incluirlo en la copia externa/NAS para acelerar restauraciones sin depender de recomputar OCR.
 - **Nivel 3 — Regenerable rápido**: `workspace/exports/`, `workspace/releases/` y `site/dist/` (se reconstruyen íntegramente con `pnpm release:prepare` en `< 30 s`).
 
-Para auditar el estado e integridad bit a bit de los backups y originales:
+Para auditar el estado e integridad bit a bit local de los archivos y originales:
 
 ```bash
 pnpm backup:manifest
 pnpm backup:verify --tier1-only
 pnpm probe validate --verify-originals
 ```
+
+> **Distinción importante:** `pnpm backup:manifest` y `pnpm backup:verify` solo calculan y comprueban **integridad SHA-256 local en disco**; no crean ni suben copias de seguridad externas por sí solos. Las copias cifradas reales (NAS local + copia fuera de sitio) deben ejecutarse y probarse por separado (incluyendo `.git/` y credenciales locales excluidas del repositorio).

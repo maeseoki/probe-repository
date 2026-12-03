@@ -31,11 +31,11 @@ site/dist/ (HTML estático + visor DocumentWorkspace + /search/ + /technical-ind
 
 ## 2. Adaptadores nativos y ejecución sin shell
 
-La interacción con binarios externos (`qpdf`, `pdfinfo`, `pdftotext`, `pdfimages`, `pdftoppm`, `pdftocairo`, `tesseract`) está encapsulada en [`packages/pipeline/src/adapters/`](../packages/pipeline/src/adapters/):
+La interacción con binarios externos (`qpdf`, `pdfinfo`, `pdftotext`, `pdfimages`, `pdftoppm`, `pdftocairo`, `tesseract`) y herramientas de despliegue (`rclone` oficial `v1.76.0`, `wrangler`) está encapsulada en [`packages/pipeline/src/adapters/`](../packages/pipeline/src/adapters/) y [`packages/pipeline/src/release/`](../packages/pipeline/src/release/):
 
 - **Ejecución segura (`process-runner.ts`)**: [`runCommand`](../packages/pipeline/src/adapters/process-runner.ts) invoca `child_process.spawn` con `shell: false` y arreglos explícitos de argumentos, eliminando riesgos de inyección por nombres de archivo con espacios o caracteres especiales (como `MANUAL DE TALLER OFICIAL FORD PROBE EN ESPAÑOL.pdf`).
 - **Control de fallos y cancelación**: soporta `AbortSignal`, límite de buffer de salida (`maxOutputBytes`, por defecto 32 MiB) y `timeoutMs` con escalado `SIGTERM` -> `SIGKILL` tras 1,500 ms.
-- **Resolución de binarios (`tool-resolver.ts`)**: [`resolveNativeBinary`](../packages/pipeline/src/adapters/tool-resolver.ts) busca primero en el `PATH` del sistema y, si no está disponible, recurre al sysroot local en `workspace/.tools/sysroot/usr/bin`. [`buildToolEnv`](../packages/pipeline/src/adapters/tool-resolver.ts) inyecta `LD_LIBRARY_PATH` y `TESSDATA_PREFIX` automáticamente.
+- **Resolución de binarios (`tool-resolver.ts`)**: [`resolveNativeBinary`](../packages/pipeline/src/adapters/tool-resolver.ts) busca primero en el `PATH` del sistema y, si no está disponible, recurre al sysroot local en `workspace/.tools/sysroot/usr/bin`; [`resolveReleaseBinary`](../packages/pipeline/src/adapters/tool-resolver.ts) verifica además que `rclone` sea compilación oficial `>= 1.76.0` (rechazando compilaciones `-DEV` como `1.60.1-DEV` de Ubuntu, incompatibles con comprobaciones S3 de R2). [`buildToolEnv`](../packages/pipeline/src/adapters/tool-resolver.ts) inyecta `LD_LIBRARY_PATH` y `TESSDATA_PREFIX` automáticamente.
 
 ---
 
@@ -111,4 +111,4 @@ La salida de `@probe/site` (`site/dist/` y `workspace/releases/<releaseId>/web/`
 - **Vercel / Netlify / GitHub Pages** (para la edición curada `public`)
 - Cualquier servidor HTTP estático (Nginx, Caddy, S3/R2 + CDN)
 
-Para despliegues abiertos sin autenticación debe compilarse siempre con `PROBE_PROFILE=public`; la edición completa (`complete`) requiere Cloudflare Access si contiene fuentes `private_only`.
+Para despliegues abiertos sin autenticación debe compilarse siempre con `PROBE_PROFILE=public`; la edición completa (`complete`) está diseñada para operar tras Cloudflare Access mientras incluya fuentes `private_only`. La instancia productiva actual en [`https://probearchive.org`](https://probearchive.org) + [`https://media.probearchive.org`](https://media.probearchive.org) (release `20261202t153507z-complete-63007ed`) y su estado de acceso/indexación temporalmente abierto quedan documentados en [`reports/phase5-closure-and-production-audit.md`](../reports/phase5-closure-and-production-audit.md).

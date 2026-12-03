@@ -46,7 +46,7 @@ Los metadatos de publicación se rigen por `PublicationStatusSchema` (`public` |
 - **`private_only` / `restricted_unknown`**: contenido procedente de manuales comerciales o de fabricante con derechos de autor (`sources/originals/` y `corpus/`). **Prohibido** incluirlo en commits de Git o en despliegues públicos.
 - **`public`**: conocimiento técnico curado, síntesis propias y documentación del proyecto en `knowledge/`, `projects/` y `docs/`.
 - En compilaciones públicas (`PROBE_PROFILE=public`), el sitio estático **no debe** emitir rutas `manuals/` con secciones privadas, `/md/manuals/`, `/md/chunks/manuals/`, `/overrides/`, activos bajo `media/corpus/` ni rutas `corpus/` u `overrides/` dentro de `/index/technical/*.jsonl`. La CI verifica estas invariantes automáticamente en [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
-- Para despliegues productivos de la edición completa (`PROBE_PROFILE=complete`, con `mediaVersioning: content-hash`), el sitio en Cloudflare Workers Static Assets y el dominio R2 deben quedar protegidos mediante Cloudflare Access mientras existan fuentes `private_only` en `sources/registry.yaml`.
+- Para despliegues productivos de la edición completa (`PROBE_PROFILE=complete`, con `mediaVersioning: content-hash`), el sitio en Cloudflare Workers Static Assets y el dominio R2 deben quedar protegidos mediante Cloudflare Access mientras existan fuentes `private_only` en `sources/registry.yaml`. Cualquier apertura temporal o excepción aprobada por el propietario y el estado efectivo de acceso/indexación quedan auditados en [`reports/phase5-closure-and-production-audit.md`](./reports/phase5-closure-and-production-audit.md).
 
 ---
 
