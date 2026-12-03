@@ -36,6 +36,7 @@ import {
   runReleaseUploadMedia,
   runReleaseValidate,
   runReleaseVerify,
+  buildReleaseApiBundle,
   startTwoOriginPreviewServers,
 } from "../release/index.js";
 
@@ -363,10 +364,17 @@ async function main(): Promise<void> {
 
   program
     .command("eval-queries")
-    .description("Run 20-query automotive retrieval evaluation (Sections vs Chunks vs Hybrid Technical Index)")
-    .action(async () => {
-      const res = await runQueryEvaluation({ repoRoot: DEFAULT_REPO_ROOT });
+    .description("Run automotive retrieval evaluation (Sections vs Chunks vs Hybrid Technical Index)")
+    .option("--benchmark <path>", "Custom benchmark JSON file relative to repo root", "benchmarks/queries-v1.json")
+    .option("--out-prefix <name>", "Output report filename prefix under reports/", "query-evaluation")
+    .action(async (flags: { benchmark: string; outPrefix: string }) => {
+      const res = await runQueryEvaluation({
+        repoRoot: DEFAULT_REPO_ROOT,
+        benchmarkPath: flags.benchmark,
+        reportBasename: flags.outPrefix,
+      });
       console.log(JSON.stringify({
+        benchmarkPath: res.report.benchmarkPath,
         queryCount: res.report.queryCount,
         corpusSizes: res.report.corpusSizes,
         modes: Object.fromEntries(
@@ -378,6 +386,7 @@ async function main(): Promise<void> {
               mrrAt5: v.mrrAt5,
               meanKeywordRecallAt3: v.meanKeywordRecallAt3,
               meanVariantPrecisionAt3: v.meanVariantPrecisionAt3,
+              meanCompatibleVariantPrecisionAt3: v.meanCompatibleVariantPrecisionAt3,
               boundaryHonestyRate: v.boundaryHonestyRate,
               meanTop3Tokens: v.meanTop3Tokens,
             },
@@ -694,6 +703,32 @@ async function main(): Promise<void> {
         confirmTarget: flags.confirmTarget,
       });
       console.log(JSON.stringify(res, null, 2));
+    });
+
+  releaseCmd
+    .command("build-api-bundle")
+    .description("Build an immutable precomputed retrieval bundle artifact under workspace/api-bundles/<releaseId>/")
+    .option("--release-id <id>", "Release ID (defaults to latest)")
+    .option("--out-dir <dir>", "Custom output directory for the API retrieval bundle")
+    .option("--api-url <url>", "Planned canonical API base URL metadata")
+    .action(async (flags: { releaseId?: string; outDir?: string; apiUrl?: string }) => {
+      const res = await buildReleaseApiBundle({
+        repoRoot: DEFAULT_REPO_ROOT,
+        releaseId: flags.releaseId,
+        outDir: flags.outDir,
+        apiUrl: flags.apiUrl,
+      });
+      console.log(JSON.stringify({
+        releaseId: res.releaseId,
+        bundleDir: res.bundleDir,
+        bundleJsonPath: res.bundleJsonPath,
+        bundleManifestPath: res.bundleManifestPath,
+        profile: res.manifest.profile,
+        hasRestrictedSources: res.manifest.hasRestrictedSources,
+        bundleSizeBytes: res.manifest.bundleSizeBytes,
+        bundleGzipSizeBytes: res.manifest.bundleGzipSizeBytes,
+        counts: res.manifest.counts,
+      }, null, 2));
     });
 
   releaseCmd

@@ -33,6 +33,7 @@ import {
   WORKERS_STATIC_MAX_FILE_BYTES,
   WORKERS_STATIC_MAX_FILES,
 } from "./config.js";
+import { buildReleaseApiBundle } from "./api-bundle.js";
 import { formatByteCount, ProgressReporter } from "./progress.js";
 
 export interface WebFileManifestItem {
@@ -486,8 +487,11 @@ export async function runReleasePrepare(
     updatedAt: manifest.createdAt,
   });
 
+  // Also precompute the synchronized retrieval API bundle in workspace/api-bundles/<releaseId>/
+  const apiBundleRes = await buildReleaseApiBundle({ repoRoot, releaseId });
+
   console.log(
-    `[prepare] Release ${releaseId} ready: web=${webItems.length} files (${formatByteCount(webTotalBytes)}, max ${formatByteCount(webMaxFileBytes)}), media=${mediaObjects.length} objects (${formatByteCount(totalMediaBytes)}).`,
+    `[prepare] Release ${releaseId} ready: web=${webItems.length} files (${formatByteCount(webTotalBytes)}, max ${formatByteCount(webMaxFileBytes)}), media=${mediaObjects.length} objects (${formatByteCount(totalMediaBytes)}), apiBundle=${formatByteCount(apiBundleRes.manifest.bundleSizeBytes)}.`,
   );
 
   return { releaseId, releaseDir, manifestPath, manifest };

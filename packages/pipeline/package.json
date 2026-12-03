@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@probe/core": "workspace:*",
+    "@probe/retrieval": "workspace:*",
     "commander": "^13.1.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",

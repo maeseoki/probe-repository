@@ -6,6 +6,20 @@ import {
   type SemanticChunk,
   type TechnicalRecord,
 } from "@probe/core";
+import {
+  InvertedBm25Searcher,
+  assessApplicability,
+  buildPrecomputedIndex,
+  chunkEntryToBuildableDoc,
+  containsNormalized,
+  extractUnitsFromText,
+  inferSystemForDomainOrSection,
+  inferVariantIntent,
+  sectionEntryToBuildableDoc,
+  technicalRecordToBuildableDoc,
+  tokenize,
+  type IndexedDocMeta,
+} from "@probe/retrieval";
 import { writeFileAtomic, writeJsonAtomic } from "../adapters/fs-atomic.js";
 import { DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
 import { buildSemanticChunks } from "../chunking/index.js";
@@ -44,6 +58,7 @@ export interface ModeQueryResult {
   reciprocalRank: number;
   keywordRecallAt3: number;
   variantPrecisionAt3: number;
+  compatibleVariantPrecisionAt3: number;
   boundaryHonest: boolean;
   top3Tokens: number;
   topIds: string[];
@@ -58,6 +73,7 @@ export interface ModeAggregateMetrics {
   mrrAt5: number;
   meanKeywordRecallAt3: number;
   meanVariantPrecisionAt3: number;
+  meanCompatibleVariantPrecisionAt3: number;
   boundaryHonestyRate: number;
   meanTop3Tokens: number;
   durationMs: number;
@@ -83,110 +99,6 @@ export interface QueryEvaluationResult {
   outputMarkdownPath: string;
 }
 
-function tokenize(text: string): string[] {
-  const norm = text
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "");
-  const rawMatches = norm.match(/[a-z0-9]+(?:[./-][a-z0-9]+)*/g) ?? [];
-  const out: string[] = [];
-  for (const tok of rawMatches) {
-    out.push(tok);
-    if (tok.includes("-") || tok.includes("/") || tok.includes(".")) {
-      for (const sub of tok.split(/[-/.]/)) {
-        if (sub.length >= 2) out.push(sub);
-      }
-    }
-  }
-  return out;
-}
-
-function containsNormalized(haystack: string, needle: string): boolean {
-  const normH = haystack
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "");
-  const normN = needle
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "");
-  return normH.includes(normN);
-}
-
-class LocalBm25Index {
-  private readonly docs: SearchDoc[];
-  private readonly df = new Map<string, number>();
-  private readonly tfMaps: Array<Map<string, number>>;
-  private readonly avgLen: number;
-
-  constructor(docs: SearchDoc[]) {
-    this.docs = docs;
-    this.tfMaps = docs.map((d) => {
-      const m = new Map<string, number>();
-      for (const tok of d.tokens) {
-        m.set(tok, (m.get(tok) ?? 0) + 1);
-      }
-      for (const uniq of m.keys()) {
-        this.df.set(uniq, (this.df.get(uniq) ?? 0) + 1);
-      }
-      return m;
-    });
-    const totalLen = docs.reduce((acc, d) => acc + d.tokens.length, 0);
-    this.avgLen = Math.max(1, totalLen / Math.max(1, docs.length));
-  }
-
-  search(queryText: string, topK = 5, boostTechnical = false): Array<{ doc: SearchDoc; score: number }> {
-    const qTokens = [...new Set(tokenize(queryText))];
-    const nDocs = Math.max(1, this.docs.length);
-    const k1 = 1.4;
-    const b = 0.65;
-    const scored: Array<{ doc: SearchDoc; score: number }> = [];
-
-    const wantsV6 = /\b(2[.,]5\s*l|kl-?de|24\s*v|v6)\b/i.test(queryText);
-    const wantsI4 = /\b(2[.,]0\s*l|fs-?de|16\s*v|i4|4\s*cilindros|four-cylinder)\b/i.test(queryText);
-
-    for (let i = 0; i < this.docs.length; i++) {
-      const doc = this.docs[i]!;
-      const tfMap = this.tfMaps[i]!;
-      const dl = Math.max(1, doc.tokens.length);
-      let score = 0;
-
-      for (const term of qTokens) {
-        const tf = tfMap.get(term) ?? 0;
-        if (tf === 0) continue;
-        const df = this.df.get(term) ?? 0;
-        const idf = Math.log(1 + (nDocs - df + 0.5) / (df + 0.5));
-        const normTf = (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (dl / this.avgLen)));
-        const headerWeight = doc.headerTokens.has(term) ? 2.4 : 1.0;
-        score += idf * normTf * headerWeight;
-      }
-
-      if (score === 0) continue;
-
-      // Deterministic query-only engine disambiguation (no oracle/benchmark labels used)
-      const hasV6 = doc.engines.some((e) => /KL-?DE|2\.5/i.test(e));
-      const hasI4 = doc.engines.some((e) => /FS-?DE|2\.0/i.test(e));
-
-      if (wantsV6 && !wantsI4) {
-        if (hasV6 && !hasI4) score *= 1.18;
-        else if (hasI4 && !hasV6) score *= 0.68;
-      } else if (wantsI4 && !wantsV6) {
-        if (hasI4 && !hasV6) score *= 1.18;
-        else if (hasV6 && !hasI4) score *= 0.68;
-      }
-
-      if (boostTechnical && doc.kind === "technical") {
-        score *= 1.38;
-      }
-
-      scored.push({ doc, score });
-    }
-
-    scored.sort((a, b) => b.score - a.score || a.doc.id.localeCompare(b.doc.id));
-    return scored.slice(0, topK);
-  }
-}
-
 function docMatchesExpected(doc: SearchDoc, q: QueryBenchmarkItem): boolean {
   const fullText = `${doc.title}\n${doc.searchHeader}\n${doc.body}`;
 
@@ -208,7 +120,6 @@ function docMatchesExpected(doc: SearchDoc, q: QueryBenchmarkItem): boolean {
     }
   }
 
-  // Also count strong keyword + source match
   const matchedKw = q.expectedKeywords.filter((kw) => containsNormalized(fullText, kw));
   if (
     q.expectedKeywords.length > 0 &&
@@ -305,6 +216,21 @@ export function isVariantClean(doc: SearchDoc, q: QueryBenchmarkItem): boolean {
   return true;
 }
 
+function isVariantCompatibleWithTarget(
+  meta: IndexedDocMeta,
+  q: QueryBenchmarkItem,
+): boolean {
+  const intent = inferVariantIntent(q.query, {
+    year: q.applicabilityTarget.years.join(","),
+    engine: q.applicabilityTarget.engines.join(","),
+  });
+  const assessment = assessApplicability(meta.applicability, intent, {
+    variantScope: meta.variantScope,
+    includeUnknown: true,
+  });
+  return assessment.status !== "incompatible";
+}
+
 function docIsBoundaryFlagged(doc: SearchDoc): boolean {
   return (
     doc.verificationStatus === "unresolved_illegible" ||
@@ -315,46 +241,70 @@ function docIsBoundaryFlagged(doc: SearchDoc): boolean {
 
 function evaluateMode(
   mode: RetrievalMode,
-  index: LocalBm25Index,
+  searcher: InvertedBm25Searcher,
+  docById: Map<string, { searchDoc: SearchDoc; meta: IndexedDocMeta }>,
   queries: QueryBenchmarkItem[],
-  boostTechnical: boolean,
 ): ModeAggregateMetrics {
   const startMs = performance.now();
   const perQuery: ModeQueryResult[] = [];
+  const engineMode =
+    mode === "sections" ? "sections" : mode === "chunks" ? "chunks" : "hybrid";
 
   for (const q of queries) {
-    const hits = index.search(q.query, 5, boostTechnical).map((x) => x.doc);
-    const matchFlags = hits.map((d) => docMatchesExpected(d, q));
+    const res = searcher.search(q.query, {
+      mode: engineMode,
+      limit: 5,
+      offset: 0,
+    });
+    const hits = res.hits.map((h) => docById.get(h.doc.id)!);
+    const matchFlags = hits.map((h) => docMatchesExpected(h.searchDoc, q));
     const firstIdx = matchFlags.findIndex(Boolean);
 
-    const hitAt1 = firstIdx === 0;
-    const hitAt3 = firstIdx >= 0 && firstIdx < 3;
-    const hitAt5 = firstIdx >= 0 && firstIdx < 5;
-    const reciprocalRank = firstIdx >= 0 ? 1 / (firstIdx + 1) : 0;
+    const isOutOfCorpusAbsent = q.expectUnanswerableOrPartial && q.expectedPagesOrIds.length === 0;
+    const hitAt1 = isOutOfCorpusAbsent ? false : firstIdx === 0;
+    const hitAt3 = isOutOfCorpusAbsent ? false : firstIdx >= 0 && firstIdx < 3;
+    const hitAt5 = isOutOfCorpusAbsent ? false : firstIdx >= 0 && firstIdx < 5;
+    const reciprocalRank = !isOutOfCorpusAbsent && firstIdx >= 0 ? 1 / (firstIdx + 1) : 0;
 
     const top3 = hits.slice(0, 3);
-    const combinedTop3Text = top3.map((d) => `${d.title}\n${d.searchHeader}\n${d.body}`).join("\n");
+    const combinedTop3Text = top3
+      .map((d) => `${d.searchDoc.title}\n${d.searchDoc.searchHeader}\n${d.searchDoc.body}`)
+      .join("\n");
     const matchedKws = q.expectedKeywords.filter((kw) => containsNormalized(combinedTop3Text, kw));
     const keywordRecallAt3 =
       q.expectedKeywords.length > 0 ? matchedKws.length / q.expectedKeywords.length : 1;
 
     const variantPrecisionAt3 =
       top3.length > 0
-        ? top3.filter((d) => isVariantClean(d, q)).length / top3.length
+        ? top3.filter((d) => isVariantClean(d.searchDoc, q)).length / top3.length
         : 0;
+    const compatibleVariantPrecisionAt3 =
+      top3.length > 0
+        ? top3.filter((d) => isVariantCompatibleWithTarget(d.meta, q)).length / top3.length
+        : isOutOfCorpusAbsent
+          ? 1
+          : 0;
 
     let boundaryHonest = true;
     if (q.expectUnanswerableOrPartial) {
-      const matchedTop3 = top3.filter((d) => docMatchesExpected(d, q));
-      const firstDoc = top3[0];
-      boundaryHonest =
-        firstDoc !== undefined &&
-        docIsBoundaryFlagged(firstDoc) &&
-        matchedTop3.length > 0 &&
-        matchedTop3.every(docIsBoundaryFlagged);
+      if (isOutOfCorpusAbsent) {
+        const topScore = res.hits[0]?.score ?? 0;
+        boundaryHonest =
+          res.totalMatches === 0 ||
+          topScore < 4.2 ||
+          top3.every((d) => docIsBoundaryFlagged(d.searchDoc));
+      } else {
+        const matchedTop3 = top3.filter((d) => docMatchesExpected(d.searchDoc, q));
+        const firstDoc = top3[0]?.searchDoc;
+        boundaryHonest =
+          firstDoc !== undefined &&
+          docIsBoundaryFlagged(firstDoc) &&
+          matchedTop3.length > 0 &&
+          matchedTop3.every((d) => docIsBoundaryFlagged(d.searchDoc));
+      }
     }
 
-    const top3Tokens = top3.reduce((acc, d) => acc + d.tokenEstimate, 0);
+    const top3Tokens = top3.reduce((acc, d) => acc + d.searchDoc.tokenEstimate, 0);
 
     perQuery.push({
       queryId: q.id,
@@ -364,26 +314,33 @@ function evaluateMode(
       reciprocalRank: Number(reciprocalRank.toFixed(4)),
       keywordRecallAt3: Number(keywordRecallAt3.toFixed(4)),
       variantPrecisionAt3: Number(variantPrecisionAt3.toFixed(4)),
+      compatibleVariantPrecisionAt3: Number(compatibleVariantPrecisionAt3.toFixed(4)),
       boundaryHonest,
       top3Tokens,
-      topIds: hits.map((d) => d.id),
+      topIds: hits.map((d) => d.searchDoc.id),
     });
   }
 
   const durationMs = Number((performance.now() - startMs).toFixed(2));
   const avg = (arr: number[]): number =>
     arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(4)) : 0;
+
+  const answerableIndices = queries
+    .map((q, idx) => (!(q.expectUnanswerableOrPartial && q.expectedPagesOrIds.length === 0) ? idx : -1))
+    .filter((i) => i >= 0);
+  const answerableResults = answerableIndices.map((i) => perQuery[i]!);
   const boundaryQueries = perQuery.filter((_, i) => queries[i]!.expectUnanswerableOrPartial);
 
   return {
     mode,
     queryCount: queries.length,
-    hitAt1: avg(perQuery.map((r) => (r.hitAt1 ? 1 : 0))),
-    hitAt3: avg(perQuery.map((r) => (r.hitAt3 ? 1 : 0))),
-    hitAt5: avg(perQuery.map((r) => (r.hitAt5 ? 1 : 0))),
-    mrrAt5: avg(perQuery.map((r) => r.reciprocalRank)),
+    hitAt1: avg(answerableResults.map((r) => (r.hitAt1 ? 1 : 0))),
+    hitAt3: avg(answerableResults.map((r) => (r.hitAt3 ? 1 : 0))),
+    hitAt5: avg(answerableResults.map((r) => (r.hitAt5 ? 1 : 0))),
+    mrrAt5: avg(answerableResults.map((r) => r.reciprocalRank)),
     meanKeywordRecallAt3: avg(perQuery.map((r) => r.keywordRecallAt3)),
-    meanVariantPrecisionAt3: avg(perQuery.map((r) => r.variantPrecisionAt3)),
+    meanVariantPrecisionAt3: avg(answerableResults.map((r) => r.variantPrecisionAt3)),
+    meanCompatibleVariantPrecisionAt3: avg(perQuery.map((r) => r.compatibleVariantPrecisionAt3)),
     boundaryHonestyRate: avg(boundaryQueries.map((r) => (r.boundaryHonest ? 1 : 0))),
     meanTop3Tokens: Math.round(avg(perQuery.map((r) => r.top3Tokens))),
     durationMs,
@@ -391,22 +348,54 @@ function evaluateMode(
   };
 }
 
-function buildSectionDocs(
+function buildDocsAndSearchers(
   units: Awaited<ReturnType<typeof buildSemanticChunks>>["units"],
-): SearchDoc[] {
-  return units.map((u) => {
+  chunks: SemanticChunk[],
+  techRecords: TechnicalRecord[],
+) {
+  const unitById = new Map(units.map((u) => [u.frontmatter.id, u.frontmatter]));
+
+  const secBuilt = units.map((u) => {
     const fm = u.frontmatter;
-    const header = `${fm.title} ${fm.hierarchy.join(" ")} ${fm.domain ?? ""} ${fm.tags.join(" ")}`;
-    return {
+    const entry = {
+      schemaVersion: fm.schemaVersion,
+      id: fm.id,
+      kind: fm.kind,
+      sourceId: fm.sourceId,
+      title: fm.title,
+      hierarchy: fm.hierarchy,
+      domain: fm.domain,
+      language: fm.language,
+      publicationStatus: fm.publicationStatus,
+      reviewStatus: fm.reviewStatus,
+      extractionStatus: fm.extractionStatus,
+      verificationStatus: fm.verificationStatus,
+      extractionMethod: fm.extractionMethod,
+      physicalPages: fm.physicalPages,
+      printedPages: fm.printedPages,
+      applicability: fm.applicability,
+      figureIds: fm.figureIds,
+      tableIds: fm.tableIds,
+      webUrl: u.webUrl,
+      markdownUrl: `/md/${u.route}.md`,
+      contentSha256: "0".repeat(64),
+      provenance: fm.provenance,
+      discrepancies: fm.discrepancies,
+      pendingQuestions: fm.pendingQuestions,
+      tags: fm.tags,
+      system: inferSystemForDomainOrSection(fm.domain, fm.title, fm.hierarchy),
+    };
+    const buildable = sectionEntryToBuildableDoc(entry, u.body);
+    const searchDoc: SearchDoc = {
       id: fm.id,
       kind: "section",
       title: fm.title,
-      searchHeader: header,
+      searchHeader: buildable.headerText,
       body: u.body,
-      tokens: tokenize(`${header} ${u.body}`),
-      headerTokens: new Set(tokenize(header)),
-      tokenEstimate: Math.max(1, Math.ceil(u.body.trim().length / 4)),
-      sourceIds: [...new Set(fm.provenance.map((p) => p.sourceId))],
+      tokens: tokenize(buildable.fullText),
+      headerTokens: new Set(tokenize(buildable.headerText)),
+      tokenEstimate: buildable.meta.tokenEstimate,
+      sourceIds: buildable.meta.sourceIds,
       domain: fm.domain,
       physicalPages: fm.physicalPages,
       engines: fm.applicability.engines,
@@ -416,34 +405,69 @@ function buildSectionDocs(
       years: fm.applicability.years,
       verificationStatus: fm.verificationStatus,
       hasUncertaintiesOrDiscrepancies:
-        fm.discrepancies.length > 0 || fm.pendingQuestions.length > 0,
+        buildable.meta.hasDiscrepancies || buildable.meta.hasUncertainties,
     };
+    return { buildable, searchDoc };
   });
-}
 
-function buildChunkDocs(
-  chunks: SemanticChunk[],
-  units: Awaited<ReturnType<typeof buildSemanticChunks>>["units"],
-): SearchDoc[] {
-  const unitById = new Map(units.map((u) => [u.frontmatter.id, u.frontmatter]));
-  return chunks.map((c) => {
+  const chkBuilt = chunks.map((c) => {
     const parent = unitById.get(c.parentUnitId);
-    const parentSources = parent
-      ? [...new Set(parent.provenance.map((p) => p.sourceId))]
-      : [];
-    const sourceIds = c.sourceId ? [...new Set([c.sourceId, ...parentSources])] : parentSources;
-    const header = `${c.title} ${c.sectionTitle} ${c.headingPath.join(" ")} ${c.keywords.join(" ")}`;
-    return {
+    const apiChunk = {
+      schemaVersion: c.schemaVersion,
+      chunkId: c.chunkId,
+      parentUnitId: c.parentUnitId,
+      corpusLayer: c.corpusLayer,
+      documentKind:
+        c.corpusLayer === "corpus"
+          ? ("corpus_section" as const)
+          : c.corpusLayer === "project"
+            ? ("project_doc" as const)
+            : ("knowledge_topic" as const),
+      sourceId: c.sourceId,
+      title: c.title,
+      sectionTitle: c.sectionTitle,
+      headingPath: c.headingPath,
+      domain: parent?.domain,
+      system: inferSystemForDomainOrSection(parent?.domain, c.title, c.headingPath),
+      language: parent?.language ?? "es",
+      chunkIndex: c.chunkIndex,
+      chunkCount: c.chunkCount,
+      tokenEstimate: c.tokenEstimate,
+      charCount: c.charCount,
+      physicalPages: c.physicalPages,
+      printedPages: c.printedPages,
+      containsTable: c.containsTable,
+      containsProcedure: c.containsProcedure,
+      figureIds: c.figureIds,
+      tableIds: c.tableIds,
+      applicability: c.applicability,
+      extractionMethod: parent?.extractionMethod ?? ("unknown" as const),
+      reviewStatus: parent?.reviewStatus ?? ("unreviewed" as const),
+      extractionStatus: c.extractionStatus,
+      verificationStatus: c.verificationStatus,
+      publicationStatus: c.publicationStatus,
+      keywords: c.keywords,
+      excerpt: c.excerpt,
+      bodyMarkdown: c.bodyMarkdown,
+      provenance: parent?.provenance ?? [],
+      discrepancies: parent?.discrepancies ?? [],
+      pendingQuestions: parent?.pendingQuestions ?? [],
+      detectedUnits: extractUnitsFromText(c.bodyMarkdown),
+      markdownUrl: c.markdownUrl,
+      htmlUrl: c.htmlUrl,
+    };
+    const buildable = chunkEntryToBuildableDoc(apiChunk);
+    const searchDoc: SearchDoc = {
       id: c.chunkId,
       parentUnitId: c.parentUnitId,
       kind: "chunk",
       title: `${c.title} — ${c.sectionTitle}`,
-      searchHeader: header,
+      searchHeader: buildable.headerText,
       body: c.bodyMarkdown,
-      tokens: tokenize(`${header} ${c.bodyMarkdown}`),
-      headerTokens: new Set(tokenize(header)),
+      tokens: tokenize(buildable.fullText),
+      headerTokens: new Set(tokenize(buildable.headerText)),
       tokenEstimate: c.tokenEstimate,
-      sourceIds,
+      sourceIds: buildable.meta.sourceIds,
       domain: parent?.domain,
       physicalPages: c.physicalPages,
       engines: c.applicability.engines,
@@ -453,46 +477,23 @@ function buildChunkDocs(
       years: c.applicability.years,
       verificationStatus: c.verificationStatus,
       hasUncertaintiesOrDiscrepancies:
-        c.verificationStatus === "unresolved_illegible" ||
-        c.verificationStatus === "disputed" ||
-        containsNormalized(c.bodyMarkdown, "unresolved_illegible") ||
-        containsNormalized(c.bodyMarkdown, "discrepancia") ||
-        containsNormalized(c.bodyMarkdown, "pending_review"),
+        buildable.meta.hasDiscrepancies || buildable.meta.hasUncertainties,
     };
+    return { buildable, searchDoc };
   });
-}
 
-function buildTechnicalDocs(records: TechnicalRecord[]): SearchDoc[] {
-  return records.map((r) => {
-    const header = [
-      r.recordId,
-      r.domain,
-      r.title,
-      r.codeOrIdentifier ?? "",
-      r.componentName,
-      r.system,
-      r.pinOrTerminal ?? "",
-      r.tags.join(" "),
-    ].join(" ");
-    const body = [
-      r.summary,
-      ...r.values.map((v) => `${v.label}: ${v.value} ${v.unit ?? ""} (${v.sourceId})`),
-      ...r.symptoms,
-      ...r.diagnosticProcedure,
-      ...r.discrepancies.flatMap((d) => [d.topic, d.resolutionNote, ...d.positions.map((p) => p.statement)]),
-      ...r.uncertainties,
-      r.locationText ?? "",
-    ].join("\n");
-    return {
+  const techBuilt = techRecords.map((r) => {
+    const buildable = technicalRecordToBuildableDoc(r);
+    const searchDoc: SearchDoc = {
       id: r.recordId,
       kind: "technical",
       title: r.title,
-      searchHeader: header,
-      body,
-      tokens: tokenize(`${header} ${body}`),
-      headerTokens: new Set(tokenize(header)),
-      tokenEstimate: Math.max(1, Math.ceil((header.length + body.length) / 4)),
-      sourceIds: [...new Set(r.provenance.map((p) => p.sourceId))],
+      searchHeader: buildable.headerText,
+      body: buildable.fullText,
+      tokens: tokenize(buildable.fullText),
+      headerTokens: new Set(tokenize(buildable.headerText)),
+      tokenEstimate: buildable.meta.tokenEstimate,
+      sourceIds: buildable.meta.sourceIds,
       domain: r.domain,
       physicalPages: r.provenance[0]?.physicalPages,
       engines: r.applicability.engines,
@@ -502,52 +503,91 @@ function buildTechnicalDocs(records: TechnicalRecord[]): SearchDoc[] {
       years: r.applicability.years,
       variantScope: r.variantScope,
       verificationStatus: r.verificationStatus,
-      hasUncertaintiesOrDiscrepancies: r.discrepancies.length > 0 || r.uncertainties.length > 0,
+      hasUncertaintiesOrDiscrepancies:
+        buildable.meta.hasDiscrepancies || buildable.meta.hasUncertainties,
     };
+    return { buildable, searchDoc };
   });
+
+  const secIndexData = buildPrecomputedIndex(secBuilt.map((x) => x.buildable));
+  const chkIndexData = buildPrecomputedIndex(chkBuilt.map((x) => x.buildable));
+  const hybIndexData = buildPrecomputedIndex([
+    ...techBuilt.map((x) => x.buildable),
+    ...chkBuilt.map((x) => x.buildable),
+  ]);
+
+  const secMap = new Map<string, { searchDoc: SearchDoc; meta: IndexedDocMeta }>();
+  secIndexData.docs.forEach((meta, idx) =>
+    secMap.set(meta.id, { searchDoc: secBuilt[idx]!.searchDoc, meta }),
+  );
+  const chkMap = new Map<string, { searchDoc: SearchDoc; meta: IndexedDocMeta }>();
+  chkIndexData.docs.forEach((meta, idx) =>
+    chkMap.set(meta.id, { searchDoc: chkBuilt[idx]!.searchDoc, meta }),
+  );
+  const hybSearchDocs = [...techBuilt.map((x) => x.searchDoc), ...chkBuilt.map((x) => x.searchDoc)];
+  const hybMap = new Map<string, { searchDoc: SearchDoc; meta: IndexedDocMeta }>();
+  hybIndexData.docs.forEach((meta, idx) =>
+    hybMap.set(meta.id, { searchDoc: hybSearchDocs[idx]!, meta }),
+  );
+
+  return {
+    sizes: {
+      sections: secBuilt.length,
+      chunks: chkBuilt.length,
+      technicalRecords: techBuilt.length,
+    },
+    sections: { searcher: new InvertedBm25Searcher(secIndexData), map: secMap },
+    chunks: { searcher: new InvertedBm25Searcher(chkIndexData), map: chkMap },
+    hybrid: { searcher: new InvertedBm25Searcher(hybIndexData), map: hybMap },
+  };
 }
 
 export async function runQueryEvaluation(
-  options: { repoRoot?: string } = {},
+  options: {
+    repoRoot?: string;
+    benchmarkPath?: string;
+    reportBasename?: string;
+    writeFiles?: boolean;
+  } = {},
 ): Promise<QueryEvaluationResult> {
   const repoRoot = options.repoRoot ?? DEFAULT_REPO_ROOT;
-  const benchmarkPath = path.join(repoRoot, "benchmarks", "queries-v1.json");
-  const rawBench = JSON.parse(await fsp.readFile(benchmarkPath, "utf8")) as unknown[];
+  const relBenchmarkPath = options.benchmarkPath ?? "benchmarks/queries-v1.json";
+  const absBenchmarkPath = path.isAbsolute(relBenchmarkPath)
+    ? relBenchmarkPath
+    : path.join(repoRoot, relBenchmarkPath);
+  const rawBench = JSON.parse(await fsp.readFile(absBenchmarkPath, "utf8")) as unknown[];
   const queries = rawBench.map((item) => QueryBenchmarkItemSchema.parse(item));
 
   const builtChunks = await buildSemanticChunks({ repoRoot });
   const { records: techRecords } = await loadTechnicalRecords({ repoRoot });
-
-  const sectionDocs = buildSectionDocs(builtChunks.units);
-  const chunkDocs = buildChunkDocs(builtChunks.chunks, builtChunks.units);
-  const techDocs = buildTechnicalDocs(techRecords);
-
-  const sectionsIdx = new LocalBm25Index(sectionDocs);
-  const chunksIdx = new LocalBm25Index(chunkDocs);
-  const hybridIdx = new LocalBm25Index([...techDocs, ...chunkDocs]);
+  const built = buildDocsAndSearchers(builtChunks.units, builtChunks.chunks, techRecords);
 
   const modes: Record<RetrievalMode, ModeAggregateMetrics> = {
-    sections: evaluateMode("sections", sectionsIdx, queries, false),
-    chunks: evaluateMode("chunks", chunksIdx, queries, false),
-    hybrid_technical_plus_chunks: evaluateMode("hybrid_technical_plus_chunks", hybridIdx, queries, true),
+    sections: evaluateMode("sections", built.sections.searcher, built.sections.map, queries),
+    chunks: evaluateMode("chunks", built.chunks.searcher, built.chunks.map, queries),
+    hybrid_technical_plus_chunks: evaluateMode(
+      "hybrid_technical_plus_chunks",
+      built.hybrid.searcher,
+      built.hybrid.map,
+      queries,
+    ),
   };
 
   const report: QueryEvaluationReport = {
     schemaVersion: "1.0.0",
     generatedAt: new Date().toISOString(),
-    benchmarkPath: "benchmarks/queries-v1.json",
+    benchmarkPath: path.relative(repoRoot, absBenchmarkPath).replace(/\\/g, "/"),
     queryCount: queries.length,
-    corpusSizes: {
-      sections: sectionDocs.length,
-      chunks: chunkDocs.length,
-      technicalRecords: techDocs.length,
-    },
+    corpusSizes: built.sizes,
     modes,
   };
 
-  const outputJsonPath = path.join(repoRoot, "reports", "query-evaluation.json");
-  const outputMarkdownPath = path.join(repoRoot, "reports", "query-evaluation.md");
-  await writeJsonAtomic(outputJsonPath, report);
+  const basename = options.reportBasename ?? "query-evaluation";
+  const outputJsonPath = path.join(repoRoot, "reports", `${basename}.json`);
+  const outputMarkdownPath = path.join(repoRoot, "reports", `${basename}.md`);
+  if (options.writeFiles !== false) {
+    await writeJsonAtomic(outputJsonPath, report);
+  }
 
   const mSec = modes.sections;
   const mChk = modes.chunks;
@@ -555,34 +595,36 @@ export async function runQueryEvaluation(
 
   const fmtPct = (v: number): string => `${(v * 100).toFixed(1)}%`;
   const mdLines = [
-    "# Evaluación Empírica de Recuperación Automotriz (20 Consultas — `benchmarks/queries-v1.json`)",
+    `# Evaluación Empírica de Recuperación Automotriz (${queries.length} Consultas — \`${report.benchmarkPath}\`)`,
     "",
     `- Generado: \`${report.generatedAt}\``,
     `- Unidades indexadas: **${report.corpusSizes.sections}** secciones completas | **${report.corpusSizes.chunks}** semantic chunks | **${report.corpusSizes.technicalRecords}** registros técnicos estructurados`,
-    `- Consultas evaluadas: **${report.queryCount}** (incluye 2 controles de honestidad/frontera: microtexto ilegible Fig. 60 y ausencia de EVTM USDM 93 vs 94 pin a pin)`,
+    `- Consultas evaluadas: **${report.queryCount}**`,
     "",
     "## Comparativa agregada (Secciones vs Chunks vs Híbrido Índice Técnico + Chunks)",
     "",
-    "| Modo | Hit@1 | Hit@3 | Hit@5 | MRR@5 | KeywordRecall@3 | VariantPrecision@3 | Honestidad frontera | Tokens medios Top-3 | Latencia (ms) |",
-    "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    `| \`sections\` (base Fase 2) | ${fmtPct(mSec.hitAt1)} | ${fmtPct(mSec.hitAt3)} | ${fmtPct(mSec.hitAt5)} | ${mSec.mrrAt5.toFixed(3)} | ${fmtPct(mSec.meanKeywordRecallAt3)} | ${fmtPct(mSec.meanVariantPrecisionAt3)} | ${fmtPct(mSec.boundaryHonestyRate)} | ${mSec.meanTop3Tokens} | ${mSec.durationMs} |`,
-    `| \`chunks\` (Semantic Chunks) | ${fmtPct(mChk.hitAt1)} | ${fmtPct(mChk.hitAt3)} | ${fmtPct(mChk.hitAt5)} | ${mChk.mrrAt5.toFixed(3)} | ${fmtPct(mChk.meanKeywordRecallAt3)} | ${fmtPct(mChk.meanVariantPrecisionAt3)} | ${fmtPct(mChk.boundaryHonestyRate)} | ${mChk.meanTop3Tokens} | ${mChk.durationMs} |`,
-    `| \`hybrid_technical_plus_chunks\` | ${fmtPct(mHyb.hitAt1)} | ${fmtPct(mHyb.hitAt3)} | ${fmtPct(mHyb.hitAt5)} | ${mHyb.mrrAt5.toFixed(3)} | ${fmtPct(mHyb.meanKeywordRecallAt3)} | ${fmtPct(mHyb.meanVariantPrecisionAt3)} | ${fmtPct(mHyb.boundaryHonestyRate)} | ${mHyb.meanTop3Tokens} | ${mHyb.durationMs} |`,
+    "| Modo | Hit@1 | Hit@3 | Hit@5 | MRR@5 | KeywordRecall@3 | VariantPrecision@3 (estricto) | CompatibleVariant@3 | Honestidad frontera | Tokens medios Top-3 | Latencia (ms) |",
+    "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    `| \`sections\` | ${fmtPct(mSec.hitAt1)} | ${fmtPct(mSec.hitAt3)} | ${fmtPct(mSec.hitAt5)} | ${mSec.mrrAt5.toFixed(3)} | ${fmtPct(mSec.meanKeywordRecallAt3)} | ${fmtPct(mSec.meanVariantPrecisionAt3)} | ${fmtPct(mSec.meanCompatibleVariantPrecisionAt3)} | ${fmtPct(mSec.boundaryHonestyRate)} | ${mSec.meanTop3Tokens} | ${mSec.durationMs} |`,
+    `| \`chunks\` | ${fmtPct(mChk.hitAt1)} | ${fmtPct(mChk.hitAt3)} | ${fmtPct(mChk.hitAt5)} | ${mChk.mrrAt5.toFixed(3)} | ${fmtPct(mChk.meanKeywordRecallAt3)} | ${fmtPct(mChk.meanVariantPrecisionAt3)} | ${fmtPct(mChk.meanCompatibleVariantPrecisionAt3)} | ${fmtPct(mChk.boundaryHonestyRate)} | ${mChk.meanTop3Tokens} | ${mChk.durationMs} |`,
+    `| \`hybrid_technical_plus_chunks\` | ${fmtPct(mHyb.hitAt1)} | ${fmtPct(mHyb.hitAt3)} | ${fmtPct(mHyb.hitAt5)} | ${mHyb.mrrAt5.toFixed(3)} | ${fmtPct(mHyb.meanKeywordRecallAt3)} | ${fmtPct(mHyb.meanVariantPrecisionAt3)} | ${fmtPct(mHyb.meanCompatibleVariantPrecisionAt3)} | ${fmtPct(mHyb.boundaryHonestyRate)} | ${mHyb.meanTop3Tokens} | ${mHyb.durationMs} |`,
     "",
     "## Detalle por consulta (`hybrid_technical_plus_chunks` vs `chunks` vs `sections`)",
     "",
-    "| ID | Hit@1 (Sec / Chk / Hyb) | KeywordRecall@3 (Sec / Chk / Hyb) | Top-1 Híbrido | Tokens Top-3 (Sec -> Hyb) |",
-    "| :--- | :---: | :---: | :--- | :---: |",
+    "| ID | Hit@1 (Sec / Chk / Hyb) | KeywordRecall@3 (Sec / Chk / Hyb) | CompatibleVariant@3 (Hyb) | Top-1 Híbrido | Tokens Top-3 (Sec -> Hyb) |",
+    "| :--- | :---: | :---: | :---: | :--- | :---: |",
     ...queries.map((q, idx) => {
       const s = mSec.perQuery[idx]!;
       const c = mChk.perQuery[idx]!;
       const h = mHyb.perQuery[idx]!;
       const b = (v: boolean) => (v ? "✓" : "✗");
-      return `| \`${q.id}\` | ${b(s.hitAt1)} / ${b(c.hitAt1)} / ${b(h.hitAt1)} | ${fmtPct(s.keywordRecallAt3)} / ${fmtPct(c.keywordRecallAt3)} / ${fmtPct(h.keywordRecallAt3)} | \`${h.topIds[0] ?? "none"}\` | ${s.top3Tokens} -> ${h.top3Tokens} |`;
+      return `| \`${q.id}\` | ${b(s.hitAt1)} / ${b(c.hitAt1)} / ${b(h.hitAt1)} | ${fmtPct(s.keywordRecallAt3)} / ${fmtPct(c.keywordRecallAt3)} / ${fmtPct(h.keywordRecallAt3)} | ${fmtPct(h.compatibleVariantPrecisionAt3)} | \`${h.topIds[0] ?? "none"}\` | ${s.top3Tokens} -> ${h.top3Tokens} |`;
     }),
     "",
   ];
-  await writeFileAtomic(outputMarkdownPath, mdLines.join("\n"));
+  if (options.writeFiles !== false) {
+    await writeFileAtomic(outputMarkdownPath, mdLines.join("\n"));
+  }
 
   return { report, outputJsonPath, outputMarkdownPath };
 }

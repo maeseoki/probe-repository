@@ -690,38 +690,45 @@ export async function runValidation(options: {
     });
   }
 
-  // 6. Validate benchmarks/queries-v1.json if present
-  const benchPath = path.join(repoRoot, "benchmarks", "queries-v1.json");
-  if (fs.existsSync(benchPath)) {
-    try {
-      const rawBench = JSON.parse(await fsp.readFile(benchPath, "utf8")) as unknown[];
-      if (!Array.isArray(rawBench)) {
+  // 6. Validate benchmarks/queries-*.json if present
+  const benchDir = path.join(repoRoot, "benchmarks");
+  if (fs.existsSync(benchDir)) {
+    const benchFiles = (await fsp.readdir(benchDir))
+      .filter((f) => /^queries.*\.json$/.test(f))
+      .sort();
+    const seenQids = new Set<string>();
+    for (const benchFile of benchFiles) {
+      const relBench = `benchmarks/${benchFile}`;
+      const absBench = path.join(benchDir, benchFile);
+      try {
+        const rawBench = JSON.parse(await fsp.readFile(absBench, "utf8")) as unknown;
+        if (!Array.isArray(rawBench)) {
+          errors.push({
+            severity: "error",
+            file: relBench,
+            message: `Expected JSON array in ${relBench}`,
+          });
+        } else {
+          for (const item of rawBench) {
+            const parsedQ = QueryBenchmarkItemSchema.parse(item);
+            if (seenQids.has(parsedQ.id)) {
+              errors.push({
+                severity: "error",
+                file: relBench,
+                message: `Duplicate query ID '${parsedQ.id}'`,
+              });
+            }
+            seenQids.add(parsedQ.id);
+            counts.benchmarkQueries++;
+          }
+        }
+      } catch (err) {
         errors.push({
           severity: "error",
-          file: "benchmarks/queries-v1.json",
-          message: "Expected JSON array in benchmarks/queries-v1.json",
+          file: relBench,
+          message: err instanceof Error ? err.message : String(err),
         });
-      } else {
-        const seenQids = new Set<string>();
-        for (const item of rawBench) {
-          const parsedQ = QueryBenchmarkItemSchema.parse(item);
-          if (seenQids.has(parsedQ.id)) {
-            errors.push({
-              severity: "error",
-              file: "benchmarks/queries-v1.json",
-              message: `Duplicate query ID '${parsedQ.id}'`,
-            });
-          }
-          seenQids.add(parsedQ.id);
-          counts.benchmarkQueries++;
-        }
       }
-    } catch (err) {
-      errors.push({
-        severity: "error",
-        file: "benchmarks/queries-v1.json",
-        message: err instanceof Error ? err.message : String(err),
-      });
     }
   }
 

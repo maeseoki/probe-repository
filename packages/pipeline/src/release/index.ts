@@ -12,3 +12,4 @@ export * from "./verify.js";
 export * from "./rollback.js";
 export * from "./prune.js";
 export * from "./backup.js";
+export * from "./api-bundle.js";
