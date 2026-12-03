@@ -229,6 +229,24 @@ pnpm release:verify --release-id <releaseId> --spawn-local
   ```
   Ejecuta siempre primero con `--dry-run` y confirma que `deleteCount` coincide con lo esperado antes de aplicar cambios reales.
 
+### 8.3. Bundle precalculado y operación de `@probe/api` (`/v1`)
+
+1. **Generar o reconstruir el artefacto API sincronizado para una release existente**:
+   ```bash
+   pnpm api:build-bundle --release-id <releaseId> --api-url https://api.probearchive.org
+   ```
+   Emite `workspace/api-bundles/<releaseId>/retrieval-bundle.json` (y `.json.gz`, `.sha256` y `retrieval-bundle-manifest.json`) sin mutar `workspace/releases/<releaseId>/` ni duplicar PDFs ni medios de R2. `pnpm release:prepare` también genera este bundle automáticamente para cada nueva release.
+2. **Arrancar el servicio Node.js 24 localmente (solo lectura)**:
+   ```bash
+   # En perfil completo (fuentes private_only): requiere loopback o PROBE_API_ACCESS_MODE=bearer-token / cloudflare-access
+   PROBE_API_HOST=127.0.0.1 PROBE_API_PORT=4380 PROBE_API_ACCESS_MODE=local-loopback pnpm api:start
+   ```
+   Comprueba `/health` y `/v1/openapi.json` (`docs/openapi/v1.openapi.json`, regenerable con `pnpm api:openapi`).
+3. **Despliegue en contenedor Docker / Coolify (`api.probearchive.org`) y rollback sincronizado**:
+   - Configura las variables en [`deploy/api/.env.api.example`](../deploy/api/.env.api.example) (por defecto `PROBE_API_ACCESS_MODE=bearer-token`; o `cloudflare-access` exigiendo `PROBE_API_CF_ACCESS_CLIENT_ID` + `PROBE_API_CF_ACCESS_CLIENT_SECRET` o `PROBE_API_ORIGIN_SHARED_SECRET`) y monta en solo lectura (`/data/api-bundle:ro`) únicamente `workspace/api-bundles/<releaseId>/` usando [`deploy/api/Dockerfile`](../deploy/api/Dockerfile) y [`deploy/api/docker-compose.coolify.yaml`](../deploy/api/docker-compose.coolify.yaml).
+   - Para **rollback sincronizado** tras revertir la web estática (`pnpm release:rollback --to <prevReleaseId>`), apunta `PROBE_API_BUNDLE_HOST_DIR` / `/data/api-bundle` al directorio `workspace/api-bundles/<prevReleaseId>/` y reinicia el contenedor; los `ETag` y `X-Probe-Release-Id` cambian de forma determinista con la release activa.
+   - Consulta [`docs/api-and-mcp-readiness.md`](./api-and-mcp-readiness.md) para el diseño completo y preparación hacia la Fase 7 (MCP).
+
 ---
 
 ## 9. Copias de seguridad (3-2-1) y recuperación ante desastre total

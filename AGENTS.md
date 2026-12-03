@@ -13,9 +13,10 @@ Para una introducción general al proyecto y comandos de uso diario, consulta [`
    - [`corpus/`](./corpus/README.md): extracción fiel por fuente en su idioma original (`private_only`, excluida de Git).
    - [`knowledge/`](./knowledge/): conocimiento temático publicable multi-fuente organizado en 12 dominios (`body`, `brakes`, `cooling`, `diagnostics`, `electrical`, `engine`, `fuel`, `hvac`, `ignition`, `steering`, `suspension`, `transmission`) más el índice técnico estructurado de 10 dominios en [`knowledge/_technical-index/`](./knowledge/_technical-index/).
    - [`overrides/`](./overrides/README.md): correcciones declarativas versionadas (`DeclarativeOverrideSchema`) reaplicadas por digest SHA-256 sin mutar manualmente `corpus/`.
-   - [`benchmarks/`](./benchmarks/queries-v1.json): conjunto de evaluación empírica de recuperación automotriz (20 consultas con controles de abstención honesta).
+   - [`benchmarks/`](./benchmarks/queries-v1.json): conjunto de evaluación empírica de recuperación automotriz (`queries-v1.json` base de regresión de 20 consultas + `queries-holdout-v2.json` independiente de 24 consultas).
    - [`projects/obd1-diagnostics/`](./projects/obd1-diagnostics/): proyectos aplicados (diagnóstico OBD-I MECS / EEC-IV).
    - [`site/`](./site/): consumidor estático (Astro 5 + Starlight + Pagefind). **Nunca es el dueño canónico del contenido**; genera vistas HTML (incluido `/technical-index/`), `/md/...`, `/md/chunks/...`, `/index/*.json(l)`, `/index/technical/*.jsonl` y `/llms.txt` a partir de las capas anteriores.
+   - [`packages/retrieval/`](./packages/retrieval/) y [`packages/api/`](./packages/api/): motor de recuperación compartida y API HTTP REST `/v1` de solo lectura sobre bundles precalculados por `releaseId` ([OpenAPI 3.1.0](./docs/openapi/v1.openapi.json)), sujeta a las mismas restricciones de perfil (`public` vs `private_only`) y sin duplicar PDFs, `corpus/` ni medios de R2.
 2. **Formato canónico único**: Markdown + YAML frontmatter + JSON Schema (`schemas/v1/*.schema.json`), validado en TypeScript estricto mediante Zod (`@probe/core`).
 3. **Cero bases de datos ni servicios permanentes**: no introducir PostgreSQL, SQLite, Redis, Elasticsearch, colas externas ni daemons residentes. Todo estado persistente vive en archivos planos deterministas y checkpoints atómicos.
 4. **Cero Python en el pipeline ordinario**: el workspace es un monorepo `pnpm` (`pnpm@11.5.1`) con Node.js 24 (`engines: >=22.0.0`), TypeScript estricto ESM y binarios nativos invocados directamente (`qpdf`, `poppler-utils`, `tesseract-ocr`, `sharp`). No añadir dependencias `pip`, `virtualenv` ni scripts Python al flujo del pipeline.
@@ -52,7 +53,7 @@ Los metadatos de publicación se rigen por `PublicationStatusSchema` (`public` |
 
 ## 4. Contratos de datos (`schemas/v1/`)
 
-Los esquemas canónicos se definen en Zod dentro de [`packages/core/src/schemas.ts`](./packages/core/src/schemas.ts) y se exportan a JSON Schema (Draft 7) mediante `pnpm --filter @probe/core generate:schemas` (`17` esquemas):
+Los esquemas canónicos se definen en Zod dentro de [`packages/core/src/schemas.ts`](./packages/core/src/schemas.ts) y se exportan a JSON Schema (Draft 7) mediante `pnpm --filter @probe/core generate:schemas` (`18` esquemas):
 
 | Esquema | Propósito |
 | :--- | :--- |
@@ -73,6 +74,7 @@ Los esquemas canónicos se definen en Zod dentro de [`packages/core/src/schemas.
 | [`index-items.schema.json`](./schemas/v1/index-items.schema.json) | Contratos de índices JSON/JSONL para búsqueda y LLMs |
 | [`query-benchmark-item.schema.json`](./schemas/v1/query-benchmark-item.schema.json) | Consultas del benchmark automotriz `benchmarks/queries-v1.json` |
 | [`release-manifest.schema.json`](./schemas/v1/release-manifest.schema.json) | Manifiesto criptográfico de release reproducible (Workers Static Assets + R2) |
+| [`retrieval-bundle-manifest.schema.json`](./schemas/v1/retrieval-bundle-manifest.schema.json) | Manifiesto de artefacto de índices precalculados sincronizado por `releaseId` para API/MCP |
 
 Si modificas un esquema Zod en `@probe/core`, debes regenerar `schemas/v1/` antes de cerrar tu cambio (`git diff --exit-code schemas/` debe pasar).
 

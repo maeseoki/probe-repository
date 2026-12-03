@@ -1,0 +1,282 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-03T19:40:25.633Z",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "linux",
+    "arch": "x64",
+    "cpuModel": "Intel(R) Core(TM) Ultra 7 258V",
+    "cpuCores": 6,
+    "totalRamMB": 15744
+  },
+  "artifacts": {
+    "complete": {
+      "releaseId": "20261202t153507z-complete-63007ed",
+      "bundleJsonBytes": 26203695,
+      "bundleJsonMiB": 24.99,
+      "bundleGzipBytes": 3631645,
+      "bundleGzipMiB": 3.46,
+      "counts": {
+        "sources": 3,
+        "documents": 18,
+        "sections": 141,
+        "chunks": 859,
+        "technicalRecords": 61,
+        "pages": 1935,
+        "figures": 2905,
+        "tables": 298,
+        "overrides": 93,
+        "indexedTerms": 59145,
+        "postings": 322062
+      }
+    },
+    "public": {
+      "bundleJsonBytes": 503555,
+      "bundleGzipBytes": 94793,
+      "counts": {
+        "sources": 0,
+        "documents": 15,
+        "sections": 15,
+        "chunks": 16,
+        "technicalRecords": 61,
+        "pages": 0,
+        "figures": 0,
+        "tables": 0,
+        "overrides": 0,
+        "indexedTerms": 3228,
+        "postings": 9120
+      }
+    }
+  },
+  "engineMicrobenchmark": {
+    "loadWallMs": 219.73,
+    "loadCpuMs": 277.96,
+    "search100QueriesCpuMs": {
+      "count": 100,
+      "minMs": 0.12,
+      "meanMs": 1.41,
+      "p50Ms": 0.833,
+      "p95Ms": 4.743,
+      "p99Ms": 6.398,
+      "maxMs": 21.38
+    },
+    "search100QueriesWallMs": {
+      "count": 100,
+      "minMs": 0.12,
+      "meanMs": 0.89,
+      "p50Ms": 0.737,
+      "p95Ms": 1.76,
+      "p99Ms": 3.554,
+      "maxMs": 10.63
+    }
+  },
+  "targetA_cloudflareWorkers": {
+    "publishedFreeLimits": {
+      "cpuMsPerInvocation": 10,
+      "isolateMemoryMB": 128,
+      "compressedScriptLimitBytes": 3145728,
+      "staticAssetSingleFileLimitBytes": 26214400
+    },
+    "wranglerDryRunOk": true,
+    "scriptRawBytes": 371431,
+    "scriptGzipBytes": 71714,
+    "dryRunNotes": "⛅️ wrangler 4.169.1 (update available 4.170.0)\n───────────────────────────────────────────────\nTotal Upload: 362.73 KiB / gzip: 70.41 KiB\nNo bindings found.\n--dry-run: exiting now.",
+    "workerdLocalPublicTest": {
+      "executed": true,
+      "profileTested": "public",
+      "coldReadyMs": 1185.54,
+      "concurrency1": {
+        "concurrency": 1,
+        "totalRequests": 20,
+        "okCount": 20,
+        "errorCount": 0,
+        "totalWallMs": 168.71,
+        "throughputRps": 118.5,
+        "latency": {
+          "count": 20,
+          "minMs": 6.34,
+          "meanMs": 8.43,
+          "p50Ms": 7.989,
+          "p95Ms": 11.63,
+          "p99Ms": 13.812,
+          "maxMs": 13.81
+        }
+      },
+      "concurrency10": {
+        "concurrency": 10,
+        "totalRequests": 40,
+        "okCount": 40,
+        "errorCount": 0,
+        "totalWallMs": 119.09,
+        "throughputRps": 335.9,
+        "latency": {
+          "count": 40,
+          "minMs": 19.21,
+          "meanMs": 28.85,
+          "p50Ms": 23.105,
+          "p95Ms": 50.063,
+          "p99Ms": 50.133,
+          "maxMs": 50.13
+        }
+      }
+    }
+  },
+  "targetB_nodeDockerCoolify": {
+    "vpsAvailableDiskBytes": 8589934592,
+    "hostNodeHttp": {
+      "coldStartMs": 186.76,
+      "memoryMB": {
+        "rssBeforeLoad": 328.1,
+        "rssAfterLoad": 464.7,
+        "heapUsedAfterLoad": 105.3,
+        "rssPeakAfterConcurrency": 548.6
+      },
+      "c1": {
+        "concurrency": 1,
+        "totalRequests": 50,
+        "okCount": 50,
+        "errorCount": 0,
+        "totalWallMs": 113.09,
+        "throughputRps": 442.1,
+        "latency": {
+          "count": 50,
+          "minMs": 0.59,
+          "meanMs": 2.26,
+          "p50Ms": 1.611,
+          "p95Ms": 5.978,
+          "p99Ms": 18.018,
+          "maxMs": 18.02
+        }
+      },
+      "c10": {
+        "concurrency": 10,
+        "totalRequests": 100,
+        "okCount": 100,
+        "errorCount": 0,
+        "totalWallMs": 157.03,
+        "throughputRps": 636.8,
+        "latency": {
+          "count": 100,
+          "minMs": 3.54,
+          "meanMs": 15.41,
+          "p50Ms": 13.817,
+          "p95Ms": 33.747,
+          "p99Ms": 47.13,
+          "maxMs": 49.39
+        }
+      },
+      "c50": {
+        "concurrency": 50,
+        "totalRequests": 200,
+        "okCount": 200,
+        "errorCount": 0,
+        "totalWallMs": 243.74,
+        "throughputRps": 820.5,
+        "latency": {
+          "count": 200,
+          "minMs": 5.42,
+          "meanMs": 54.75,
+          "p50Ms": 22.274,
+          "p95Ms": 218.526,
+          "p99Ms": 226.039,
+          "maxMs": 227.71
+        }
+      },
+      "c100": {
+        "concurrency": 100,
+        "totalRequests": 200,
+        "okCount": 200,
+        "errorCount": 0,
+        "totalWallMs": 248.66,
+        "throughputRps": 804.3,
+        "latency": {
+          "count": 200,
+          "minMs": 3.2,
+          "meanMs": 98,
+          "p50Ms": 98.072,
+          "p95Ms": 171.722,
+          "p99Ms": 179.318,
+          "maxMs": 180.99
+        }
+      }
+    },
+    "dockerContainer": {
+      "executed": true,
+      "imageTag": "probe-archive-api:bench",
+      "imageSizeBytes": 264044511,
+      "imageSizeMiB": 251.81,
+      "dockerBuildMs": 1151,
+      "containerColdReadyMs": 869.49,
+      "dockerStatsIdle": "136.9MiB / 512MiB|0.03%",
+      "dockerStatsAfterLoad": "187.9MiB / 512MiB|0.01%",
+      "c1": {
+        "concurrency": 1,
+        "totalRequests": 50,
+        "okCount": 50,
+        "errorCount": 0,
+        "totalWallMs": 198.24,
+        "throughputRps": 252.2,
+        "latency": {
+          "count": 50,
+          "minMs": 0.87,
+          "meanMs": 3.92,
+          "p50Ms": 2.804,
+          "p95Ms": 9.63,
+          "p99Ms": 20.841,
+          "maxMs": 20.84
+        }
+      },
+      "c10": {
+        "concurrency": 10,
+        "totalRequests": 100,
+        "okCount": 100,
+        "errorCount": 0,
+        "totalWallMs": 221.77,
+        "throughputRps": 450.9,
+        "latency": {
+          "count": 100,
+          "minMs": 2.38,
+          "meanMs": 21.27,
+          "p50Ms": 16.211,
+          "p95Ms": 49.143,
+          "p99Ms": 79.016,
+          "maxMs": 96.25
+        }
+      },
+      "c50": {
+        "concurrency": 50,
+        "totalRequests": 200,
+        "okCount": 200,
+        "errorCount": 0,
+        "totalWallMs": 465.67,
+        "throughputRps": 429.5,
+        "latency": {
+          "count": 200,
+          "minMs": 4.47,
+          "meanMs": 93.8,
+          "p50Ms": 34.341,
+          "p95Ms": 401.59,
+          "p99Ms": 455.888,
+          "maxMs": 464.09
+        }
+      },
+      "c100": {
+        "concurrency": 100,
+        "totalRequests": 200,
+        "okCount": 200,
+        "errorCount": 0,
+        "totalWallMs": 449.15,
+        "throughputRps": 445.3,
+        "latency": {
+          "count": 200,
+          "minMs": 8.33,
+          "meanMs": 158.42,
+          "p50Ms": 89.722,
+          "p95Ms": 414.408,
+          "p99Ms": 438.717,
+          "maxMs": 440.68
+        }
+      }
+    }
+  }
+}

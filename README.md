@@ -6,7 +6,7 @@ Base de conocimiento técnico del **Ford Probe**, pipeline reproducible de archi
 
 El proyecto separa estrictamente los **documentos fuente inmutables** ([`sources/`](./sources/originals/README.md)), la **extracción fiel privada** ([`corpus/`](./corpus/README.md)), las **correcciones verificadas versionadas** ([`overrides/`](./overrides/README.md)), el **conocimiento temático curado** ([`knowledge/`](./knowledge/)) y la **capa de presentación estática** (`site/`). Todo el contenido canónico se almacena en formatos abiertos y auditables (**Markdown + YAML frontmatter + JSON Schema**), sin bases de datos ni servicios permanentes.
 
-- **Cobertura y estado actual (Fase 5 completada y desplegada en producción)**: **1.935 / 1.935** páginas físicas ingeridas (`100 %`), **126** secciones del corpus (`141` unidades totales con conocimiento/proyectos, segmentadas en **859** chunks semánticos), **2.905** figuras, **298** tablas estructuradas, **61** registros técnicos en **10** dominios ([`knowledge/_technical-index/`](./knowledge/_technical-index/)), **93** overrides declarativos verificados visualmente (`41` `multi_agent_cross_checked`, `48` `agent_reviewed`, `4` `unresolved_illegible`, `0` `human_verified`) y **1.834** ítems abiertos en [`reports/review-queue-summary.md`](./reports/review-queue-summary.md). La release completa de producción **`20261202t153507z-complete-63007ed`** sirve **`Probe Archive`** en [`https://probearchive.org`](https://probearchive.org) (`164` HTML, `1.495` archivos web en **`85,84 MiB`** sobre **Cloudflare Workers Static Assets**, Worker `probe-archive`) + [`https://media.probearchive.org`](https://media.probearchive.org) (`9.680` medios versionados por hash en **`2,660 GB` decimales** sobre **Cloudflare R2 Standard**, bucket `probe-archive-media`); la edición curada `public` se compila y audita en CI (`34` HTML, `0` fugas privadas). Consulta el cierre y las decisiones de acceso/indexación pendientes en [`reports/phase5-closure-and-production-audit.md`](./reports/phase5-closure-and-production-audit.md).
+- **Cobertura y estado actual (Fase 5 desplegada en producción; Fase 6 API operativa localmente)**: **1.935 / 1.935** páginas físicas ingeridas (`100 %`), **126** secciones del corpus (`141` unidades totales con conocimiento/proyectos, segmentadas en **859** chunks semánticos), **2.905** figuras, **298** tablas estructuradas, **61** registros técnicos en **10** dominios ([`knowledge/_technical-index/`](./knowledge/_technical-index/)), **93** overrides declarativos verificados visualmente (`41` `multi_agent_cross_checked`, `48` `agent_reviewed`, `4` `unresolved_illegible`, `0` `human_verified`) y **1.834** ítems abiertos en [`reports/review-queue-summary.md`](./reports/review-queue-summary.md). La release completa de producción **`20261202t153507z-complete-63007ed`** sirve **`Probe Archive`** en [`https://probearchive.org`](https://probearchive.org) (`164` HTML, `1.495` archivos web en **`85,84 MiB`** sobre **Cloudflare Workers Static Assets**, Worker `probe-archive`) + [`https://media.probearchive.org`](https://media.probearchive.org) (`9.680` medios versionados por hash en **`2,660 GB` decimales** sobre **Cloudflare R2 Standard**, bucket `probe-archive-media`); la edición curada `public` se compila y audita en CI (`34` HTML, `0` fugas privadas). En Fase 6 se añaden el motor compartido `@probe/retrieval` y la API HTTP `/v1` de solo lectura (`@probe/api`, OpenAPI 3.1.0, `Hit@1 100 %` en `queries-v1` y `87,5 %` `Hit@3` en holdout `queries-holdout-v2`) listos localmente con configuración Docker/Coolify para `api.probearchive.org` sin desplegar remotamente todavía. Consulta el cierre productivo de Fase 5 en [`reports/phase5-closure-and-production-audit.md`](./reports/phase5-closure-and-production-audit.md) y el diseño e informes de Fase 6 en [`docs/api-and-mcp-readiness.md`](./docs/api-and-mcp-readiness.md).
 - Consulta [`AGENTS.md`](./AGENTS.md) para las reglas de gobernanza, rigor técnico y política de publicación (`public` vs `private_only`), y [`docs/cloudflare-deployment-guide.md`](./docs/cloudflare-deployment-guide.md) para el despliegue productivo paso a paso.
 
 ---
@@ -62,17 +62,20 @@ sudo apt update && sudo apt install -y \
 │   └── roadmap.md                    # Hoja de ruta (Fases 1–5 completadas; Fases 6–7 API/MCP y proyectos OBD-I)
 ├── overrides/                # Correcciones manuales verificadas (JSON ligeros en Git)
 ├── packages/
-│   ├── core/                 # @probe/core: esquemas Zod v3.24 y generador JSON Schema
-│   └── pipeline/             # @probe/pipeline: CLI `pnpm probe` y adaptadores nativos
+│   ├── api/                  # @probe/api: API HTTP REST /v1 (OpenAPI 3.1.0), seguridad, Docker/Coolify y Worker
+│   ├── core/                 # @probe/core: esquemas Zod v3.24 (18 contratos) y generador JSON Schema
+│   ├── pipeline/             # @probe/pipeline: CLI `pnpm probe` y adaptadores nativos
+│   └── retrieval/            # @probe/retrieval: motor BM25 invertido, expansión ES/EN y variantes
+├── deploy/api/               # Dockerfile, docker-compose.coolify.yaml y .env.api.example para api.probearchive.org
 ├── reports/                  # Inventario, manifiesto maestro, review-queue, calidad y rendimiento
 ├── schemas/v1/               # Contratos JSON Schema generados desde @probe/core
 ├── sources/
 │   ├── registry.yaml         # Registro maestro de fuentes documentales
-│   ├── export-profiles.yaml  # Perfiles de publicación (public, private, full_public_corpus)
+│   ├── export-profiles.yaml  # Perfiles de publicación (public, private, complete, full_public_corpus)
 │   └── originals/            # PDFs originales inmutables (chmod 0444, excluidos de Git)
 ├── corpus/                   # Extracción fiel por fuente en idioma original (privado, excluido de Git)
 ├── knowledge/                # Conocimiento temático publicable en 12 dominios + _technical-index/ (10 dominios)
-├── benchmarks/               # Conjunto de evaluación de 20 consultas automotrices (queries-v1.json)
+├── benchmarks/               # Evaluación regresiva (queries-v1.json, 20q) + holdout independiente (queries-holdout-v2.json, 24q)
 ├── projects/
 │   └── obd1-diagnostics/     # Proyecto aplicado de diagnóstico OBD-I (MECS / EEC-IV)
 ├── site/                     # @probe/site: Astro 5 + Starlight + Pagefind + índices LLM
@@ -142,6 +145,11 @@ pnpm release:verify --release-id <releaseId> # En vivo contra SITE_URL + MEDIA; 
 pnpm release:rollback --to <releaseId> --dry-run
 pnpm release:prune-media --dry-run
 
+# API de recuperación documental (/v1 + OpenAPI 3.1.0)
+pnpm api:build-bundle --release-id 20261202t153507z-complete-63007ed --api-url https://api.probearchive.org
+pnpm api:openapi
+pnpm api:start          # Arranca @probe/api localmente en 127.0.0.1:4380
+
 # Inventario y verificación criptográfica de backups (Tier 1 + Tier 2)
 pnpm backup:manifest
 pnpm backup:verify --tier1-only
@@ -164,5 +172,9 @@ pnpm backup:verify --tier1-only
 - [`reports/phase3-independent-final-audit.md`](./reports/phase3-independent-final-audit.md) — Auditoría independiente final de Fase 3.
 - [`reports/phase4-visual-and-ux-review.md`](./reports/phase4-visual-and-ux-review.md) — Revisión visual, accesibilidad, búsqueda real y capturas de Fase 4 (`Probe Archive`).
 - [`reports/phase4-performance-and-limitations.md`](./reports/phase4-performance-and-limitations.md) — Mediciones de rendimiento, tamaño de bundles, portabilidad estática y limitaciones honestas.
+- [`docs/api-and-mcp-readiness.md`](./docs/api-and-mcp-readiness.md) — Arquitectura de `@probe/retrieval` + `@probe/api` (`/v1`), OpenAPI 3.1.0, seguridad, rollback y preparación para Fase 7 (MCP).
+- [`docs/openapi/v1.openapi.json`](./docs/openapi/v1.openapi.json) — Contrato oficial OpenAPI 3.1.0 de la API REST `/v1`.
+- [`reports/phase6-retrieval-and-api-benchmark.md`](./reports/phase6-retrieval-and-api-benchmark.md) — Auditoría del motor de recuperación, análisis de `VariantPrecision@3` y métricas `queries-v1` + holdout `queries-holdout-v2`.
+- [`reports/phase6-infrastructure-evaluation.md`](./reports/phase6-infrastructure-evaluation.md) — Comparativa empírica Cloudflare Workers vs Node.js 24 Docker/Coolify y recomendación de infraestructura.
 - [`docs/roadmap.md`](./docs/roadmap.md) — Hoja de ruta por fases.
 - [`LICENSE`](./LICENSE) — Licencia MIT y aviso de exclusión para manuales de terceros.

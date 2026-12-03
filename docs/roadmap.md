@@ -68,21 +68,22 @@ Plan evolutivo por fases para la preservación, curación y aplicación práctic
 
 ---
 
-## Evolución futura de la plataforma `Probe Archive` (`No iniciada`)
+## Evolución futura de la plataforma `Probe Archive`
 
-### Fase 6 — API de recuperación documental (`Planificada`)
+### Fase 6 — API de recuperación documental (`Completada localmente, pendiente de despliegue autorizado`)
 
-**Objetivo**: Exponer una capa de consulta documental estructurada y trazable sobre el corpus curado, chunks semánticos e índice técnico de `Probe Archive`, manteniendo trazabilidad por página física/impresa, separación de variantes y estados duales de verificación.
+**Objetivo**: Exponer una capa de consulta documental estructurada y trazable de solo lectura sobre el corpus curado, chunks semánticos e índice técnico de `Probe Archive`, manteniendo trazabilidad por página física/impresa, separación de variantes y estados duales de verificación.
 
-- [ ] Diseño contractual de endpoints de lectura, filtrado por aplicabilidad/variante (`FS 2.0`, `KL-DE 2.5`, año, mercado) y resolución de evidencias visuales.
-- [ ] Integración de búsqueda léxica/estructurada sobre el índice técnico de 10 dominios, tablas y chunks semánticos (sin inventar datos ni mezclar variantes).
-- [ ] Control de acceso, autenticación y cuotas coherentes con la política de publicación definida por el propietario.
+- [x] Extracción del motor compartido [`@probe/retrieval`](../packages/retrieval/) (`tokenizer`, expansión bilingüe ES↔EN, evaluador de aplicabilidad por variante, índice invertido precalculado y servicio reutilizable `ProbeRetrievalService`) consumido por `pnpm probe eval-queries` y por `@probe/api`.
+- [x] API HTTP REST `/v1` de solo lectura (`@probe/api`) con contrato **OpenAPI 3.1.0** ([`docs/openapi/v1.openapi.json`](./openapi/v1.openapi.json)), paginación determinista, `ETag`/`304`, rate limiting, CORS configurable y bloqueo de arranque abierto ante fuentes `private_only`.
+- [x] Artefacto reproducible por `releaseId` (`workspace/api-bundles/<releaseId>/retrieval-bundle.json(.gz)`) sincronizado con `20261202t153507z-complete-63007ed` sin duplicar PDFs ni `2,66 GB` de R2.
+- [x] Evaluación comparativa empírica (Cloudflare Workers vs servicio Node.js 24 Docker/Coolify en [`reports/phase6-infrastructure-evaluation.md`](../reports/phase6-infrastructure-evaluation.md)), benchmark holdout independiente de 24 consultas ([`benchmarks/queries-holdout-v2.json`](../benchmarks/queries-holdout-v2.json)) y configuración lista para [`deploy/api/`](../deploy/api/) y `api.probearchive.org` (sin desplegar remotamente).
 
 ### Fase 7 — Integración MCP (`Model Context Protocol`, `Planificada`)
 
 **Objetivo**: Exponer herramientas y recursos estandarizados para asistentes de IA y flujos agénticos independientes de proveedor sobre la base verificada de `Probe Archive`.
 
-- [ ] Definición de servidor/herramientas MCP de solo lectura con citación obligatoria de `sourceId`, páginas físicas, figuras/tablas y nivel de verificación.
+- [ ] Definición de servidor/herramientas MCP de solo lectura reutilizando directamente `ProbeRetrievalService` ([`docs/api-and-mcp-readiness.md`](./api-and-mcp-readiness.md)) con citación obligatoria de `sourceId`, páginas físicas, figuras/tablas y nivel de verificación.
 - [ ] Integración sobre la capa de recuperación documental (Fase 6) con pruebas empíricas de abstención honesta y preservación de discrepancias.
 
 ---
