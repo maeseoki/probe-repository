@@ -92,12 +92,19 @@ export async function runReleaseVerify(options: {
     url: string,
     expectedStatus: number,
     validate?: (body: string, hdrs: Headers) => string | undefined,
+    extraHeaders?: Record<string, string>,
   ): Promise<{ body: string; headers: Headers; ok: boolean }> => {
-    const res = await fetch(url, { headers: requestHeaders, redirect: "manual" });
+    const res = await fetch(url, {
+      headers: { ...requestHeaders, ...extraHeaders },
+      redirect: "manual",
+    });
     const hdrs = res.headers;
     const ct = hdrs.get("content-type") ?? "";
     const cc = hdrs.get("cache-control") ?? "";
-    const body = ct.startsWith("image/") ? "" : await res.text();
+    const body =
+      ct.startsWith("image/") || ct === "application/wasm" || url.endsWith(".pagefind")
+        ? ""
+        : await res.text();
     let note: string | undefined;
     const loc = hdrs.get("location") ?? "";
     let ok = res.status === expectedStatus;
@@ -140,25 +147,88 @@ export async function runReleaseVerify(options: {
       body.includes("sitemap") ? undefined : "Invalid sitemap-index.xml",
     );
     await checkHttp(`${webOrigin}/llms.txt`, 200);
+    await checkHttp(`${webOrigin}/llms/`, 200, (body, hdrs) => {
+      if (!hdrs.get("content-type")?.includes("text/html")) return "Expected text/html on /llms/";
+      if (!body.includes("/llms.txt")) return "Missing /llms.txt reference on /llms/";
+      return undefined;
+    });
     await checkHttp(`${webOrigin}/search/`, 200);
     await checkHttp(`${webOrigin}/diagnostics-hub/`, 200);
     await checkHttp(`${webOrigin}/about/`, 200);
-    await checkHttp(`${webOrigin}/about/methodology/`, 200);
-    await checkHttp(`${webOrigin}/technical-index/`, 200);
-    await checkHttp(`${webOrigin}/pagefind/pagefind.js`, 200);
-    await checkHttp(`${webOrigin}/pagefind/pagefind-entry.json`, 200);
-
-    // 2. JSON/JSONL indices and HTTP-resolvable technical index links
-    await checkHttp(`${webOrigin}/index/documents.json`, 200, (b) => {
-      JSON.parse(b);
+    await checkHttp(`${webOrigin}/about/methodology/`, 200, (body) => {
+      if (!body.includes("extractionStatus") || !body.includes("verificationStatus")) {
+        return "Methodology page missing dual status documentation";
+      }
       return undefined;
     });
-    await checkHttp(`${webOrigin}/index/sections.jsonl`, 200);
-    await checkHttp(`${webOrigin}/index/chunks.jsonl`, 200);
+    await checkHttp(`${webOrigin}/technical-index/`, 200);
+    await checkHttp(`${webOrigin}/pagefind/pagefind.js`, 200);
+    const pagefindEntryCheck = await checkHttp(`${webOrigin}/pagefind/pagefind-entry.json`, 200);
+    if (pagefindEntryCheck.ok) {
+      try {
+        const entryParsed = JSON.parse(pagefindEntryCheck.body) as { languages?: Record<string, unknown> };
+        if (entryParsed.languages?.es) {
+          await checkHttp(`${webOrigin}/pagefind/wasm.es.pagefind`, 200, (_b, hdrs) => {
+            if (!hdrs.get("cache-control")?.includes("max-age=3600")) {
+              return `Expected Pagefind Cache-Control max-age=3600, got ${hdrs.get("cache-control")}`;
+            }
+            return undefined;
+          });
+        }
+      } catch {
+        // pagefind-entry.json parse failure handled on follow-up if needed
+      }
+    }
+
+    // 2. JSON/JSONL indices and HTTP-resolvable technical index & chunk links
+    await checkHttp(`${webOrigin}/index/documents.json`, 200, (b, hdrs) => {
+      JSON.parse(b);
+      if (hdrs.get("access-control-allow-origin") !== "*") return "Expected ACAO: * on /index/documents.json";
+      return undefined;
+    });
+    await checkHttp(`${webOrigin}/index/search-catalog.json`, 200, (b, hdrs) => {
+      JSON.parse(b);
+      if (hdrs.get("access-control-allow-origin") !== "*") return "Expected ACAO: * on search-catalog.json";
+      return undefined;
+    });
+    await checkHttp(`${webOrigin}/index/sections.jsonl`, 200, (b, hdrs) => {
+      if (!b.trim()) return "Empty sections.jsonl";
+      if (hdrs.get("access-control-allow-origin") !== "*") return "Expected ACAO: * on sections.jsonl";
+      return undefined;
+    });
+    const chunksIdxCheck = await checkHttp(`${webOrigin}/index/chunks.jsonl`, 200, (b, hdrs) => {
+      if (!b.trim()) return "Empty chunks.jsonl";
+      if (hdrs.get("access-control-allow-origin") !== "*") return "Expected ACAO: * on chunks.jsonl";
+      return undefined;
+    });
+    if (chunksIdxCheck.ok) {
+      const firstChunkLine = chunksIdxCheck.body.split(/\r?\n/).find(Boolean);
+      if (firstChunkLine) {
+        const firstChunk = JSON.parse(firstChunkLine) as { markdownUrl?: string };
+        if (firstChunk.markdownUrl) {
+          await checkHttp(`${webOrigin}${firstChunk.markdownUrl}`, 200, (b, h) => {
+            if (!h.get("content-type")?.includes("markdown")) return `Expected markdown Content-Type, got ${h.get("content-type")}`;
+            if (!b.includes("---") || !b.includes("extractionStatus:") || !b.includes("verificationStatus:")) {
+              return "Chunk Markdown missing dual status YAML frontmatter";
+            }
+            return undefined;
+          });
+        }
+      }
+    }
+    await checkHttp(`${webOrigin}/index/figures.jsonl`, 200, (_b, hdrs) =>
+      hdrs.get("access-control-allow-origin") === "*" ? undefined : "Expected ACAO: * on figures.jsonl",
+    );
+    await checkHttp(`${webOrigin}/index/tables.jsonl`, 200, (_b, hdrs) =>
+      hdrs.get("access-control-allow-origin") === "*" ? undefined : "Expected ACAO: * on tables.jsonl",
+    );
     await checkHttp(`${webOrigin}/index/technical/manifest.json`, 200);
     const dtcCheck = await checkHttp(`${webOrigin}/index/technical/obd1_dtc.jsonl`, 200, (b, hdrs) => {
       if (!hdrs.get("content-type")?.includes("ndjson")) {
         return `Expected application/x-ndjson, got ${hdrs.get("content-type")}`;
+      }
+      if (hdrs.get("access-control-allow-origin") !== "*") {
+        return `Expected ACAO: * on obd1_dtc.jsonl, got ${hdrs.get("access-control-allow-origin")}`;
       }
       if (!b.trim()) return "Empty obd1_dtc.jsonl";
       return undefined;
@@ -176,6 +246,9 @@ export async function runReleaseVerify(options: {
         200,
         (body) => {
           if (!body.includes('id="page-p0060"')) return "Missing #page-p0060 anchor";
+          if (!body.includes("Extracción") || !body.includes("Verificación")) {
+            return "Missing dual Extracción/Verificación indicators on manual page";
+          }
           return undefined;
         },
       );
@@ -195,18 +268,36 @@ export async function runReleaseVerify(options: {
           );
         }
         if (sp.pageWebUrl) {
-          await checkHttp(mapMediaUrl(sp.pageWebUrl), 200, (_b, h) => {
-            if (!h.get("content-type")?.includes("image/webp")) return `Expected image/webp, got ${h.get("content-type")}`;
-            if (!h.get("cache-control")?.includes("immutable")) return "Expected immutable Cache-Control on WebP";
-            return undefined;
-          });
+          await checkHttp(
+            mapMediaUrl(sp.pageWebUrl),
+            200,
+            (_b, h) => {
+              if (!h.get("content-type")?.includes("image/webp")) return `Expected image/webp, got ${h.get("content-type")}`;
+              if (!h.get("cache-control")?.includes("immutable")) return "Expected immutable Cache-Control on WebP";
+              const acao = h.get("access-control-allow-origin") ?? "";
+              if (acao !== "*" && acao !== webOrigin) {
+                return `Unexpected media CORS ACAO '${acao}' for Origin '${webOrigin}'`;
+              }
+              return undefined;
+            },
+            { Origin: webOrigin },
+          );
         }
         if (sp.pageMasterUrl) {
-          await checkHttp(mapMediaUrl(sp.pageMasterUrl), 200, (_b, h) => {
-            if (!h.get("content-type")?.includes("image/png")) return `Expected image/png, got ${h.get("content-type")}`;
-            if (!h.get("cache-control")?.includes("immutable")) return "Expected immutable Cache-Control on PNG master";
-            return undefined;
-          });
+          await checkHttp(
+            mapMediaUrl(sp.pageMasterUrl),
+            200,
+            (_b, h) => {
+              if (!h.get("content-type")?.includes("image/png")) return `Expected image/png, got ${h.get("content-type")}`;
+              if (!h.get("cache-control")?.includes("immutable")) return "Expected immutable Cache-Control on PNG master";
+              const acao = h.get("access-control-allow-origin") ?? "";
+              if (acao !== "*" && acao !== webOrigin) {
+                return `Unexpected master PNG CORS ACAO '${acao}' for Origin '${webOrigin}'`;
+              }
+              return undefined;
+            },
+            { Origin: webOrigin },
+          );
         }
       }
 

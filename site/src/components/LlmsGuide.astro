@@ -234,7 +234,7 @@ curl -fsSL ${baseOrigin}/index/chunks.jsonl | grep -i "EGR" | head -n 3`;
     <h2 id="llms-media-heading">Soporte de <code>mediaBaseUrl</code> para almacenamiento externo</h2>
     <p>
       En despliegues completos privados donde los activos multimedia (~9.680 imágenes maestras y derivados web)
-      se alojan en un bucket compatible con S3 (como Cloudflare R2) separado de Cloudflare Pages,
+      se alojan en un bucket compatible con S3 (como Cloudflare R2) separado de Cloudflare Workers Static Assets,
       <code>prepare-content.ts</code> y <code>pnpm probe export</code> aceptan <code>PUBLIC_MEDIA_BASE_URL</code> /
       <code>--media-base-url</code> (o <code>mediaBaseUrl</code> en <code>sources/export-profiles.yaml</code>).
       Todas las rutas multimedia en <code>/llms.txt</code>, <code>/md/...</code> y <code>/index/*.jsonl</code>

@@ -14,9 +14,11 @@ import {
 } from "../packages/core/src/index.js";
 import {
   assertReleaseConfigSafe,
+  diagnoseReleaseTools,
   enrichTechnicalRecordsForExport,
   evaluateCloudflareHeaders,
   isLocalOrProvisionalUrl,
+  isSupportedOfficialRcloneVersion,
   parseCloudflareHeadersFile,
   resolveNativeBinary,
   runBackupManifest,
@@ -28,6 +30,15 @@ import {
   startTwoOriginPreviewServers,
   type ResolvedReleaseConfig,
 } from "../packages/pipeline/src/index.js";
+import {
+  RCLONE_DEB,
+  RCLONE_DEB_SHA256,
+  RCLONE_GPG_FINGERPRINT,
+  isOfficialRcloneVersionSupported,
+  parseRcloneVersion,
+  parseSha256SumsLine,
+  verifyGpgStatusOutput,
+} from "../scripts/install-rclone.mjs";
 import {
   buildCloudflareHeadersFile,
   buildRobotsTxt,
@@ -188,6 +199,39 @@ describe("Phase 5 deploy configuration, headers, media versioning & guardrails",
     const tesseract = resolveNativeBinary("tesseract", isolatedRoot);
     expect(tesseract.path).not.toBeNull();
     expect(["system_path", "local_sysroot"]).toContain(tesseract.source);
+  });
+
+  it("enforces official non-DEV rclone >= 1.76.0 and validates GPG/SHA-256 verification helpers", async () => {
+    expect(isOfficialRcloneVersionSupported("rclone v1.76.0\n- os/version: ubuntu 26.04")).toBe(true);
+    expect(isSupportedOfficialRcloneVersion("rclone v1.76.0")).toBe(true);
+    expect(isOfficialRcloneVersionSupported("rclone v1.60.1-DEV")).toBe(false);
+    expect(isSupportedOfficialRcloneVersion("rclone v1.60.1-DEV")).toBe(false);
+    expect(isOfficialRcloneVersionSupported("rclone v1.75.2")).toBe(false);
+    expect(parseRcloneVersion("rclone v1.76.0")?.minor).toBe(76);
+
+    const parsedSum = parseSha256SumsLine(
+      `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  other.zip\n${RCLONE_DEB_SHA256}  ${RCLONE_DEB}\n`,
+      RCLONE_DEB,
+    );
+    expect(parsedSum).toBe(RCLONE_DEB_SHA256);
+
+    expect(
+      verifyGpgStatusOutput(
+        `[GNUPG:] GOODSIG 93935E02FF3B54FA Nick Craig-Wood\n[GNUPG:] VALIDSIG ${RCLONE_GPG_FINGERPRINT} 2026-11-06 0 0 4 0 17 2 00 ${RCLONE_GPG_FINGERPRINT}`,
+        RCLONE_GPG_FINGERPRINT,
+      ),
+    ).toBe(true);
+    expect(
+      verifyGpgStatusOutput(
+        `[GNUPG:] BADSIG DEADBEEFDEADBEEF Attacker\n`,
+        RCLONE_GPG_FINGERPRINT,
+      ),
+    ).toBe(false);
+
+    const tools = await diagnoseReleaseTools(repoRoot);
+    expect(tools.wrangler.available).toBe(true);
+    expect(tools.rclone.available).toBe(true);
+    expect(isSupportedOfficialRcloneVersion(tools.rclone.version)).toBe(true);
   });
 
   it("enriches technical-index records with HTTP-resolvable URLs while keeping canonical relativePath", () => {
