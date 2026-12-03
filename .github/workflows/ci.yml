@@ -51,8 +51,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build shared core package
-        run: pnpm --filter @probe/core build
+      - name: Build shared core, retrieval, and api packages
+        run: pnpm --filter @probe/core build && pnpm --filter @probe/retrieval build && pnpm --filter @probe/api build
 
       - name: Verify native and release tools environment
         run: pnpm probe doctor --require-release-tools

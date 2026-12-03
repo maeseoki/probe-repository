@@ -13,9 +13,9 @@
     "probe": "tsx packages/pipeline/src/cli/index.ts",
     "bootstrap:tools": "node scripts/bootstrap-native-tools.mjs",
     "generate:schemas": "pnpm --filter @probe/core generate:schemas",
-    "build": "pnpm --filter @probe/core build && pnpm --filter @probe/pipeline build && pnpm --filter @probe/site build",
+    "build": "pnpm --filter @probe/core build && pnpm --filter @probe/retrieval build && pnpm --filter @probe/pipeline build && pnpm --filter @probe/api build && pnpm --filter @probe/site build",
     "test": "vitest run",
-    "test:unit": "vitest run packages/core/tests tests/repository-integrity.test.ts tests/export-security.test.ts",
+    "test:unit": "vitest run packages/core/tests packages/retrieval/tests packages/api/tests tests/repository-integrity.test.ts tests/export-security.test.ts",
     "test:integration": "vitest run packages/pipeline/tests",
     "test:site-build": "vitest run tests/site-phase4.test.ts tests/phase5-release-and-deploy.test.ts",
     "typecheck": "pnpm -r typecheck",
@@ -36,6 +36,9 @@
     "release:list": "pnpm probe release list",
     "backup:manifest": "pnpm probe backup manifest",
     "backup:verify": "pnpm probe backup verify",
+    "api:build-bundle": "pnpm probe release build-api-bundle",
+    "api:start": "pnpm --filter @probe/api start",
+    "api:openapi": "pnpm --filter @probe/api generate:openapi",
     "clean:site-generated": "node -e \"for (const p of ['site/src/content/docs','site/public/md','site/public/index','site/public/media','site/public/overrides','site/public/llms.txt','site/public/_headers','site/public/robots.txt']) { require('node:fs').rmSync(p, { recursive: true, force: true }); }\""
   },
   "devDependencies": {
