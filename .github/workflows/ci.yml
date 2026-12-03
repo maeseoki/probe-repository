@@ -22,6 +22,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
+            ca-certificates \
+            curl \
+            gnupg \
             qpdf \
             poppler-utils \
             tesseract-ocr \
@@ -42,14 +45,17 @@ jobs:
           node-version: 24
           cache: pnpm
 
+      - name: Install pinned official rclone v1.76.0 (GPG + SHA-256 verified)
+        run: node scripts/install-rclone.mjs --system
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build shared core package
         run: pnpm --filter @probe/core build
 
-      - name: Verify native tools environment
-        run: pnpm probe doctor
+      - name: Verify native and release tools environment
+        run: pnpm probe doctor --require-release-tools
 
       - name: Typecheck workspace
         run: pnpm typecheck

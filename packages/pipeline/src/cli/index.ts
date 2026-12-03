@@ -2,7 +2,12 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { Command } from "commander";
-import { diagnoseEnvironment, DEFAULT_REPO_ROOT } from "../adapters/tool-resolver.js";
+import {
+  DEFAULT_REPO_ROOT,
+  diagnoseEnvironment,
+  diagnoseReleaseTools,
+  isSupportedOfficialRcloneVersion,
+} from "../adapters/tool-resolver.js";
 import { runBenchmark } from "../benchmark/index.js";
 import { runConversion } from "../conversion/index.js";
 import { EXTENDED_EVALUATION_SAMPLE_PAGES, runEvaluation } from "../evaluation/index.js";
@@ -136,10 +141,12 @@ async function main(): Promise<void> {
 
   program
     .command("doctor")
-    .description("Check OS, WSL2, Node.js, qpdf, Poppler, Tesseract, and OCR language models")
-    .action(async () => {
+    .description("Check OS, WSL2, Node.js, qpdf, Poppler, Tesseract, OCR language models, and release tools")
+    .option("--require-release-tools", "Fail if official rclone (>= 1.76.0, non-DEV) or wrangler is missing")
+    .action(async (flags: { requireReleaseTools?: boolean }) => {
       const diag = await diagnoseEnvironment(DEFAULT_REPO_ROOT);
-      console.log(JSON.stringify(diag, null, 2));
+      const releaseTools = await diagnoseReleaseTools(DEFAULT_REPO_ROOT);
+      console.log(JSON.stringify({ ...diag, releaseTools }, null, 2));
 
       const requiredTools = Object.values(diag.tools);
       const missingTools = requiredTools.filter((t) => !t.available);
@@ -147,8 +154,19 @@ async function main(): Promise<void> {
       const missingLangs = requiredLangs.filter(
         (l) => !diag.tesseractLanguages.includes(l),
       );
+      const releaseIssues: string[] = [];
+      if (flags.requireReleaseTools) {
+        if (!releaseTools.wrangler.available) {
+          releaseIssues.push("wrangler missing");
+        }
+        if (!releaseTools.rclone.available || !isSupportedOfficialRcloneVersion(releaseTools.rclone.version)) {
+          releaseIssues.push(
+            `rclone must be official >= 1.76.0 (found: ${releaseTools.rclone.version ?? "missing"})`,
+          );
+        }
+      }
 
-      if (missingTools.length > 0 || missingLangs.length > 0) {
+      if (missingTools.length > 0 || missingLangs.length > 0 || releaseIssues.length > 0) {
         console.error("\nEnvironment check FAILED.");
         if (missingTools.length > 0) {
           console.error(
@@ -158,8 +176,11 @@ async function main(): Promise<void> {
         if (missingLangs.length > 0) {
           console.error(`Missing Tesseract languages: ${missingLangs.join(", ")}`);
         }
+        if (releaseIssues.length > 0) {
+          console.error(`Release tool requirements failed: ${releaseIssues.join("; ")}`);
+        }
         console.error(
-          "Fix via user-space bootstrap (`pnpm bootstrap:tools`) or system packages (`sudo apt install qpdf poppler-utils tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng`).",
+          "Fix via user-space bootstrap (`pnpm bootstrap:tools`) or `node scripts/install-rclone.mjs --system` + system packages.",
         );
         process.exitCode = 1;
         return;

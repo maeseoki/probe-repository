@@ -17,7 +17,7 @@ export function getRclonePathOrThrow(repoRoot: string = DEFAULT_REPO_ROOT): stri
   const resolved = resolveReleaseBinary("rclone", repoRoot);
   if (!resolved.path) {
     throw new Error(
-      "rclone binary not found in PATH or workspace/.tools/sysroot. Run 'pnpm bootstrap:tools' or install rclone.",
+      "Official rclone (>= 1.76.0, non-DEV) not found in PATH or workspace/.tools/sysroot. Run 'pnpm bootstrap:tools' or 'node scripts/install-rclone.mjs --system'.",
     );
   }
   return resolved.path;

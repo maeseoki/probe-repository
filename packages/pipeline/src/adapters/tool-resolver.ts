@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -39,6 +40,22 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..", "..", "..", "..");
 
 export type ReleaseToolName = "rclone" | "wrangler";
+
+export function isSupportedOfficialRcloneVersion(versionOutput: string | null | undefined): boolean {
+  if (!versionOutput) return false;
+  const firstLine = versionOutput
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .find(Boolean);
+  if (!firstLine) return false;
+  const match = firstLine.match(/^rclone\s+v?(\d+)\.(\d+)\.(\d+)([^\s]*)/i);
+  if (!match) return false;
+  const major = Number.parseInt(match[1]!, 10);
+  const minor = Number.parseInt(match[2]!, 10);
+  const suffix = match[4] ?? "";
+  if (/-dev\b/i.test(suffix)) return false;
+  return major > 1 || (major === 1 && minor >= 76);
+}
 
 export function getSysrootPaths(repoRoot: string = DEFAULT_REPO_ROOT) {
   const localSysroot = path.join(repoRoot, "workspace", ".tools", "sysroot");
@@ -126,12 +143,30 @@ export function resolveReleaseBinary(
     }
   }
   const sysPath = findInPath(name);
+  const { binDir } = getSysrootPaths(repoRoot);
+  const localPath = path.join(binDir, name);
+  const hasLocal = fs.existsSync(localPath);
+  if (name === "rclone") {
+    const isGood = (bin: string): boolean => {
+      try {
+        const out = execFileSync(bin, ["version"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+        return isSupportedOfficialRcloneVersion(out);
+      } catch {
+        return false;
+      }
+    };
+    if (sysPath && isGood(sysPath)) {
+      return { path: sysPath, source: "system_path" };
+    }
+    if (hasLocal && isGood(localPath)) {
+      return { path: localPath, source: "local_sysroot" };
+    }
+    return { path: null, source: "missing" };
+  }
   if (sysPath) {
     return { path: sysPath, source: "system_path" };
   }
-  const { binDir } = getSysrootPaths(repoRoot);
-  const localPath = path.join(binDir, name);
-  if (fs.existsSync(localPath)) {
+  if (hasLocal) {
     return { path: localPath, source: "local_sysroot" };
   }
   return { path: null, source: "missing" };

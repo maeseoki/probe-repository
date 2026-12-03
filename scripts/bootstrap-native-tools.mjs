@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { installOfficialRclone, isOfficialRcloneVersionSupported } from "./install-rclone.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
@@ -9,7 +10,7 @@ const toolsRoot = path.join(repoRoot, "workspace", ".tools");
 const debsDir = path.join(toolsRoot, "debs");
 const sysrootDir = path.join(toolsRoot, "sysroot");
 
-const REQUIRED_BINS = ["qpdf", "pdfinfo", "pdftotext", "pdfimages", "pdftoppm", "pdftocairo", "tesseract", "rclone"];
+const REQUIRED_BINS = ["qpdf", "pdfinfo", "pdftotext", "pdfimages", "pdftoppm", "pdftocairo", "tesseract"];
 const REQUIRED_TESS_LANGS = ["spa", "eng", "osd"];
 const ROOT_PACKAGES = [
   "qpdf",
@@ -19,7 +20,6 @@ const ROOT_PACKAGES = [
   "tesseract-ocr-eng",
   "tesseract-ocr-osd",
   "fonts-dejavu-core",
-  "rclone",
 ];
 
 function commandInSystemPath(cmd) {
@@ -71,14 +71,27 @@ function checkToolsReady(env) {
     try {
       if (bin === "tesseract" || bin === "qpdf") {
         execFileSync(resolved, ["--version"], { env, stdio: "ignore" });
-      } else if (bin === "rclone") {
-        execFileSync(resolved, ["version"], { env, stdio: "ignore" });
       } else {
         execFileSync(resolved, ["-v"], { env, stdio: "ignore" });
       }
     } catch {
       missing.push(bin);
     }
+  }
+  const sysRclone = commandInSystemPath("rclone");
+  const localRclone = path.join(sysrootDir, "usr", "bin", "rclone");
+  const rcloneReady = [sysRclone, fs.existsSync(localRclone) ? localRclone : null]
+    .filter(Boolean)
+    .some((bin) => {
+      try {
+        const out = execFileSync(bin, ["version"], { env, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+        return isOfficialRcloneVersionSupported(out);
+      } catch {
+        return false;
+      }
+    });
+  if (!rcloneReady) {
+    missing.push("rclone>=1.76.0");
   }
   if (missing.length > 0) return { ready: false, missing, missingLangs: REQUIRED_TESS_LANGS };
 
@@ -150,10 +163,11 @@ function verifySharedLibs(env) {
   return [...missingLibs];
 }
 
-function main() {
+async function main() {
+  const force = process.argv.includes("--force");
   const initialCheck = checkToolsReady(getSysrootEnv());
-  if (initialCheck.ready && !process.argv.includes("--force")) {
-    console.log("Native tools (poppler-utils + tesseract spa/eng/osd) are already ready.");
+  if (initialCheck.ready && !force) {
+    console.log("Native tools (poppler-utils, tesseract spa/eng/osd, official rclone >= 1.76.0) are already ready.");
     return;
   }
 
@@ -161,7 +175,7 @@ function main() {
   fs.mkdirSync(sysrootDir, { recursive: true });
 
   const packages = resolveMissingPackages();
-  console.log(`Downloading ${packages.length} packages into ${debsDir}...`);
+  console.log(`Downloading ${packages.length} apt packages into ${debsDir}...`);
   if (packages.length > 0) {
     execFileSync("apt-get", ["download", ...packages], { cwd: debsDir, stdio: "inherit" });
   }
@@ -171,6 +185,9 @@ function main() {
   for (const deb of debs) {
     execFileSync("dpkg-deb", ["-x", path.join(debsDir, deb), sysrootDir], { stdio: "inherit" });
   }
+
+  // Install official pinned rclone (>= 1.76.0, GPG + SHA-256 verified) instead of Ubuntu apt rclone 1.60.1-DEV
+  await installOfficialRclone({ mode: "sysroot", sysrootDir, force });
 
   const env = getSysrootEnv();
   const missingLibs = verifySharedLibs(env);
@@ -189,4 +206,7 @@ function main() {
   console.log("TESSDATA_PREFIX:", env.TESSDATA_PREFIX);
 }
 
-main();
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});
