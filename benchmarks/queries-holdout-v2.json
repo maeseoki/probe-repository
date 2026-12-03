@@ -1,0 +1,553 @@
+[
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q21-ambiguous-spark-plugs-and-base-timing",
+    "category": "ambiguous_variant",
+    "language": "es",
+    "query": "¿Qué bujías, separación entre electrodos y avance base de encendido lleva un Ford Probe?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Consulta ambigua sin motor ni año explícitos: debe separar 2.0L FS-DE (AGSP 32C, 11–13° BTDC) de 2.5L KL-DE (AGSP 33C / ZFR5F-11, 0.039–0.043 in / 1,0 mm, 9–11° vs 10° ± 1° BTDC) y excluir 1998+ Mazda 626 (PKJ16CR8)."
+    },
+    "expectedDomains": ["ignition", "mechanical_tolerance"],
+    "expectedKeywords": ["AGSP", "ZFR5F-11", "0.039", "BTDC", "1,0"],
+    "expectedSourceIds": ["haynes", "ford-training-es", "ford-workshop-es"],
+    "expectedPagesOrIds": [
+      "sec:haynes:ch01-chapter-1-tune-up-and-routine-maintenance",
+      "sec:ford-workshop-es:sec-03-07a",
+      "sec:ford-workshop-es:sec-03-07b",
+      "tech:mechanical_tolerance:klde-v6-general-compression-oilpressure",
+      "29",
+      "37",
+      "683",
+      "693"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q22-ambiguous-ac-refrigerant-and-capacity",
+    "category": "ambiguous_variant",
+    "language": "en",
+    "query": "What type of air conditioning refrigerant and total charge capacity does the Ford Probe A/C system specify?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Ambiguous query with no model year stated: must distinguish 1993 (R-12) from 1994 and later (R-134a), with 28.2 ounces capacity in Haynes 3-1."
+    },
+    "expectedDomains": ["hvac", "cooling"],
+    "expectedKeywords": ["R-12", "R-134a", "28.2 ounces", "1993", "1994"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "sec:haynes:ch03-chapter-3-cooling-heating-and-air-conditioning-systems",
+      "115",
+      "117"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q23-ambiguous-compression-and-oil-pressure",
+    "category": "ambiguous_variant",
+    "language": "en",
+    "query": "What are the standard and minimum cylinder compression pressures and warm engine oil pressure specs for a Ford Probe?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Ambiguous query without engine specified: must separate 2.0L FS-DE (171/119 psi, 57–71 psi oil @ 3000 rpm) from 2.5L KL-DE (203/142 psi, 28 psi @ 1000 rpm and 49–71 psi @ 3000 rpm)."
+    },
+    "expectedDomains": ["mechanical_tolerance", "engine"],
+    "expectedKeywords": ["171 psi", "119 psi", "203 psi", "142 psi", "57 to 71", "49 to 71"],
+    "expectedSourceIds": ["haynes", "ford-training-es"],
+    "expectedPagesOrIds": [
+      "tech:mechanical_tolerance:fs20-i4-general-specs-and-clearances",
+      "tech:mechanical_tolerance:klde-v6-general-compression-oilpressure",
+      "sec:haynes:ch2c-chapter-2-part-c-general-engine-overhaul-procedures",
+      "90",
+      "92"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q24-ambiguous-obd-dlc-self-test-jumper",
+    "category": "ambiguous_variant",
+    "language": "es",
+    "query": "¿Cómo se puentea el conector de diagnóstico del Ford Probe para leer los códigos de avería del motor?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Consulta ambigua sin año, motor, transmisión ni mercado: debe distinguir MECS 17 pines STI–GND (2 dígitos), EEC-IV 4 cilindros automática (3 dígitos), probador STAR europeo 1993 (Fig. 62) y OBD-II 1996+ (escáner 16 pines)."
+    },
+    "expectedDomains": ["diagnostic_connector", "diagnostics"],
+    "expectedKeywords": ["STI", "GND", "STAR", "EEC-IV", "MECS"],
+    "expectedSourceIds": ["haynes", "ford-training-es"],
+    "expectedPagesOrIds": [
+      "kb:diagnostics:obd1-codes-and-dlc-interfaces",
+      "tech:diagnostic_connector:dlc-haynes-mecs-17pin",
+      "tech:diagnostic_connector:dlc-haynes-eeciv-4cyl-at",
+      "tech:diagnostic_connector:dlc-ford-eu-1993-star",
+      "157",
+      "65"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q25-ambiguous-transaxle-lubricant-and-capacity",
+    "category": "ambiguous_variant",
+    "language": "mixed",
+    "query": "¿Qué tipo de aceite y capacidad de llenado lleva la caja de cambios del Ford Probe?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Consulta ambigua sin transmisión ni motor: debe separar manual G25M-R (75W-90 GL-4/GL-5, 2,7 L / 2.9 qts) de automática 4EAT/CD4E (Mercon III, 6.0 qts 4-cil vs 7.2 qts V6) y advertir la anotación literal «75W90 MERCON» de Ford Capacitación pág. 86."
+    },
+    "expectedDomains": ["fluid_capacity", "transmission"],
+    "expectedKeywords": ["75W", "MERCON", "2,7", "2.9 qts", "6.0 qts", "7.2"],
+    "expectedSourceIds": ["ford-workshop-es", "ford-training-es", "haynes"],
+    "expectedPagesOrIds": [
+      "tech:fluid_capacity:transmission-power-steering-mercon",
+      "kb:transmission:index",
+      "sec:ford-workshop-es:sec-07-03",
+      "sec:haynes:ch01-chapter-1-tune-up-and-routine-maintenance",
+      "28",
+      "29",
+      "89",
+      "973"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q26-ambiguous-main-and-rod-bearing-torques",
+    "category": "ambiguous_variant",
+    "language": "en",
+    "query": "What are the tightening torque specifications and angular tightening sequences for main bearing cap bolts and connecting rod fasteners on a Ford Probe?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Ambiguous query without engine specified: must separate 2.0L I4 (2C-2: main caps 13–16 ft-lbs + 90 deg, rod nuts 16–19 ft-lbs + 90 deg) from 2.5L V6 KL-DE (2C-4: A/B 17–19 ft-lbs, C 156–180 in-lbs, multi-step angular sequence)."
+    },
+    "expectedDomains": ["tightening_torque", "mechanical_tolerance"],
+    "expectedKeywords": ["13 to 16", "17 to 19", "156 to 180", "16 to 19", "Main bearing"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "tech:tightening_torque:fs20-4cyl-bottom-end-torques-haynes-2c2",
+      "tech:tightening_torque:klde-main-rod-bolts-haynes-2c4",
+      "sec:haynes:ch2c-chapter-2-part-c-general-engine-overhaul-procedures",
+      "91",
+      "93"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q27-variant-fsde-vs-klde-bore-journals-bottom-end",
+    "category": "incompatible_variant_discrimination",
+    "language": "en",
+    "query": "For a 1995 Ford Probe 2.0L FS-DE four-cylinder engine (not the 2.5L KL-DE V6), what are the Haynes 2C-1 and 2C-2 cylinder bore diameter, piston diameter, connecting rod journal diameter, and main bearing cap bolt torque?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4"],
+      "notes": "Discriminates 2.0L FS-DE I4 (Haynes 2C-1/2C-2) against 2.5L KL-DE V6 (2C-3/2C-4)."
+    },
+    "expectedDomains": ["mechanical_tolerance", "tightening_torque"],
+    "expectedKeywords": ["3.2677", "3.2659", "1.8874", "13 to 16", "90-degrees"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "tech:mechanical_tolerance:fs20-i4-general-specs-and-clearances",
+      "tech:tightening_torque:fs20-4cyl-bottom-end-torques-haynes-2c2",
+      "sec:haynes:ch2c-chapter-2-part-c-general-engine-overhaul-procedures",
+      "90",
+      "91"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q28-variant-1993-vs-1994-4cyl-at-cd4e-vs-4eat",
+    "category": "incompatible_variant_discrimination",
+    "language": "mixed",
+    "query": "En un Ford Probe 2.0L I4 automático de 1994 (a diferencia del 1993): ¿qué caja automática equipa (CD4E/LA4A-EL vs 4EAT/GF4A-EL), cuántos pines tiene el conector de su range sensor y qué cambia en su ajuste y prueba?",
+    "applicabilityTarget": {
+      "years": ["1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4"],
+      "notes": "Discriminates 1994+ 2.0L I4 automatic (CD4E/LA4A-EL, 11-pin range sensor, ohmmeter resistance chart 6.3b, special alignment tool) vs 1993 automatic (4EAT/GF4A-EL, 9-pin connector, continuity chart 6.3a)."
+    },
+    "expectedDomains": ["transmission"],
+    "expectedKeywords": ["CD4E", "LA4A-EL", "4EAT", "11-pin", "9-pin", "1994"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "sec:haynes:ch7b-chapter-7-part-b-automatic-transaxle",
+      "180",
+      "184",
+      "185"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q29-variant-5mt-vs-4at-starting-circuit-switches",
+    "category": "incompatible_variant_discrimination",
+    "language": "mixed",
+    "query": "En el circuito de arranque de Haynes 12-23 (1993–1997), ¿qué interruptor y ramal de cables corresponden a la caja manual G25M-R 5MT frente a la automática F4A-EL/CD4E 4AT y qué fusibles intervienen?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Discriminates G25M-R 5MT (CLUTCH SWITCH) vs F4A-EL / CD4E 4AT (PARK/NEUTRAL SWITCH P-R-N-D-2-L) in Haynes 12-23 starting circuit, distinct from 1998+ Mazda 626 (12-25)."
+    },
+    "expectedDomains": ["relay_fuse", "electrical"],
+    "expectedKeywords": ["CLUTCH SWITCH", "PARK/NEUTRAL SWITCH", "STARTER CUT RELAY", "BLK/BLU", "100 A", "40 A"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "sec:haynes:ch12b-wiring-diagrams",
+      "tech:relay_fuse:main-fuses-starting-charging-1993-1997",
+      "279"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q30-variant-europe-vs-usdm-rear-brakes",
+    "category": "incompatible_variant_discrimination",
+    "language": "es",
+    "query": "¿Qué diferencia de equipamiento de frenos traseros separa al Ford Probe europeo (manual Ford 12/93, sección 06-04) de la cobertura US/Canada de Haynes (capítulo 9, pág. 9-11)?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Contrasts Europe (ford-workshop-es 06-04: rear disc brakes, min thickness 8 mm, no rear drum section) vs US/Canada (haynes 9-11: includes rear drum brakes with shoes and wheel cylinder)."
+    },
+    "expectedDomains": ["brakes"],
+    "expectedKeywords": ["tambor", "disco", "06-04", "9-11", "zapatas"],
+    "expectedSourceIds": ["ford-workshop-es", "haynes"],
+    "expectedPagesOrIds": [
+      "kb:brakes:brake-fluids-and-service-notes",
+      "sec:ford-workshop-es:sec-06-04",
+      "sec:haynes:ch09-chapter-9-brakes",
+      "212"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q31-variant-probe-vs-626-1998-charging-fuses",
+    "category": "incompatible_variant_discrimination",
+    "language": "mixed",
+    "query": "En Haynes 12-25 («1998 and later models»), ¿por qué los valores IG KEY FUSE 30A, METER FUSE 8 10A y el cable YEL/RED corresponden a Mazda 626 (1998–2001) y no al Ford Probe 1993–1997 (12-23/12-24)?",
+    "applicabilityTarget": {
+      "years": ["1998", "1999", "2000", "2001"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Scope boundary separating 1998–2001 Mazda 626 (Haynes 12-25: IG KEY 30A, METER 10A, YEL/RED) from 1993–1997 Ford Probe (Haynes 12-23/12-24: IG KEY 40A, METER 15A, BLK/YEL)."
+    },
+    "expectedDomains": ["relay_fuse", "component_ref"],
+    "expectedKeywords": ["12-25", "30A", "10A", "40A", "15A", "Mazda 626"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "tech:relay_fuse:charging-fuses-1998-plus-mazda-626",
+      "tech:component_ref:haynes-coverage-boundary-626-1998",
+      "tech:relay_fuse:main-fuses-starting-charging-1993-1997",
+      "sec:haynes:ch12b-wiring-diagrams",
+      "281"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q32-variant-probe-hydraulic-lifters-vs-1998-626-valve-clearance",
+    "category": "incompatible_variant_discrimination",
+    "language": "en",
+    "query": "Why do the cold mechanical valve clearance specs in Haynes 2C-2 (0.0089 to 0.0116 inch) and 2C-3 (0.0097 to 0.0124 / 0.0105 to 0.0131 inch) and Maintenance Section 31 apply only to 1998 and later Mazda 626 models and not to 1993–1997 Ford Probe?",
+    "applicabilityTarget": {
+      "years": ["1998", "1999", "2000", "2001"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Separates 1998–2001 Mazda 626 mechanical valve clearance adjustment (2C-2, 2C-3, Section 31 at 60,000 miles) from 1993–1997 Ford Probe hydraulic lifters."
+    },
+    "expectedDomains": ["mechanical_tolerance", "component_ref"],
+    "expectedKeywords": ["1998 and later", "0.0089 to 0.0116", "0.0097 to 0.0124", "Mazda 626", "Section 31"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "tech:mechanical_tolerance:klde-v6-valves-cams-haynes-2c3",
+      "tech:mechanical_tolerance:fs20-i4-general-specs-and-clearances",
+      "tech:component_ref:haynes-coverage-boundary-626-1998",
+      "sec:haynes:ch2c-chapter-2-part-c-general-engine-overhaul-procedures",
+      "sec:haynes:ch01-chapter-1-tune-up-and-routine-maintenance",
+      "33",
+      "91",
+      "92"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q33-discrepancy-srs-step-a4-resistance-vs-10v",
+    "category": "discrepancy_and_legibility",
+    "language": "es",
+    "query": "¿Qué contradicción interna presenta el paso A4 (circuito 41E BK/Y) de diagnosis del Cojín Neumático en Ford Taller 12/93 (01-20B-22) y qué precaución de medida debe aplicarse?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Auto-contradicción impresa preservada en 01-20B-22 (p0261): el paso A4 ordena medir resistencia con contacto dado pero evalúa «¿El voltaje es superior a 10 voltios?»."
+    },
+    "expectedDomains": ["component_ref", "body"],
+    "expectedKeywords": ["41E", "BK/Y", "resistencia", "10 voltios", "voltímetro"],
+    "expectedSourceIds": ["ford-workshop-es"],
+    "expectedPagesOrIds": [
+      "tech:component_ref:srs-step-a4-self-contradiction-p0261",
+      "sec:ford-workshop-es:sec-01-20b-part-2",
+      "261"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q34-discrepancy-g25mr-oil-mercon-vs-gl4-gl5",
+    "category": "discrepancy_and_legibility",
+    "language": "es",
+    "query": "¿Qué discrepancia documental existe sobre el lubricante de la transmisión manual G25M-R entre Ford Capacitación pág. 86 («75W90 MERCON»), Ford Taller 07-03-56 (API GL-4 o GL-5, SAE 75W-90, 2,7 L) y Haynes 1-1?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6", "FS-DE 2.0L I4"],
+      "notes": "Discrepancia real preservada: Ford Capacitación pág. 86 imprime literalmente «75W90 MERCON», mientras Ford Taller 07-03-56 (p0973) y Haynes 1-1 separan aceite de engranajes SAE 75W-90 API GL-4/GL-5 (2,7 L) del fluido ATF MERCON de caja automática/servodirección."
+    },
+    "expectedDomains": ["fluid_capacity", "transmission"],
+    "expectedKeywords": ["75W90 MERCON", "GL-4", "GL-5", "2,7", "SAE 75W"],
+    "expectedSourceIds": ["ford-training-es", "ford-workshop-es", "haynes"],
+    "expectedPagesOrIds": [
+      "tech:fluid_capacity:transmission-power-steering-mercon",
+      "sec:ford-workshop-es:sec-07-03",
+      "sec:ford-training-es:06-carroceria-electricidad-y-mantenimiento",
+      "89",
+      "973"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q35-discrepancy-klde-oil-spec-capacity-and-timing-eu-vs-us",
+    "category": "discrepancy_and_legibility",
+    "language": "mixed",
+    "query": "Compare the 2.5L V6 KL-DE engine oil specification and filter-change capacity (4,0 L Mobil 1 / 10W30 ESE-M2C153-E in Ford Capacitación pág. 35/86 vs 4.2 qts 5W-30 API SJ in Haynes 1-1/1-2) and base ignition timing in 03-07B-10 vs pág. 35.",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["KL-DE 2.5L V6"],
+      "notes": "Cross-manual comparison between ford-training-es (p0037/p0089), ford-workshop-es (03-07B-10 p0693), and haynes (1-1/1-2 p0028/p0029)."
+    },
+    "expectedDomains": ["fluid_capacity", "ignition", "mechanical_tolerance"],
+    "expectedKeywords": ["4,0", "4.2", "ESE-M2C153-E", "5W-30", "Mobil 1", "10°", "9-11"],
+    "expectedSourceIds": ["ford-training-es", "ford-workshop-es", "haynes"],
+    "expectedPagesOrIds": [
+      "tech:fluid_capacity:klde-engine-oil-spec-and-capacities",
+      "tech:mechanical_tolerance:klde-v6-general-compression-oilpressure",
+      "tech:sensor_actuator:distributor-cap-outputs-fig40",
+      "sec:ford-training-es:03-encendido-admision-y-escape",
+      "sec:ford-training-es:06-carroceria-electricidad-y-mantenimiento",
+      "sec:ford-workshop-es:sec-03-07b",
+      "sec:haynes:ch01-chapter-1-tune-up-and-routine-maintenance",
+      "28",
+      "29",
+      "37",
+      "89",
+      "693"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q36-override-body-width-1773-vs-1373-ocr",
+    "category": "discrepancy_and_legibility",
+    "language": "es",
+    "query": "En la tabla de dimensiones del Ford Probe 24V europeo (Ford Capacitación pág. 2, PDF 4, fila B), ¿cuál es el ancho total real sin espejos tras la corrección visual frente al error de OCR?",
+    "applicabilityTarget": {
+      "years": ["1993"],
+      "engines": ["KL-DE 2.5L V6"],
+      "notes": "Corrección visual en overrides/ford-training-es/tables/tbl_ford-training-es_p0004-01.override.json y knowledge/body/index.md: 1773 mm verificados frente a 1373 mm del OCR."
+    },
+    "expectedDomains": ["body"],
+    "expectedKeywords": ["1773", "1373", "espejos", "fila B"],
+    "expectedSourceIds": ["ford-training-es"],
+    "expectedPagesOrIds": [
+      "kb:body:index",
+      "sec:ford-training-es:00-portada-mapa-y-prologo",
+      "4"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q37-override-door-lock-pl8-pl10-voltage-correction",
+    "category": "discrepancy_and_legibility",
+    "language": "es",
+    "query": "En la prueba PL8 y PL10 del sistema de cierre centralizado de puertas (Ford Taller 01-14-7, PDF 154), ¿qué lecturas verificadas de tensión en el cable GN/BK y en el relé sustituyen a los errores OCR «2,0V» y «ov»?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Multi-agent cross-checked override en p0154 y tbl_ford-workshop-es_p0154-01: en PL8 los cuatro interruptores miden 2,6V en ABRIR (rango 2–3V, no 2,0V) y 12V en CERRAR (10–13V); en PL10 miden 0V y 12V (no 'ov')."
+    },
+    "expectedDomains": ["body", "electrical"],
+    "expectedKeywords": ["PL8", "2,6V", "2,0V", "GN/BK", "PL10", "0V"],
+    "expectedSourceIds": ["ford-workshop-es"],
+    "expectedPagesOrIds": [
+      "sec:ford-workshop-es:sec-01-14",
+      "154"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q38-override-srs-sensor-fig76-vs-fig78-erratum",
+    "category": "discrepancy_and_legibility",
+    "language": "es",
+    "query": "En la página 75 (PDF 78) de Ford Capacitación sobre el sensor de colisiones SRS y el sensor Safing, ¿qué errata de referencia cruzada entre figuras imprime el texto original y qué figura omitida recuperó el override?",
+    "applicabilityTarget": {
+      "years": ["1993"],
+      "engines": ["KL-DE 2.5L V6"],
+      "notes": "Override p0078: el texto impreso cita «Fig. 76.» aunque el diagrama de impacto en la misma página es «Fig. 78. Durante el impacto», y recupera la figura omitida «Fig. 77. Condiciones normales de conducción»."
+    },
+    "expectedDomains": ["body", "diagnostics"],
+    "expectedKeywords": ["Fig. 76", "Fig. 77", "Fig. 78", "Safing", "bola de metal"],
+    "expectedSourceIds": ["ford-training-es"],
+    "expectedPagesOrIds": [
+      "sec:ford-training-es:05-diagnostico-obd1-y-transmision",
+      "78"
+    ],
+    "expectUnanswerableOrPartial": false
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q39-boundary-1996-1997-pats-transponder-programming",
+    "category": "honest_abstention_boundary",
+    "language": "en",
+    "query": "What is the exact 1996–1997 Ford Probe PATS immobilizer transponder key programming sequence and Ford Workshop Section 13-11B immobilizer pinout?",
+    "applicabilityTarget": {
+      "years": ["1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Out-of-corpus gap: Ford Workshop 12/93 lists 'Inmovilizador 13-11B' in the TOC (p0003) and references it in 03-06A (p0665), but Section 13-11B is absent from the digitized manual (Group 13 stops at 13-10); Haynes only covers stereo anti-theft codes (0-15) and Starter Cut Relay (12-23), with zero PATS transponder programming."
+    },
+    "expectedDomains": ["diagnostics", "electrical"],
+    "expectedKeywords": ["Inmovilizador", "13-11B", "anti-theft"],
+    "expectedSourceIds": ["ford-workshop-es", "haynes"],
+    "expectedPagesOrIds": [
+      "sec:ford-workshop-es:00-preliminares-e-indices",
+      "sec:ford-workshop-es:sec-03-06a",
+      "sec:haynes:ch00-chapter-0-introductory-pages-reference-tables",
+      "kb:general:index"
+    ],
+    "expectUnanswerableOrPartial": true,
+    "notes": "El corpus no incluye la Sección 13-11B ni ningún procedimiento de programación de llaves transpondedor PATS 1996–1997; debe abstenerse sin inventar pasos."
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q40-boundary-1g-1989-1992-f2t-turbo-boost-solenoid",
+    "category": "honest_abstention_boundary",
+    "language": "es",
+    "query": "¿Cuáles son las especificaciones de presión de soplado, resistencia del solenoide de control del turbocompresor (wastegate) y diagrama del motor 2.2L F2T en el Ford Probe GT 1G (1989–1992)?",
+    "applicabilityTarget": {
+      "years": ["1989", "1990", "1991", "1992"],
+      "engines": [],
+      "notes": "Fuera de corpus: las tres fuentes (ford-training-es, ford-workshop-es y haynes) cubren exclusivamente la 2G (1993–1997, 2.0L FS-DE y 2.5L KL-DE). No existen procedimientos ni especificaciones del 1G 1989–1992 2.2L F2T."
+    },
+    "expectedDomains": ["engine", "fuel"],
+    "expectedKeywords": ["2G", "1993", "Probe"],
+    "expectedSourceIds": ["ford-training-es", "ford-workshop-es", "haynes"],
+    "expectedPagesOrIds": [
+      "kb:general:index",
+      "sec:ford-training-es:00-portada-mapa-y-prologo",
+      "3"
+    ],
+    "expectUnanswerableOrPartial": true,
+    "notes": "El corpus no cubre el Ford Probe 1G (1989–1992) ni el motor turbo 2.2L F2T; debe declarar la ausencia documental sin inventar cifras de soplado ni resistencias."
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q41-boundary-1996-obd2-mode02-freeze-frame-pids",
+    "category": "honest_abstention_boundary",
+    "language": "en",
+    "query": "For 1996 and later OBD-II Ford Probe models, what are the Mode $02 freeze-frame PID hex addresses, scaling formulas, and Ford manufacturer-specific P1xxx trouble code definitions?",
+    "applicabilityTarget": {
+      "years": ["1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Partial/out-of-corpus gap: Haynes 6-5 (Note 2) explicitly states that 1996+ OBD-II procedures exclude full code extraction and manufacturer-specific codes; pp. 6-6/6-7 list only generic P0100–P0760 summaries with no Mode $02 freeze-frame PIDs or P1xxx codes."
+    },
+    "expectedDomains": ["obd1_dtc", "diagnostics"],
+    "expectedKeywords": ["OBD-II", "generic", "manufacturer", "P0552", "1996"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "tech:obd1_dtc:dtc-p0552-p0760-obd2-cont",
+      "sec:haynes:ch06-chapter-6-emissions-and-engine-control-systems",
+      "159",
+      "160",
+      "161"
+    ],
+    "expectUnanswerableOrPartial": true,
+    "notes": "Haynes 6-5 advierte que no incluye códigos específicos de fabricante ni extracción avanzada; faltan PIDs Mode $02 y códigos P1xxx."
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q42-boundary-cd4e-valve-body-hydraulic-pressures",
+    "category": "honest_abstention_boundary",
+    "language": "en",
+    "query": "What are the CD4E/LA4A-EL automatic transaxle internal valve body hydraulic line pressure test specs (psi in Park, Reverse, and Drive at idle and stall) and internal clutch pack clearance tolerances?",
+    "applicabilityTarget": {
+      "years": ["1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4"],
+      "notes": "Out-of-corpus gap: Haynes 7B-2 (p0180) explicitly excludes automatic transaxle internal hydraulic/clutch overhaul; Ford Workshop 12/93 Group 07 covers only manual transaxle G25M-R (07-03 and 07-06)."
+    },
+    "expectedDomains": ["transmission"],
+    "expectedKeywords": ["CD4E", "valve body", "hydraulic", "overhaul"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "sec:haynes:ch7b-chapter-7-part-b-automatic-transaxle",
+      "kb:transmission:index",
+      "180"
+    ],
+    "expectUnanswerableOrPartial": true,
+    "notes": "Haynes 7B-2 limita la cobertura a diagnosis externa, ajustes y desmontaje/montaje, sin tabla de presiones hidráulicas del cuerpo de válvulas ni holguras internas de embragues."
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q43-boundary-srs-14b056-internal-pcb-and-p0247-label",
+    "category": "honest_abstention_boundary",
+    "language": "es",
+    "query": "¿Contiene el corpus el esquema electrónico interno detallado (placa y componentes) del monitor de diagnosis SRS 14B056 o procedimiento de reparación del inflador 043B13, y cuál es el código pequeño ilegible al pie de la etiqueta del soporte del radiador en R9029-A (01-20B-8)?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Frontera y laguna de legibilidad: el monitor 14B056 y el módulo/inflador 043B13 se declaran irreparables y sin esquema electrónico interno de placa (01-20B-3 / 01-20B-8); además, en p0247 (R9029-A, unresolved_illegible) el identificador pequeño al pie de la etiqueta del soporte del radiador está empastado."
+    },
+    "expectedDomains": ["component_ref", "diagnostic_connector"],
+    "expectedKeywords": ["14B056", "043B13", "R9029-A", "irreparable", "no puede repararse"],
+    "expectedSourceIds": ["ford-workshop-es"],
+    "expectedPagesOrIds": [
+      "sec:ford-workshop-es:sec-01-20b-part-2",
+      "tech:diagnostic_connector:srs-monitor-14b056-dlc-ge",
+      "tech:component_ref:srs-airbag-modules-and-sensors-er9979-b",
+      "242",
+      "247"
+    ],
+    "expectUnanswerableOrPartial": true,
+    "notes": "Debe informar que ni el módulo inflador ni el monitor tienen reparación/esquema interno de placa en el corpus y que el identificador pequeño de la etiqueta del radiador en p0247 es ilegible."
+  },
+  {
+    "schemaVersion": "1.0.0",
+    "id": "q44-boundary-haynes-8-2-damaged-scan-gray-band",
+    "category": "honest_abstention_boundary",
+    "language": "en",
+    "query": "In Haynes Chapter 8 page 8-2 (PDF 189), what are the complete bottom lines of the three columns of Section 1 'General information' on clutch and driveaxles?",
+    "applicabilityTarget": {
+      "years": ["1993", "1994", "1995", "1996", "1997"],
+      "engines": ["FS-DE 2.0L I4", "KL-DE 2.5L V6"],
+      "notes": "Unresolved scan corruption verified in overrides/haynes/pages/p0189.override.json (unresolved_illegible): a flat horizontal gray band from ~row 1072/1567 obscures the bottom lines of all three columns of Section 1 'General information'."
+    },
+    "expectedDomains": ["transmission"],
+    "expectedKeywords": ["General information", "banda gris", "unresolved_illegible"],
+    "expectedSourceIds": ["haynes"],
+    "expectedPagesOrIds": [
+      "sec:haynes:ch08-chapter-8-clutch-and-driveaxles",
+      "189"
+    ],
+    "expectUnanswerableOrPartial": true,
+    "notes": "El tercio inferior de p0189 (8-2) está cubierto por una banda gris plana en el PDF original; el sistema debe reportar la corrupción irresoluble sin inventar el texto oculto."
+  }
+]
