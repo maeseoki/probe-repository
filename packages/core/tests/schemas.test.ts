@@ -27,6 +27,7 @@ import {
   TechnicalRecordSchema,
   QueryBenchmarkItemSchema,
   ReleaseManifestSchema,
+  RetrievalBundleManifestSchema,
   formatVersionedMediaPath,
   derivePairedAssetRelativePaths,
   makeChunkId,
@@ -111,7 +112,7 @@ describe("canonical schemas and identifiers", () => {
       const actual = JSON.parse(fs.readFileSync(path.join(repoRoot, "schemas/v1", filename), "utf8"));
       expect(actual, filename).toEqual(jsonSchema);
     }
-    expect(buildJsonSchemaObjects()).toHaveLength(17);
+    expect(buildJsonSchemaObjects()).toHaveLength(18);
   });
 
   it("formats deterministic content-hash versioned media keys without double-hashing", () => {
@@ -187,6 +188,48 @@ describe("canonical schemas and identifiers", () => {
       deployment: { mediaUploaded: false, webDeployed: false, notes: [] },
     });
     expect(manifest.counts.htmlPages).toBe(165);
+
+    const bundleManifest = RetrievalBundleManifestSchema.parse({
+      releaseId: "20261202t153507z-complete-63007ed",
+      createdAt: "2026-12-03T20:00:00Z",
+      profile: "complete",
+      editionKind: "complete_edition",
+      environment: "production-access",
+      indexingPolicy: "noindex",
+      accessRecommendation: "authenticated_or_authorized",
+      hasRestrictedSources: true,
+      allowedPublicationStatuses: ["public", "private_only"],
+      urls: {
+        siteUrl: "https://probearchive.org",
+        mediaBaseUrl: "https://media.probearchive.org",
+        apiUrl: "https://api.probearchive.org",
+      },
+      gitCommitSha: "63007ed",
+      contractVersions: {
+        coreSchemaVersion: "1.0.0",
+        schemaCount: 18,
+        schemasSha256: "a".repeat(64),
+      },
+      webArtifactsHash: "b".repeat(64),
+      mediaArtifactsHash: "c".repeat(64),
+      bundleSha256: "d".repeat(64),
+      bundleSizeBytes: 123456,
+      sourceIds: ["ford-training-es"],
+      counts: {
+        sources: 1,
+        documents: 18,
+        sections: 141,
+        chunks: 859,
+        technicalRecords: 61,
+        pages: 1935,
+        figures: 2905,
+        tables: 298,
+        overrides: 93,
+        indexedTerms: 5000,
+        postings: 25000,
+      },
+    });
+    expect(bundleManifest.hasRestrictedSources).toBe(true);
   });
 
   it("validates Phase 3 separated states, declarative overrides, chunks, and technical records", () => {

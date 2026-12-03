@@ -24,6 +24,18 @@ importers:
         specifier: 4.169.1
         version: 4.169.1(@types/node@22.20.7)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@22.20.7)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/api:
+    dependencies:
+      '@probe/core':
+        specifier: workspace:*
+        version: link:../core
+      '@probe/retrieval':
+        specifier: workspace:*
+        version: link:../retrieval
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+
   packages/core:
     dependencies:
       yaml:
@@ -41,6 +53,9 @@ importers:
       '@probe/core':
         specifier: workspace:*
         version: link:../core
+      '@probe/retrieval':
+        specifier: workspace:*
+        version: link:../retrieval
       commander:
         specifier: ^13.1.0
         version: 13.1.0
@@ -68,6 +83,15 @@ importers:
       yaml:
         specifier: ^2.7.0
         version: 2.9.1
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+
+  packages/retrieval:
+    dependencies:
+      '@probe/core':
+        specifier: workspace:*
+        version: link:../core
       zod:
         specifier: ^3.24.2
         version: 3.25.76

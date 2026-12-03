@@ -1,0 +1,237 @@
+{
+  "$ref": "definitions/RetrievalBundleManifest",
+  "definitions": {
+    "RetrievalBundleManifest": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0",
+          "default": "1.0.0"
+        },
+        "bundleFormatVersion": {
+          "type": "string",
+          "const": "1.0.0",
+          "default": "1.0.0"
+        },
+        "releaseId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{2,}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "editionKind": {
+          "type": "string",
+          "enum": [
+            "work_local",
+            "complete_edition",
+            "curated_ci"
+          ]
+        },
+        "environment": {
+          "type": "string",
+          "enum": [
+            "local-preview",
+            "staging",
+            "production-access",
+            "production-public"
+          ]
+        },
+        "indexingPolicy": {
+          "type": "string",
+          "enum": [
+            "noindex",
+            "allow"
+          ]
+        },
+        "accessRecommendation": {
+          "type": "string",
+          "enum": [
+            "local_only",
+            "authenticated_or_authorized",
+            "open_public"
+          ]
+        },
+        "hasRestrictedSources": {
+          "type": "boolean"
+        },
+        "allowedPublicationStatuses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private_only",
+              "restricted_unknown"
+            ]
+          },
+          "minItems": 1
+        },
+        "urls": {
+          "type": "object",
+          "properties": {
+            "siteUrl": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mediaBaseUrl": {
+              "type": "string"
+            },
+            "apiUrl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "siteUrl",
+            "mediaBaseUrl"
+          ],
+          "additionalProperties": false
+        },
+        "gitCommitSha": {
+          "type": "string",
+          "minLength": 7
+        },
+        "contractVersions": {
+          "type": "object",
+          "properties": {
+            "coreSchemaVersion": {
+              "$ref": "3/schemaVersion"
+            },
+            "schemaCount": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "schemasSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "coreSchemaVersion",
+            "schemaCount",
+            "schemasSha256"
+          ],
+          "additionalProperties": false
+        },
+        "webArtifactsHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mediaArtifactsHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bundleSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bundleSizeBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bundleGzipSizeBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "sources": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "documents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sections": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "chunks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "technicalRecords": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pages": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "figures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tables": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "overrides": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "indexedTerms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "postings": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "sources",
+            "documents",
+            "sections",
+            "chunks",
+            "technicalRecords",
+            "pages",
+            "figures",
+            "tables",
+            "overrides",
+            "indexedTerms",
+            "postings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "releaseId",
+        "createdAt",
+        "profile",
+        "editionKind",
+        "environment",
+        "indexingPolicy",
+        "accessRecommendation",
+        "hasRestrictedSources",
+        "allowedPublicationStatuses",
+        "urls",
+        "gitCommitSha",
+        "contractVersions",
+        "webArtifactsHash",
+        "mediaArtifactsHash",
+        "bundleSha256",
+        "bundleSizeBytes",
+        "sourceIds",
+        "counts"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

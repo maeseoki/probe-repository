@@ -932,6 +932,54 @@ export const ReleaseManifestSchema = z.object({
   }),
 });
 
+export const RetrievalBundleManifestSchema = z.object({
+  schemaVersion: SchemaVersionSchema.default(SCHEMA_VERSION),
+  bundleFormatVersion: z.literal("1.0.0").default("1.0.0"),
+  releaseId: z.string().regex(/^[a-z0-9][a-z0-9._-]{2,}$/),
+  createdAt: z.string().min(1),
+  profile: z.string().min(1),
+  editionKind: z.enum(["work_local", "complete_edition", "curated_ci"]),
+  environment: ReleaseEnvironmentSchema,
+  indexingPolicy: ReleaseIndexingPolicySchema,
+  accessRecommendation: z.enum([
+    "local_only",
+    "authenticated_or_authorized",
+    "open_public",
+  ]),
+  hasRestrictedSources: z.boolean(),
+  allowedPublicationStatuses: z.array(PublicationStatusSchema).min(1),
+  urls: z.object({
+    siteUrl: z.string().min(1),
+    mediaBaseUrl: z.string(),
+    apiUrl: z.string().optional(),
+  }),
+  gitCommitSha: z.string().min(7),
+  contractVersions: z.object({
+    coreSchemaVersion: SchemaVersionSchema,
+    schemaCount: z.number().int().positive(),
+    schemasSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }),
+  webArtifactsHash: z.string().regex(/^[a-f0-9]{64}$/),
+  mediaArtifactsHash: z.string().regex(/^[a-f0-9]{64}$/),
+  bundleSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  bundleSizeBytes: z.number().int().nonnegative(),
+  bundleGzipSizeBytes: z.number().int().nonnegative().optional(),
+  sourceIds: z.array(SourceSlugSchema),
+  counts: z.object({
+    sources: z.number().int().nonnegative(),
+    documents: z.number().int().nonnegative(),
+    sections: z.number().int().nonnegative(),
+    chunks: z.number().int().nonnegative(),
+    technicalRecords: z.number().int().nonnegative(),
+    pages: z.number().int().nonnegative(),
+    figures: z.number().int().nonnegative(),
+    tables: z.number().int().nonnegative(),
+    overrides: z.number().int().nonnegative(),
+    indexedTerms: z.number().int().nonnegative(),
+    postings: z.number().int().nonnegative(),
+  }),
+});
+
 export const QueryBenchmarkItemSchema = z.object({
   schemaVersion: SchemaVersionSchema.default(SCHEMA_VERSION),
   id: z.string().regex(/^q\d{2}-[a-z0-9-]+$/),
@@ -983,3 +1031,4 @@ export type QueryBenchmarkItem = z.infer<typeof QueryBenchmarkItemSchema>;
 export type ReleaseEnvironment = z.infer<typeof ReleaseEnvironmentSchema>;
 export type ReleaseIndexingPolicy = z.infer<typeof ReleaseIndexingPolicySchema>;
 export type ReleaseManifest = z.infer<typeof ReleaseManifestSchema>;
+export type RetrievalBundleManifest = z.infer<typeof RetrievalBundleManifestSchema>;

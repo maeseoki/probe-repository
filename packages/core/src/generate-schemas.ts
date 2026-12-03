@@ -17,6 +17,7 @@ import {
   PageRecordSchema,
   QueryBenchmarkItemSchema,
   ReleaseManifestSchema,
+  RetrievalBundleManifestSchema,
   ReviewQueueItemSchema,
   SectionIndexItemSchema,
   SectionUnitFrontmatterSchema,
@@ -57,6 +58,7 @@ export const SCHEMA_EXPORTS = [
   { filename: "technical-record.schema.json", name: "TechnicalRecord", schema: TechnicalRecordSchema },
   { filename: "query-benchmark-item.schema.json", name: "QueryBenchmarkItem", schema: QueryBenchmarkItemSchema },
   { filename: "release-manifest.schema.json", name: "ReleaseManifest", schema: ReleaseManifestSchema },
+  { filename: "retrieval-bundle-manifest.schema.json", name: "RetrievalBundleManifest", schema: RetrievalBundleManifestSchema },
 ] as const;
 
 export function buildJsonSchemaObjects() {
