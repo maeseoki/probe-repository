@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+node_modules
+**/dist
+**/*.tsbuildinfo
+.wrangler
+sources/originals
+corpus
+workspace
+site
+reports
+benchmarks
+tests
+docs
+*.log

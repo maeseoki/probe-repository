@@ -1,0 +1,47 @@
+services:
+  probe-api:
+    build:
+      context: ../..
+      dockerfile: deploy/api/Dockerfile
+    image: probe-archive-api:local
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=16m
+    mem_limit: 512m
+    cpus: "1.0"
+    ports:
+      - "127.0.0.1:4380:4380"
+    environment:
+      PROBE_API_HOST: "0.0.0.0"
+      PROBE_API_PORT: "4380"
+      PROBE_API_PUBLIC_URL: "${PROBE_API_PUBLIC_URL:-https://api.probearchive.org}"
+      PROBE_API_BUNDLE_PATH: "${PROBE_API_BUNDLE_PATH:-/data/api-bundle/retrieval-bundle.json.gz}"
+      # With complete/private bundles containing private_only sources, accessMode MUST be bearer-token or cloudflare-access:
+      PROBE_API_ACCESS_MODE: "${PROBE_API_ACCESS_MODE:-bearer-token}"
+      PROBE_API_BEARER_TOKEN: "${PROBE_API_BEARER_TOKEN:-}"
+      PROBE_API_CF_ACCESS_CLIENT_ID: "${PROBE_API_CF_ACCESS_CLIENT_ID:-}"
+      PROBE_API_CF_ACCESS_CLIENT_SECRET: "${PROBE_API_CF_ACCESS_CLIENT_SECRET:-}"
+      PROBE_API_ORIGIN_SHARED_SECRET: "${PROBE_API_ORIGIN_SHARED_SECRET:-}"
+      PROBE_API_TRUST_PROXY_HEADERS: "${PROBE_API_TRUST_PROXY_HEADERS:-false}"
+      PROBE_API_CORS_ORIGINS: "${PROBE_API_CORS_ORIGINS:-https://probearchive.org}"
+      PROBE_API_RATE_LIMIT_MAX: "${PROBE_API_RATE_LIMIT_MAX:-120}"
+      PROBE_API_RATE_LIMIT_WINDOW_MS: "${PROBE_API_RATE_LIMIT_WINDOW_MS:-60000}"
+    volumes:
+      - "${PROBE_API_BUNDLE_HOST_DIR:-../../workspace/api-bundles/20261202t153507z-complete-63007ed}:/data/api-bundle:ro"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4380/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
